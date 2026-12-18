@@ -28,6 +28,8 @@ CLAUDE.local.md
 # Сырьё и клоны исследования — только локально
 /data/cache/
 /data/raw/
+# Рабочая SQLite-БД каталога; экспорты и замороженный манифест лежат рядом и в Git.
+/data/catalog/catalog.sqlite*
 .venv/
 __pycache__/
 *.pyc
