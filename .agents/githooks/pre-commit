@@ -1,0 +1,262 @@
+#!/bin/sh
+# ведомый файл baseline: template/githooks/pre-commit; правка — в dgtls/baseline, здесь затирается накатом
+# agentkit-identity-gate v1 · agentkit-language-gate v1 · agentkit-private-gate v1
+# Не даёт создать коммит адресом, который GitHub не свяжет с аккаунтом, не даёт
+# внести неанглийский текст в репозиторий, объявленный английским, и не пускает
+# в коммит непубличное — секреты и личные файлы, которые живут вне git.
+#
+# Подпись и адрес — разные вещи, и локальная проверка их путает. `git log
+# --format=%G?` отвечает «G» на любой коммит, подписанный известным ключом, но
+# GitHub засчитывает подпись только когда адрес автора принадлежит владельцу
+# ключа. Адрес, за которым аккаунта нет, даёт verified=false с причиной
+# no_user — локально это не видно никак.
+#
+# Так 02.08.2026 в main фронтенда ушли два коммита, а в соседний слой третий —
+# с адресом заблокированного аккаунта. 04.08 они заблокировали возврат
+# main в dev правилом required_signatures, и мерж прошёл админским байпасом.
+#
+# Настройки клона:
+#   agent.commitEmail  ожидаемый адрес автора; не задан — годится любой
+#                      <id>+<логин>@users.noreply.github.com
+#   agent.language     english — включить запрет кириллицы; не задан — выключен
+#   agent.languageDirs каталоги, на которые правило распространяется; пусто — весь
+#                      репозиторий (в монорепозитории: 'server frontend infra')
+#   agent.privatePaths доп. непубличные пути этого проекта поверх универсальных
+#                      (напр. 'docs/private'); универсальные — всегда
+# Настройка: сперва клон (git config), затем репозиторий (.agents/git.conf в
+# дереве) — проектное правило едет с клоном и не зависит от того, настроил ли
+# его каждый у себя. Личное (адрес, подпись агента) живёт только в клоне.
+cfg() { # <ключ>
+  git config --get "$1" 2>/dev/null \
+    || git config -f "$(git rev-parse --show-toplevel 2>/dev/null)/.agents/git.conf" --get "$1" 2>/dev/null
+}
+
+# --- непубличное не уходит в коммит ------------------------------------------
+# Личные файлы и секреты живут вне git по .gitignore. Но .gitignore не абсолютен:
+# правило вида `dir/` (со слэшем — «каталог») не закрывает симлинк с тем же
+# именем, а `git add -f` обходит игнор вовсе — и тогда непубличное молча уезжает
+# в историю с абсолютным путём машины внутри. Этот гейт — последний рубеж: он
+# смотрит, что реально уходит в коммит, и ловит и файл по пути, и симлинк, чей
+# target ведёт в непубличное (даже когда путь самого симлинка выглядит невинно).
+#
+# Универсальный набор — CLAUDE.local.md, .claude/settings.local.json и любой
+# `*.secret`; проектные добавки — `git config agent.privatePaths 'docs/private'`.
+# Обходится, как и прочие гейты, `git commit --no-verify`.
+private_content_gate() {
+  # Шаблоны case внутри $(...) — с открывающей скобкой: без неё /bin/sh macOS
+  # (bash 3.2) читает «)» шаблона как конец подстановки, и хук падает целиком.
+  extra=$(cfg agent.privatePaths 2>/dev/null || true)
+  blocked=$(git diff --cached --name-only --diff-filter=ACMR | while IFS= read -r p; do
+    case "$p" in
+      (CLAUDE.local.md|.claude/settings.local.json|*.secret) echo "$p"; continue ;;
+    esac
+    # Проектные пути: сам путь или всё под ним. Список раскрывается словами.
+    for base in $extra; do
+      case "$p" in ("$base"|"$base"/*) echo "$p" ;; esac
+    done
+  done)
+  # Симлинки в индексе (mode 120000): их blob — строка-target. `git show :p`
+  # отдаёт её, не разыменовывая; ловим ту, что указывает в непубличное.
+  linkbad=$(git ls-files --stage | sed -n 's/^120000 [0-9a-f]* [0-9]	//p' | while IFS= read -r p; do
+    tgt=$(git show ":$p" 2>/dev/null)
+    case "$tgt" in
+      (*/CLAUDE.local.md|*.secret) echo "$p -> $tgt"; continue ;;
+    esac
+    for base in $extra; do
+      case "$tgt" in ("$base"|"$base"/*|*/"$base"|*/"$base"/*) echo "$p -> $tgt" ;; esac
+    done
+  done)
+  [ -z "$blocked$linkbad" ] && return 0
+  {
+    echo
+    echo "  ✗ В коммит попадает непубличное (секреты или личные файлы вне git)."
+    echo
+    [ -n "$blocked" ] && { echo "  Пути:"; printf '    %s\n' $blocked; echo; }
+    [ -n "$linkbad" ] && { echo "  Симлинки в непубличное:"; printf '    %s\n' "$linkbad"; echo; }
+    echo "  Файл и правда должен быть публичным — вынеси его из этих путей."
+    echo "  Проектные непубличные пути: git config agent.privatePaths '<пути>'"
+    echo
+    echo "  Обойти разово: git commit --no-verify (осознанно: уедет в историю)."
+    echo
+  } >&2
+  return 1
+}
+
+private_content_gate || exit 1
+
+# --- язык репозитория --------------------------------------------------------
+# Проверяются только добавляемые строки и имена добавляемых файлов: гейт
+# останавливает прирост, а не требует переписать накопленное — иначе его снимут
+# в первый же день. Разбор накопленного — отдельная работа, её измеряет
+# bin/check-language.sh.
+language_gate() {
+  [ "$(cfg agent.language 2>/dev/null || true)" = "english" ] || return 0
+  # У репозитория своя проверка языка — молчим, двух реализаций одного правила
+  # быть не должно.
+  [ -f tools/check_language.py ] && return 0
+
+  # Кириллица ищется питоном, а не `grep -P`: у grep macOS ключа -P нет, и
+  # гейт на нём падал, не найдя ничего (тот же выбор — в check-language.sh).
+  cyr_grep() {
+    python3 -c 'import re,sys
+p=re.compile("[\u0400-\u04FF\u0500-\u052F]")
+sys.stdout.writelines(l for l in sys.stdin if p.search(l))'
+  }
+  # Область действия: весь репозиторий либо перечисленные каталоги. В
+  # монорепозитории код и рабочие документы лежат рядом, и правило «английский»
+  # верно для первых и неверно для вторых.
+  #   git config agent.languageDirs 'server frontend infra'
+  # Исключения — тем же списком с приставкой `:(exclude)`, для генерируемого.
+  # Список раскрывается словами намеренно: пустой даёт пустой pathspec, то есть
+  # весь репозиторий. Хук идёт на /bin/sh, массивов здесь нет.
+  lang_paths=$(cfg agent.languageDirs 2>/dev/null || true)
+  # core.quotePath=false: иначе git отдаёт имя как \320\236… и кириллица в нём
+  # не находится вовсе.
+  names=$(git -c core.quotePath=false diff --cached --name-only --diff-filter=ACM -- $lang_paths | cyr_grep || true)
+  lines=$(git diff --cached --diff-filter=ACM -U0 -- $lang_paths | grep '^+' | grep -v '^+++' | cyr_grep | head -10 || true)
+
+  [ -z "$names$lines" ] && return 0
+
+  {
+    echo
+    echo "  ✗ В репозиторий, объявленный английским, вносится кириллица."
+    echo
+    [ -n "$names" ] && { echo "  Имена файлов:"; printf '    %s\n' $names; echo; }
+    [ -n "$lines" ] && { echo "  Строки:"; printf '%s\n' "$lines" | sed 's/^/    /'; echo; }
+    echo "  Правило включено настройкой: git config agent.language english"
+    echo "  Снять на этот репозиторий: git config --unset agent.language"
+    echo
+    echo "  Обойти разово: git commit --no-verify"
+    echo
+  } >&2
+  return 1
+}
+
+language_gate || exit 1
+
+# --- линтеры на файлах коммита -----------------------------------------------
+# Только на изменённых файлах и только теми проверками, что стоят в CI этого
+# репозитория, — иначе хук расходится с CI и врёт в обе стороны. «Что стоит в
+# CI» — чтением workflow, а не на память: в проекте-источнике 28.08.2026 хук,
+# гнавший ruff везде, где видел `.py`, требовал форматирования от репозитория,
+# где ruff не запускает ни одна проверка. Версия ruff — та же, что по
+# умолчанию в static-analysis.yml: разные версии форматируют по-разному.
+#
+# Инструмента нет под рукой — хук молчит: он ускоряет обратную связь, гарантию
+# даёт CI.
+LINT_RUFF_VERSION=0.16.0
+
+lint_staged() {
+  git diff --cached --name-only --diff-filter=ACMR -z | tr '\0' '\n' | grep -E "$1" || true
+}
+
+# Каталоги, где CI гоняет вход static-analysis: `working_directory` каждого
+# job'а, который зовёт общий workflow с этим входом; не задан — корень. Файл вне
+# этих каталогов CI не проверяет — и хук его не трогает: в монорепозитории ruff
+# стоит на `backend/`, а `.py` обвязки в `.agents/` ему не подсудны. Job — ключ
+# с отступом в два пробела; закомментированная строка вызовом не считается.
+lint_dirs() {
+  for wf in .github/workflows/*.yml .github/workflows/*.yaml; do
+    [ -f "$wf" ] || continue
+    awk -v key="$1" '
+      function flush() { if (uses && on) print (wd == "" ? "." : wd); uses = 0; on = 0; wd = "" }
+      /^[[:space:]]*#/ { next }
+      /^  [A-Za-z0-9_-]+:[[:space:]]*$/ { flush() }
+      /^[[:space:]]*uses:[[:space:]]*\.\/\.github\/workflows\/baseline-static-analysis\.yml/ { uses = 1 }
+      $0 ~ ("^[[:space:]]*" key ":[[:space:]]*[^[:space:]#]") && $0 !~ ("^[[:space:]]*" key ":[[:space:]]*false") { on = 1 }
+      /^[[:space:]]*working_directory:/ { v = $0; sub(/^[^:]*:[[:space:]]*/, "", v); gsub(/["\047]/, "", v); wd = v }
+      END { flush() }' "$wf"
+  done | sort -u
+}
+
+# Файлы из $2, лежащие под одним из каталогов $1.
+lint_under() {
+  printf '%s\n' "$2" | while IFS= read -r f; do
+    for d in $1; do
+      case "$d" in .) echo "$f"; break ;; esac
+      case "$f" in "$d"/*) echo "$f"; break ;; esac
+    done
+  done
+}
+
+lint_fail() {
+  printf '\n  ✗ %s\n\n  %s\n\n  Обойти: git commit --no-verify — но CI это повторит.\n\n' "$1" "$2" >&2
+  exit 1
+}
+
+lint_py=$(lint_staged '\.py$')
+if [ -n "$lint_py" ] && command -v uvx >/dev/null 2>&1; then
+  files=$(lint_under "$(lint_dirs format)" "$lint_py")
+  # shellcheck disable=SC2086
+  if [ -n "$files" ] && ! uvx "ruff@$LINT_RUFF_VERSION" format --check $files >/dev/null 2>&1; then
+    lint_fail "Форматирование питона разошлось с CI." "Починить: uvx ruff@$LINT_RUFF_VERSION format $files"
+  fi
+  files=$(lint_under "$(lint_dirs ruff)" "$lint_py")
+  # shellcheck disable=SC2086
+  if [ -n "$files" ] && ! lint_out=$(uvx "ruff@$LINT_RUFF_VERSION" check $files 2>&1); then
+    printf '%s\n' "$lint_out" >&2
+    lint_fail "Линтер питона нашёл замечания." "Починить: uvx ruff@$LINT_RUFF_VERSION check --fix $files"
+  fi
+fi
+
+# eslint — из node_modules того каталога, где CI гоняет линт фронтенда. Типы
+# хук не смотрит — tsc идёт в CI.
+lint_ts=$(lint_staged '\.(ts|tsx)$')
+if [ -n "$lint_ts" ]; then
+  for dir in $(lint_dirs node_lint); do
+    [ -x "$dir/node_modules/.bin/eslint" ] || continue
+    if [ "$dir" = . ]; then files=$lint_ts; else files=$(printf '%s\n' "$lint_ts" | sed -n "s#^$dir/##p"); fi
+    [ -n "$files" ] || continue
+    # shellcheck disable=SC2086
+    if ! lint_out=$(cd "$dir" && node_modules/.bin/eslint $files 2>&1); then
+      printf '%s\n' "$lint_out" >&2
+      lint_fail "eslint нашёл замечания в $dir." "Починить: (cd $dir && npx eslint --fix <файлы>)"
+    fi
+  done
+fi
+
+# --- адрес, годный для подписи -----------------------------------------------
+# Ожидаемый адрес объявлен один раз, в git config клона:
+#     git config agent.commitEmail '<id>+<логин>@users.noreply.github.com'
+# Здесь только сверка; проверить все клоны разом — bin/check-git-identity.sh.
+want=$(git config --get agent.commitEmail || true)
+have=$(git var GIT_AUTHOR_IDENT | sed -n 's/.*<\(.*\)>.*/\1/p')
+
+if [ -n "$want" ]; then
+  [ "$have" = "$want" ] && exit 0
+  expected="$want"
+else
+  # Настройки нет — держимся общего правила: адрес вида
+  # <id>+<логин>@users.noreply.github.com принадлежит аккаунту заведомо.
+  case "$have" in
+    *@users.noreply.github.com) exit 0 ;;
+  esac
+  expected="<id>+<логин>@users.noreply.github.com"
+fi
+
+cat >&2 <<EOF
+
+  ✗ Коммит подписывается адресом, который GitHub не свяжет с аккаунтом.
+
+  Сейчас:  $have
+  Нужно:   $expected
+
+  Локальная проверка подписи этого не покажет: git log --format=%G? ответит
+  «G», а GitHub — «Unverified», причина no_user. Там, где ветка требует
+  подтверждённых подписей, такой коммит потом блокирует мерж.
+
+  Починить в этом клоне:
+
+    git config agent.commitEmail '$expected'
+    git config user.email '$expected'
+
+  Уже накоммиченную ветку:
+
+    git rebase origin/<база> --exec 'git commit --amend --reset-author --no-edit'
+
+  Проверить все клоны разом: .agents/bin/check-git-identity.sh
+
+  Обойти: git commit --no-verify — но адрес от этого рабочим не станет.
+
+EOF
+exit 1

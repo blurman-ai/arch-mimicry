@@ -1,0 +1,72 @@
+#!/bin/sh
+# ведомый файл baseline: template/githooks/git-ticket; правка — в dgtls/baseline, здесь затирается накатом
+# agentkit-commit-ticket-gate v1
+# Ссылка на задачу, которая подставляется в сообщения коммитов этого дерева.
+#
+#     git ticket 123                 запомнить номер
+#     git ticket org/repo#8          запомнить межрепозиторную ссылку
+#     git ticket                     показать текущую
+#     git ticket --clear             забыть
+#
+# Вызывается через алиас, который ставит install-githooks.sh:
+#     git config alias.ticket '!"$(git rev-parse --git-common-dir)"/hooks/git-ticket'
+# Хранится в каталоге самого дерева (`git rev-parse --absolute-git-dir`):
+# в главном дереве это тот же .git/ticket, а у связанного рабочего дерева —
+# .git/worktrees/<имя>/ticket, и файл умирает вместе с деревом. Задача не
+# делится между деревьями. Замер 10.12.2026 в проекте-источнике: общий файл
+# переписала параллельная сессия (#1453 поверх #1406), мерж ушёл с чужой ссылкой.
+# В коммит файл не попадёт: он внутри .git, а не в рабочей копии.
+
+set -eu
+
+# Настройка: сперва клон (git config), затем репозиторий (.agents/git.conf в
+# дереве) — проектное правило едет с клоном и не зависит от того, настроил ли
+# его каждый у себя. Личное (адрес, подпись агента) живёт только в клоне.
+cfg() { # <ключ>
+  git config --get "$1" 2>/dev/null \
+    || git config -f "$(git rev-parse --show-toplevel 2>/dev/null)/.agents/git.conf" --get "$1" 2>/dev/null
+}
+
+ticket_file="$(git rev-parse --absolute-git-dir)/ticket"
+arg="${1:-}"
+
+case "$arg" in
+  "")
+    if [ -f "$ticket_file" ]; then
+      ref="$(cat "$ticket_file")"
+      case "$ref" in *'#'*|task-*) echo "задача для этого дерева: $ref" ;;
+                     *)            echo "задача для этого дерева: #$ref" ;; esac
+    else
+      echo "задача не задана. Задать: git ticket 123, git ticket org/repo#8 или git ticket task-250"
+    fi
+    ;;
+  --clear|--unset|0)
+    rm -f "$ticket_file"
+    echo "ссылка на задачу забыта: сообщения коммитов больше не дополняются"
+    ;;
+  *)
+    # Три формы на входе, две на выходе. Межрепозиторная ссылка и задача-файл
+    # берутся как есть; голый номер разворачивается в ссылку по origin, если
+    # проект требует полную форму, — разворачивать его руками каждый раз
+    # незачем. Origin не разобрался — номер остаётся голым, и его отобьёт хук,
+    # назвав причину: молча подставить нечего.
+    case "$arg" in
+      */*'#'[0-9]*) ref="$arg" ;;
+      task-[0-9]*)  ref="$arg" ;;
+      *)
+        num=$(printf '%s' "$arg" | tr -dc '0-9')
+        [ -n "$num" ] || { echo "нужен номер задачи (123), ссылка (org/repo#8) или задача-файл (task-250)" >&2; exit 2; }
+        ref="$num"
+        if [ "$(cfg agent.ticketStyle 2>/dev/null || echo bare)" = "qualified" ]; then
+          slug=$(git config --get remote.origin.url 2>/dev/null \
+                 | sed -E 's#(git@[^:]+:|https?://[^/]+/)##; s#\.git$##' \
+                 | grep -E '^[A-Za-z0-9._-]+/[A-Za-z0-9._-]+$' || true)
+          [ -n "$slug" ] && ref="$slug#$num"
+        fi
+        ;;
+    esac
+    printf '%s\n' "$ref" > "$ticket_file"
+    case "$ref" in *'#'*|task-*) echo "задача для этого дерева: $ref (забыть: git ticket --clear)" ;;
+                   *)            echo "задача для этого дерева: #$ref (забыть: git ticket --clear)" ;; esac
+    ;;
+esac

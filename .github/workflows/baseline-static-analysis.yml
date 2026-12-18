@@ -1,0 +1,1091 @@
+# ведомый файл baseline: template/github/workflows/baseline-static-analysis.yml; правка — в dgtls/baseline, здесь затирается накатом
+name: Static analysis
+
+# Статический анализ, общий для всех репозиториев организации.
+#
+# Модель сигнала: узкий гейт вместо широкого. Сюда попадает только та
+# проверка, которая на нынешнем коде уже зелёная, — тогда она фиксирует
+# достигнутое и валит PR ровно на ухудшении. Проверка, которую нельзя
+# включить без предварительной уборки, живёт в задаче, а не здесь: гейт,
+# красный в день установки, отключают в первый же срочный релиз.
+#
+# Что чем ловится:
+#   ruff          — синтаксис, неиспользуемые имена, порядок импортов;
+#   import-linter — контракт слоёв на графе импортов: api → services → db.
+#                   Обратную стрелку (сервис импортирует API) не видят ни
+#                   ruff, ни pytest — она ломает не сборку, а архитектуру;
+#   madge         — циклы импортов во фронтенде;
+#   dotenv-linter — регистр и синтаксис ключей в конфигах контуров. Ловит то,
+#                   чего не видит сторож границы: тот сверяет владение ключами
+#                   и потому сравнивает имена без учёта регистра;
+#   mypy          — типы: несовместимые присваивания и возвраты, которые
+#                   проходят `python`, а падают у потребителя;
+#   basedpyright  — второй проверщик типов: недостижимый код, `None` без
+#                   сужения, обращение к атрибуту Optional — то, что mypy в
+#                   нестрогом режиме пропускает;
+#   complexipy    — когнитивная сложность функции: вложенность стоит дороже
+#                   ветвления подряд, чего не видит C901 ruff'а;
+#   bandit        — опасные вызовы: shell=True, eval, pickle, слабый хеш;
+#   vulture       — мёртвый код: функции и классы, которых никто не зовёт;
+#   jscpd         — скопированные куски кода, в том числе между языками;
+#   knip          — неиспользуемые файлы, экспорты и зависимости фронтенда;
+#   pip-audit     — известные уязвимости в закреплённых зависимостях Python;
+#   deptry        — импорты, не объявленные в зависимостях, и объявленные, но
+#                   мёртвые;
+#   node-lint     — проектная команда линта фронтенда (её задаёт репозиторий);
+#   npm audit     — известные уязвимости в npm-зависимостях;
+#   yamllint      — синтаксис YAML и повтор ключей;
+#   ansible-lint  — опечатки в модулях и нарушения профиля Ansible;
+#   gitleaks      — секреты в истории git. Утёкший ключ остаётся
+#                   действительным, даже если удалён следующим коммитом.
+#
+# Файл приезжает в проект накатом baseline (ведомый: правка здесь, а не в
+# проекте) и вызывается изнутри репозитория — без межрепозиторного доступа и
+# закрепления SHA; обновляется тем же накатом. Имя с префиксом, чтобы не
+# затереть проектный `static-analysis.yml`, который его вызывает:
+#
+#   jobs:
+#     static-analysis:
+#       uses: ./.github/workflows/baseline-static-analysis.yml
+#       with:
+#         ruff: true
+#         format: true
+#         mypy: true
+#         pyright: true
+#         pip_audit: true
+#         deptry: true
+#         complexity_max: 15
+#         bandit: true
+#         vulture: true
+#         clones_paths: 'app'
+#         knip: true
+#         node_lint: 'npm run lint && npx tsc --noEmit'
+#         npm_audit: true
+#         yamllint: true
+#         ansible_lint: true
+#         gitleaks: true
+#         runner: '["self-hosted","linux","x64","мой-раннер"]'
+#
+# Все проверки выключены по умолчанию: включается та, что на нынешнем коде уже
+# зелёная. Набор правил ruff — база `.agents/lint/ruff.toml` из baseline плюс
+# своё в `pyproject.toml` репозитория.
+
+on:
+  workflow_call:
+    inputs:
+      runner:
+        description: >-
+          Раннер в виде JSON: ["self-hosted","linux","x64","<метка>"]. Машины
+          GitHub не используются: минуты Actions оплачиваются. Запасного
+          значения нет — не заданный раннер роняет вызов, а не уводит его на
+          GitHub.
+        required: true
+        type: string
+      working_directory:
+        description: "Каталог, из которого запускаются проверки, если код не в корне"
+        required: false
+        type: string
+        default: "."
+      # Версии среды — входами по той же причине, что и версии линтеров:
+      # зашитая версия расходится с проектом. Для Python это ещё и версия,
+      # которой `uv sync` соберёт окружение.
+      python_version:
+        description: "Версия Python для uv и питоновских проверок"
+        required: false
+        type: string
+        default: "3.12"
+      node_version:
+        description: "Версия Node для проверок фронтенда"
+        required: false
+        type: string
+        default: "20"
+      ruff:
+        description: "Запускать ruff. Правила — база .agents/lint/ruff.toml плюс своё в pyproject.toml"
+        required: false
+        type: boolean
+        default: false
+      format:
+        description: >-
+          Проверять форматирование (ruff format --check). Отдельным входом, а не
+          вместе с ruff: форматтер вводится тогда, когда код уже приведён, иначе
+          проверка красная в день установки.
+        required: false
+        type: boolean
+        default: false
+      import_linter:
+        description: "Проверять контракт слоёв. Контракт объявлен в pyproject.toml репозитория"
+        required: false
+        type: boolean
+        default: false
+      cycles:
+        description: "Искать циклы импортов (фронтенд)"
+        required: false
+        type: boolean
+        default: false
+      cycles_paths:
+        description: "Что проверять на циклы, через пробел"
+        required: false
+        type: string
+        default: "src"
+      cycles_extensions:
+        description: "Расширения, по которым обходится граф импортов"
+        required: false
+        type: string
+        default: "ts,tsx"
+      cycles_tsconfig:
+        description: "tsconfig, из которого берутся псевдонимы путей (@/...)"
+        required: false
+        type: string
+        default: "tsconfig.json"
+      dotenv:
+        description: "Проверять конфиги контуров dotenv-linter'ом"
+        required: false
+        type: boolean
+        default: false
+      dotenv_paths:
+        description: >-
+          Файлы конфигов через пробел, пути от корня репозитория.
+          `working_directory` на эту проверку не действует: код и `config/`
+          могут лежать в разных местах.
+        required: false
+        type: string
+        default: ""
+      dotenv_ignore:
+        description: >-
+          Правила, которые не применяются. Перечень — данные, а не проза: из
+          него читает и проверка, и человек, пришедший спросить «почему у меня
+          не ругается на кавычки».
+        required: false
+        type: string
+        default: >-
+          UnorderedKey,QuoteCharacter,ValueWithoutQuotes,ExtraBlankLine,EndingBlankLine
+      # --- Питоновские проверки, которым нужны зависимости проекта. ---
+      mypy:
+        description: >-
+          Проверять типы. mypy и его настройки (секция [tool.mypy]) должны быть
+          в зависимостях и pyproject.toml самого репозитория: шаг запускает
+          `uv run mypy`, чтобы версия и конфиг брались из проекта, а не из
+          входа. Вход только включает проверку.
+        required: false
+        type: boolean
+        default: false
+      pyright:
+        description: >-
+          Второй проверщик типов, basedpyright. Настройки — секция
+          [tool.basedpyright] pyproject.toml репозитория; красный на ошибках,
+          на предупреждениях — если там же стоит failOnWarnings. Окружение
+          ставится `uv sync`, чтобы импорты разрешались в пакеты проекта.
+        required: false
+        type: boolean
+        default: false
+      pip_audit:
+        description: "Искать известные уязвимости в закреплённых зависимостях Python"
+        required: false
+        type: boolean
+        default: false
+      deptry:
+        description: >-
+          Искать импорты, не объявленные в зависимостях, и объявленные, но не
+          используемые
+        required: false
+        type: boolean
+        default: false
+      # --- Питоновские проверки по исходникам, без зависимостей проекта. ---
+      complexity_max:
+        description: >-
+          Порог когнитивной сложности функции; 0 — проверка выключена. Ставится
+          на достигнутое сегодня и только снижается: порог, красный в день
+          установки, снимут первым.
+        required: false
+        type: number
+        default: 0
+      complexity_paths:
+        description: "Что проверять на сложность, через пробел"
+        required: false
+        type: string
+        default: "."
+      bandit:
+        description: >-
+          Искать опасные вызовы. Исключения — секция [tool.bandit]
+          pyproject.toml репозитория либо `# nosec <код>` с причиной на строке
+        required: false
+        type: boolean
+        default: false
+      bandit_paths:
+        description: "Что проверять bandit'ом, через пробел"
+        required: false
+        type: string
+        default: "."
+      vulture:
+        description: >-
+          Искать мёртвый код. Исключения — секция [tool.vulture]
+          pyproject.toml репозитория
+        required: false
+        type: boolean
+        default: false
+      vulture_paths:
+        description: "Что проверять vulture'ом, через пробел"
+        required: false
+        type: string
+        default: "."
+      vulture_min_confidence:
+        description: >-
+          Порог уверенности vulture в процентах. Ниже 80 он называет имена,
+          которые зовёт фреймворк (обработчики, поля моделей), и сигнал тонет
+        required: false
+        type: number
+        default: 80
+      # --- Клоны: общий для языков. ---
+      clones_paths:
+        description: >-
+          Где искать скопированный код, через пробел; пусто — проверка
+          выключена. Каталоги, а не корень: сгенерированное и зависимости
+          дают клоны, которых никто не писал
+        required: false
+        type: string
+        default: ""
+      clones_threshold:
+        description: "Доля повторов в процентах, выше которой проверка красная"
+        required: false
+        type: number
+        default: 5
+      clones_min_tokens:
+        description: "Самый короткий кусок в токенах, который считается клоном"
+        required: false
+        type: number
+        default: 60
+      clones_formats:
+        description: "Языки для jscpd, через запятую"
+        required: false
+        type: string
+        default: "python,typescript,tsx"
+      clones_ignore:
+        description: "Что не считать, шаблоны через запятую"
+        required: false
+        type: string
+        default: >-
+          **/node_modules/**,**/.venv/**,**/dist/**,**/generated/**,**/tests/**,**/migrations/**,**/alembic/**
+      # --- Проверки фронтенда. ---
+      node_lint:
+        description: >-
+          Команда линта фронтенда, выполняется как есть. Например:
+          `npm run lint && npx tsc --noEmit`. У команды нет эталонного отказа,
+          поэтому контрольного случая здесь нет — за то, что она ловит,
+          отвечает репозиторий.
+        required: false
+        type: string
+        default: ""
+      npm_audit:
+        description: "Искать известные уязвимости в npm-зависимостях"
+        required: false
+        type: boolean
+        default: false
+      npm_audit_allow:
+        description: >-
+          Путь от корня репозитория к списку допущенных уязвимостей npm: JSON-массив
+          записей {"advisory": "GHSA-…", "reason": "…", "until": "ГГГГ-ММ-ДД"}.
+          Для advisory, у которого нет исправленной версии. Запись с истёкшим
+          сроком и запись, которой больше нечего допускать, — ошибка гейта
+        required: false
+        type: string
+        default: ".agents/npm-audit-allow.json"
+      knip:
+        description: >-
+          Искать неиспользуемые файлы, экспорты и зависимости. knip и его
+          настройки (knip.json) — в самом репозитории: шаг зовёт его из
+          node_modules, как mypy — из окружения проекта
+        required: false
+        type: boolean
+        default: false
+      # --- Инфраструктура: YAML и Ansible. ---
+      yamllint:
+        description: "Проверять YAML-файлы (синтаксис, повтор ключей)"
+        required: false
+        type: boolean
+        default: false
+      yaml_paths:
+        description: "Что проверять yamllint'ом, через пробел"
+        required: false
+        type: string
+        default: "."
+      ansible_lint:
+        description: "Проверять Ansible-плейбуки и роли"
+        required: false
+        type: boolean
+        default: false
+      ansible_lint_profile:
+        description: "Профиль ansible-lint (min/basic/moderate/safety/shared/production)"
+        required: false
+        type: string
+        default: "min"
+      ansible_paths:
+        description: "Что проверять ansible-lint'ом, через пробел"
+        required: false
+        type: string
+        default: "."
+      gitleaks:
+        description: "Искать секреты в истории git"
+        required: false
+        type: boolean
+        default: false
+      # Версии закреплены здесь, а не в каждом репозитории: плавающая версия
+      # линтера красит PR, которого никто не менял.
+      ruff_version:
+        required: false
+        type: string
+        default: "0.16.0"
+      import_linter_version:
+        required: false
+        type: string
+        default: "2.13"
+      madge_version:
+        required: false
+        type: string
+        default: "8.0.0"
+      dotenv_linter_version:
+        required: false
+        type: string
+        default: "4.0.0"
+      # Готовый бинарь берётся из релиза, поэтому закрепляется не только
+      # версией, но и отпечатком: тег в чужом репозитории можно переставить.
+      dotenv_linter_sha256:
+        required: false
+        type: string
+        default: "9e2f1f6eb88a71ac15ef209f78f5a68644db82f132d2677112b4f80ec2bd2127"
+      mypy_version:
+        required: false
+        type: string
+        default: "1.18.2"
+      pip_audit_version:
+        required: false
+        type: string
+        default: "2.10.1"
+      basedpyright_version:
+        required: false
+        type: string
+        default: "1.40.1"
+      complexipy_version:
+        required: false
+        type: string
+        default: "8.0.1"
+      bandit_version:
+        required: false
+        type: string
+        default: "1.9.4"
+      vulture_version:
+        required: false
+        type: string
+        default: "2.16"
+      jscpd_version:
+        required: false
+        type: string
+        default: "5.0.16"
+      deptry_version:
+        required: false
+        type: string
+        default: "0.25.1"
+      yamllint_version:
+        required: false
+        type: string
+        default: "1.38.0"
+      ansible_lint_version:
+        required: false
+        type: string
+        default: "26.8.0"
+      # gitleaks — тоже готовый бинарь из релиза, поэтому отпечаток рядом:
+      # sha256 файла gitleaks_8.30.1_linux_x64.tar.gz из
+      # gitleaks_8.30.1_checksums.txt того же релиза.
+      gitleaks_version:
+        required: false
+        type: string
+        default: "8.30.1"
+      gitleaks_sha256:
+        required: false
+        type: string
+        default: "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb"
+
+jobs:
+  # Здесь живут проверки, которым не нужны зависимости проекта: ruff,
+  # форматирование, конфиги контуров, сложность, bandit и vulture. Одним
+  # job'ом, а не несколькими, по той же причине, по которой сюда раньше вложили
+  # форматирование: имя проверки остаётся `ruff`, и список обязательных на
+  # ветках менять не нужно. Окружение здесь не ставится, поэтому в `.` нет
+  # `.venv` и обход каталога не заходит в чужие пакеты.
+  #
+  # Проверка конфигов идёт этим же job'ом, а не отдельным. На своём раннере job
+  # — это позиция в очереди, а не единица работы: замер 26.08.2026 — проверка,
+  # работы в которой 20 секунд, ждала раннера 2,5 часа, занимая 4 позиции из 29,
+  # пока соседние job'ы того же прогона успели отработать.
+  ruff:
+    if: inputs.ruff || inputs.dotenv || inputs.complexity_max > 0 || inputs.bandit || inputs.vulture
+    runs-on: ${{ fromJSON(inputs.runner) }}
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: ${{ inputs.working_directory }}
+    env:
+      IGNORE: ${{ inputs.dotenv_ignore }}
+      PATHS: ${{ inputs.dotenv_paths }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v5
+        if: inputs.ruff || inputs.complexity_max > 0 || inputs.bandit || inputs.vulture
+        with:
+          python-version: ${{ inputs.python_version }}
+
+      - name: ruff
+        if: inputs.ruff
+        run: uvx ruff@${{ inputs.ruff_version }} check --output-format=github .
+
+      # Тем же шагом, а не отдельным job'ом: имя проверки остаётся `ruff`, и
+      # список обязательных проверок на ветках менять не нужно.
+      - name: Форматирование
+        if: inputs.format
+        run: |
+          set -euo pipefail
+          if ! uvx ruff@${{ inputs.ruff_version }} format --check .; then
+            echo "::error::Форматирование разошлось. Починить: uvx ruff@${{ inputs.ruff_version }} format ."
+            exit 1
+          fi
+
+      # Дальше — конфиги контуров. Все три шага работают из корня репозитория,
+      # а не из `working_directory`: код и `config/` могут лежать в разных
+      # местах, и пути приходят целиком в `dotenv_paths`.
+      #
+      # Бинарь кладётся в отдельный каталог вне рабочего дерева. Иначе
+      # `dotenv-linter` и его архив оказались бы в том же каталоге, который
+      # чуть выше обходит `ruff check .`, и порядок шагов внутри job'а стал бы
+      # значимым — а это ровно та связь, которая ломается молча при следующей
+      # правке.
+      - name: Поставить dotenv-linter
+        if: inputs.dotenv
+        working-directory: ${{ github.workspace }}
+        env:
+          VERSION: ${{ inputs.dotenv_linter_version }}
+          SHA256: ${{ inputs.dotenv_linter_sha256 }}
+        run: |
+          set -euo pipefail
+          bindir="${RUNNER_TEMP}/dotenv-linter"
+          mkdir -p "${bindir}"
+          curl -fsSL -o "${bindir}/dotenv-linter.tar.gz" \
+            "https://github.com/dotenv-linter/dotenv-linter/releases/download/v${VERSION}/dotenv-linter-linux-x86_64.tar.gz"
+          echo "${SHA256}  ${bindir}/dotenv-linter.tar.gz" | sha256sum -c -
+          tar xzf "${bindir}/dotenv-linter.tar.gz" -C "${bindir}"
+          "${bindir}/dotenv-linter" --version
+
+      # Правило 4: у проверки должен быть контрольный случай, на котором она
+      # обязана сказать «нет». Здесь он прогоняется в каждом запуске, а не
+      # лежит отдельным тестом: проверка, состоящая из чужого бинаря и списка
+      # отключённых правил, ломается тихо — достаточно опечатки в имени
+      # правила, чтобы `-i` погасил заодно и LowercaseKey.
+      - name: Контрольный случай
+        if: inputs.dotenv
+        working-directory: ${{ github.workspace }}
+        run: |
+          set -euo pipefail
+          linter="${RUNNER_TEMP}/dotenv-linter/dotenv-linter"
+          control="$(mktemp -d)/env.control"
+          printf 'APP__port=9002\n' > "${control}"
+          out="$("${linter}" check --plain --skip-updates -i "${IGNORE}" "${control}" 2>&1)" && code=0 || code=$?
+          # Мало кода возврата: чужой бинарь отвечает единицей и на негодное имя
+          # правила в `-i`. Ждём именно того отказа, ради которого гейт заведён.
+          if [ "${code}" -eq 0 ] || ! printf '%s' "${out}" | grep -q LowercaseKey; then
+            printf '%s\n' "${out}"
+            echo "::error::Контрольный случай не сработал: строчный ключ APP__port не вызвал LowercaseKey. Пока это так, гейт ничего не стережёт — смотреть список dotenv_ignore и имя правила в нём"
+            exit 1
+          fi
+
+      - name: Конфиги контуров
+        if: inputs.dotenv
+        working-directory: ${{ github.workspace }}
+        run: |
+          set -euo pipefail
+          linter="${RUNNER_TEMP}/dotenv-linter/dotenv-linter"
+          # shellcheck disable=SC2086
+          if ! "${linter}" check --plain --skip-updates -i "${IGNORE}" ${PATHS}; then
+            echo "::error::Конфиг контура не проходит проверку. Строчный ключ читается pydantic'ом, но не раскрывается shell'ом: приложение его увидит, а подстановка в Dockerfile или compose — нет. Чинить приведением имени к заглавным либо удалением мёртвого ключа"
+            exit 1
+          fi
+
+      # Контрольный случай: пять вложенных циклов и условий дают сложность
+      # 37. complexipy обязан упасть и назвать функцию `f`.
+      - name: Контрольный случай complexipy
+        if: inputs.complexity_max > 0
+        run: |
+          set -euo pipefail
+          control="$(mktemp -d)"
+          printf 'def f(a, b, c, d):\n    for x in a:\n        if x:\n            for y in b:\n                if y:\n                    for z in c:\n                        if z and d:\n                            while d:\n                                if x > y:\n                                    return 1\n    return 0\n' > "${control}/c.py"
+          out="$(uvx complexipy@${{ inputs.complexipy_version }} --max-complexity-allowed ${{ inputs.complexity_max }} --failed "${control}" 2>&1)" && code=0 || code=$?
+          if [ "${code}" -eq 0 ] || ! printf '%s' "${out}" | grep -q FAILED; then
+            printf '%s\n' "${out}"
+            echo "::error::Контрольный случай complexipy не сработал: функция сложности 37 прошла порог ${{ inputs.complexity_max }}. Пока это так, гейт ничего не стережёт — смотреть версию во входе complexipy_version"
+            exit 1
+          fi
+
+      - name: Когнитивная сложность
+        if: inputs.complexity_max > 0
+        env:
+          PATHS: ${{ inputs.complexity_paths }}
+        run: |
+          set -euo pipefail
+          # shellcheck disable=SC2086
+          if ! uvx complexipy@${{ inputs.complexipy_version }} --max-complexity-allowed ${{ inputs.complexity_max }} --failed ${PATHS}; then
+            echo "::error::Функция сложнее порога ${{ inputs.complexity_max }}. Разбить: вынести вложенный блок в функцию, ранний выход вместо вложенного условия. Порог только снижается"
+            exit 1
+          fi
+
+      # Контрольный случай: shell=True с аргументом снаружи — эталонный
+      # B602. Ждём именно код правила, а не любой ненулевой выход.
+      - name: Контрольный случай bandit
+        if: inputs.bandit
+        run: |
+          set -euo pipefail
+          control="$(mktemp -d)"
+          printf 'import subprocess\n\n\ndef run(cmd):\n    subprocess.call(cmd, shell=True)\n' > "${control}/b.py"
+          out="$(uvx bandit@${{ inputs.bandit_version }} -q -r "${control}" 2>&1)" && code=0 || code=$?
+          if [ "${code}" -eq 0 ] || ! printf '%s' "${out}" | grep -q B602; then
+            printf '%s\n' "${out}"
+            echo "::error::Контрольный случай bandit не сработал: shell=True не дал B602. Пока это так, гейт ничего не стережёт — смотреть версию во входе bandit_version"
+            exit 1
+          fi
+
+      - name: Опасные вызовы
+        if: inputs.bandit
+        env:
+          PATHS: ${{ inputs.bandit_paths }}
+        run: |
+          set -euo pipefail
+          # Настройки — из pyproject.toml, если он есть: там исключения проекта.
+          set --
+          if [ -f pyproject.toml ]; then set -- -c pyproject.toml; fi
+          # shellcheck disable=SC2086
+          if ! uvx --from "bandit[toml]==${{ inputs.bandit_version }}" bandit -q "$@" -r ${PATHS}; then
+            echo "::error::bandit нашёл опасный вызов. Чинить вызов; ложное срабатывание — \`# nosec <код>\` с причиной на той же строке, а не отключение правила целиком"
+            exit 1
+          fi
+
+      # Контрольный случай: функция, которую никто не зовёт. vulture обязан
+      # назвать её по имени.
+      - name: Контрольный случай vulture
+        if: inputs.vulture
+        run: |
+          set -euo pipefail
+          control="$(mktemp -d)"
+          printf 'def used():\n    return 1\n\n\ndef unused_fn():\n    return 2\n\n\nprint(used())\n' > "${control}/v.py"
+          out="$(uvx vulture@${{ inputs.vulture_version }} --min-confidence 60 "${control}" 2>&1)" && code=0 || code=$?
+          if [ "${code}" -eq 0 ] || ! printf '%s' "${out}" | grep -q unused_fn; then
+            printf '%s\n' "${out}"
+            echo "::error::Контрольный случай vulture не сработал: невызываемая unused_fn не названа. Пока это так, гейт ничего не стережёт — смотреть версию во входе vulture_version"
+            exit 1
+          fi
+
+      - name: Мёртвый код
+        if: inputs.vulture
+        env:
+          PATHS: ${{ inputs.vulture_paths }}
+        run: |
+          set -euo pipefail
+          # shellcheck disable=SC2086
+          if ! uvx vulture@${{ inputs.vulture_version }} --min-confidence ${{ inputs.vulture_min_confidence }} ${PATHS}; then
+            echo "::error::vulture нашёл код, которого никто не зовёт. Удалить; если зовётся извне (фреймворк, рефлексия) — имя в ignore_names секции [tool.vulture] с причиной"
+            exit 1
+          fi
+
+  imports:
+    if: inputs.import_linter
+    runs-on: ${{ fromJSON(inputs.runner) }}
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: ${{ inputs.working_directory }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: ${{ inputs.python_version }}
+
+      # Граф строится разбором исходников: зависимости проекта ставить не нужно,
+      # корневой пакет берётся из текущего каталога.
+      - name: Контракт слоёв
+        run: |
+          set -euo pipefail
+          if ! uvx --from import-linter==${{ inputs.import_linter_version }} lint-imports; then
+            echo "::error::Нарушен контракт слоёв: импорт идёт вверх по слоям. Вынести общее вниз или инвертировать зависимость; сам контракт — в pyproject.toml, [tool.importlinter]"
+            exit 1
+          fi
+
+  cycles:
+    if: inputs.cycles
+    runs-on: ${{ fromJSON(inputs.runner) }}
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: ${{ inputs.working_directory }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ inputs.node_version }}
+
+      # Зависимости не ставятся: madge обходит только модули самого
+      # репозитория, импорты из node_modules ему для этого не нужны.
+      - name: Циклы импортов
+        run: |
+          set -euo pipefail
+          if ! npx --yes madge@${{ inputs.madge_version }} \
+              --extensions ${{ inputs.cycles_extensions }} \
+              --ts-config ${{ inputs.cycles_tsconfig }} \
+              --circular ${{ inputs.cycles_paths }}; then
+            echo "::error::Появился цикл импортов. Разорвать: вынести общее в отдельный модуль или перенести тип туда, где он объявлен"
+            exit 1
+          fi
+
+  # Клоны. Отдельным job'ом: нужен Node, но не зависимости проекта — jscpd
+  # читает только исходники.
+  clones:
+    if: inputs.clones_paths != ''
+    runs-on: ${{ fromJSON(inputs.runner) }}
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: ${{ inputs.working_directory }}
+    env:
+      PATHS: ${{ inputs.clones_paths }}
+      IGNORE: ${{ inputs.clones_ignore }}
+      FORMATS: ${{ inputs.clones_formats }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ inputs.node_version }}
+
+      # Контрольный случай: два одинаковых файла. jscpd обязан упасть на пороге
+      # и сказать, что повторов больше порога.
+      - name: Контрольный случай jscpd
+        run: |
+          set -euo pipefail
+          control="$(mktemp -d)"
+          body='def f(items, limit):\n    total = 0\n    seen = set()\n    for item in items:\n        if item in seen:\n            continue\n        seen.add(item)\n        if item > limit:\n            total += item * 2\n        else:\n            total -= item\n        print(item, total, limit)\n    result = [x for x in seen if x %% 2 == 0]\n    return total, sorted(result), len(seen)\n'
+          # shellcheck disable=SC2059
+          printf "${body}" > "${control}/a.py"
+          # shellcheck disable=SC2059
+          printf "${body}" > "${control}/b.py"
+          out="$(npx --yes jscpd@${{ inputs.jscpd_version }} --min-tokens ${{ inputs.clones_min_tokens }} --threshold ${{ inputs.clones_threshold }} --reporters console --format python "${control}" 2>&1)" && code=0 || code=$?
+          if [ "${code}" -eq 0 ] || ! printf '%s' "${out}" | grep -q "too many duplicates"; then
+            printf '%s\n' "${out}"
+            echo "::error::Контрольный случай jscpd не сработал: два одинаковых файла прошли порог. Пока это так, гейт ничего не стережёт — смотреть версию и пороги во входах jscpd_version, clones_threshold, clones_min_tokens"
+            exit 1
+          fi
+
+      - name: Клоны
+        run: |
+          set -euo pipefail
+          # shellcheck disable=SC2086
+          if ! npx --yes jscpd@${{ inputs.jscpd_version }} \
+              --min-tokens ${{ inputs.clones_min_tokens }} --threshold ${{ inputs.clones_threshold }} \
+              --reporters console --ignore "${IGNORE}" --format "${FORMATS}" ${PATHS}; then
+            echo "::error::Повторов больше ${{ inputs.clones_threshold }}%. Вынести общее в функцию или модуль; порог не поднимать"
+            exit 1
+          fi
+
+  # Питоновские проверки, которым нужны зависимости проекта. Отдельным job'ом,
+  # а не в `ruff`: `uv sync` ставит окружение и стоит времени, а включать его
+  # тем, кому нужен только ruff, незачем.
+  python:
+    if: inputs.mypy || inputs.pyright || inputs.pip_audit || inputs.deptry
+    runs-on: ${{ fromJSON(inputs.runner) }}
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: ${{ inputs.working_directory }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: ${{ inputs.python_version }}
+
+      # Контрольный случай: на заведомо несовместимом присваивании mypy обязан
+      # упасть и назвать именно эту ошибку. Иначе опечатка в версии или
+      # отключённая проверка сделают гейт зелёным молча.
+      - name: Контрольный случай mypy
+        if: inputs.mypy
+        run: |
+          set -euo pipefail
+          control="$(mktemp -d)/x.py"
+          printf 'x: int = "строка"\n' > "${control}"
+          out="$(uvx mypy@${{ inputs.mypy_version }} --strict "${control}" 2>&1)" && code=0 || code=$?
+          if [ "${code}" -eq 0 ] || ! printf '%s' "${out}" | grep -q "Incompatible types in assignment"; then
+            printf '%s\n' "${out}"
+            echo "::error::Контрольный случай mypy не сработал: несовместимое присваивание не дало ошибки Incompatible types in assignment. Пока это так, гейт ничего не стережёт — смотреть версию во входе mypy_version"
+            exit 1
+          fi
+
+      - name: Типы
+        if: inputs.mypy
+        run: |
+          set -euo pipefail
+          uv sync --frozen
+          if ! uv run mypy .; then
+            echo "::error::mypy нашёл ошибки типов. Разобрать вывод и чинить код, а не глушить проверку: типы должны сходиться"
+            exit 1
+          fi
+
+      # Контрольный случай: то же несовместимое присваивание, что у mypy.
+      # basedpyright обязан назвать правило reportAssignmentType.
+      - name: Контрольный случай basedpyright
+        if: inputs.pyright
+        run: |
+          set -euo pipefail
+          control="$(mktemp -d)"
+          printf 'x: int = "строка"\n' > "${control}/x.py"
+          out="$(uvx basedpyright@${{ inputs.basedpyright_version }} --project "${control}" "${control}/x.py" 2>&1)" && code=0 || code=$?
+          if [ "${code}" -eq 0 ] || ! printf '%s' "${out}" | grep -q reportAssignmentType; then
+            printf '%s\n' "${out}"
+            echo "::error::Контрольный случай basedpyright не сработал: несовместимое присваивание не дало reportAssignmentType. Пока это так, гейт ничего не стережёт — смотреть версию во входе basedpyright_version"
+            exit 1
+          fi
+
+      - name: Типы, второй проверщик
+        if: inputs.pyright
+        run: |
+          set -euo pipefail
+          uv sync --frozen
+          if ! uv run --with basedpyright==${{ inputs.basedpyright_version }} basedpyright; then
+            echo "::error::basedpyright нашёл ошибки типов. Чинить код; правило, неприменимое к части кода, — executionEnvironments в [tool.basedpyright], а не выключение проверки"
+            exit 1
+          fi
+
+      # Контрольный случай: уязвимый urllib3 1.26.4 с настоящим хешем wheel'а.
+      # pip-audit обязан упасть и назвать urllib3; хеш нужен, чтобы файл
+      # разобрался как requirements с закреплением.
+      - name: Контрольный случай pip-audit
+        if: inputs.pip_audit
+        run: |
+          set -euo pipefail
+          control="${RUNNER_TEMP}/pip-audit-control.txt"
+          printf 'urllib3==1.26.4 --hash=sha256:2f4da4594db7e1e110a944bb1b551fdf4e6c136ad42e4234131391e21eb5b0df\n' > "${control}"
+          out="$(uvx pip-audit@${{ inputs.pip_audit_version }} --strict --disable-pip -r "${control}" 2>&1)" && code=0 || code=$?
+          if [ "${code}" -eq 0 ] || ! printf '%s' "${out}" | grep -q urllib3; then
+            printf '%s\n' "${out}"
+            echo "::error::Контрольный случай pip-audit не сработал: уязвимый urllib3 1.26.4 не был назван. Пока это так, гейт ничего не стережёт — смотреть версию во входе pip_audit_version"
+            exit 1
+          fi
+
+      - name: Уязвимые зависимости Python
+        if: inputs.pip_audit
+        run: |
+          set -euo pipefail
+          uv export --frozen --format requirements-txt --no-emit-project > "${RUNNER_TEMP}/req.txt"
+          if ! uvx pip-audit@${{ inputs.pip_audit_version }} --strict --disable-pip -r "${RUNNER_TEMP}/req.txt"; then
+            echo "::error::В зависимостях есть известные уязвимости. Обновить пакет до версии из Fix Versions; если обновление ломает код — зафиксировать причину и срок, а не отключать гейт"
+            exit 1
+          fi
+
+      # Контрольный случай: каталог с пустыми dependencies и импортом requests.
+      # deptry обязан упасть и назвать DEP001 — эталонный отказ, а не случайная
+      # придирка.
+      - name: Контрольный случай deptry
+        if: inputs.deptry
+        run: |
+          set -euo pipefail
+          control="$(mktemp -d)"
+          printf '[project]\nname = "c"\nversion = "0"\ndependencies = []\n' > "${control}/pyproject.toml"
+          printf 'import requests\n' > "${control}/c.py"
+          out="$(uvx deptry@${{ inputs.deptry_version }} "${control}" 2>&1)" && code=0 || code=$?
+          if [ "${code}" -eq 0 ] || ! printf '%s' "${out}" | grep -q DEP001; then
+            printf '%s\n' "${out}"
+            echo "::error::Контрольный случай deptry не сработал: импорт requests при пустых зависимостях не дал DEP001. Пока это так, гейт ничего не стережёт — смотреть версию во входе deptry_version"
+            exit 1
+          fi
+
+      - name: Необъявленные зависимости
+        if: inputs.deptry
+        run: |
+          set -euo pipefail
+          uv sync --frozen
+          if ! uv run --with deptry==${{ inputs.deptry_version }} deptry .; then
+            echo "::error::deptry нашёл расхождение объявленных и импортируемых пакетов. Добавить недостающее в dependencies либо убрать мёртвое; исключения — в [tool.deptry] pyproject.toml"
+            exit 1
+          fi
+
+  # Проверки фронтенда. `npm ci` нужен всем, поэтому один job.
+  node:
+    if: inputs.node_lint != '' || inputs.npm_audit || inputs.knip
+    runs-on: ${{ fromJSON(inputs.runner) }}
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: ${{ inputs.working_directory }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ inputs.node_version }}
+
+      - name: Зависимости
+        run: npm ci
+
+      # Контрольного случая нет: команда проектная, эталонного отказа для неё
+      # не существует. Гейт лишь переносит её в общий workflow; за то, что она
+      # вообще что-то ловит, отвечает репозиторий.
+      - name: Линт фронтенда
+        if: inputs.node_lint != ''
+        env:
+          CMD: ${{ inputs.node_lint }}
+        run: |
+          set -euo pipefail
+          if ! bash -c "${CMD}"; then
+            echo "::error::Проектная команда линта фронтенда завершилась ошибкой. Чинить причину, а не сужать команду; сама команда приходит во входе node_lint"
+            exit 1
+          fi
+
+      # Разбор `npm audit --json`: high и critical, кроме допущенных списком
+      # npm_audit_allow до срока. Пишется один раз и зовётся контрольным
+      # случаем и аудитом — контрольный случай проверяет тот же разбор.
+      - name: Разбор npm audit
+        if: inputs.npm_audit
+        run: |
+          cat > "${RUNNER_TEMP}/npm-audit-eval.js" <<'EOF'
+          const fs = require("fs");
+          const [auditPath, allowPath] = process.argv.slice(2);
+          const audit = JSON.parse(fs.readFileSync(auditPath, "utf8"));
+          const allow = allowPath && fs.existsSync(allowPath) ? JSON.parse(fs.readFileSync(allowPath, "utf8")) : [];
+          const today = new Date().toISOString().slice(0, 10);
+          const found = new Map();
+          for (const [name, v] of Object.entries(audit.vulnerabilities || {})) {
+            for (const via of v.via) {
+              if (typeof via !== "object" || !["high", "critical"].includes(via.severity)) continue;
+              found.set(String(via.url || via.source).split("/").pop(), { name, severity: via.severity, title: via.title });
+            }
+          }
+          const problems = [];
+          for (const e of allow) {
+            if (!e.advisory || !e.reason || !/^\d{4}-\d{2}-\d{2}$/.test(e.until || "")) {
+              problems.push(`запись списка без advisory, reason или until ГГГГ-ММ-ДД: ${JSON.stringify(e)}`);
+            } else if (e.until < today) {
+              problems.push(`${e.advisory}: срок допуска истёк ${e.until} — обновить пакет или продлить с новой причиной`);
+            } else if (!found.has(e.advisory)) {
+              problems.push(`${e.advisory}: в аудите его больше нет — снять запись из списка`);
+            }
+          }
+          for (const [id, f] of found) {
+            const e = allow.find((a) => a.advisory === id && a.until >= today);
+            if (e) console.log(`допущено до ${e.until}: ${id} ${f.name} — ${e.reason}`);
+            else problems.push(`${id} ${f.name} (${f.severity}): ${f.title}`);
+          }
+          problems.forEach((p) => console.log(p));
+          process.exit(problems.length ? 1 : 0);
+          EOF
+
+      # Контрольный случай: lodash 4.17.20 заведомо уязвим. Разбор обязан
+      # отказать и назвать lodash, а запись с истёкшим сроком — не пропустить
+      # его; иначе вход npm_audit не ловит ничего.
+      - name: Контрольный случай npm audit
+        if: inputs.npm_audit
+        run: |
+          set -euo pipefail
+          control="$(mktemp -d)"
+          cd "${control}"
+          npm init -y >/dev/null 2>&1
+          npm install --package-lock-only lodash@4.17.20 >/dev/null 2>&1
+          npm audit --json > audit.json || true
+          out="$(node "${RUNNER_TEMP}/npm-audit-eval.js" audit.json 2>&1)" && code=0 || code=$?
+          ids="$(node -e 'const a=require("./audit.json");console.log(JSON.stringify([...new Set(a.vulnerabilities.lodash.via.filter(v=>typeof v==="object").map(v=>String(v.url).split("/").pop()))].map(id=>({advisory:id,reason:"контроль",until:"2000-01-01"}))))')"
+          printf '%s' "${ids}" > expired.json
+          out2="$(node "${RUNNER_TEMP}/npm-audit-eval.js" audit.json expired.json 2>&1)" && code2=0 || code2=$?
+          if [ "${code}" -eq 0 ] || ! printf '%s' "${out}" | grep -q lodash || [ "${code2}" -eq 0 ] || ! printf '%s' "${out2}" | grep -q 'срок допуска истёк'; then
+            printf '%s\n%s\n' "${out}" "${out2}"
+            echo "::error::Контрольный случай npm audit не сработал: уязвимый lodash 4.17.20 не был назван или прошёл по истёкшему допуску. Пока это так, гейт ничего не стережёт — смотреть разбор npm audit"
+            exit 1
+          fi
+
+      - name: Аудит зависимостей npm
+        if: inputs.npm_audit
+        env:
+          ALLOW: ${{ github.workspace }}/${{ inputs.npm_audit_allow }}
+        run: |
+          set -euo pipefail
+          npm audit --json > "${RUNNER_TEMP}/audit.json" || true
+          if ! node "${RUNNER_TEMP}/npm-audit-eval.js" "${RUNNER_TEMP}/audit.json" "${ALLOW}"; then
+            npm audit --audit-level=high || true
+            echo "::error::В npm-зависимостях есть уязвимости уровня high и выше. Обновить пакет; если исправленной версии нет — запись с причиной и сроком в ${{ inputs.npm_audit_allow }}. Понижать порог нельзя"
+            exit 1
+          fi
+
+      # Контрольный случай прогоняется тем же knip из node_modules, которым
+      # проверяется проект: зависимость, объявленная и нигде не импортированная,
+      # обязана попасть в Unused dependencies.
+      - name: Контрольный случай knip
+        if: inputs.knip
+        run: |
+          set -euo pipefail
+          control="$(mktemp -d)"
+          mkdir -p "${control}/src"
+          printf '{"name":"c","version":"0.0.0","type":"module","main":"src/index.js","dependencies":{"left-pad":"1.3.0"}}\n' > "${control}/package.json"
+          printf 'export const x = 1;\n' > "${control}/src/index.js"
+          out="$(npx --no-install knip --no-progress --directory "${control}" 2>&1)" && code=0 || code=$?
+          if [ "${code}" -eq 0 ] || ! printf '%s' "${out}" | grep -q left-pad; then
+            printf '%s\n' "${out}"
+            echo "::error::Контрольный случай knip не сработал: неиспользуемая зависимость left-pad не названа. Пока это так, гейт ничего не стережёт — смотреть версию knip в package.json"
+            exit 1
+          fi
+
+      - name: Неиспользуемое и незаявленное
+        if: inputs.knip
+        run: |
+          set -euo pipefail
+          if ! npx --no-install knip --no-progress; then
+            echo "::error::knip нашёл неиспользуемое или незаявленное. Удалить мёртвое, объявить недостающее; исключения — в knip.json с причиной"
+            exit 1
+          fi
+
+  # YAML и Ansible. Обе проверки идут из uv, поэтому один job.
+  infra:
+    if: inputs.yamllint || inputs.ansible_lint
+    runs-on: ${{ fromJSON(inputs.runner) }}
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: ${{ inputs.working_directory }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: ${{ inputs.python_version }}
+
+      # Контрольный случай: повтор ключа в одном mapping — эталонная ошибка
+      # yamllint. Ждём именно `duplication of key`, а не любой ненулевой код.
+      - name: Контрольный случай yamllint
+        if: inputs.yamllint
+        run: |
+          set -euo pipefail
+          control="$(mktemp -d)/dup.yml"
+          printf 'a: 1\na: 2\n' > "${control}"
+          out="$(uvx yamllint@${{ inputs.yamllint_version }} --strict "${control}" 2>&1)" && code=0 || code=$?
+          if [ "${code}" -eq 0 ] || ! printf '%s' "${out}" | grep -q "duplication of key"; then
+            printf '%s\n' "${out}"
+            echo "::error::Контрольный случай yamllint не сработал: повтор ключа не дал duplication of key. Пока это так, гейт ничего не стережёт — смотреть версию во входе yamllint_version"
+            exit 1
+          fi
+
+      - name: YAML
+        if: inputs.yamllint
+        env:
+          PATHS: ${{ inputs.yaml_paths }}
+        run: |
+          set -euo pipefail
+          # shellcheck disable=SC2086
+          if ! uvx yamllint@${{ inputs.yamllint_version }} --strict ${PATHS}; then
+            echo "::error::YAML не проходит yamllint. Починить синтаксис, отступы и повторы ключей; список отключённых правил — в .yamllint репозитория"
+            exit 1
+          fi
+
+      # Контрольный случай: опечатка в имени модуля — эталонная ошибка
+      # syntax-check. ansible-lint отвечает разными кодами, поэтому ждём именно
+      # упоминание правила, а не ненулевой код.
+      - name: Контрольный случай ansible-lint
+        if: inputs.ansible_lint
+        run: |
+          set -euo pipefail
+          control="$(mktemp -d)/play.yml"
+          printf -- '- hosts: all\n  tasks:\n    - nosuchmodule_xyz: {}\n' > "${control}"
+          out="$(uvx --from ansible-lint==${{ inputs.ansible_lint_version }} ansible-lint --profile ${{ inputs.ansible_lint_profile }} "${control}" 2>&1)" && code=0 || code=$?
+          if [ "${code}" -eq 0 ] || ! printf '%s' "${out}" | grep -q "syntax-check"; then
+            printf '%s\n' "${out}"
+            echo "::error::Контрольный случай ansible-lint не сработал: опечатка в модуле не дала syntax-check. Пока это так, гейт ничего не стережёт — смотреть версию и профиль во входах ansible_lint_version и ansible_lint_profile"
+            exit 1
+          fi
+
+      - name: Ansible
+        if: inputs.ansible_lint
+        env:
+          PATHS: ${{ inputs.ansible_paths }}
+        run: |
+          set -euo pipefail
+          # shellcheck disable=SC2086
+          if ! uvx --from ansible-lint==${{ inputs.ansible_lint_version }} ansible-lint --profile ${{ inputs.ansible_lint_profile }} ${PATHS}; then
+            echo "::error::Ansible не проходит ansible-lint. Чинить нарушение профиля; если правило неприменимо — точечно исключить задачу, а не понижать профиль"
+            exit 1
+          fi
+
+  # Секреты в истории. Отдельный job: ему нужен checkout с полной историей
+  # (fetch-depth: 0), а остальным — нет.
+  secrets:
+    if: inputs.gitleaks
+    runs-on: ${{ fromJSON(inputs.runner) }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      # Бинарь и архив — в отдельном каталоге вне рабочего дерева: иначе они
+      # попали бы в область сканирования и порядок шагов стал бы значимым.
+      - name: Поставить gitleaks
+        working-directory: ${{ github.workspace }}
+        env:
+          VERSION: ${{ inputs.gitleaks_version }}
+          SHA256: ${{ inputs.gitleaks_sha256 }}
+        run: |
+          set -euo pipefail
+          bindir="${RUNNER_TEMP}/gitleaks"
+          mkdir -p "${bindir}"
+          curl -fsSL -o "${bindir}/gitleaks.tar.gz" \
+            "https://github.com/gitleaks/gitleaks/releases/download/v${VERSION}/gitleaks_${VERSION}_linux_x64.tar.gz"
+          echo "${SHA256}  ${bindir}/gitleaks.tar.gz" | sha256sum -c -
+          tar xzf "${bindir}/gitleaks.tar.gz" -C "${bindir}"
+          "${bindir}/gitleaks" version
+
+      # Контрольный случай: во временном git-репозитории коммитим строку с
+      # токеном. Токен собирается здесь, а не лежит литералом в workflow: сам
+      # файл гейта — не место для секрета. `--verbose` добавлен по замеру:
+      # без него gitleaks 8.30.1 пишет только «leaks found», без RuleID, и
+      # контрольный случай не смог бы назвать github-pat.
+      - name: Контрольный случай
+        working-directory: ${{ github.workspace }}
+        run: |
+          set -euo pipefail
+          linter="${RUNNER_TEMP}/gitleaks/gitleaks"
+          control="$(mktemp -d)"
+          cd "${control}"
+          git init -q
+          git config user.email control@example.invalid
+          git config user.name control
+          token="ghp_$(LC_ALL=C tr -dc 'A-Za-z0-9' </dev/urandom | head -c 36 || true)"
+          printf 'token = "%s"\n' "${token}" > secret.txt
+          git add secret.txt
+          git commit -qm "контрольный случай"
+          out="$("${linter}" git --no-banner --redact --verbose "${control}" 2>&1)" && code=0 || code=$?
+          if [ "${code}" -eq 0 ] || ! printf '%s' "${out}" | grep -q github-pat; then
+            printf '%s\n' "${out}"
+            echo "::error::Контрольный случай gitleaks не сработал: токен ghp_ не был назван github-pat. Пока это так, гейт ничего не стережёт — смотреть версию и sha256 во входах gitleaks_version и gitleaks_sha256"
+            exit 1
+          fi
+
+      - name: Секреты в истории
+        working-directory: ${{ github.workspace }}
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          linter="${RUNNER_TEMP}/gitleaks/gitleaks"
+          # На pull_request смотрим только новые коммиты: полная история нужна
+          # разово, а не на каждом PR. Диапазон берётся из события, а не из
+          # ветки, — иначе гейт проверял бы не то, что вливается.
+          set -- --no-banner --redact
+          if [ "${EVENT}" = "pull_request" ]; then
+            set -- "$@" --log-opts="${BASE_SHA}..${HEAD_SHA}"
+          fi
+          if ! "${linter}" git "$@" .; then
+            echo "::error::В истории git найден секрет. Убрать его из истории ветки (git filter-repo или интерактивный rebase) и отозвать ключ: удаление следующим коммитом секрет не обезвреживает"
+            exit 1
+          fi

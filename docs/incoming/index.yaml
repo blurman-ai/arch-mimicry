@@ -1,0 +1,7 @@
+schema_version: 1
+documents:
+  - path: docs/incoming/RESEARCH_TASK.md
+    received: 2026-12-18
+    status: incoming
+    summary: Постановка исследования архитектурной мимикрии (пилот сборщика, ECOOP 2027).
+    distilled_to: backlog/new/001_crt_cheap_discovery_pilot.md

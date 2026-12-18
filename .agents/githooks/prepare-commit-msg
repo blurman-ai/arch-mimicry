@@ -1,0 +1,107 @@
+#!/bin/sh
+# ведомый файл baseline: template/githooks/prepare-commit-msg; правка — в dgtls/baseline, здесь затирается накатом
+# agentkit-commit-ticket-gate v1
+# Делает две вещи с заготовкой сообщения: подставляет ссылку на задачу, заданную
+# на эту работу, и помечает коммит агента строкой Co-Authored-By.
+#
+# Ссылка берётся из ticket-файла каталога самого дерева — у каждого рабочего
+# дерева своя задача (общий файл переписывался параллельными сессиями, замер
+# 10.12.2026). Ставится один раз на задачу:
+#     git ticket 123
+#
+# Из имени ветки ссылка НЕ выводится сознательно: ветки вида codex/*, feature/*
+# и голые даты содержат числа, но задачам они не соответствуют. Подставить такой
+# номер хуже, чем не подставить ничего.
+
+msg_file="$1"
+src="$2"
+
+# --- пометка агентского коммита ---------------------------------------------
+# Коммиты агента должны отличаться от собственноручных, а на памяти агента это
+# не держится: 14.08.2026 два первых коммита в источнике ушли без пометки.
+# Признак берётся из окружения — его выставляет сам инструмент, подделывать
+# нечего: CLAUDECODE у Claude Code, CODEX_* у Codex, CURSOR_* у Cursor,
+# ANTIGRAVITY_AGENT и AGY_ENABLE_HUB у Antigravity, QWEN_CODE у Qwen Code,
+# AI_AGENT=<инструмент>_<версия>_agent у прочих. Кем подписаться — git config
+# agent.trailer, чтобы в строке стояла конкретная модель, а не «какой-то агент».
+# Настройка сильнее умолчания и действует без переменных окружения: агент
+# запускает git commit из оболочки, и признака там нет. Собственноручный коммит
+# в настроенном клоне помечается обходом AGENT_MANUAL_COMMIT=1.
+#
+# Ручной коммит Co-Authored-By не несёт, но несёт `Agent-Env: route=manual`:
+# гейт задачи исключает из требования пометки только ручной маршрут, и без
+# трейлера тот же коммит проходил локально и краснел в CI.
+add_trailer() {
+  if [ "${DGTLU_MANUAL_COMMIT:-}" = "1" ] || [ "${AGENT_MANUAL_COMMIT:-}" = "1" ]; then
+    git interpret-trailers --in-place --if-exists replace \
+      --trailer "Agent-Env: route=manual" "$msg_file"
+    return 0
+  fi
+
+  agent="$(git config --get agent.trailer || true)"
+  if [ -z "$agent" ]; then
+    if [ -n "${CLAUDECODE:-}" ]; then
+      agent="Claude Code <noreply@anthropic.com>"
+    elif [ -n "${CODEX_SANDBOX:-}${CODEX_CI:-}${CODEX_THREAD_ID:-}" ]; then
+      agent="Codex <noreply@openai.com>"
+    elif [ -n "${CURSOR_TRACE_ID:-}${CURSOR_VERSION:-}${CURSOR_PROJECT_DIR:-}" ]; then
+      agent="Cursor <cursoragent@cursor.com>"
+    elif [ -n "${ANTIGRAVITY_AGENT:-}${AGY_ENABLE_HUB:-}" ]; then
+      agent="Antigravity <noreply@google.com>"
+    elif [ -n "${QWEN_CODE:-}" ]; then
+      agent="Qwen-Coder <qwen-coder@alibabacloud.com>"
+    elif [ -n "${AI_AGENT:-}" ]; then
+      agent="${AI_AGENT%%_*} <agent@localhost>"
+    fi
+  fi
+  [ -n "$agent" ] || return 0
+  # Уже стоит — второй раз не дописываем (важно для --amend и правки сообщения).
+  # Сверка по адресу: сменилась модель в подписи — строка та же, не вторая.
+  mail=$(printf '%s' "$agent" | sed -n 's/.*<\([^>]*\)>.*/\1/p')
+  grep -qiF "Co-Authored-By: $agent" "$msg_file" && return 0
+  [ -n "$mail" ] && grep -qiE "^Co-Authored-By: .*<$mail>" "$msg_file" && return 0
+  # Trailer живёт последним абзацем. interpret-trailers сам ставит пустую строку,
+  # когда блока трейлеров нет, и дописывает вплотную, когда он уже есть. Своя
+  # пустая строка перед строкой рвала блок надвое: git переставал видеть первого
+  # соавтора, GitHub его не показывал (замер 19.11.2026 — 194 коммита из 569).
+  git interpret-trailers --in-place --trailer "Co-Authored-By: $agent" "$msg_file"
+}
+
+# Мержи и склейку не трогаем
+case "$src" in
+  merge|squash) exit 0 ;;
+esac
+
+# Автосклейку тоже: git commit --fixup ищет исходный коммит по точному
+# совпадению заголовка, дописанная ссылка эту связь ломает.
+case "$(sed -n '1p' "$msg_file")" in
+  fixup!\ *|squash!\ *|amend!\ *) exit 0 ;;
+esac
+
+add_trailer
+
+# Ссылка уже есть — ничего не делаем
+grep -qE '(#[0-9]+|task-[0-9]+)' "$msg_file" && exit 0
+
+ticket_file="$(git rev-parse --absolute-git-dir)/ticket"
+[ -f "$ticket_file" ] || exit 0
+
+ref=$(sed -n '1p' "$ticket_file" | tr -d ' \t')
+[ -n "$ref" ] || exit 0
+
+# В файле лежит голый номер (123), межрепозиторная ссылка целиком (org/repo#8)
+# — она нужна там, где голый номер разрешается не в тот репозиторий, — либо
+# задача-файл (task-250), которой в трекере нет. Первую надо дополнить решёткой,
+# остальные подставляются как есть.
+case "$ref" in
+  *'#'*|task-*) label="$ref" ;;
+  *)           label="#$ref" ;;
+esac
+
+# Дописываем в конец первой непустой строки, не трогая строки-комментарии
+awk -v n="$label" '
+  !done && NF > 0 && substr($0,1,1) != "#" { printf "%s (%s)\n", $0, n; done=1; next }
+  { print }
+' "$msg_file" > "$msg_file.tmp" && mv "$msg_file.tmp" "$msg_file"
+
+exit 0

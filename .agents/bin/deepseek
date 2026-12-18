@@ -1,0 +1,514 @@
+#!/usr/bin/env python3
+# ведомый файл baseline: template/bin/deepseek; правка — в dgtls/baseline, здесь затирается накатом
+"""Задача DeepSeek прямым HTTP-вызовом, без харнеса.
+
+    .agents/bin/deepseek "задача"                    ответ в stdout, расход в stderr
+    .agents/bin/deepseek -f a.py -f b.md "задача"    файлы уходят в запрос целиком
+    echo "задача" | .agents/bin/deepseek             задача из stdin
+    .agents/bin/deepseek --pro "задача"              deepseek-v4-pro вместо flash
+    .agents/bin/deepseek --think "задача"            с рассуждением: дольше и дороже
+    .agents/bin/deepseek --json "… json …"           JSON-режим; слово «json» в задаче обязательно
+    .agents/bin/deepseek --agent DIR -f задача.md "сделай задачу"
+                                                     агент: сам читает и правит DIR
+    .agents/bin/deepseek --selftest                  контрольные случаи, в сеть не ходит
+
+Без `--agent` модель сама не читает и не правит файлы: что ей нужно знать,
+передаётся `-f`, результат применяет вызвавший. С `--agent DIR` — цикл
+инструментов (list_files, grep, read_file, edit_file, write_file, run, finish):
+пути только внутри DIR, без оболочки; лимиты `--max-rounds` и `--max-minutes`;
+итог — JSON в stdout (причина остановки, ходы, секунды, токены, сводка модели),
+ход — в stderr и `--log`. Для `grep` нужен `rg`. Повторяются только сетевой сбой
+и 429/5xx — три попытки; на остальном отказе код ответа и начало тела в stderr,
+выход 1.
+
+Команды для `run` не зашиты. Их список читается из файла проекта
+`.agents/deepseek-commands.txt`: по строке на команду-префикс (`uv run pytest`
+разрешает любую команду, начинающуюся так), `#` — комментарий. Файл ищется в
+DIR и выше, затем рядом с прибором. **Нет файла или в нём нет команд — агенту
+доступны только чтение, поиск и правка, `run` ему не выдаётся.** Список читается
+один раз при старте: правка файла моделью на текущий прогон не действует. Список
+ограничивает команды, но не изолирует: тест, который агент пишет сам,
+исполняется, поэтому `--agent` запускают в отдельном рабочем дереве задачи.
+
+Ключ — `DEEPSEEK_API_KEY` или файл `~/.config/deepseek/key` (0600). Адрес —
+`DEEPSEEK_API_BASE`, по умолчанию `https://api.deepseek.com`. Ключ не
+печатается и в аргументы не принимается; в теле отказа 401 провайдер возвращает
+присланный ключ — он маскируется до вывода. Командам агента ключ не передаётся.
+"""
+from __future__ import annotations
+
+import argparse
+import contextlib
+import io
+import json
+import os
+import shlex
+import sys
+import tempfile
+import time
+import urllib.error
+import urllib.request
+from pathlib import Path
+
+API_BASE = "https://api.deepseek.com"
+KEY_FILE = Path("~/.config/deepseek/key").expanduser()
+COMMANDS_NAME = Path(".agents") / "deepseek-commands.txt"
+MODELS = {"flash": "deepseek-flash", "pro": "deepseek-v4-pro"}
+RETRYABLE = {429, 500, 502, 503, 504}
+TIMEOUT_S = 180
+SYSTEM = "Ты инженер. Отвечай по делу, на языке задачи. Код — целиком, без пропусков."
+
+
+def api_key() -> str:
+    key = os.environ.get("DEEPSEEK_API_KEY", "").strip()
+    if not key and KEY_FILE.exists():
+        key = KEY_FILE.read_text().strip()
+    if not key:
+        sys.exit(f"нет ключа: DEEPSEEK_API_KEY или {KEY_FILE}")
+    return key
+
+
+def build_messages(task: str, files: list[Path]) -> list[dict]:
+    parts = [f"Файл `{p}`:\n```\n{p.read_text()}\n```" for p in files]
+    return [
+        {"role": "system", "content": SYSTEM},
+        {"role": "user", "content": "\n\n".join([*parts, task])},
+    ]
+
+
+def masked(text: str, key: str) -> str:
+    # На 401 DeepSeek возвращает присланный ключ в теле ошибки.
+    return text.replace(key, "***") if key else text
+
+
+def post(url: str, key: str, body: dict) -> dict:
+    data = json.dumps(body).encode()
+    headers = {"Authorization": "Bearer " + key, "Content-Type": "application/json"}
+    for attempt in range(3):
+        try:
+            req = urllib.request.Request(url, data=data, headers=headers)
+            with urllib.request.urlopen(req, timeout=TIMEOUT_S) as res:
+                return json.load(res)
+        except urllib.error.HTTPError as err:
+            failure = f"HTTP {err.code}: {masked(err.read()[:300].decode(errors='replace'), key)}"
+            if err.code not in RETRYABLE:
+                sys.exit("модель ответила " + failure)
+        except (urllib.error.URLError, TimeoutError) as err:
+            failure = masked(str(err), key)
+        if attempt < 2:
+            time.sleep(attempt + 1)
+    sys.exit("модель недоступна после 3 попыток: " + failure)
+
+
+# Агентный режим: модель сама читает и правит дерево через инструменты.
+# Пути — только внутри дерева; команды — только из списка проекта, без оболочки.
+Commands = tuple[tuple[str, ...], ...]
+OUTPUT_LIMIT = 6000
+REPEAT_LIMIT = 5
+# Ответ текстом без вызова инструмента — модель описала план и «закончила»
+# (20.10.2026: 27 ходов, ни одной правки, stop: text). Столько раз ей
+# напоминают продолжать инструментами, потом прогон останавливается.
+TEXT_NUDGES = 3
+NUDGE = ("Ответ без вызова инструмента. Работа не закончена, пока не вызван finish: "
+         "продолжай инструментами (правка — edit_file или write_file), закончил — finish.")
+AGENT_SYSTEM = """Ты инженер, работаешь в git-дереве репозитория через инструменты.
+Порядок: прочитай задачу, найди код (grep, list_files, read_file), внеси правку
+(edit_file — точная замена уникального фрагмента; write_file — новый файл),
+допиши или поправь тесты, прогони только затронутые тесты и ruff, затем finish.
+Не коммить, не выдумывай API — читай код. Миграцию, которая уже есть в
+`git log origin/main`, не править никогда: она применена на контурах, новая
+колонка в ней туда не доедет — нужна новая ревизия. Пробных файлов не оставлять.
+Отказ «ко фронтенду» — только если в задаче нет ручки API: ручка — это бэкенд.
+Если задача не делается в коде или неясна — finish с объяснением, без правок.
+Канон (спека, переданная файлом) главнее текста задачи. Пункт задачи расходится
+с каноном, с другим пунктом задачи или с кодом — не выбирай молча и не обходи:
+делай по канону, а в finish в поле contradictions назови каждое расхождение —
+пункт задачи, что сказано в каноне, как сделал. Расхождение не решается по
+канону — finish без правки этого места, с вопросом в contradictions."""
+# Добавляется к AGENT_SYSTEM, когда проект не назвал команд: `run` у модели нет.
+AGENT_SYSTEM_NO_RUN = (
+    "\nЗапускать команды нельзя: инструмента `run` нет. В finish напиши, что тесты "
+    "и ruff не запускались и результат не проверен."
+)
+
+AGENT_TOOLS = [
+    {"name": "list_files", "description": "Файлы под git в каталоге, по подстроке пути.",
+     "parameters": {"type": "object", "properties": {"path": {"type": "string"}, "contains": {"type": "string"}}}},
+    {"name": "grep", "description": "rg -n по дереву; до 200 строк.",
+     "parameters": {"type": "object", "properties": {"pattern": {"type": "string"}, "path": {"type": "string"}},
+                    "required": ["pattern"]}},
+    {"name": "read_file", "description": "Строки файла с номерами; до 400 строк за вызов.",
+     "parameters": {"type": "object", "properties": {"path": {"type": "string"}, "start": {"type": "integer"},
+                                                     "end": {"type": "integer"}}, "required": ["path"]}},
+    {"name": "edit_file", "description": "Заменить фрагмент old (встречается ровно раз) на new.",
+     "parameters": {"type": "object", "properties": {"path": {"type": "string"}, "old": {"type": "string"},
+                                                     "new": {"type": "string"}}, "required": ["path", "old", "new"]}},
+    {"name": "write_file", "description": "Создать или перезаписать файл целиком.",
+     "parameters": {"type": "object", "properties": {"path": {"type": "string"}, "content": {"type": "string"}},
+                    "required": ["path", "content"]}},
+    {"name": "finish", "description": "Работа закончена: что сделано, что проверено, что не сделано.",
+     "parameters": {"type": "object", "properties": {
+         "summary": {"type": "string"},
+         "contradictions": {"type": "string",
+                            "description": "Каждое расхождение задачи с каноном, с собой или с кодом: пункт, "
+                                           "что в каноне, как сделано. Нет расхождений — «нет»."}},
+         "required": ["summary", "contradictions"]}},
+]
+
+
+def run_tool_spec(commands: Commands) -> dict:
+    return {"name": "run", "description": "Команда из списка проекта: " + "; ".join(" ".join(c) for c in commands),
+            "parameters": {"type": "object", "properties": {"argv": {"type": "array", "items": {"type": "string"}}},
+                           "required": ["argv"]}}
+
+
+def agent_tools(commands: Commands) -> list[dict]:
+    """Инструменты агента; `run` выдаётся, только если проект назвал хотя бы одну команду."""
+    return [*AGENT_TOOLS[:-1], *([run_tool_spec(commands)] if commands else []), AGENT_TOOLS[-1]]
+
+
+def parse_commands(text: str) -> Commands:
+    """Строка — команда-префикс, `#` начинает комментарий, пустые строки пропускаются."""
+    found = (tuple(shlex.split(line, comments=True)) for line in text.splitlines())
+    return tuple(c for c in found if c)
+
+
+def commands_file(root: Path, own: Path | None = None) -> Path | None:
+    """Файл списка: в DIR и выше, затем рядом с прибором (`.agents/bin/` → `.agents/`)."""
+    for base in (root, *root.parents):
+        if (base / COMMANDS_NAME).is_file():
+            return base / COMMANDS_NAME
+    own = own or Path(__file__).resolve().parent.parent / COMMANDS_NAME.name
+    return own if own.is_file() else None
+
+
+def load_commands(root: Path, own: Path | None = None) -> tuple[Commands, Path | None]:
+    path = commands_file(root, own)
+    return (parse_commands(path.read_text()) if path else ()), path
+
+
+SECRET_NAMES = (".env", ".env.*", "*.key", "*.pem")
+
+
+def inside(root: Path, rel: str) -> Path:
+    path = (root / rel).resolve()
+    if not path.is_relative_to(root):
+        raise ValueError(f"путь вне дерева: {rel}")
+    # Всё прочитанное уходит провайдеру модели.
+    if any(path.match(p) for p in SECRET_NAMES):
+        raise ValueError(f"файл секретов: {rel}")
+    return path
+
+
+def command_allowed(argv: list[str], commands: Commands) -> bool:
+    return any(tuple(argv[: len(c)]) == c for c in commands)
+
+
+def run_tool(root: Path, name: str, args: dict, commands: Commands = ()) -> str:
+    import subprocess
+
+    def proc(argv: list[str], timeout: int = 900) -> str:
+        env = {k: v for k, v in os.environ.items() if k != "DEEPSEEK_API_KEY"}
+        res = subprocess.run(argv, cwd=root, capture_output=True, text=True, timeout=timeout, env=env)
+        out = (res.stdout + res.stderr).strip()
+        if len(out) <= OUTPUT_LIMIT:
+            return f"exit {res.returncode}\n{out}"
+        # Без пометки модель не видит, что начало потеряно, и повторяет вызов
+        # до лимита ходов (замер 14.10.2026: 190 одинаковых `git diff` подряд).
+        return (f"exit {res.returncode}\n[вывод обрезан: последние {OUTPUT_LIMIT} из {len(out)} символов; "
+                f"повтор вызова даст то же — читай файл через read_file по диапазону строк]\n{out[-OUTPUT_LIMIT:]}")
+
+    if name == "list_files":
+        files = proc(["git", "ls-files", args.get("path") or "."]).split("\n")[1:]
+        hits = [f for f in files if args.get("contains", "") in f]
+        return "\n".join(hits[:300]) + (f"\n… ещё {len(hits) - 300}" if len(hits) > 300 else "")
+    if name == "grep":
+        out = proc(["rg", "-n", "--max-columns", "300", args["pattern"], str(inside(root, args.get("path") or "."))])
+        lines = out.replace(str(root) + "/", "").split("\n")
+        return "\n".join(lines[:201])
+    if name == "read_file":
+        lines = inside(root, args["path"]).read_text().split("\n")
+        start = max(1, int(args.get("start") or 1))
+        end = min(len(lines), int(args.get("end") or start + 399), start + 399)
+        return "\n".join(f"{i}\t{lines[i - 1]}" for i in range(start, end + 1)) + f"\n[строк в файле: {len(lines)}]"
+    if name == "edit_file":
+        path = inside(root, args["path"])
+        text = path.read_text()
+        count = text.count(args["old"])
+        if count != 1:
+            return f"отказ: фрагмент найден {count} раз, нужен ровно один"
+        path.write_text(text.replace(args["old"], args["new"]))
+        return "ok"
+    if name == "write_file":
+        path = inside(root, args["path"])
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(args["content"])
+        return "ok"
+    if name == "run":
+        if not commands:
+            return f"отказ: проект не назвал команд ({COMMANDS_NAME}), запуск недоступен"
+        argv = [str(a) for a in args["argv"]]
+        if not command_allowed(argv, commands):
+            return "отказ: команды нет в списке проекта"
+        return proc(argv)
+    return f"неизвестный инструмент {name}"
+
+
+def run_agent(root: Path, task: str, model: str, think: bool, max_rounds: int, max_minutes: float,
+              log_path: Path | None) -> dict:
+    key = api_key()
+    base = os.environ.get("DEEPSEEK_API_BASE", API_BASE).rstrip("/")
+    commands, source = load_commands(root)
+    if commands:
+        print(f"команды агента: {len(commands)} из {source}", file=sys.stderr)
+    else:
+        print(f"команд агента нет ({source or COMMANDS_NAME}): run недоступен", file=sys.stderr)
+    system = AGENT_SYSTEM + ("" if commands else AGENT_SYSTEM_NO_RUN)
+    messages: list[dict] = [{"role": "system", "content": system}, {"role": "user", "content": task}]
+    tools = [{"type": "function", "function": t} for t in agent_tools(commands)]
+    usage = {"prompt": 0, "cache_hit": 0, "completion": 0}
+    started = time.monotonic()
+    log = log_path.open("a") if log_path else None
+    summary, contradictions, stop = "", "", "rounds"
+    nudges = 0
+    last_call, repeats = None, 0
+    round_no = 0
+    for round_no in range(1, max_rounds + 1):
+        if time.monotonic() - started > max_minutes * 60:
+            stop = "time"
+            break
+        data = post(base + "/chat/completions", key, {
+            "model": model, "temperature": 0, "max_tokens": 16000, "messages": messages, "tools": tools,
+            "thinking": {"type": "enabled" if think else "disabled"},
+        })
+        u = data.get("usage", {})
+        usage["prompt"] += u.get("prompt_tokens", 0)
+        usage["cache_hit"] += u.get("prompt_cache_hit_tokens", 0)
+        usage["completion"] += u.get("completion_tokens", 0)
+        msg = data["choices"][0]["message"]
+        messages.append({k: v for k, v in msg.items() if v is not None})
+        calls = msg.get("tool_calls") or []
+        if log:
+            log.write(json.dumps({"round": round_no, "content": msg.get("content"), "calls": calls},
+                                 ensure_ascii=False) + "\n")
+        if not calls:
+            if nudges < TEXT_NUDGES:
+                nudges += 1
+                messages.append({"role": "user", "content": NUDGE})
+                continue
+            summary, stop = msg.get("content") or "", "text"
+            break
+        for call in calls:
+            name = call["function"]["name"]
+            signature = (name, call["function"]["arguments"])
+            repeats = repeats + 1 if signature == last_call else 0
+            last_call = signature
+            if repeats >= REPEAT_LIMIT:
+                stop = "loop"
+            try:
+                if repeats:
+                    raise ValueError(f"этот вызов повторён {repeats + 1} раз подряд с тем же результатом; "
+                                     "смени подход или вызови finish")
+                args = json.loads(call["function"]["arguments"] or "{}")
+                if name == "finish":
+                    result = summary = args.get("summary", "")
+                    # Пустое поле — не «нет»: модель расхождения не назвала, проверять самому.
+                    contradictions = args.get("contradictions") or "не названы"
+                else:
+                    result = run_tool(root, name, args, commands)
+            except Exception as exc:  # ошибку инструмента видит модель и исправляется сама
+                result = f"ошибка: {exc}"
+            print(f"  [{round_no}] {name} {str(call['function']['arguments'])[:120]}", file=sys.stderr)
+            if log:
+                log.write(json.dumps({"round": round_no, "tool": name, "result": result[:2000]},
+                                     ensure_ascii=False) + "\n")
+            messages.append({"role": "tool", "tool_call_id": call["id"], "content": result})
+            if name == "finish":
+                stop = "finish"
+        if stop in ("finish", "loop"):
+            break
+    return {"stop": stop, "rounds": round_no, "seconds": round(time.monotonic() - started), "usage": usage,
+            "contradictions": contradictions, "summary": summary}
+
+
+def selftest() -> None:
+    global KEY_FILE, post
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp).resolve() / "tree"
+        (root / ".agents").mkdir(parents=True)
+        listed = parse_commands("# комментарий\n\nuv run pytest\nnpm run test  # хвост\n  git   diff\n")
+
+        # путь вне DIR
+        try:
+            inside(root, "../../etc/passwd")
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("путь вне дерева обязан отказывать")
+        (root / "escape").symlink_to("/etc")
+        try:
+            inside(root, "escape/passwd")
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("ссылка наружу из дерева обязана отказывать")
+        try:
+            run_tool(root, "read_file", {"path": "../tree-sibling"})
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("read_file вне дерева обязан отказывать")
+        (root / ".env").write_text("TOKEN=x\n")
+        try:
+            run_tool(root, "read_file", {"path": ".env"})
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("read_file файла секретов обязан отказывать")
+
+        # правка внутри дерева
+        assert run_tool(root, "write_file", {"path": "a/x.txt", "content": "один\nодин\n"}) == "ok"
+        assert run_tool(root, "edit_file", {"path": "a/x.txt", "old": "один", "new": "два"}).startswith("отказ"), \
+            "фрагмент, найденный дважды, обязан отказывать"
+        assert run_tool(root, "edit_file", {"path": "a/x.txt", "old": "один\nодин", "new": "два"}) == "ok"
+
+        # список команд
+        assert listed == (("uv", "run", "pytest"), ("npm", "run", "test"), ("git", "diff")), listed
+        assert command_allowed(["uv", "run", "pytest", "tests/x.py"], listed)
+        assert command_allowed(["git", "diff", "--stat"], listed)
+        assert not command_allowed(["rm", "-rf", "."], listed), "команда вне списка обязана отказывать"
+        assert not command_allowed(["uv", "run", "python", "-c", "1"], listed), "uv run без pytest — вне списка"
+        assert not command_allowed(["git"], listed), "короче префикса — вне списка"
+        assert run_tool(root, "run", {"argv": ["bash", "-c", "true"]}, listed).startswith("отказ")
+        assert run_tool(root, "run", {"argv": ["git", "--version"]}, listed).startswith("отказ")
+
+        # страховки цикла: обрезанный вывод назван обрезанным, одинаковые вызовы обрывают прогон
+        cut = run_tool(root, "run", {"argv": ["seq", "1", "5000"]}, (("seq",),))
+        assert "вывод обрезан" in cut and len(cut) < OUTPUT_LIMIT + 400, "обрезка вывода обязана быть названа"
+        assert "вывод обрезан" not in run_tool(root, "run", {"argv": ["seq", "1", "5"]}, (("seq",),))
+
+        def fake_post(call_name: str, call_args: str):
+            def fake(url: str, key: str, body: dict) -> dict:
+                call = {"id": "1", "function": {"name": call_name, "arguments": call_args}}
+                return {"choices": [{"message": {"role": "assistant", "content": None, "tool_calls": [call]}}]}
+            return fake
+
+        saved_post, saved_key = post, os.environ.get("DEEPSEEK_API_KEY")
+        os.environ["DEEPSEEK_API_KEY"] = "sk-selftest"
+        try:
+            with contextlib.redirect_stderr(io.StringIO()):
+                post = fake_post("list_files", "{}")
+                looped = run_agent(root, "задача", "m", False, 50, 5, None)
+                post = fake_post("finish", '{"summary": "готово"}')
+                done = run_agent(root, "задача", "m", False, 50, 5, None)
+                post = fake_post("finish", '{"summary": "готово", "contradictions": "п. 5 против инварианта 1"}')
+                named = run_agent(root, "задача", "m", False, 50, 5, None)
+                replies = iter(["план текстом", "ещё план"])
+
+                def text_then_finish(url: str, key: str, body: dict) -> dict:
+                    content = next(replies, None)
+                    if content is not None:
+                        return {"choices": [{"message": {"role": "assistant", "content": content}}]}
+                    return fake_post("finish", '{"summary": "готово", "contradictions": "нет"}')(url, key, body)
+                post = text_then_finish
+                nudged = run_agent(root, "задача", "m", False, 50, 5, None)
+                post = lambda url, key, body: {"choices": [{"message": {"role": "assistant", "content": "план"}}]}
+                talker = run_agent(root, "задача", "m", False, 50, 5, None)
+        finally:
+            post = saved_post
+            if saved_key is None:
+                os.environ.pop("DEEPSEEK_API_KEY", None)
+            else:
+                os.environ["DEEPSEEK_API_KEY"] = saved_key
+        assert looped["stop"] == "loop" and looped["rounds"] == REPEAT_LIMIT + 1, looped
+        assert done["stop"] == "finish" and done["summary"] == "готово", done
+        assert done["contradictions"] == "не названы", "finish без поля — расхождения не названы, а не «нет»"
+        assert named["contradictions"] == "п. 5 против инварианта 1", named
+        assert nudged["stop"] == "finish" and nudged["rounds"] == 3, "ответ текстом — напоминание, не конец прогона"
+        assert talker["stop"] == "text" and talker["rounds"] == TEXT_NUDGES + 1, talker
+
+        # нет файла списка — run недоступен
+        nowhere = root / "нет-такого-файла"
+        assert load_commands(root, nowhere) == ((), None), "нет файла — нет команд"
+        assert "run" not in [t["name"] for t in agent_tools(())], "без списка команд run не выдаётся"
+        assert "не назвал команд" in run_tool(root, "run", {"argv": ["git", "status"]}, ()), \
+            "без списка команд run обязан отказывать с этой причиной"
+        assert "run" in [t["name"] for t in agent_tools(listed)]
+
+        # файл списка из дерева
+        (root / COMMANDS_NAME).write_text("# пример\nuv run pytest\n")
+        found, source = load_commands(root / "a", nowhere)
+        assert found == (("uv", "run", "pytest"),) and source == root / COMMANDS_NAME, (found, source)
+        (root / COMMANDS_NAME).write_text("# только комментарии\n")
+        assert load_commands(root, nowhere)[0] == (), "файл без команд даёт пустой список"
+
+    msgs = build_messages("сделай", [Path(__file__)])
+    assert msgs[1]["content"].endswith("сделай"), "задача должна идти последней"
+    assert f"Файл `{Path(__file__)}`" in msgs[1]["content"], "файл не попал в запрос"
+    leaked = '{"message":"Your api key: sk-abc123 is invalid"}'
+    assert "sk-abc123" not in masked(leaked, "sk-abc123"), "ключ из тела ошибки обязан маскироваться"
+    os.environ.pop("DEEPSEEK_API_KEY", None)
+    KEY_FILE = Path("/nonexistent/deepseek.key")
+    try:
+        api_key()
+    except SystemExit as exc:
+        assert "нет ключа" in str(exc), exc
+    else:
+        raise AssertionError("без ключа прибор обязан отказать")
+    print("selftest: ok")
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("task", nargs="?")
+    ap.add_argument("-f", "--file", action="append", type=Path, default=[])
+    ap.add_argument("--pro", action="store_true")
+    ap.add_argument("--json", action="store_true")
+    ap.add_argument("--think", action="store_true")
+    ap.add_argument("--max-tokens", type=int, default=8000)
+    ap.add_argument("--agent", type=Path, metavar="DIR")
+    ap.add_argument("--max-rounds", type=int, default=60)
+    ap.add_argument("--max-minutes", type=float, default=30)
+    ap.add_argument("--log", type=Path)
+    ap.add_argument("--selftest", action="store_true")
+    args = ap.parse_args()
+    if args.selftest:
+        return selftest()
+
+    task = args.task or ("" if sys.stdin.isatty() else sys.stdin.read())
+    if not task.strip():
+        ap.error("пустая задача")
+    model = MODELS["pro" if args.pro else "flash"]
+    if args.agent:
+        task = "\n\n".join([*(f"Файл `{p}`:\n```\n{p.read_text()}\n```" for p in args.file), task])
+        result = run_agent(args.agent.resolve(), task, model, args.think, args.max_rounds, args.max_minutes, args.log)
+        print(json.dumps(result, ensure_ascii=False, indent=1))
+        return
+    body = {
+        "model": model,
+        "temperature": 0,
+        "max_tokens": args.max_tokens,
+        "thinking": {"type": "enabled" if args.think else "disabled"},
+        "messages": build_messages(task, args.file),
+    }
+    if args.json:
+        body["response_format"] = {"type": "json_object"}
+
+    base = os.environ.get("DEEPSEEK_API_BASE", API_BASE).rstrip("/")
+    started = time.monotonic()
+    data = post(base + "/chat/completions", api_key(), body)
+    choice = data["choices"][0]
+    print(choice["message"]["content"].strip())
+    usage = data.get("usage", {})
+    print(
+        f"[{data.get('model', model)} · {time.monotonic() - started:.1f} с · "
+        f"вход {usage.get('prompt_tokens', '?')} (кеш {usage.get('prompt_cache_hit_tokens', 0)}) · "
+        f"выход {usage.get('completion_tokens', '?')} · {choice.get('finish_reason')}]",
+        file=sys.stderr,
+    )
+    if choice.get("finish_reason") == "length":
+        sys.exit("ответ обрезан по --max-tokens")
+
+
+if __name__ == "__main__":
+    main()

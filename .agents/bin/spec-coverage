@@ -1,0 +1,603 @@
+#!/usr/bin/env python3
+# ведомый файл baseline: template/bin/spec-coverage; правка — в dgtls/baseline, здесь затирается накатом
+"""Полнота спек внутри подраздела PRD: каждое требование найдено или названо пропуском.
+
+Опись `docs/incoming/coverage.yaml` отвечает, что каждый подраздел PRD куда-то лёг,
+но не отвечает, что внутри подраздела ничего не выпало. Прибор разбивает подраздел
+на требования моделью DeepSeek и ищет каждое во всех спеках. Цитату спеки, на
+которую сослалась модель, он проверяет механически: части цитаты должны найтись в
+тексте спек, иначе требование попадает в «цитата не найдена».
+
+    .agents/bin/spec-coverage --prd docs/incoming/<документ>.md --specs specs \
+        --coverage docs/incoming/coverage.yaml --out tmp/spec-coverage
+    .agents/bin/spec-coverage --prd docs/incoming/<документ>.md --specs specs \
+        --out tmp/spec-coverage --only §4.3,§7.7
+    .agents/bin/spec-coverage --selftest
+
+Без `--coverage` сверяются все подразделы, с ним — только строки `decision: R1`.
+Подразделы — заголовки `#`, `##` и нумерованные `###` (`### 7.4.1`); ненумерованный
+`###` подраздел не разрывает.
+
+Ответ подраздела сохраняется в `--out` и повторно не запрашивается; рядом лежат
+`report.md` (не покрыто и цитата не найдена) и `candidates.json` для ручной сверки.
+Ключ — переменная `DEEPSEEK_API_KEY`; без неё прибор работает только на готовых
+ответах из `--out`.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import re
+import sys
+import tempfile
+import time
+import urllib.request
+from collections import defaultdict
+from collections.abc import Callable
+from concurrent.futures import ThreadPoolExecutor, as_completed
+from dataclasses import dataclass
+from pathlib import Path
+
+import yaml
+
+API = "https://api.deepseek.com/chat/completions"
+MODEL = "deepseek-chat"
+MAX_TOKENS = 8192
+TEMPERATURE = 0
+ATTEMPTS = 3
+WORKERS = 4
+PAUSE = 5
+TIMEOUT = 600
+MIN_PART = 8
+
+SYSTEM = (
+    "Ты проверяешь полноту технической спецификации относительно продуктового документа. "
+    "Даны все файлы спеки и подраздел PRD. Разбей подраздел на отдельные требования: каждое "
+    "утверждение о том, что система делает, показывает, запрещает или из чего что берётся. "
+    "Примеры, пояснения и отсылки к другим разделам требованиями не считаются. Для каждого "
+    "требования ищи во всех файлах место, где сказано то же по смыслу. Пересказ другими словами "
+    "— покрыто; более общее утверждение, из которого требование не следует, — не покрыто. "
+    'Верни строгий JSON: {"requirements": [{"prd": дословная цитата PRD до 200 символов, '
+    '"covered": true|false, "spec": дословная цитата спеки с именем файла или null, '
+    '"why": одна фраза}]}.'
+)
+
+HEADING = re.compile(r"^(#{1,3})[ \t]+(.+?)[ \t]*$")
+NUMBER = re.compile(r"^\**(\d+(?:\.\d+)*)\\?\.?(?:[ \t*]|$)")
+ANCHOR = re.compile(r"[ \t]*\{#[^}]*\}[ \t]*$")
+QUOTE_SPLIT = re.compile(r"…|\.\.\.|;")
+QUOTE_PREFIX = re.compile(r"^\s*(?:файл\s*:\s*)?(?:[\w./\\-]+\.md\s*[:—,-]?\s*)?", re.IGNORECASE)
+# Модель часто ставит источник в конце: «… не ведёт. (specs/a.md, Заказ)».
+QUOTE_SUFFIX = re.compile(r"\s*\([^()]*\.md[^()]*\)\s*$")
+QUOTE_DROP = str.maketrans("", "", '«»"“”„|*`')
+
+Fetcher = Callable[[dict, str], "tuple[dict, dict | None] | None"]
+
+
+@dataclass(frozen=True)
+class Section:
+    """Подраздел PRD: номер, заголовок без номера и границы строк (1-based, включительно)."""
+
+    rid: str
+    title: str
+    start: int
+    end: int
+
+
+@dataclass(frozen=True)
+class Job:
+    """Одинаковый префикс запроса и способ его отправить."""
+
+    spec_text: str
+    prd_lines: list[str]
+    key: str
+    fetch: Fetcher
+
+
+def sections(text: str) -> list[Section]:
+    """Подразделы: `#`, `##` и нумерованные `###`; прочие заголовки границей не являются."""
+    lines = text.splitlines()
+    heads: list[tuple[int, str, str]] = []
+    for index, line in enumerate(lines):
+        found = HEADING.match(line)
+        if found is None:
+            continue
+        number = NUMBER.match(found.group(2))
+        if number is None:
+            continue
+        title = ANCHOR.sub("", found.group(2)[number.end() :]).strip(" *")
+        heads.append((index, number.group(1), title))
+    out: list[Section] = []
+    for position, (index, number, title) in enumerate(heads):
+        end = heads[position + 1][0] if position + 1 < len(heads) else len(lines)
+        out.append(Section(f"§{number}", title, index + 1, end))
+    return out
+
+
+def select(
+    all_sections: list[Section], wanted: set[str] | None, only: set[str] | None
+) -> list[Section]:
+    """Отбор: `--only` сужает опись, без описи берутся все подразделы."""
+    if only is not None:
+        return [section for section in all_sections if section.rid in only]
+    if wanted is None:
+        return all_sections
+    return [section for section in all_sections if section.rid in wanted]
+
+
+def covered_by_ledger(path: Path) -> set[str]:
+    """Подразделы описи, решением которых взят R1."""
+    ledger = yaml.safe_load(path.read_text(encoding="utf-8"))
+    return {
+        str(row.get("id"))
+        for row in ledger.get("rows") or []
+        if row.get("decision") == "R1" and str(row.get("id", "")).startswith("§")
+    }
+
+
+def named_ids(value: str) -> set[str]:
+    out: set[str] = set()
+    for raw in value.split(","):
+        part = raw.strip()
+        if part:
+            out.add(part if part.startswith("§") else "§" + part)
+    return out
+
+
+def specs_text(directory: Path) -> str:
+    """Все спеки одним текстом: общий префикс запроса берётся из кэша модели."""
+    files = sorted(directory.glob("*.md"), key=lambda path: path.name)
+    return "\n\n".join(
+        f"=== {directory}/{path.name}\n{path.read_text(encoding='utf-8')}" for path in files
+    )
+
+
+def payload(rid: str, spec_text: str, section: str) -> dict:
+    user = f"СПЕКА:\n{spec_text}\n\nПОДРАЗДЕЛ PRD {rid}:\n{section}\n\nОтвет json."
+    return {
+        "model": MODEL,
+        "messages": [
+            {"role": "system", "content": SYSTEM},
+            {"role": "user", "content": user},
+        ],
+        "response_format": {"type": "json_object"},
+        "max_tokens": MAX_TOKENS,
+        "temperature": TEMPERATURE,
+    }
+
+
+def post(body: dict, key: str) -> dict:
+    request = urllib.request.Request(
+        API,
+        data=json.dumps(body).encode("utf-8"),
+        headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json"},
+        method="POST",
+    )
+    # Адрес объявлен константой API со схемой https; иная схема сюда не попадает.
+    with urllib.request.urlopen(request, timeout=TIMEOUT) as response:  # noqa: S310
+        return json.loads(response.read().decode("utf-8"))
+
+
+def with_retries(body: dict, key: str) -> tuple[dict, dict | None] | None:
+    """Ответ модели и его расход.
+
+    После трёх неудач — None: подраздел повторится в следующий прогон.
+    """
+    for attempt in range(1, ATTEMPTS + 1):
+        try:
+            answer = post(body, key)
+            data = json.loads(answer["choices"][0]["message"]["content"])
+            if not isinstance(data, dict) or not isinstance(data.get("requirements"), list):
+                raise ValueError("в ответе модели нет списка requirements")
+            if not all(isinstance(item, dict) for item in data["requirements"]):
+                raise ValueError("требование в ответе модели не объект")
+            return data, answer.get("usage")
+        except (OSError, ValueError, KeyError, IndexError) as error:
+            print(
+                f"попытка {attempt}: {type(error).__name__}: {error}",
+                file=sys.stderr,
+                flush=True,
+            )
+            if attempt < ATTEMPTS:
+                time.sleep(PAUSE)
+    return None
+
+
+def cache_name(rid: str) -> str:
+    return rid.removeprefix("§").replace(".", "_") + ".json"
+
+
+def ask_section(section: Section, job: Job, out: Path) -> dict | None:
+    """Ответ подраздела из --out или из модели; None — модель не ответила за три попытки."""
+    path = out / cache_name(section.rid)
+    if path.is_file():
+        return json.loads(path.read_text(encoding="utf-8"))
+    text = "\n".join(job.prd_lines[section.start - 1 : section.end])
+    found = job.fetch(payload(section.rid, job.spec_text, text), job.key)
+    if found is None:
+        return None
+    data, usage = found
+    data.update({"id": section.rid, "lines": [section.start, section.end], "usage": usage})
+    path.write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    return data
+
+
+def collect(chosen: list[Section], job: Job, out: Path) -> tuple[dict[str, dict], list[str]]:
+    answers: dict[str, dict] = {}
+    failed: set[str] = set()
+    with ThreadPoolExecutor(max_workers=WORKERS) as pool:
+        futures = {pool.submit(ask_section, section, job, out): section for section in chosen}
+        for future in as_completed(futures):
+            section = futures[future]
+            data = future.result()
+            if data is None:
+                failed.add(section.rid)
+                print(
+                    f"{section.rid}: ответа нет после {ATTEMPTS} попыток",
+                    file=sys.stderr,
+                    flush=True,
+                )
+                continue
+            answers[section.rid] = data
+            print(
+                f"{section.rid}: требований {len(data.get('requirements') or [])}",
+                flush=True,
+            )
+    return answers, [section.rid for section in chosen if section.rid in failed]
+
+
+# Модель цитирует ссылку текстом: «(discovery.md)» вместо «([discovery.md](discovery.md))».
+LINK = re.compile(r"\[([^\]]*)\]\([^)]*\)")
+
+
+def normalize(text: str) -> str:
+    return " ".join(LINK.sub(r"\1", text).casefold().translate(QUOTE_DROP).split())
+
+
+def quote_found(quote: str | None, specs: str) -> bool:
+    """Все проверяемые части цитаты нашлись в спеках.
+
+    Части короче 8 символов не проверяются; если таких не осталось, подтвердить нечем.
+    """
+    parts = [
+        normalize(QUOTE_SUFFIX.sub("", QUOTE_PREFIX.sub("", part)))
+        for part in QUOTE_SPLIT.split(quote or "")
+    ]
+    parts = [part for part in parts if len(part) >= MIN_PART]
+    return bool(parts) and all(part in specs for part in parts)
+
+
+def candidates(chosen: list[Section], answers: dict[str, dict], specs: str) -> list[dict]:
+    text = normalize(specs)
+    out: list[dict] = []
+    for section in chosen:
+        requirements = (answers.get(section.rid) or {}).get("requirements") or []
+        for requirement in requirements:
+            covered = requirement.get("covered") is True
+            missing = covered and not quote_found(requirement.get("spec"), text)
+            if covered and not missing:
+                continue
+            out.append(
+                {
+                    "section": section.rid,
+                    "title": section.title,
+                    "prd": requirement.get("prd"),
+                    "covered": covered,
+                    "spec": requirement.get("spec"),
+                    "why": requirement.get("why"),
+                    "quote_not_found": missing,
+                }
+            )
+    return out
+
+
+def tokens(answers: dict[str, dict]) -> tuple[int, int, int]:
+    usages = [answer.get("usage") or {} for answer in answers.values()]
+    return (
+        sum(usage.get("prompt_tokens") or 0 for usage in usages),
+        sum(usage.get("prompt_cache_hit_tokens") or 0 for usage in usages),
+        sum(usage.get("completion_tokens") or 0 for usage in usages),
+    )
+
+
+def section_report(section: Section, own: list[dict]) -> list[str]:
+    lines = ["", f"## {section.rid} {section.title}".rstrip()]
+    missed = [item for item in own if not item["covered"]]
+    broken = [item for item in own if item["quote_not_found"]]
+    if missed:
+        lines += ["", "### Не покрыто", ""]
+        lines += [f"- PRD: {item['prd']}\n  Модель: {item['why']}" for item in missed]
+    if broken:
+        lines += ["", "### Цитата не найдена", ""]
+        lines += [
+            f"- PRD: {item['prd']}\n  В спеке: {item['spec'] or 'цитаты нет'}" for item in broken
+        ]
+    return lines
+
+
+def report(
+    chosen: list[Section], answers: dict[str, dict], found: list[dict], failed: list[str]
+) -> str:
+    by_section: dict[str, list[dict]] = defaultdict(list)
+    for item in found:
+        by_section[item["section"]].append(item)
+    prompt, cached, completion = tokens(answers)
+    requirements = sum(len(answer.get("requirements") or []) for answer in answers.values())
+    lines = [
+        "# Сверка полноты спек",
+        "",
+        f"Подразделов: {len(chosen)}. Требований: {requirements}. Кандидатов: {len(found)}.",
+        f"Токены: вход {prompt}, из кэша {cached}, выход {completion}.",
+    ]
+    if failed:
+        lines.append(f"Ответов не получено: {len(failed)} — {', '.join(failed)}.")
+    for section in chosen:
+        own = by_section.get(section.rid)
+        if own:
+            lines += section_report(section, own)
+    return "\n".join(lines) + "\n"
+
+
+def validate(args: argparse.Namespace) -> str | None:
+    if args.prd is None or args.out is None:
+        return "нужны --prd и --out"
+    if not args.prd.is_file():
+        return f"нет файла PRD: {args.prd}"
+    if not args.specs.is_dir():
+        return f"нет каталога спек: {args.specs}"
+    if args.coverage is not None and not args.coverage.is_file():
+        return f"нет описи: {args.coverage}"
+    return None
+
+
+def run(args: argparse.Namespace) -> int:
+    error = validate(args)
+    if error:
+        print(error, file=sys.stderr)
+        return 2
+    prd_text = args.prd.read_text(encoding="utf-8")
+    all_sections = sections(prd_text)
+    known = {section.rid for section in all_sections}
+    wanted = covered_by_ledger(args.coverage) if args.coverage else None
+    only = named_ids(args.only) if args.only else None
+    if only is not None and only - known:
+        print(
+            f"таких подразделов нет: {', '.join(sorted(only - known))}",
+            file=sys.stderr,
+        )
+        return 2
+    chosen = select(all_sections, wanted, only)
+    if not chosen:
+        print("подразделов для сверки нет", file=sys.stderr)
+        return 2
+    args.out.mkdir(parents=True, exist_ok=True)
+    pending = [section for section in chosen if not (args.out / cache_name(section.rid)).is_file()]
+    key = os.environ.get("DEEPSEEK_API_KEY", "")
+    if pending and not key:
+        print(
+            f"DEEPSEEK_API_KEY не задан, а готовых ответов нет у {len(pending)} подразделов",
+            file=sys.stderr,
+        )
+        return 2
+    text = specs_text(args.specs)
+    job = Job(text, prd_text.splitlines(), key, with_retries)
+    answers, failed = collect(chosen, job, args.out)
+    found = candidates(chosen, answers, text)
+    (args.out / "candidates.json").write_text(
+        json.dumps(found, ensure_ascii=False, indent=1) + "\n", encoding="utf-8"
+    )
+    (args.out / "report.md").write_text(report(chosen, answers, found, failed), encoding="utf-8")
+    prompt, cached, completion = tokens(answers)
+    requirements = sum(len(answer.get("requirements") or []) for answer in answers.values())
+    print(
+        f"подразделов {len(chosen)}, требований {requirements}, кандидатов {len(found)}; "
+        f"токены вход {prompt}, из кэша {cached}, выход {completion}"
+    )
+    if failed:
+        print(f"ответов не получено: {len(failed)}", file=sys.stderr)
+        return 1
+    return 0
+
+
+DOC = (
+    "# 1\\. Раздел\n"
+    "## 1.1 Первый\n"
+    "текст один\n"
+    "### 7.4.1 Нумерованный\n"
+    "текст два\n"
+    "## 1.2 Второй\n"
+    "### Сценарий без номера\n"
+    "текст три\n"
+    "# 2\\. Раздел два\n"
+    "текст четыре\n"
+)
+
+
+def parse_cases() -> list[tuple[str, bool]]:
+    parsed = sections(DOC)
+    bounds = [(section.rid, section.start, section.end) for section in parsed]
+    expected = [
+        ("§1", 1, 1),
+        ("§1.1", 2, 3),
+        ("§7.4.1", 4, 5),
+        ("§1.2", 6, 8),
+        ("§2", 9, 10),
+    ]
+    picked = select(parsed, {"§1.1", "§2"}, None)
+    narrowed = select(parsed, {"§1.1", "§2"}, {"§2"})
+    return [
+        (
+            "подразделы: #, ## и нумерованный ###; ненумерованный ### не разрывает",
+            bounds == expected,
+        ),
+        ("заголовок подраздела без номера", parsed[1].title == "Первый"),
+        (
+            "опись выбирает R1, --only сужает",
+            [section.rid for section in picked] == ["§1.1", "§2"]
+            and [section.rid for section in narrowed] == ["§2"],
+        ),
+    ]
+
+
+def quote_cases(spec: str) -> list[tuple[str, bool]]:
+    return [
+        (
+            "цитата с именем файла найдена",
+            quote_found("specs/a.md: «Заказ уходит на склад»", spec),
+        ),
+        (
+            "цитата, склеенная через …",
+            quote_found(
+                "«Заказ уходит на склад» … "
+                "«Курьер получает адрес доставки»",
+                spec,
+            ),
+        ),
+        (
+            "выдуманная цитата не найдена",
+            not quote_found("«Заказ уходит в другой регион»", spec),
+        ),
+        (
+            "часть короче 8 символов не проверяется",
+            quote_found("«Да»; «Курьер получает адрес доставки»", spec),
+        ),
+        ("без проверяемых частей цитата не найдена", not quote_found("«Да; нет»", spec)),
+        (
+            "склейка через три точки и ссылка, процитированная текстом",
+            quote_found("«Заказ уходит на склад» ... (a.md)", spec),
+        ),
+        (
+            "имя файла в скобках в конце снято",
+            quote_found("Курьер получает адрес доставки. (specs/a.md, Заказ)", spec),
+        ),
+        (
+            "префикс «файл:» снят",
+            quote_found("файл: specs/a.md — «Курьер получает адрес доставки»", spec),
+        ),
+        (
+            "имя файла снято у каждой части",
+            quote_found(
+                "specs/a.md: «Заказ уходит на склад»; "
+                "specs/b.md: «Курьер получает адрес доставки»",
+                spec,
+            ),
+        ),
+    ]
+
+
+def report_cases(spec: str) -> list[tuple[str, bool]]:
+    section = Section("§4.3", "Что делает склад", 1, 2)
+    recorded = {
+        "§4.3": {
+            "requirements": [
+                {
+                    "prd": "Склад собирает заявки",
+                    "covered": False,
+                    "spec": None,
+                    "why": "в спеках нет",
+                },
+                {
+                    "prd": "Заказ уходит в другой регион",
+                    "covered": True,
+                    "spec": "specs/b.md: «Заказ уходит в другой регион»",
+                    "why": "по смыслу",
+                },
+                {
+                    "prd": "Заказ уходит на склад",
+                    "covered": True,
+                    "spec": "specs/a.md: «Заказ уходит на склад»",
+                    "why": "дословно",
+                },
+            ],
+            "usage": {
+                "prompt_tokens": 100,
+                "prompt_cache_hit_tokens": 80,
+                "completion_tokens": 7,
+            },
+        }
+    }
+    found = candidates([section], recorded, spec)
+    page = report([section], recorded, found, [])
+    return [
+        (
+            "кандидаты разделены на «не покрыто» и «цитата не найдена»",
+            len(found) == 2 and not found[0]["quote_not_found"] and found[1]["quote_not_found"],  # noqa: PLR2004 — в фикстуре два кандидата
+        ),
+        (
+            "в шапке отчёта подразделы, требования и кандидаты",
+            "Подразделов: 1. Требований: 3. Кандидатов: 2." in page,
+        ),
+        (
+            "в шапке токены входа, кэша и выхода",
+            "Токены: вход 100, из кэша 80, выход 7." in page,
+        ),
+        (
+            "отчёт показывает оба раздела кандидатов",
+            "### Не покрыто" in page and "### Цитата не найдена" in page,
+        ),
+        ("покрытое требование в отчёт не попадает", "Заказ уходит на склад" not in page),
+    ]
+
+
+def cache_cases(spec: str) -> list[tuple[str, bool]]:
+    section = Section("§4.3", "Что делает склад", 1, 2)
+    recorded = {"requirements": [{"prd": "x", "covered": True, "spec": "y", "why": "z"}]}
+    with tempfile.TemporaryDirectory() as tmp:
+        ready = Path(tmp) / "ready"
+        ready.mkdir()
+        (ready / cache_name(section.rid)).write_text(
+            json.dumps(recorded, ensure_ascii=False), encoding="utf-8"
+        )
+
+        def forbidden(body: dict, key: str) -> None:
+            raise AssertionError("запрос к модели при готовом ответе")
+
+        cached = ask_section(section, Job(spec, ["текст"], "key", forbidden), ready)
+        fresh = Path(tmp) / "fresh"
+        fresh.mkdir()
+
+        def fake(body: dict, key: str) -> tuple[dict, dict]:
+            return json.loads(json.dumps(recorded)), {"prompt_tokens": 1}
+
+        written = ask_section(section, Job(spec, ["текст"], "key", fake), fresh)
+        saved = (fresh / cache_name(section.rid)).is_file()
+        usage = (written or {}).get("usage", {}).get("prompt_tokens")
+    return [
+        ("готовый ответ повторно не запрашивается", cached == recorded),
+        ("ответ модели сохраняется в --out", saved and usage == 1),
+    ]
+
+
+def selftest() -> int:
+    spec = normalize(
+        "Заказ уходит на склад ([a.md](a.md)). "
+        "Курьер получает адрес доставки."
+    )
+    cases = parse_cases() + quote_cases(spec) + report_cases(spec) + cache_cases(spec)
+    failed = 0
+    for name, ok in cases:
+        failed += not ok
+        print(f"{'ok  ' if ok else 'FAIL'} {name}")
+    return 1 if failed else 0
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    parser.add_argument("--prd", type=Path, help="файл PRD")
+    parser.add_argument("--specs", type=Path, default=Path("specs"), help="каталог спек")
+    parser.add_argument("--coverage", type=Path, help="опись docs/incoming/coverage.yaml")
+    parser.add_argument("--out", type=Path, help="каталог ответов, отчёта и кандидатов")
+    parser.add_argument("--only", help="подразделы через запятую, например §4.3,§7.7")
+    parser.add_argument(
+        "--selftest", action="store_true", help="контрольные случаи, в сеть не ходит"
+    )
+    args = parser.parse_args()
+    if args.selftest:
+        return selftest()
+    return run(args)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

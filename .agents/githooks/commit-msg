@@ -1,0 +1,158 @@
+#!/bin/sh
+# ведомый файл baseline: template/githooks/commit-msg; правка — в dgtls/baseline, здесь затирается накатом
+# agentkit-commit-ticket-gate v1
+# Не даёт создать коммит без ссылки на задачу и без пометки агентского коммита.
+#
+# Смысл в том, чтобы ошибка нашлась здесь, на своей машине за секунду, а не
+# отказом при мерже через час. Ту же проверку делает CI на каждый коммит в PR
+# (.github/workflows/commit-ticket-gate.yml): локальный хук обходится через
+# --no-verify и не действует на тех, кто его не ставил. На прямом пуше не
+# проверяет никто — правило GitHub commit_message_pattern измерено 14.08.2026 в
+# проекте-источнике и не применяется (docs/merge-rules.md).
+#
+# Настройки клона:
+#   agent.ticketStyle  bare (по умолчанию) — годится «#123»
+#                      qualified — требуется «org/repo#123»
+#   agent.ticketOrg    подсказка в примерах, например dgtls
+#   agent.trailer      кем подписывается агент в Co-Authored-By
+# Настройка: сперва клон (git config), затем репозиторий (.agents/git.conf в
+# дереве) — проектное правило едет с клоном и не зависит от того, настроил ли
+# его каждый у себя. Личное (адрес, подпись агента) живёт только в клоне.
+cfg() { # <ключ>
+  git config --get "$1" 2>/dev/null \
+    || git config -f "$(git rev-parse --show-toplevel 2>/dev/null)/.agents/git.conf" --get "$1" 2>/dev/null
+}
+
+msg_file="$1"
+first_line=$(sed -n '1p' "$msg_file")
+
+# Мержи и откаты мержей пропускаем: их сообщение пишет git или GitHub, и номер
+# PR там уже есть. Автосклейка уедет в исходный коммит при rebase и ссылку
+# унаследует оттуда.
+case "$first_line" in
+  Merge\ *|Revert\ \"Merge\ *) exit 0 ;;
+  fixup!\ *|squash!\ *|amend!\ *) exit 0 ;;
+esac
+
+# Служебные операции, где сообщение не пишется человеком
+[ -f "$(git rev-parse --git-dir)/MERGE_HEAD" ] && exit 0
+[ -d "$(git rev-parse --git-dir)/rebase-merge" ] && exit 0
+[ -d "$(git rev-parse --git-dir)/rebase-apply" ] && exit 0
+
+# Какая ссылка засчитывается. Голый номер GitHub разрешает в задачу того
+# репозитория, где лежит коммит. В рабочем пространстве над несколькими
+# репозиториями это почти всегда не та задача — там нужен qualified.
+org="$(cfg agent.ticketOrg 2>/dev/null || echo org)"
+# Вторая форма — task-250 — для задачи, которой в трекере нет: часть работы
+# какое-то время ведётся по задачам-файлам. Она нарочно не похожа на ссылку
+# GitHub: `#250` разрешился бы в чужую задачу с тем же числом.
+local_re='task-[0-9]+'
+
+if [ "$(cfg agent.ticketStyle 2>/dev/null || echo bare)" = "qualified" ]; then
+  ticket_re="([A-Za-z0-9._-]+/[A-Za-z0-9._-]+#[0-9]+|$local_re)"
+  example="$org/repo#8"
+  what='межрепозиторной ссылки на задачу'
+else
+  ticket_re="(#[0-9]+|$local_re)"
+  example='#123'
+  what='номера задачи'
+fi
+
+# Коммит агента обязан быть виден как агентский. Строку дописывает
+# prepare-commit-msg; здесь отказ на случай, когда её оттуда сняли или сообщение
+# собрано в обход (git commit -F, --amend с готовым файлом). Признак — любая из
+# переменных окружения харнессов или настройка клона agent.trailer: агент может
+# запускать git commit из оболочки без своих переменных.
+agent_env="${CLAUDECODE:-}${AI_AGENT:-}${CODEX_SANDBOX:-}${CODEX_CI:-}${CODEX_THREAD_ID:-}${CURSOR_TRACE_ID:-}${CURSOR_VERSION:-}${CURSOR_PROJECT_DIR:-}${ANTIGRAVITY_AGENT:-}${AGY_ENABLE_HUB:-}${QWEN_CODE:-}"
+is_agent=""
+[ -n "$agent_env" ] && is_agent=1
+if [ -z "$is_agent" ] && [ -n "$(git config --get agent.trailer 2>/dev/null)" ]; then
+  is_agent=1
+fi
+[ "${DGTLU_MANUAL_COMMIT:-}" = "1" ] && is_agent=""
+[ "${AGENT_MANUAL_COMMIT:-}" = "1" ] && is_agent=""
+
+# Служебные автокоммиты пишет инструмент, не агент: откат и снимки трекера
+# пометки не требуют. Ссылка на задачу с них по-прежнему спрашивается.
+service_commit=""
+case "$first_line" in
+  "Revert \""*|*": снимок трекера "*|*": чужой снимок трекера "*) service_commit=1 ;;
+esac
+
+if [ -n "$is_agent" ] && [ -z "$service_commit" ] && ! grep -qi '^Co-Authored-By:' "$msg_file"; then
+  cat >&2 <<EOF
+
+  ✗ Коммит сделан агентом, но не помечен как агентский.
+
+  В сообщении нет строки Co-Authored-By. Признак агента — переменная окружения
+  харнесса (CLAUDECODE, CODEX_*, CURSOR_*, ANTIGRAVITY_AGENT, QWEN_CODE,
+  AI_AGENT) или настройка клона agent.trailer; история обязана показывать,
+  где работал агент, а где человек.
+
+  Кем подписываться — задать один раз на клон:
+
+    git config agent.trailer 'Claude Opus 5 <noreply@anthropic.com>'
+
+  Дальше строку допишет prepare-commit-msg сам.
+  Собственноручный коммит в настроенном клоне: AGENT_MANUAL_COMMIT=1 git commit ...
+
+EOF
+  exit 1
+fi
+
+# >>> closing-words >>>
+# Слово, по которому GitHub закрывает задачу сам: closes/fixes/resolves и ссылка
+# сразу за ним. Отбивается там, где проект объявил порядок закрытия, — задан
+# PR_CLOSING_NOTE в `.agents/guards.conf` или модулем; не задан — молчит. Тот же
+# регэксп у сторожа агента, совпадение сверяет test-commit-gate.sh.
+CLOSING_RE='(^|[^[:alnum:]])([Cc]lose[sd]?|[Ff]ix(e[sd])?|[Rr]esolve[sd]?)[[:space:]]*:?[[:space:]]+([A-Za-z0-9._-]+/[A-Za-z0-9._-]+)?#[0-9]+'
+closing_note() {
+  _root="$(git rev-parse --show-toplevel 2>/dev/null)" || return 0
+  for _conf in "$_root/.agents/guards.conf" "$_root"/.agents/modules/*/guards.conf; do
+    [ -f "$_conf" ] || continue
+    _note="$(sh -c '. "$1" >/dev/null 2>&1; printf "%s" "${PR_CLOSING_NOTE:-}"' sh "$_conf" 2>/dev/null)"
+    [ -n "$_note" ] && { printf '%s\n' "$_note"; return 0; }
+  done
+  return 0
+}
+# <<< closing-words <<<
+
+note="$(closing_note)"
+if [ -n "$note" ] && grep -v '^#' "$msg_file" | grep -qE "$CLOSING_RE"; then
+  cat >&2 <<EOF
+
+  ✗ В сообщении коммита слово closes/fixes/resolves перед ссылкой на задачу.
+
+  $note
+
+EOF
+  exit 1
+fi
+
+grep -qE "$ticket_re" "$msg_file" && exit 0
+
+cat >&2 <<EOF
+
+  ✗ В сообщении коммита нет $what.
+
+  Годится ссылка вида: $example
+
+  Как исправить — любой способ:
+
+    1. Задать ссылку один раз на всю задачу (дальше подставляется сама):
+         git ticket '$example'
+
+    2. Написать в сообщении вручную:
+         git commit -m "Загрузка документов не доходит до OCR ($example)"
+
+    3. Задачи ещё нет — завести одной строкой:
+         gh issue create -R $org/<репозиторий> -t "Короткий заголовок"
+
+  Уже накоммиченную ветку чинит одна строка:
+    git ticket '$example' && git rebase origin/<база> --exec 'git commit --amend --no-edit'
+
+  Обойти проверку: git commit --no-verify
+  Учтите, что в PR правило сработает снова, уже на стороне GitHub.
+
+EOF
+exit 1

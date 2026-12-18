@@ -1,0 +1,110 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "allow": [
+      "Read",
+      "Glob",
+      "Grep",
+      "Bash(git status:*)",
+      "Bash(git diff:*)",
+      "Bash(git log:*)",
+      "Bash(git show:*)",
+      "Bash(gh issue view:*)",
+      "Bash(gh pr view:*)",
+      "Bash(gh pr list:*)",
+      "Bash(gh pr checks:*)",
+      "Bash(gh run list:*)",
+      "Bash(gh run view:*)",
+      "Bash(gh run watch:*)",
+      "Bash(git fetch:*)",
+      "Bash(.agents/bin/doctor.sh:*)",
+      "Bash(.agents/bin/check-git-identity.sh:*)",
+      "Bash(.agents/bin/check-commit-tickets.sh:*)",
+      "Bash(.agents/bin/test-commit-gate.sh:*)",
+      "Bash(.agents/bin/test-guards.sh:*)",
+      "Bash(.agents/bin/test-owned-dirs.sh:*)",
+      "Bash(.agents/bin/pr-wait:*)",
+      "Bash(.agents/bin/wire-harness.sh:*)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"${CLAUDE_PROJECT_DIR:-.}/.agents/guards/github-write-guard.sh\"",
+            "timeout": 10,
+            "statusMessage": "Проверка на изменение состояния снаружи"
+          },
+          {
+            "type": "command",
+            "command": "\"${CLAUDE_PROJECT_DIR:-.}/.agents/guards/secrets-read-guard.sh\"",
+            "timeout": 10,
+            "statusMessage": "Проверка пути к файлам с секретами"
+          },
+          {
+            "type": "command",
+            "command": "\"${CLAUDE_PROJECT_DIR:-.}/.agents/guards/prod-access-guard.sh\"",
+            "timeout": 10,
+            "statusMessage": "Проверка декларации локального повтора"
+          },
+          {
+            "type": "command",
+            "command": "\"${CLAUDE_PROJECT_DIR:-.}/.agents/guards/repro-gate.sh\"",
+            "timeout": 10,
+            "statusMessage": "Проверка поля «Локальный повтор» в задаче"
+          },
+          {
+            "type": "command",
+            "command": "\"${CLAUDE_PROJECT_DIR:-.}/.agents/guards/format-gate.sh\"",
+            "timeout": 120,
+            "statusMessage": "Проверка форматирования той же версией, что в CI"
+          },
+          {
+            "type": "command",
+            "command": "\"${CLAUDE_PROJECT_DIR:-.}/.agents/guards/worktree-gate.sh\"",
+            "timeout": 10,
+            "statusMessage": "Место рабочего дерева задачи"
+          }
+        ]
+      },
+      {
+        "matcher": "Bash|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"${CLAUDE_PROJECT_DIR:-.}/.agents/guards/owned-dirs-guard.sh\"",
+            "timeout": 10,
+            "statusMessage": "Проверка владения каталогом перед рекурсивным удалением"
+          }
+        ]
+      },
+      {
+        "matcher": "Bash|Edit|Write|MultiEdit|NotebookEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"${CLAUDE_PROJECT_DIR:-.}/.agents/guards/managed-file-guard.sh\"",
+            "timeout": 10,
+            "statusMessage": "Проверка правки ведомого файла baseline"
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"${CLAUDE_PROJECT_DIR:-.}/.agents/guards/deploy-mandate.sh\"",
+            "timeout": 10,
+            "statusMessage": "Мандат на продвижение"
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+# ведомый файл baseline: template/bin/guards-stats; правка — в dgtls/baseline, здесь затирается накатом
+# Доля отказов по гейтам из счётчика `guards_tally` (guards-lib.sh).
+#
+#     .agents/bin/guards-stats [--days 7] [--file <путь>]
+#
+# Строка на гейт: вызовов, отказов, вопросов, доля отказов. Ложный отказ от
+# верного счётчик не отличает — это знаменатель: какой гейт и как часто
+# останавливает работу, чтобы разбирать сначала его.
+set -euo pipefail
+days=7 file=""
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --days) days=$2; shift 2 ;;
+    --file) file=$2; shift 2 ;;
+    *) echo "использование: guards-stats [--days N] [--file путь]" >&2; exit 2 ;;
+  esac
+done
+if [ -z "$file" ]; then
+  file="$(git rev-parse --path-format=absolute --git-common-dir)/guards-decisions.tsv"
+fi
+[ -f "$file" ] || { echo "счётчика нет: $file — гейты ещё не звались с guards-lib со счётчиком"; exit 0; }
+# Питоном, а не `date -d`: тот есть только у GNU, на macOS прибор падал сразу.
+since=$(python3 -c 'import datetime,sys; print((datetime.datetime.now(datetime.timezone.utc)-datetime.timedelta(days=float(sys.argv[1]))).strftime("%Y-%m-%dT%H:%M:%SZ"))' "$days")
+awk -F'\t' -v since="$since" -v days="$days" '
+  $1 >= since { gates[$2]=1; n[$2,$3]++ }
+  END {
+    printf "%-28s %8s %7s %7s %8s   за %s дн.\n", "гейт", "вызовов", "отказ", "вопрос", "доля", days
+    for (g in gates) {
+      seen = n[g,"seen"]; d = n[g,"deny"]; a = n[g,"ask"]
+      printf "%-28s %8d %7d %7d %7.1f%%\n", g, seen, d, a, seen ? 100*d/seen : 0
+    }
+  }' "$file" | { read -r head; echo "$head"; sort -k5 -rn; }

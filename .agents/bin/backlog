@@ -1,0 +1,853 @@
+#!/usr/bin/env python3
+# ведомый файл baseline: template/bin/backlog; правка — в dgtls/baseline, здесь затирается накатом
+"""Конвейер задач: локальный бэклог ↔ трекер. Один вход, шесть шагов.
+
+    .agents/bin/backlog sync                  трекер → диск, верх у всех задач
+    .agents/bin/backlog review                что осталось незакрытым и что просело
+    .agents/bin/backlog dupes                 две задачи об одном: пары-кандидаты
+    .agents/bin/backlog resume la-341         свежий верх + наш низ, чтобы продолжить
+    .agents/bin/backlog new <черновик> --repo la --type Bug --confirm     черновик → задача
+    .agents/bin/backlog comment la-341 --section "Что установлено" --confirm
+
+Направление жёсткое: наружу только `new` и `comment`, оба требуют `--confirm`
+и приказа владельца. Остальные четыре только читают и разрешения не требуют.
+
+Низ файла задачи — под меткой — не трогает никто, кроме человека и агента:
+скрипт его не переписывает, не форматирует и не подчищает.
+
+Поведение живёт здесь, а двери у Claude Code, Codex и Cursor тонкие: они
+перечисляют шаги и не пересказывают правила своими словами.
+"""
+
+from __future__ import annotations
+
+import argparse
+import importlib.util
+import re
+import subprocess
+import sys
+import tempfile
+from datetime import datetime, timezone
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+LIB = Path(__file__).resolve().parent / "backlog_lib"
+TASKS = ROOT / "docs" / "tasks"
+
+#: Задача считается застрявшей, если открыта и не обновлялась столько дней.
+STALE_DAYS = 14
+# Заголовок, под которым в низе задачи живут незакрытые хвосты. Собирается в
+# начало REVIEW.md, чтобы «что осталось» имело постоянное место и не пряталось
+# в переписке: чат не ищется, не переживает сессию и требует перечитывания.
+OPEN_ENDS_HEADING = "Что осталось"
+
+
+def _load(name: str):
+    """Подгрузить модуль из `bin/backlog_lib` по пути, без установки пакета."""
+    spec = importlib.util.spec_from_file_location(f"backlog_{name}", LIB / f"{name}.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def _run_module(name: str, argv: list[str]) -> int:
+    """Запустить шаг отдельным процессом: у обоих модулей свой argparse."""
+    return subprocess.run([sys.executable, str(LIB / f"{name}.py"), *argv]).returncode
+
+
+# ---------------------------------------------------------------------------
+# Разбор файла задачи
+# ---------------------------------------------------------------------------
+
+#: Метка и каркас нашей половины берутся из `sync`, а не переписываются здесь:
+#: два экземпляра одного текста разойдутся молча, и `review` начнёт считать
+#: нетронутый каркас разбором.
+_SYNC = _load("sync")
+MARK = _SYNC.MARK
+TEMPLATE = _SYNC.TEMPLATE
+
+
+def _squash(text: str) -> str:
+    return " ".join(text.split())
+
+_FIELD_RE = re.compile(r"^\|\s*\*\*(?P<key>[^*]+)\*\*\s*\|\s*(?P<value>.*?)\s*\|\s*$")
+_STAMP_RE = re.compile(r"снят (\d{4}-\d{2}-\d{2}) (\d{2}:\d{2}) UTC")
+
+
+class Task:
+    """Файл задачи, разобранный на верх из трекера и наш низ."""
+
+    def __init__(self, path: Path) -> None:
+        self.path = path
+        self.name = path.stem
+        text = path.read_text(encoding="utf-8")
+        idx = text.find(MARK)
+        self.top = text if idx == -1 else text[:idx]
+        # Файл без метки заведён руками — тогда наше это он целиком, как и
+        # считает `sync`; не гадаем, где чьё.
+        self.ours_full = (MARK + "\n\n" + text.strip() + "\n") if idx == -1 else text[idx:]
+        self.ours = "" if idx == -1 else text[idx + len(MARK):]
+        self.fields = {
+            m.group("key").strip(): m.group("value").strip()
+            for line in self.top.splitlines()
+            if (m := _FIELD_RE.match(line))
+        }
+        self.title = next(
+            (l[2:].strip() for l in self.top.splitlines() if l.startswith("# ")), ""
+        )
+
+    @property
+    def is_draft(self) -> bool:
+        return self.name.startswith("draft-")
+
+    @property
+    def state(self) -> str:
+        return self.fields.get("Состояние", "")
+
+    @property
+    def is_open(self) -> bool:
+        return self.state.upper().startswith("OPEN")
+
+    @property
+    def closed_as_duplicate(self) -> bool:
+        """Закрыта причиной `duplicate` — то есть про эту пару уже решили."""
+        return "DUPLICATE" in self.state.upper()
+
+    @property
+    def column(self) -> str:
+        return self.fields.get("Доска", "—")
+
+    @property
+    def link(self) -> str:
+        return self.fields.get("Ссылка", "")
+
+    @property
+    def updated(self) -> str:
+        return self.fields.get("Обновлена", "")
+
+    @property
+    def has_ours(self) -> bool:
+        """Есть ли под меткой что-то, кроме нетронутого каркаса.
+
+        Сравнением с самим каркасом, а не эвристикой по строкам: перебор
+        строк ошибается на двухстрочных курсивных пояснениях — вторая строка
+        не начинается с подчёркивания и читается как содержимое. На этом
+        первая версия насчитала разбор у 123 задач вместо тринадцати.
+        """
+        return _squash(self.ours_full) != _squash(TEMPLATE)
+
+    def sections(self) -> dict[str, str]:
+        """Разделы нашего низа: заголовок второго уровня → текст под ним."""
+        out: dict[str, str] = {}
+        current = None
+        buf: list[str] = []
+        for line in self.ours.splitlines():
+            if line.startswith("## "):
+                if current:
+                    out[current] = "\n".join(buf).strip()
+                current = line[3:].strip()
+                buf = []
+            elif current:
+                buf.append(line)
+        if current:
+            out[current] = "\n".join(buf).strip()
+        return out
+
+    @property
+    def open_ends(self) -> str:
+        """Раздел «Что осталось» из нашего низа, если он есть.
+
+        Совпадение по началу заголовка, а не точное: в живых файлах
+        встречается и «Что осталось», и «Что осталось не сделанным и почему».
+        Требовать одну формулировку — значит терять хвосты молча, а именно
+        ради их невидимости раздел и собирается.
+        """
+        for head, body in self.sections().items():
+            if head.startswith(OPEN_ENDS_HEADING) and body.strip():
+                return body.strip()
+        return ""
+
+    def stamp_age_days(self) -> float | None:
+        m = _STAMP_RE.search(self.top)
+        if not m:
+            return None
+        taken = datetime.strptime(f"{m.group(1)} {m.group(2)}", "%Y-%m-%d %H:%M").replace(
+            tzinfo=timezone.utc
+        )
+        return (datetime.now(timezone.utc) - taken).total_seconds() / 86400
+
+
+def load_tasks(folder: Path) -> list[Task]:
+    return [
+        Task(p)
+        for p in sorted(folder.glob("*.md"))
+        if p.name not in {"INDEX.md", "REVIEW.md"}
+    ]
+
+
+def days_since(value: str) -> float | None:
+    """Сколько дней прошло с даты вида «2026-08-01 14:54»."""
+    try:
+        when = datetime.strptime(value.strip()[:16], "%Y-%m-%d %H:%M").replace(
+            tzinfo=timezone.utc
+        )
+    except (ValueError, AttributeError):
+        return None
+    return (datetime.now(timezone.utc) - when).total_seconds() / 86400
+
+
+# ---------------------------------------------------------------------------
+# review
+# ---------------------------------------------------------------------------
+
+
+def collect_review(folder: Path, stale_days: int = STALE_DAYS) -> dict[str, list[Task]]:
+    """Пять вопросов к бэклогу плюс срез хвостов. Ответы — списки задач."""
+    tasks = load_tasks(folder)
+    buckets: dict[str, list[Task]] = {
+        "open_ends": [],
+        "closed_with_analysis": [],
+        "open_without_analysis": [],
+        "stale": [],
+        "orphans": [],
+        "drafts": [],
+    }
+    for task in tasks:
+        if task.open_ends:
+            buckets["open_ends"].append(task)
+        if task.is_draft:
+            buckets["drafts"].append(task)
+            continue
+        if not task.link:
+            # Файл без ссылки на трекер: задача удалена, переехала или файл
+            # заведён руками и никогда не синхронизировался.
+            buckets["orphans"].append(task)
+            continue
+        if task.is_open and not task.has_ours:
+            buckets["open_without_analysis"].append(task)
+        if not task.is_open and task.has_ours:
+            buckets["closed_with_analysis"].append(task)
+        if task.is_open:
+            age = days_since(task.updated)
+            if age is not None and age >= stale_days:
+                buckets["stale"].append(task)
+    return buckets
+
+
+def render_review(buckets: dict[str, list[Task]], stamp: str, stale_days: int) -> str:
+    def table(items: list[Task], note: str) -> list[str]:
+        if not items:
+            return ["_пусто_", ""]
+        lines = ["| Задача | Доска | Название |", "|---|---|---|"]
+        for t in items:
+            title = t.title.split("—", 1)[-1].strip().replace("|", "\\|")
+            lines.append(f"| [{t.name}]({t.name}.md) | {t.column} | {title} |")
+        lines += ["", note, ""]
+        return lines
+
+    def open_ends(items: list[Task]) -> list[str]:
+        """Хвосты приводятся целиком, а не ссылкой.
+
+        Ссылка на файл требует пойти и открыть, то есть ровно того действия,
+        которого не делают. Раздел короткий по природе — если он разросся,
+        это само по себе сигнал.
+        """
+        if not items:
+            return [
+                "_пусто_",
+                "",
+                "Ни в одной задаче нет раздела «Что осталось». Либо всё "
+                "закрыто, либо хвосты не записаны — второе вероятнее.",
+                "",
+            ]
+        lines: list[str] = [
+            "Собрано из разделов «Что осталось» в низах задач. Это "
+            "единственное место, где хвосты обязаны быть: не в переписке.",
+            "",
+        ]
+        for t in items:
+            title = t.title.split("—", 1)[-1].strip()
+            lines += [f"### [{t.name}]({t.name}.md) — {title}", "", t.open_ends, ""]
+        return lines
+
+    out = [
+        "# Обзор бэклога",
+        "",
+        f"**Снят:** {stamp}. Строится `.agents/bin/backlog review` из файлов "
+        "`docs/tasks/`, в сеть не ходит: состояние берётся из верха файлов, "
+        "то есть настолько свежее, насколько давно делали `sync`.",
+        "",
+        "## Что осталось незакрытым",
+        "",
+        *open_ends(buckets["open_ends"]),
+        "## Открыта, а разбора нет",
+        "",
+        *table(
+            buckets["open_without_analysis"],
+            "Низ пуст: если по задаче работали, находки потеряются вместе с сессией.",
+        ),
+        "## Закрыта, а разбор живой",
+        "",
+        *table(
+            buckets["closed_with_analysis"],
+            "Кандидаты вернуть в трекер комментарием — "
+            "`.agents/bin/backlog comment <задача> --section <раздел>`.",
+        ),
+        f"## Открыта и не двигалась {stale_days}+ дней",
+        "",
+        *table(buckets["stale"], "Либо делается молча, либо забыта."),
+        "## Файлы без задачи в трекере",
+        "",
+        *table(buckets["orphans"], "Нет поля «Ссылка»: задача удалена или файл заведён руками."),
+        "## Черновики",
+        "",
+        *table(
+            buckets["drafts"],
+            "Черновик в git — ещё не задача. Заводится "
+            "`.agents/bin/backlog new <файл> --repo <имя> --type <Bug|Feature|Task> --confirm` и только по приказу.",
+        ),
+    ]
+    return "\n".join(out) + "\n"
+
+
+# ---------------------------------------------------------------------------
+# dupes
+# ---------------------------------------------------------------------------
+
+_DESC_RE = re.compile(
+    r"## Описание из трекера\n(.*?)(?=\n## Комментарии из трекера|\Z)", re.S
+)
+
+
+def tracker_text(task: Task) -> str:
+    """Описание задачи из трекера, без нашего низа и без комментариев.
+
+    Комментарии не берутся сознательно: в них разбор, а не постановка, и две
+    задачи, которые вёл один человек, похожи по его словам, а не по сути.
+    """
+    m = _DESC_RE.search(task.top)
+    return m.group(1) if m else ""
+
+
+def task_sources():
+    """Кто пишет в трекер этого проекта — из манифеста, а не из кода прибора.
+
+    Подписи роботов и формат номера внешней записи у каждого проекта свои;
+    зашитые в прибор, они молча ничего не находят в следующем. Манифеста нет
+    или блока в нём нет — остаётся сходство текста, и отчёт это называет.
+    """
+    dupes = _load("dupes")
+    try:
+        import yaml
+        manifest = _load("sync").MANIFEST
+        if not manifest.exists():
+            return dupes.NO_SOURCES
+        data = yaml.safe_load(manifest.read_text(encoding="utf-8")) or {}
+    except Exception:
+        # Разбор манифеста — забота `sync`, и он же скажет, что с ним не так.
+        # Здесь поломанный манифест не повод не искать дубли по тексту.
+        return dupes.NO_SOURCES
+    return dupes.Sources(data.get("task_sources") or {})
+
+
+def collect_dupes(folder: Path, threshold: float | None = None):
+    """Пары-кандидаты «одна и та же задача заведена дважды».
+
+    Считается по зеркалу на диске: в сеть не ходит, то есть настолько свежо,
+    насколько давно делали `sync`. Поэтому `sync` сам показывает счётчик в
+    конце — там, где дубли и заводятся.
+    """
+    dupes = _load("dupes")
+    sources = task_sources()
+    docs = [
+        dupes.Doc(t.name, t.title, tracker_text(t), t.is_open, t.link,
+                  t.closed_as_duplicate, sources=sources)
+        for t in load_tasks(folder)
+        if not t.is_draft and t.link
+    ]
+    threshold = dupes.THRESHOLD if threshold is None else threshold
+    return dupes.find_dupes(docs, threshold), len(docs), sources
+
+
+def cmd_dupes(args) -> int:
+    _require_tasks()
+    dupes = _load("dupes")
+    pairs, total, sources = collect_dupes(TASKS, args.threshold)
+    print(dupes.render(pairs, total, args.top, sources), end="")
+    return 0
+
+
+def after_sync(argv: list[str], code: int) -> int:
+    """Счётчик пар сразу после синхронизации — там, где дубли и заводятся.
+
+    Поиск идёт по зеркалу на диске, и свежее всего оно ровно сейчас. Печатается
+    одна строка со счётчиком, разбор — `.agents/bin/backlog dupes`: вывалить
+    список здесь значит утопить в нём то, ради чего запускали `sync`.
+    """
+    # `--selftest` диск не читал и не писал: счёт по настоящему зеркалу после
+    # него — ответ на вопрос, которого не задавали.
+    if code != 0 or "--check" in argv or "--selftest" in argv:
+        return code
+    try:
+        pairs, total, _ = collect_dupes(TASKS)
+    except SystemExit:
+        return code
+    except Exception as err:
+        # Счётчик — приписка к синхронизации, а не её часть: зеркало уже легло
+        # на диск, и трассировка здесь выдала бы удачный прогон за упавший.
+        print(f"проверка на дубли не отработала: {err}", file=sys.stderr)
+        return code
+    if pairs:
+        exact = sum(1 for p in pairs if p.exact)
+        print(f"\nпохожих пар: {len(pairs)} из {total} задач"
+              + (f", из них по точному признаку {exact}" if exact else "")
+              + " — разбор `.agents/bin/backlog dupes`")
+    return code
+
+
+def _require_tasks() -> None:
+    """Зеркала задач ещё нет — сказать это, а не упасть на записи отчёта.
+
+    Первый запуск в свежем проекте попадает сюда, и трассировка стека здесь —
+    ответ про устройство Python вместо ответа про устройство проекта.
+    """
+    if not TASKS.is_dir():
+        raise SystemExit(
+            f"зеркала задач нет: {TASKS.relative_to(ROOT)} не заведён.\n"
+            f"Наполнить: .agents/bin/backlog sync (нужен манифест репозиториев)."
+        )
+
+
+def cmd_review(args) -> int:
+    _require_tasks()
+    buckets = collect_review(TASKS, args.stale_days)
+    stamp = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+    page = render_review(buckets, stamp, args.stale_days)
+    out = TASKS / "REVIEW.md"
+    if not args.check:
+        out.write_text(page, encoding="utf-8")
+    print(f"задач с хвостами     : {len(buckets['open_ends'])}")
+    print(f"открыта, разбора нет : {len(buckets['open_without_analysis'])}")
+    print(f"закрыта, разбор живой: {len(buckets['closed_with_analysis'])}")
+    print(f"стоит {args.stale_days}+ дней     : {len(buckets['stale'])}")
+    print(f"файлов без задачи    : {len(buckets['orphans'])}")
+    print(f"черновиков           : {len(buckets['drafts'])}")
+    if not args.check:
+        print(f"отчёт: {out.relative_to(ROOT)}")
+    return 0
+
+
+# ---------------------------------------------------------------------------
+# resume
+# ---------------------------------------------------------------------------
+
+
+def find_task(folder: Path, key: str) -> Task | None:
+    """Найти файл задачи по «la-0341», «la-341», «la341» или просто «341»."""
+    key = key.strip().lower().removesuffix(".md")
+    candidates = load_tasks(folder)
+    exact = [t for t in candidates if t.name.lower() == key]
+    if exact:
+        return exact[0]
+    m = re.fullmatch(r"([a-z]+)[-_]?(\d+)", key)
+    if m:
+        prefix, number = m.group(1), int(m.group(2))
+        for task in candidates:
+            mm = re.fullmatch(r"([a-z]+)-(\d+)", task.name)
+            if mm and mm.group(1) == prefix and int(mm.group(2)) == number:
+                return task
+        return None
+    if key.isdigit():
+        hits = [
+            t
+            for t in candidates
+            if (mm := re.fullmatch(r"[a-z]+-(\d+)", t.name)) and int(mm.group(1)) == int(key)
+        ]
+        if len(hits) == 1:
+            return hits[0]
+        if hits:
+            print(
+                "номер встречается в нескольких репозиториях: "
+                + ", ".join(t.name for t in hits)
+                + ". Уточните префиксом.",
+                file=sys.stderr,
+            )
+        return None
+    return None
+
+
+def cmd_resume(args) -> int:
+    _require_tasks()
+    task = find_task(TASKS, args.task)
+    if task is None:
+        print(f"файла задачи не нашлось: {args.task}", file=sys.stderr)
+        return 1
+    age = task.stamp_age_days()
+    print(f"# {task.title}")
+    print()
+    print(f"файл      : {task.path.relative_to(ROOT)}")
+    print(f"состояние : {task.state or '—'} · доска: {task.column}")
+    print(f"обновлена : {task.updated or '—'}")
+    print(f"ссылка    : {task.link or '—'}")
+    if age is not None and age >= 1:
+        print(
+            f"\n⚠ верх снят {age:.0f} дн. назад — состояние стареет быстрее "
+            "содержания, сверьте `.agents/bin/backlog sync` перед тем, как называть колонку."
+        )
+    repo_hint = re.fullmatch(r"([a-z]+)-(\d+)", task.name)
+    if repo_hint:
+        print(
+            f"\nномер для коммитов: git -C repos/<репозиторий> ticket "
+            f"{int(repo_hint.group(2))}"
+        )
+    if not task.has_ours:
+        print("\nНаш низ пуст: разбора по этой задаче ещё нет.")
+        return 0
+    print("\n" + "─" * 70)
+    print(task.ours.strip())
+    return 0
+
+
+# ---------------------------------------------------------------------------
+# comment
+# ---------------------------------------------------------------------------
+
+
+def issue_ref(task: Task) -> tuple[str, str] | None:
+    """Из ссылки в верхе файла — («owner/repo», «номер»)."""
+    m = re.search(r"github\.com/([^/]+)/([^/]+)/issues/(\d+)", task.link)
+    if not m:
+        return None
+    return f"{m.group(1)}/{m.group(2)}", m.group(3)
+
+
+def build_comment(task: Task, sections: list[str]) -> tuple[str, list[str]]:
+    """Собрать текст комментария из выбранных разделов нашего низа."""
+    available = task.sections()
+    missing = [s for s in sections if s not in available]
+    parts = [f"## {name}\n\n{available[name]}" for name in sections if name in available]
+    return "\n\n".join(parts).strip(), missing
+
+
+def cmd_comment(args) -> int:
+    _require_tasks()
+    task = find_task(TASKS, args.task)
+    if task is None:
+        print(f"файла задачи не нашлось: {args.task}", file=sys.stderr)
+        return 1
+    available = task.sections()
+    if not args.section and not args.text_file:
+        print("разделы нашего низа:")
+        for name in available:
+            print(f"  --section {name!r}")
+        print("\nвыбирает агент, а не скрипт: наружу идёт проверенный результат,")
+        print("тупики и черновые формулировки остаются в файле.")
+        return 1
+
+    if args.text_file:
+        body = Path(args.text_file).read_text(encoding="utf-8").strip()
+        missing: list[str] = []
+    else:
+        body, missing = build_comment(task, args.section)
+    if missing:
+        print("таких разделов в низе файла нет: " + ", ".join(missing), file=sys.stderr)
+        return 1
+    if not body:
+        print("нечего отправлять: выбранные разделы пусты", file=sys.stderr)
+        return 1
+
+    sync = _load("sync")
+    leaks = sync.scan_secrets(f"комментарий {task.name}", body)
+    if leaks:
+        for line in leaks:
+            print(line, file=sys.stderr)
+        print("комментарий не отправлен: сито секретов сказало «нет».", file=sys.stderr)
+        return 2
+
+    ref = issue_ref(task)
+    if ref is None:
+        print("в верхе файла нет ссылки на задачу — нечего комментировать", file=sys.stderr)
+        return 1
+    repo, number = ref
+
+    # Сито на голос — то же, что при заведении задачи: комментарий уходит тому
+    # же читателю и тем же жанром. Сито секретов выше говорит «нет» и
+    # останавливает; это только помечает.
+    _load("spec_voice").report(body)
+
+    print(f"репозиторий : {repo}")
+    print(f"задача      : #{number} — {task.title}")
+    print("--- тело ---")
+    print(body)
+    print("--- конец ---")
+    if not args.confirm:
+        print("\nНичего не отправлено. Повторить с --confirm, получив явное "
+              "разрешение владельца на этот комментарий.")
+        return 1
+
+    with tempfile.NamedTemporaryFile("w", suffix=".md", encoding="utf-8", delete=False) as fh:
+        fh.write(body)
+        body_file = fh.name
+    run = subprocess.run(
+        ["gh", "issue", "comment", number, "-R", repo, "--body-file", body_file],
+        capture_output=True,
+        text=True,
+    )
+    Path(body_file).unlink(missing_ok=True)
+    if run.returncode != 0:
+        print(run.stderr.strip(), file=sys.stderr)
+        return run.returncode
+    print(run.stdout.strip())
+    print("верх файла обновится следующим `.agents/bin/backlog sync`.")
+    return 0
+
+
+# ---------------------------------------------------------------------------
+# selftest
+# ---------------------------------------------------------------------------
+
+_TOP = """# {name} — {title}
+
+> Верх файла — из трекера, снят 2026-08-01 10:00 UTC.
+
+| Поле | Значение |
+|------|----------|
+| **Состояние** | {state} |
+| **Доска** | {column} |
+| **Обновлена** | {updated} |
+| **Ссылка** | {link} |
+
+## Описание из трекера
+
+Текст задачи.
+"""
+
+#: Пустой низ в образцах — ровно тот каркас, что кладёт `sync`. Свой вариант
+#: сделал бы самопроверку зелёной на данных, которых в бэклоге не бывает.
+_EMPTY_OURS = TEMPLATE
+
+_LIVE_OURS = f"""{MARK}
+
+## Чем возобновлять
+
+Поднять стенд и повторить прогон.
+
+## Что установлено
+
+Два курса из десяти терялись на упоре в потолок.
+"""
+
+# Хвост записан — задача обязана попасть в срез «что осталось».
+_OURS_WITH_TAIL = f"""{_LIVE_OURS}
+## Что осталось
+
+Ключ из секрета не убран: это действие в настройках, а не правка файла.
+"""
+
+# Заголовок есть, под ним пусто — это не хвост, а забытая заготовка.
+_OURS_EMPTY_TAIL = f"""{_LIVE_OURS}
+## Что осталось
+
+"""
+
+
+def _fixture(folder: Path, name: str, *, state: str, updated: str, ours: str,
+             link: str = "https://github.com/org/demo_backend/issues/1") -> None:
+    (folder / f"{name}.md").write_text(
+        _TOP.format(name=name, title="проверка", state=state, column="Backlog",
+                    updated=updated, link=link) + ours,
+        encoding="utf-8",
+    )
+
+
+def selftest() -> int:
+    """Контрольный случай: на подставном бэклоге каждая корзина обязана сработать.
+
+    Проверка, которая ни на каком входе не говорит «нет», не проверка — поэтому
+    здесь есть и здоровая задача, которая не должна попасть никуда.
+    """
+    today = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M")
+    long_ago = "2026-01-01 10:00"
+    failures: list[str] = []
+    with tempfile.TemporaryDirectory() as tmp:
+        folder = Path(tmp)
+        _fixture(folder, "la-0001", state="OPEN", updated=today, ours=_EMPTY_OURS)
+        _fixture(folder, "la-0002", state="CLOSED (COMPLETED)", updated=today, ours=_LIVE_OURS)
+        _fixture(folder, "la-0003", state="OPEN", updated=long_ago, ours=_LIVE_OURS)
+        _fixture(folder, "la-0004", state="OPEN", updated=today, ours=_LIVE_OURS, link="")
+        _fixture(folder, "draft-que", state="", updated="", ours=_LIVE_OURS, link="")
+        _fixture(folder, "la-0006", state="OPEN", updated=today, ours=_OURS_WITH_TAIL)
+        # Заголовок «Что осталось» есть, но под ним пусто: хвостом не считается,
+        # иначе срез забьётся заготовками и перестанет читаться.
+        _fixture(folder, "la-0007", state="OPEN", updated=today, ours=_OURS_EMPTY_TAIL)
+        # Здоровая: открыта, разбор есть, свежая, ссылка на месте.
+        _fixture(folder, "la-0005", state="OPEN", updated=today, ours=_LIVE_OURS)
+
+        buckets = collect_review(folder)
+        expected = {
+            "open_ends": {"la-0006"},
+            "open_without_analysis": {"la-0001"},
+            "closed_with_analysis": {"la-0002"},
+            "stale": {"la-0003"},
+            "orphans": {"la-0004"},
+            "drafts": {"draft-que"},
+        }
+        for bucket, names in expected.items():
+            got = {t.name for t in buckets[bucket]}
+            if got != names:
+                failures.append(f"{bucket}: ждали {sorted(names)}, получили {sorted(got)}")
+
+        every = {t.name for lst in buckets.values() for t in lst}
+        if "la-0005" in every or "la-0007" in every:
+            failures.append("здоровая задача или пустой хвост попали в отчёт")
+
+        # resume: поиск по всем четырём написаниям номера
+        for key in ("la-0002", "la-2", "la2", "2"):
+            if (found := find_task(folder, key)) is None or found.name != "la-0002":
+                failures.append(f"resume не нашёл задачу по ключу {key!r}")
+
+        # comment: разделы берутся из низа, отсутствующий раздел ловится
+        task = find_task(folder, "la-0002")
+        body, missing = build_comment(task, ["Что установлено"])
+        if "Два курса" not in body:
+            failures.append("comment не собрал текст выбранного раздела")
+        if build_comment(task, ["Такого раздела нет"])[1] != ["Такого раздела нет"]:
+            failures.append("comment не заметил отсутствующий раздел")
+
+        # сито секретов работает и на исходящем тексте
+        sync = _load("sync")
+        if not sync.scan_secrets("проба", "DEEPSEEK_API_KEY=sk-" + "0123456789abcdef" * 2):
+            failures.append("сито секретов пропустило ключ в исходящем комментарии")
+
+    for line in failures:
+        print("✗ " + line, file=sys.stderr)
+    if failures:
+        print(f"самопроверка: {len(failures)} расхождений", file=sys.stderr)
+        return 1
+    print("самопроверка: все шесть корзин сработали; здоровая задача и пустой раздел «Что осталось» не задеты")
+
+    print("\nсито на голос:")
+    if _load("spec_voice").selftest() != 0:
+        return 1
+
+    print("\nпоиск дублей:")
+    if _load("dupes").selftest() != 0:
+        return 1
+
+    print("\nсчётчик пар после sync:")
+    return selftest_after_sync()
+
+
+def selftest_after_sync() -> int:
+    """Счётчик после `sync` не роняет удачный прогон и молчит после `--selftest`."""
+    import contextlib
+    import io
+    global collect_dupes
+    saved, calls = collect_dupes, []
+
+    def broken(*_a, **_k):
+        calls.append(1)
+        raise ValueError("зеркало не разобралось")
+
+    bad = []
+    collect_dupes = broken
+    try:
+        err = io.StringIO()
+        with contextlib.redirect_stderr(err):
+            try:
+                code = after_sync([], 0)
+            except Exception:
+                code = None
+        if code != 0:
+            bad.append("сбой счётчика уронил удачную синхронизацию")
+        if "не отработала" not in err.getvalue():
+            bad.append("сбой счётчика прошёл молча")
+        calls.clear()
+        if after_sync(["--selftest"], 0) != 0 or calls:
+            bad.append("после --selftest счётчик полез в настоящее зеркало")
+        calls.clear()
+        if after_sync([], 3) != 3 or calls:
+            bad.append("после упавшей синхронизации счётчик запущен или код потерян")
+    finally:
+        collect_dupes = saved
+    for b_ in bad:
+        print("✗ " + b_, file=sys.stderr)
+    if bad:
+        return 1
+    print("сбой счётчика назван и прогон не уронен; после --selftest и после отказа sync счётчик не запускается")
+    return 0
+
+
+# ---------------------------------------------------------------------------
+
+
+def main() -> int:
+    # `sync` и `new` — целые скрипты со своими ключами (`--check`, `--confirm`,
+    # `--repo`). Пропускать их через здешний разбор нельзя: argparse съедает
+    # чужие ключи раньше подкоманды и падает на них. Отдаём хвост как есть.
+    if len(sys.argv) > 1 and sys.argv[1] in {"sync", "new"}:
+        code = _run_module(sys.argv[1], sys.argv[2:])
+        return after_sync(sys.argv[2:], code) if sys.argv[1] == "sync" else code
+
+    ap = argparse.ArgumentParser(
+        description=__doc__,
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+    )
+    sub = ap.add_subparsers(dest="step")
+
+    p_sync = sub.add_parser("sync", help="трекер → диск, верх у всех задач")
+    p_sync.add_argument("rest", nargs=argparse.REMAINDER)
+
+    p_review = sub.add_parser("review", help="обзор бэклога, отчёт в docs/tasks/REVIEW.md")
+    p_review.add_argument("--check", action="store_true", help="не писать отчёт, только счётчики")
+    p_review.add_argument("--stale-days", type=int, default=STALE_DAYS,
+                          help=f"сколько дней без движения считать застоем (по умолчанию {STALE_DAYS})")
+
+    p_dupes = sub.add_parser("dupes", help="пары задач об одном и том же")
+    p_dupes.add_argument("--threshold", type=float, default=None,
+                         help="порог сходства текста (по умолчанию из dupes.py)")
+    p_dupes.add_argument("--top", type=int, default=None,
+                         help="сколько пар печатать")
+
+    p_resume = sub.add_parser("resume", help="свежий верх и наш низ по одной задаче")
+    p_resume.add_argument("task", help="la-0341, la-341 или 341")
+
+    p_new = sub.add_parser("new", help="черновик → задача в трекере, только с --confirm")
+    p_new.add_argument("rest", nargs=argparse.REMAINDER)
+
+    p_comment = sub.add_parser("comment", help="раздел нашего низа → комментарий, только с --confirm")
+    p_comment.add_argument("task", help="la-0341, la-341 или 341")
+    p_comment.add_argument("--section", action="append", default=[],
+                           help="заголовок раздела из нашего низа, можно несколько")
+    p_comment.add_argument("--text-file", help="взять тело из файла, а не из разделов")
+    p_comment.add_argument("--confirm", action="store_true",
+                           help="отправить; без него только показ")
+
+    ap.add_argument("--selftest", action="store_true",
+                    help="проверить review, resume, comment и dupes на подставном бэклоге, без сети")
+
+    args = ap.parse_args()
+
+    if args.selftest:
+        return selftest()
+    if args.step == "sync":
+        return after_sync(args.rest, _run_module("sync", args.rest))
+    if args.step == "new":
+        return _run_module("new", args.rest)
+    if args.step == "review":
+        return cmd_review(args)
+    if args.step == "dupes":
+        if args.top is None:
+            args.top = _load("dupes").TOP
+        return cmd_dupes(args)
+    if args.step == "resume":
+        return cmd_resume(args)
+    if args.step == "comment":
+        return cmd_comment(args)
+
+    ap.print_help()
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

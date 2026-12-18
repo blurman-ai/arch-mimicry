@@ -1,0 +1,320 @@
+#!/usr/bin/env python3
+# ведомый файл baseline: template/bin/pr-wait; правка — в dgtls/baseline, здесь затирается накатом
+"""Ждать конца проверок PR или прогона одной командой.
+
+    .agents/bin/pr-wait <репо> <PR|run-id> [--timeout 5400] [--tail 40]
+
+    .agents/bin/pr-wait be 915            # все проверки PR №915 репозитория с коротким именем be
+    .agents/bin/pr-wait be 915 --merge    # то же и влить PR, если всё зелёное
+    .agents/bin/pr-wait org/repo 18734501234   # один прогон по его id
+
+Репо — короткое имя из манифеста проекта (`repos/repos.yaml` или
+`.agents/repos.yaml`, поле `short`), имя репозитория или `org/repo`; без
+организации берётся организация манифеста, а без манифеста — `origin` текущего
+клона. Число меньше миллиона — номер PR, больше — id прогона.
+
+Блокируется до конечного состояния всех проверок, затем печатает одну строку на
+проверку и для каждой упавшей — строки её лога перед последней ошибкой
+(`gh run view --log-failed`). Код 0 — всё зелёное, 1 — есть красное, 2 — не
+дождался или не смог спросить. Запускать фоново и читать вывод по завершении:
+опрос `gh pr checks` в цикле стоил агентам около четырёх опросов на push и
+десятую часть токенов сессии (dgtls/baseline#157).
+"""
+from __future__ import annotations
+
+import argparse
+import calendar
+import json
+import os
+import re
+import subprocess
+import sys
+import time
+
+RUN_ID_MIN = 1_000_000
+GREEN = {"pass", "skipping"}
+RED = {"fail", "cancel"}
+# Проверки после первой волны появляются не сразу (workflow_run, отложенные
+# задания); столько ждём новых, прежде чем считать набор окончательным.
+SETTLE_S = 45
+# Сразу после push у PR проверок ещё нет.
+FIRST_CHECK_S = 180
+
+
+def manifest() -> tuple[dict, str]:
+    """{короткое имя или имя: org/repo}, организация по умолчанию."""
+    top = subprocess.run(["git", "rev-parse", "--show-toplevel"], capture_output=True, text=True).stdout.strip()
+    # Из клона в repos/ корень git — сам клон, манифеста там нет; тогда — проект,
+    # в котором лежит этот прибор (.agents/bin/pr-wait).
+    own = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    names, org = {}, ""
+    for path in (os.path.join(root, rel) for root in (top or ".", own)
+                 for rel in ("repos/repos.yaml", ".agents/repos.yaml")):
+        if not os.path.isfile(path):
+            continue
+        url = short = None
+        for line in open(path, encoding="utf-8"):
+            m = re.match(r"\s*-?\s*(url|short|name):\s*(\S+)", line)
+            if not m:
+                continue
+            if line.lstrip().startswith("-"):
+                url = short = None
+            if m.group(1) == "url":
+                url = m.group(2)
+            elif m.group(1) == "short":
+                short = m.group(2)
+            hit = re.match(r"https://github\.com/([^/]+)/([^/]+?)(?:\.git)?$", url or "")
+            if hit:
+                slug = f"{hit.group(1)}/{hit.group(2)}"
+                org = org or hit.group(1)
+                names[hit.group(2)] = slug
+                if short:
+                    names[short] = slug
+        break
+    if not org:
+        origin = subprocess.run(["git", "remote", "get-url", "origin"], capture_output=True, text=True).stdout
+        hit = re.search(r"github\.com[:/]([^/]+)/", origin)
+        org = hit.group(1) if hit else ""
+    return names, org
+
+
+def repo_name(raw: str) -> str:
+    if "/" in raw:
+        return raw
+    names, org = manifest()
+    return names.get(raw) or (f"{org}/{raw}" if org else raw)
+
+
+# Сбои транспорта: прокси окружения отвалился, соединение сброшено, DNS не
+# ответил. Это не отказ GitHub — повтор почти всегда проходит (ws#1062).
+NETWORK_ERRORS = (
+    "socks connect",
+    "connection reset",
+    "connection refused",
+    "EOF",
+    "TLS handshake",
+    "server closed idle connection",
+    "proxyconnect",
+    "Could not resolve host",
+    "net/http: timeout",
+    "context deadline exceeded",
+    "i/o timeout",
+)
+
+
+def transport_failure(stderr: str) -> bool:
+    text = stderr or ""
+    return any(marker.lower() in text.lower() for marker in NETWORK_ERRORS)
+
+
+def gh(*args: str, attempts: int = 3) -> subprocess.CompletedProcess:
+    """`gh` с повтором на сбое транспорта.
+
+    12.11.2026 прогон упал на одном обрыве socks-прокси:
+    `Post "https://api.github.com/graphql": socks connect tcp
+    127.0.0.1:1080->api.github.com:443: EOF` — проверки были зелёные, а
+    pr-wait вернул код 2 и выводом про gh, из которого неясно, чей это сбой.
+    Повтор здесь, потому что транспорт рвётся на секунды, а прогон длится
+    десятки минут.
+    """
+    out: subprocess.CompletedProcess = None  # type: ignore[assignment]
+    for attempt in range(1, attempts + 1):
+        out = subprocess.run(["gh", *args], capture_output=True, text=True)
+        if out.returncode == 0 or not transport_failure(out.stderr):
+            break
+        if attempt == attempts:
+            break
+        time.sleep(2 * attempt)
+    # Неверный адрес — не сбой сети: повтор его не исправит.
+    if "HTTP 404" in out.stderr or "Could not resolve to a" in out.stderr:
+        repo = args[args.index("-R") + 1] if "-R" in args else "?"
+        print(f"{repo}: не найден ({out.stderr.strip().splitlines()[-1]}); "
+              "короткое имя — поле short в repos/repos.yaml, иначе org/repo", file=sys.stderr)
+        sys.exit(2)
+    if out.returncode != 0 and transport_failure(out.stderr):
+        print(
+            "gh не достучался до GitHub: "
+            + out.stderr.strip().splitlines()[-1]
+            + "\nПохоже на прокси окружения (http_proxy/https_proxy/all_proxy): "
+            "для GitHub он не нужен. Повторить, убрав его:\n"
+            "  env -u http_proxy -u https_proxy -u all_proxy .agents/bin/pr-wait …",
+            file=sys.stderr,
+        )
+    return out
+
+
+def pr_checks(repo: str, pr: int) -> list[dict] | None:
+    """Проверки PR по текущему head; [] — их ещё нет, None — gh не ответил."""
+    out = gh("pr", "checks", str(pr), "-R", repo, "--json",
+             "name,workflow,bucket,state,link,startedAt,completedAt")
+    if out.stdout.strip().startswith("["):
+        return json.loads(out.stdout)
+    if "no checks reported" in out.stderr:
+        return []
+    print(f"gh pr checks: {out.stderr.strip()}", file=sys.stderr)
+    return None
+
+
+def run_jobs(repo: str, run_id: int) -> tuple[dict, list[dict]] | None:
+    out = gh("run", "view", str(run_id), "-R", repo, "--json",
+             "name,status,conclusion,url,jobs")
+    if out.returncode != 0:
+        print(f"gh run view: {out.stderr.strip()}", file=sys.stderr)
+        return None
+    run = json.loads(out.stdout)
+    checks = []
+    for job in run["jobs"]:
+        if job["status"] != "completed":
+            bucket = "pending"
+        elif job["conclusion"] in ("success", "neutral"):
+            bucket = "pass"
+        elif job["conclusion"] == "skipped":
+            bucket = "skipping"
+        elif job["conclusion"] == "cancelled":
+            bucket = "cancel"
+        else:
+            bucket = "fail"
+        checks.append({
+            "name": job["name"], "workflow": run["name"], "bucket": bucket,
+            "state": job["conclusion"] or job["status"],
+            "link": f"{run['url']}/job/{job['databaseId']}",
+            "startedAt": job.get("startedAt"), "completedAt": job.get("completedAt"),
+        })
+    return run, checks
+
+
+def since_last(checks: list[dict]) -> float:
+    """Секунд с конца последней завершённой проверки."""
+    ends = [c["completedAt"] for c in checks if c.get("completedAt", "").startswith("2")]
+    if not ends:
+        return 0.0
+    return time.time() - calendar.timegm(time.strptime(max(ends), "%Y-%m-%dT%H:%M:%SZ"))
+
+
+def duration(check: dict) -> str:
+    try:
+        start = time.strptime(check["startedAt"], "%Y-%m-%dT%H:%M:%SZ")
+        end = time.strptime(check["completedAt"], "%Y-%m-%dT%H:%M:%SZ")
+    except (KeyError, TypeError, ValueError):
+        return ""
+    s = int(time.mktime(end) - time.mktime(start))
+    return f"{s // 60}m{s % 60:02d}s" if s >= 0 else ""
+
+
+def failed_tail(repo: str, link: str, lines: int) -> list[str]:
+    m = re.search(r"/actions/runs/\d+/job/(\d+)", link or "")
+    if not m:
+        return [f"лога нет (внешняя проверка): {link}"]
+    out = gh("run", "view", "--job", m.group(1), "-R", repo, "--log-failed")
+    if out.returncode != 0 or not out.stdout.strip():
+        return [f"лог не получен: {out.stderr.strip() or 'пусто'} — {link}"]
+    rows = out.stdout.splitlines()
+    # Хвост лога — уборка после задания; причина стоит перед последним ##[error].
+    errs = [i for i, r in enumerate(rows) if "##[error]" in r]
+    end = errs[-1] + 1 if errs else len(rows)
+    start = max(0, end - lines)
+    # Строки pytest «FAILED …» стоят выше хвоста, когда после них печатается журнал.
+    failed = [r.split("\t", 2)[-1] for r in rows[:start] if "FAILED " in r][-10:]
+    tail, last_step = [re.sub(r"^\S+Z ", "", f) for f in failed], None
+    for row in rows[start:end]:
+        parts = row.split("\t", 2)
+        step = parts[1] if len(parts) == 3 else ""
+        if step != last_step:
+            tail.append(f"[{step}]")
+            last_step = step
+        # «2026-10-25T10:00:00.1234567Z текст» — метка времени и цвет лишние.
+        text = parts[-1].lstrip("\ufeff")
+        text = re.sub(r"^\d{4}-\d\d-\d\dT[\d:.]+Z ?", "", text)
+        tail.append("  " + re.sub(r"\x1b\[[\d;]*m", "", text))
+    return tail
+
+
+def report(repo: str, checks: list[dict], tail: int) -> int:
+    red = [c for c in checks if c["bucket"] in RED]
+    for c in sorted(checks, key=lambda c: (c["bucket"] not in RED, c["workflow"], c["name"])):
+        mark = "✓" if c["bucket"] == "pass" else "–" if c["bucket"] == "skipping" else "✗"
+        label = f"{c['workflow']} / {c['name']}" if c["workflow"] and c["workflow"] != c["name"] else c["name"]
+        print(f"{mark} {label}  {c['state'].lower()}  {duration(c)}".rstrip())
+    for c in red:
+        if c["bucket"] == "cancel":
+            continue
+        print(f"\n── {c['workflow'] or ''} / {c['name']}  {c['link']}")
+        for line in failed_tail(repo, c["link"], tail):
+            print(f"   {line}")
+    return 1 if red else 0
+
+
+def merge(repo: str, pr: int) -> int:
+    """Влить PR после зелёных проверок. Код 0 — влит, 1 — GitHub отказал."""
+    r = subprocess.run(["gh", "pr", "merge", str(pr), "-R", repo, "--merge"],
+                       capture_output=True, text=True, timeout=120)
+    if r.returncode == 0:
+        print(f"{repo}#{pr}: влит")
+        return 0
+    st = subprocess.run(["gh", "pr", "view", str(pr), "-R", repo, "--json", "state", "--jq", ".state"],
+                        capture_output=True, text=True, timeout=60)
+    if st.stdout.strip() == "MERGED":  # влил `--auto` или workflow репозитория
+        print(f"{repo}#{pr}: уже влит")
+        return 0
+    print(f"{repo}#{pr}: мерж не прошёл: {(r.stderr or r.stdout).strip()[-400:]}")
+    return 1
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("repo")
+    ap.add_argument("target", type=int, help="номер PR или id прогона")
+    ap.add_argument("--timeout", type=int, default=5400, help="секунд до кода 2")
+    ap.add_argument("--interval", type=int, default=20)
+    ap.add_argument("--tail", type=int, default=40, help="строк лога упавшей проверки")
+    ap.add_argument("--merge", action="store_true",
+                    help="всё зелёное — влить PR (`gh pr merge --merge`); для репозиториев без обязательных проверок, где `--auto` влил бы сразу")
+    a = ap.parse_args()
+    if a.merge and a.target >= RUN_ID_MIN:
+        ap.error("--merge — только для номера PR")
+    repo = repo_name(a.repo)
+    is_run = a.target >= RUN_ID_MIN
+    deadline = time.monotonic() + a.timeout
+    first_seen = time.monotonic() + FIRST_CHECK_S
+    done_since = None
+    checks: list[dict] = []
+    errors = 0
+
+    while time.monotonic() < deadline:
+        if is_run:
+            got = run_jobs(repo, a.target)
+            fresh = None if got is None else got[1]
+            finished = got is not None and got[0]["status"] == "completed"
+        else:
+            fresh = pr_checks(repo, a.target)
+            finished = bool(fresh) and all(c["bucket"] in GREEN | RED for c in fresh)
+        if fresh is None:
+            errors += 1
+            if errors >= 5:
+                print(f"{repo} {a.target}: gh не отвечает пять раз подряд", file=sys.stderr)
+                return 2
+        else:
+            errors = 0
+            checks = fresh
+            if not checks and not is_run and time.monotonic() > first_seen:
+                print(f"{repo}#{a.target}: проверок нет через {FIRST_CHECK_S} с после запуска")
+                return 2
+            if finished:
+                if is_run:
+                    return report(repo, checks, a.tail)
+                done_since = done_since or time.monotonic() - since_last(checks)
+                if time.monotonic() - done_since >= SETTLE_S:
+                    code = report(repo, checks, a.tail)
+                    return merge(repo, a.target) if code == 0 and a.merge else code
+            else:
+                done_since = None
+        time.sleep(a.interval)
+
+    pending = [c["name"] for c in checks if c["bucket"] not in GREEN | RED]
+    print(f"{repo} {a.target}: не дождался за {a.timeout} с; идут: {', '.join(pending) or '—'}")
+    report(repo, [c for c in checks if c["bucket"] in GREEN | RED], a.tail)
+    return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main())

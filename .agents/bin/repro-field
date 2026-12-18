@@ -1,0 +1,55 @@
+#!/usr/bin/env bash
+# ведомый файл baseline: template/bin/repro-field; правка — в dgtls/baseline, здесь затирается накатом
+# Вписать поле «Локальный повтор» в файл задачи — тот, который прочтёт гейт PR.
+#
+#   repro-field <задача> '<вид>: <что проверено>'
+#   repro-field <задача> 'не требуется — <причина>'     (невозможен локально, не бага — так же)
+#
+# Задача — `<org>/<репозиторий>#N` или короткая `<префикс>#N` из манифеста.
+# Вид — из `REPRO_KINDS` (`guards-lib.sh`). Файл ищется там же, где его ищет
+# `repro-gate.sh`: рабочее дерево текущего каталога, затем корень проекта.
+#
+# Зовётся префиксом той же команды, что открывает PR:
+#   repro-field be#12 'тест: tests/test_x.py' && git push -u origin <ветка> && gh pr create …
+# Гейт засчитывает поле по самому вызову — к моменту хука файл ещё прежний.
+#
+# Та же строка уже стоит — файл не трогается. Код 2 — негодный вызов, файл не
+# менялся. Контрольные случаи: `.agents/bin/test-guards.sh`.
+set -uo pipefail
+
+here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+lib="$here/../guards/guards-lib.sh"
+[ -f "$lib" ] || { echo "repro-field: нет $lib" >&2; exit 2; }
+# shellcheck disable=SC1090
+. "$lib"
+guards_load
+
+usage() {
+  echo "использование: repro-field <задача> '<вид>: <что проверено>' | '<невозможен локально|не требуется|не бага> — <причина>'" >&2
+  echo "вид: $(printf '%s' "$REPRO_KINDS" | sed 's/|/, /g')" >&2
+  exit 2
+}
+[ $# -ge 2 ] || usage
+ref_in="$1"; shift
+text="$*"
+
+manifest=$(guards_manifest)
+[ -n "$manifest" ] || { echo "repro-field: манифест репозиториев не найден (TASKS_MANIFEST в .agents/guards.conf)" >&2; exit 2; }
+ref=$(guards_task_ref "$ref_in" "$manifest")
+[ -n "$ref" ] || { echo "repro-field: задача «$ref_in» не узнана: нужна <org>/<репозиторий>#N или <префикс>#N из манифеста" >&2; exit 2; }
+line=$(guards_repro_line "$text") || { echo "repro-field: запись «$text» не годится." >&2; usage; }
+
+file=$(guards_task_file "$ref" "$manifest")
+if [ -z "$file" ]; then
+  echo "repro-field: файла задачи $ref нет в $(guards_tasks_dir). Сначала синхронизировать задачи (.agents/bin/backlog sync)." >&2
+  exit 2
+fi
+
+if grep -qxF "$line" "$file"; then
+  echo "уже стоит: $file"
+  exit 0
+fi
+# Поле — в наш низ файла: дописывается в конец, отдельной строкой.
+[ -z "$(tail -c1 "$file")" ] || printf '\n' >> "$file"
+printf '\n%s\n' "$line" >> "$file"
+echo "вписано в $file: $line"
