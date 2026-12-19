@@ -1,10 +1,10 @@
 # [RESEARCH][CORPUS] Добор C++ и расширение корпуса по расчёту мощности
 
 **Created:** 2026-12-19
-**Started:** —
+**Started:** 2026-12-19
 **Deadline:** 2027-01-08
 **Milestone:** M1 — корпус и дешёвые проверки
-**Status:** new
+**Status:** wip
 **Module:** DISCOVERY / SCREEN / SELECT / SAMPLE
 **Priority:** critical
 **Difficulty:** L
