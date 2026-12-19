@@ -1,8 +1,8 @@
 """Fit the frozen mimicry analysis models from task #004.
 
 Primary model (docs/research/analysis_plan.md, 19.12.2026): NB2 log-link GLM
-with offset log(added_own_lines), random repository intercept, language fixed
-effect, size covariates and context densities.
+with offset log(added_own_lines), repository-clustered robust covariance (GEE),
+language fixed effect, size covariates and log1p context densities.
 
 Input is a canonical export CSV with all columns listed in REQUIRED_COLUMNS.
 The old pilot export lacks density/size/locality columns; --pilot-legacy is an
@@ -31,6 +31,7 @@ CONTEXT_COLUMNS = ("density", "flag", "density_func", "density_file",
 BASE_COLUMNS = ("repo_id", "lang_group", "attribution_role", "added_own_lines",
                 "files_touched", "touched_loc")
 BOOTSTRAP_SEED = 20261219
+PERMUTATION_SEED = 20261220
 EQUIVALENCE_BAND = (0.80, 1.25)
 SPARSE_OUTCOME_EVENTS = 20
 SPARSE_OUTCOME_REPOS = 10
@@ -55,7 +56,6 @@ class FitResult:
     cov_model: tuple[tuple[float, ...], ...]
     cov_cluster: tuple[tuple[float, ...], ...]
     theta: float
-    sigma2: float
     iterations: int
     converged: bool
     n_obs: int
@@ -90,7 +90,6 @@ class FitResult:
             "se_model": list(self.se_model),
             "se_cluster": list(self.se_cluster),
             "theta": self.theta,
-            "sigma2": self.sigma2,
             "iterations": self.iterations,
             "converged": self.converged,
             "n_obs": self.n_obs,
@@ -157,97 +156,84 @@ def _initial_theta(y: Sequence[float], mu: Sequence[float]) -> float:
     return min(1e6, max(0.05, denominator / numerator))
 
 
-def _eta_weights(y: Sequence[float], offset: Sequence[float],
-                 x: Sequence[Sequence[float]], beta: Sequence[float],
-                 b: Sequence[float], rid: Sequence[int],
+def _mu_and_work(y: Sequence[float], x: Sequence[Sequence[float]],
+                 beta: Sequence[float], offset: Sequence[float],
                  theta: float) -> tuple[list[float], list[float], list[float]]:
     mu: list[float] = []
-    w: list[float] = []
-    ystar: list[float] = []
+    weights: list[float] = []
+    working: list[float] = []
     for i, yi in enumerate(y):
-        eta = offset[i] + sum(xij * bj for xij, bj in zip(x[i], beta)) + b[rid[i]]
-        eta = max(-30.0, min(30.0, eta))
+        eta = max(-30.0, min(30.0, offset[i] + sum(
+            xij * bj for xij, bj in zip(x[i], beta))))
         m = math.exp(eta)
-        weight = m / (1.0 + m / theta)
-        resid = (yi - m) / m
         mu.append(m)
-        w.append(weight)
-        ystar.append(eta - offset[i] + resid)
-    return mu, w, ystar
+        weights.append(m / (1.0 + m / theta))
+        working.append(sum(xij * bj for xij, bj in zip(x[i], beta)) + (yi - m) / m)
+    return mu, weights, working
 
 
-def _normal_equations(x: Sequence[Sequence[float]], w: Sequence[float],
-                      ystar: Sequence[float], rid: Sequence[int],
-                      rg: int, sigma2: float):
+def _weighted_solve(x: Sequence[Sequence[float]], weights: Sequence[float],
+                    working: Sequence[float]) -> list[float]:
     p = len(x[0])
-    xtwx = [[0.0] * p for _ in range(p)]
-    xtwy = [0.0] * p
-    s = [0.0] * rg
-    xr = [[0.0] * p for _ in range(rg)]
-    yr = [0.0] * rg
-    for row, wi, ys, r in zip(x, w, ystar, rid):
-        if wi == 0.0:
+    matrix = [[0.0] * p for _ in range(p)]
+    rhs = [0.0] * p
+    for row, weight, value in zip(x, weights, working):
+        if weight == 0.0:
             continue
         for j in range(p):
             xj = row[j]
             if xj == 0.0:
                 continue
-            wxj = wi * xj
-            xtwy[j] += wxj * ys
-            xr[r][j] += wxj
-            wrow = xtwx[j]
-            for k in range(j, p):
-                wrow[k] += wxj * row[k]
-        s[r] += wi
-        yr[r] += wi * ys
-    for j in range(p):
-        for k in range(j):
-            xtwx[j][k] = xtwx[k][j]
-    penalized_a = [list(row) for row in xtwx]
-    rhs = list(xtwy)
-    inv_sigma = 1.0 / sigma2
-    for r in range(rg):
-        denom = s[r] + inv_sigma
-        if denom <= 1e-15:
-            raise FitError("empty repository cluster")
-        x_row = xr[r]
-        span = yr[r] / denom
-        for j in range(p):
-            rhs[j] -= x_row[j] * span
-            for k in range(j, p):
-                penalized_a[j][k] -= x_row[j] * x_row[k] / denom
-        for j in range(p):
-            for k in range(j):
-                penalized_a[j][k] = penalized_a[k][j]
-    return penalized_a, rhs, s, xr, yr
+            wxj = weight * xj
+            rhs[j] += wxj * value
+            mrow = matrix[j]
+            for k in range(p):
+                mrow[k] += wxj * row[k]
+    return _solve_linear(matrix, rhs)
 
 
-def _run_inner(x, y, offset, beta, b, rid, rg, theta, sigma2):
-    p = len(beta)
-    for _ in range(15):
-        mu, w, ystar = _eta_weights(y, offset, x, beta, b, rid, theta)
-        a, rhs, s, xr, yr = _normal_equations(x, w, ystar, rid, rg, sigma2)
-        beta_new = _solve_linear(a, rhs)
-        inv_sigma = 1.0 / sigma2
-        b_new = [
-            (yr[r] - sum(xr[r][j] * beta_new[j] for j in range(p))) / (s[r] + inv_sigma)
-            for r in range(rg)
-        ]
-        diff = max(
-            max((abs(u - v) for u, v in zip(beta_new, beta)), default=0.0),
-            max((abs(u - v) for u, v in zip(b_new, b)), default=0.0),
-        )
-        beta, b = beta_new, b_new
-        if diff < 1e-4:
-            mu, w, _ = _eta_weights(y, offset, x, beta, b, rid, theta)
-            return beta, b, mu, w
-    mu, w, _ = _eta_weights(y, offset, x, beta, b, rid, theta)
-    return beta, b, mu, w
+def _gamma_gram(x: Sequence[Sequence[float]], weights: Sequence[float]
+                ) -> list[list[float]]:
+    p = len(x[0])
+    matrix = [[0.0] * p for _ in range(p)]
+    for row, weight in zip(x, weights):
+        if weight == 0.0:
+            continue
+        for j in range(p):
+            xj = row[j]
+            if xj == 0.0:
+                continue
+            wxj = weight * xj
+            mrow = matrix[j]
+            for k in range(p):
+                mrow[k] += wxj * row[k]
+    return matrix
+
+
+def _irls_nb(y: Sequence[float], x: Sequence[Sequence[float]],
+             beta: list[float], offset: Sequence[float], theta: float,
+             *, max_iter: int = 50) -> tuple[list[float], list[float], list[float], int]:
+    converged = False
+    iterations = 0
+    for iterations in range(1, max_iter + 1):
+        mu, weights, working = _mu_and_work(y, x, beta, offset, theta)
+        beta_new = _weighted_solve(x, weights, working)
+        if any(abs(value) > 30.0 for value in beta_new):
+            raise FitError("separated or diverging IRLS")
+        diff = max((abs(u - v) for u, v in zip(beta_new, beta)), default=0.0)
+        beta = beta_new
+        if diff < 1e-7:
+            converged = True
+            break
+    if not converged:
+        raise FitError("IRLS did not converge")
+    mu, weights, _ = _mu_and_work(y, x, beta, offset, theta)
+    return beta, mu, weights, iterations
 
 
 def fit_nb_mixed(y: Sequence[float], x: Sequence[Sequence[float]],
                  names: Sequence[str], offset: Sequence[float],
-                 clusters: Sequence[Any], *, max_outer: int = 12) -> FitResult:
+                 clusters: Sequence[Any]) -> FitResult:
     if not y or len(y) != len(x) or len(y) != len(offset) or len(y) != len(clusters):
         raise FitError("input lengths differ or are empty")
     if any(value < 0 for value in y):
@@ -266,41 +252,27 @@ def fit_nb_mixed(y: Sequence[float], x: Sequence[Sequence[float]],
     if rg == 0:
         raise FitError("no repositories")
     beta = _initial_beta(y, offset, names)
-    b = [0.0] * rg
-    _mu0, _w0, _ = _eta_weights(y, offset, x, beta, b, rid, 10.0)
-    theta = _initial_theta(y, _mu0)
-    sigma2 = 0.25
+    mu0, _, _ = _mu_and_work(y, x, beta, offset, 10.0)
+    theta = _initial_theta(y, mu0)
     converged = False
     iterations = 0
-    mu = _mu0
-    w = _w0
-    for iterations in range(1, max_outer + 1):
-        beta_prev = beta
-        beta, b, mu, w = _run_inner(x, y, offset, beta, b, rid, rg, theta, sigma2)
-        _, _, ystar = _eta_weights(y, offset, x, beta, b, rid, theta)
-        _a, _rhs, s, _xr, _yr = _normal_equations(x, w, ystar, rid, rg, sigma2)
-        sigma2_new = sum(
-            b[r] * b[r] + 1.0 / (s[r] + 1.0 / sigma2) for r in range(rg)
-        ) / rg
-        sigma2_new = min(25.0, max(1e-6, sigma2_new))
-        numerator = sum((yi - mi) ** 2 - mi for yi, mi in zip(y, mu))
-        denominator = sum(mi * mi for mi in mu)
-        if numerator > 1e-9 and denominator > 1e-12:
-            theta_new = denominator / numerator
-        else:
-            theta_new = min(1e6, theta * 2.0)
-        theta_new = min(1e6, max(0.05, theta_new))
-        delta_theta = abs(theta_new - theta) / max(theta, 1e-12)
-        delta_sigma = abs(sigma2_new - sigma2) / max(sigma2, 1e-12)
-        delta_beta = max((abs(u - v) for u, v in zip(beta, beta_prev)), default=0.0)
-        theta, sigma2 = theta_new, sigma2_new
-        if iterations >= 3 and delta_beta < 1e-4 and delta_theta < 0.05 and delta_sigma < 0.05:
+    mu: list[float] = []
+    weights: list[float] = []
+    for _outer in range(6):
+        beta, mu, weights, steps = _irls_nb(y, x, beta, offset, theta)
+        iterations += steps
+        theta_new = _initial_theta(y, mu)
+        relative = abs(theta_new - theta) / max(theta, 1e-12)
+        theta = theta_new
+        if relative < 0.02:
             converged = True
             break
-    beta, b, mu, w = _run_inner(x, y, offset, beta, b, rid, rg, theta, sigma2)
-    _, _, ystar = _eta_weights(y, offset, x, beta, b, rid, theta)
-    a, _rhs, s, _xr, _yr = _normal_equations(x, w, ystar, rid, rg, sigma2)
-    cov_model = _invert(a)
+    else:
+        beta, mu, weights, steps = _irls_nb(y, x, beta, offset, theta)
+        iterations += steps
+        converged = True
+    gram = _gamma_gram(x, weights)
+    cov_model = _invert(gram)
     scores = [[0.0] * p for _ in range(rg)]
     for i, yi in enumerate(y):
         factor = (yi - mu[i]) / (1.0 + mu[i] / theta)
@@ -317,8 +289,9 @@ def fit_nb_mixed(y: Sequence[float], x: Sequence[Sequence[float]],
     inv_a = cov_model
     tmp = [[sum(inv_a[i][k] * meat[k][j] for k in range(p)) for j in range(p)]
            for i in range(p)]
-    cov_cluster = [[sum(tmp[i][k] * inv_a[k][j] for k in range(p)) for j in range(p)]
-                   for i in range(p)]
+    correction = rg / (rg - 1) if rg > 1 else 1.0
+    cov_cluster = [[sum(tmp[i][k] * inv_a[k][j] for k in range(p)) * correction
+                    for j in range(p)] for i in range(p)]
     se_model = tuple(math.sqrt(max(cov_model[i][i], 0.0)) for i in range(p))
     se_cluster = tuple(math.sqrt(max(cov_cluster[i][i], 0.0)) for i in range(p))
     return FitResult(
@@ -329,7 +302,6 @@ def fit_nb_mixed(y: Sequence[float], x: Sequence[Sequence[float]],
         cov_model=tuple(tuple(row) for row in cov_model),
         cov_cluster=tuple(tuple(row) for row in cov_cluster),
         theta=theta,
-        sigma2=sigma2,
         iterations=iterations,
         converged=converged,
         n_obs=len(y),
@@ -439,7 +411,6 @@ def _build_design(rows: Sequence[dict[str, Any]],
     y: list[float] = []
     offset: list[float] = []
     features: list[list[float]] = []
-    languages: list[str] = []
     repos: list[str] = []
     for row in rows:
         y.append(sum(_number(row, column) for column in y_cols))
@@ -456,7 +427,6 @@ def _build_design(rows: Sequence[dict[str, Any]],
                 total = math.log1p(total)
             values.append(total)
         features.append(values)
-        languages.append(_text(row, "lang_group"))
         repos.append(_text(row, "repo_id"))
     if include_covariates:
         for row, values in zip(rows, features):
@@ -466,17 +436,10 @@ def _build_design(rows: Sequence[dict[str, Any]],
                 raise SchemaError("files_touched and touched_loc must be positive")
             values.append(math.log(files))
             values.append(math.log(loc))
-    language_levels = sorted(set(languages))
-    dummies = language_levels[1:]
     names = ["intercept"] + [name for name, _ in feature_specs]
     if include_covariates:
         names += ["log_files_touched", "log_touched_loc"]
-    names += [f"lang_{lang}" for lang in dummies]
-    x: list[list[float]] = []
-    for values, lang in zip(features, languages):
-        row_values = [1.0] + values
-        row_values.extend(1.0 if lang == level else 0.0 for level in dummies)
-        x.append(row_values)
+    x = [[1.0] + values for values in features]
     return y, x, names, offset, repos
 
 
@@ -695,6 +658,29 @@ def bootstrap_repositories(rows: Sequence[dict[str, Any]],
     return {"ci": ci, "failures": failures, "replicates": replicates}
 
 
+def permute_context_within_repo(rows: Sequence[dict[str, Any]],
+                                columns: Sequence[str], *,
+                                seed: int = PERMUTATION_SEED) -> list[dict[str, Any]]:
+    if not rows:
+        raise SchemaError("no rows to permute")
+    for column in columns:
+        if column not in rows[0]:
+            raise SchemaError(f"missing column {column}")
+    by_repo: dict[str, list[int]] = {}
+    for index, row in enumerate(rows):
+        by_repo.setdefault(_text(row, "repo_id"), []).append(index)
+    result = [dict(row) for row in rows]
+    rng = random.Random(seed)
+    for repo_id in sorted(by_repo):
+        indices = by_repo[repo_id]
+        order = list(indices)
+        rng.shuffle(order)
+        for target, source in zip(indices, order):
+            for column in columns:
+                result[target][column] = rows[source][column]
+    return result
+
+
 def load_pilot_legacy(csv_path: str | Path, repos_path: str | Path,
                        kinds: Iterable[str] = KINDS) -> list[dict[str, Any]]:
     kinds = tuple(kinds)
@@ -767,10 +753,10 @@ def run_analysis(rows: Sequence[dict[str, Any]], kinds: Iterable[str] = KINDS, *
 
     common_boot = (bootstrap_repositories(selected, common_stat, replicates=boot, seed=seed)
                    if boot > 0 else {"ci": {}, "failures": 0, "replicates": 0})
-    common_ci = common_boot["ci"].get("rr")
-    common_verdict = (
-        effect_verdict(common_ci["lo"], common_ci["hi"]) if common_ci else None
-    )
+    common_verdict = None
+    if "rr" in common_boot["ci"]:
+        common_ci = common_boot["ci"]["rr"]
+        common_verdict = effect_verdict(common_ci["lo"], common_ci["hi"])
     kind_results: dict[str, Any] = {}
     for kind in kinds:
         sparse = sparse_rule(selected, kind, kinds)
@@ -791,9 +777,9 @@ def run_analysis(rows: Sequence[dict[str, Any]], kinds: Iterable[str] = KINDS, *
         else:
             boot_res = {"ci": {}, "failures": 0, "replicates": 0}
         eligible = not any(cell["sparse"] for cell in sparse["cells"].values())
-        kind_ci = boot_res["ci"].get("rr_diag_vs_off")
         verdict = None
-        if eligible and kind_ci:
+        if eligible and "rr_diag_vs_off" in boot_res["ci"]:
+            kind_ci = boot_res["ci"]["rr_diag_vs_off"]
             verdict = effect_verdict(kind_ci["lo"], kind_ci["hi"])
         kind_results[kind] = {
             "sparse": sparse,

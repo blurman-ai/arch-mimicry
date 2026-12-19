@@ -197,6 +197,28 @@ def test_bootstrap_is_reproducible_by_seed():
     assert first["ci"] != other["ci"]
 
 
+def test_permutation_keeps_outcomes_and_repo_multisets():
+    rows = [
+        {"repo_id": f"r{i % 2}", "outcome": float(i), "density_a": float(i),
+         "density_b": float(10 * i)}
+        for i in range(8)
+    ]
+    first = fm.permute_context_within_repo(
+        rows, ("density_a", "density_b"), seed=7)
+    second = fm.permute_context_within_repo(
+        rows, ("density_a", "density_b"), seed=7)
+    assert first == second
+    for repo in ("r0", "r1"):
+        original = sorted((r["density_a"], r["density_b"])
+                          for r in rows if r["repo_id"] == repo)
+        permuted = sorted((r["density_a"], r["density_b"])
+                          for r in first if r["repo_id"] == repo)
+        assert permuted == original
+    for before, after in zip(rows, first):
+        assert before["outcome"] == after["outcome"]
+        assert before["repo_id"] == after["repo_id"]
+
+
 def test_sparse_rule_marks_small_outcome_and_cell():
     rows = [
         {"repo_id": f"r{i}", "new_gross_swallowed_error": 1.0,
