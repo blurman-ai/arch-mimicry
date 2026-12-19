@@ -2,8 +2,6 @@
 
 **Created:** 2026-12-19
 **Started:** 2026-12-19
-**Deadline:** 2027-01-03
-**Milestone:** M1 — корпус и дешёвые проверки
 **Status:** wip
 **Module:** CLI / discovery, screening, status
 **Priority:** major

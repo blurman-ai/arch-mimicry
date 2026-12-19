@@ -49,6 +49,7 @@ cpparch/archcheck): один файл — одна задача, жизненн�
 | как считать мимикрию, что не так с контрастом пилота | [docs/research/mimicry_measurement.md](docs/research/mimicry_measurement.md) |
 | предыдущая работа (C++) | локальный `~/projects/cpparch`, статья https://blurman-ai.github.io/architectural-mimicry/ |
 | что уже пробовали | [docs/journal/JOURNAL.md](docs/journal/JOURNAL.md), [docs/journal/INSIGHTS.md](docs/journal/INSIGHTS.md) |
+| где мы сейчас, что установлено | [docs/STATUS.md](docs/STATUS.md) |
 | что здесь настроено | `.agents/bin/doctor.sh` |
 
 ## Команды
@@ -67,12 +68,16 @@ python scripts/contrast_check.py                     # проверка конт
 
 ## Что стоит знать до того, как трогать код
 
-- (19.12.2026) Сборщик `src/archmimicry` и пилот на 85 репозиториях готовы (#001).
-  Контраст пилота мимикрию **не** доказывает: счётчик новых вхождений засчитывает
-  правки старых (#003). Пока #003 и план #004 не готовы, корпус не расширяем и
-  выводов из `reports/discovery/pilot_2026-12-18.md` не делаем.
+- (20.12.2026) Где исследование и как читать результаты — [docs/STATUS.md](docs/STATUS.md).
+  Счётчик v2 (#003), план (#004), корпус волны 1 (#006) и отчёт #012 готовы; главная
+  оценка уточняется в #018 (эффект внутри репозитория, правки на месте). Пилотный
+  контраст (`reports/discovery/pilot_2026-12-18.md`) — по старому счётчику, выводов из
+  него не делаем.
+- Сравнения агента с людьми нет; немаркированные коммиты в агентских репозиториях
+  людьми не считаются (#015). Ключи Jev — `~/.config/jev/jev.env`, брать `jev-1.16`.
 - Рабочая SQLite-БД каталога (`data/catalog/catalog.sqlite`) не в Git; в Git —
   экспорт `data/catalog/exports/` и манифесты `data/samples/`.
-- Клоны и сырьё — в `data/cache/` и `tmp/`, в Git не входят.
+- Клоны и сырьё — в `data/cache/` и `tmp/`, в Git не входят. Корпус волны 1 пока лежит в
+  `tmp/wave2_006` и не учитывается бюджетом диска — #019.
 - Образец экономии диска — cpparch: `--filter=blob:none`, sparse-checkout по
   расширениям языка, `GIT_LFS_SKIP_SMUDGE=1`, shallow / bare по необходимости.
