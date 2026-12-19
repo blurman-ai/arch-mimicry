@@ -140,7 +140,7 @@
   версия `semantic-calibration-v1`, seed `20261219`, 4 коммита на страту, страты
   `new_swallowed`/`new_deep_if`/`removed`/`touched_existing_only`/`cycle`/`control` (приоритет по порядку),
   только `direct_agent` из main-части волны 1, `touched_loc>0`. Вход — канонический экспорт #003/#006/#012
-  `/home/localadm/projects/arch-mimicry/tmp/wave1_012/commit_samples_canonical.csv` (sha256
+  `/home/localadm/projects/arch-mimicry/data/corpora/wave1/canonical_012/commit_samples_canonical.csv` (sha256
   `4a363bab3efba8a59c3d6f74d6fdb8a598aa3f025bd518b99c8047cabc849013`, 5315 строк), main-манифест волны 1
   (468 репозиториев), holdout (126, использовано 0). Взято **24** коммита: `new_swallowed` 4/523,
   `new_deep_if` 4/365, `removed` 4/106, `touched_existing_only` 4/44, `cycle` 4/32, `control` 4/3924;

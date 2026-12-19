@@ -265,6 +265,8 @@ def print_status(status: dict[str, Any]) -> None:
     print(f"disk: {disk['used_bytes'] / (1024 ** 3):.3f} GiB / "
           f"{disk['limit_bytes'] / (1024 ** 3):.1f} GiB ({disk_pct:.2f}%), "
           f"caches: {disk['repo_count']}")
+    for corpus in disk.get("breakdown", []):
+        print(f"  corpus {corpus['bytes'] / (1024 ** 3):9.3f} GiB  {corpus['name']}")
     for item in disk["top_repos"][:5]:
         print(f"  {item['bytes'] / (1024 ** 2):8.2f} MiB  {item['full_name']}  [{item['status']}]")
     if status["recent_errors"]:

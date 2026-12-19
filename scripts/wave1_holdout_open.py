@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Open the deferred 25% of wave 1 (#006) for independent confirmation (#013).
 
-The frozen wave-1 workspace (`tmp/wave2_006`) and manifests are read-only.  This
+The frozen wave-1 workspace (`data/corpora/wave1`) and manifests are read-only.  This
 script runs only on an explicitly copied workspace: it refuses when the config
 database or clone cache equals the frozen source paths.  Every deferred repo is
 sampled with the same sampling code, attribution rules, analyzer/sampling

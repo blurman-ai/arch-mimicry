@@ -32,7 +32,7 @@
     "rule": "nearest parent precedent same file + diff-mapped line overlap; dep_cycle unchanged"
   },
   "inputs": {
-    "canonical": "/home/localadm/projects/arch-mimicry/tmp/wave1_012/commit_samples_canonical.csv",
+    "canonical": "/home/localadm/projects/arch-mimicry/data/corpora/wave1/canonical_012/commit_samples_canonical.csv",
     "canonical_sha256": "4a363bab3efba8a59c3d6f74d6fdb8a598aa3f025bd518b99c8047cabc849013",
     "canonical_sha256_after": "4a363bab3efba8a59c3d6f74d6fdb8a598aa3f025bd518b99c8047cabc849013",
     "edited_counts": "/home/localadm/projects/arch-mimicry/data/mimicry/wave1_main_edited_in_place.csv",

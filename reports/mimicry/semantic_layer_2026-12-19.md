@@ -8,7 +8,7 @@
 - Сухой прогон `fake`: первый проход — **24** вызовов клиента, кеш-хитов **0**, состояния {'success': 24}; повторный проход — **0** вызовов, кеш-хитов **24**.
 - Платные вызовы и платный баланс не включались: `provider.mode=fake`, `provider.model=fake-semantic-v1`, `live_calls_enabled=false`, `owner_confirmation=null`.
 
-Противоречий постановки и данных нет. Канонический экспорт волны 1 (#003/#006/#012) лежит в основном `tmp/wave1_012/` вне Git; его sha256 зафиксирован в манифесте, скрипт воспроизводит подвыборку и контексты из него. Файлы #001 не изменялись.
+Противоречий постановки и данных нет. Канонический экспорт волны 1 (#003/#006/#012) лежит в основном `data/corpora/wave1/canonical_012/` вне Git; его sha256 зафиксирован в манифесте, скрипт воспроизводит подвыборку и контексты из него. Файлы #001 не изменялись.
 
 ## Контракт ответа
 
@@ -43,7 +43,7 @@
 
 ## Замороженная подвыборка
 
-Правило: `direct_agent rows of the frozen #003/#006/#012 wave-1 canonical export with touched_loc>0 and repo in wave1 main manifest (deferred holdout excluded); rows are assigned by priority to strata new_swallowed, new_deep_if, removed, touched_existing_only, cycle, control; within each stratum order by sha256(seed:stratum:repo_id:sha) and take per_stratum rows`. Версия отбора `semantic-calibration-v1`, seed `20261219`, `per_stratum=4`. Источник — `tmp/wave1_012/commit_samples_canonical.csv` (sha256 `4a363bab3efba8a59c3d6f74d6fdb8a598aa3f025bd518b99c8047cabc849013`, строк 5315), main-манифест волны 1 `data/samples/wave1_manifest.json` (sha256 `ca5c97ed7cdbf9952333516b0ee6d4c97f26e30b1d6685f01554ae05bae652e9`, main-репозиториев 468), holdout `data/samples/wave1_holdout.json` (sha256 `0a7fed8fccb24bbe6ff573675c81b32ecf427ba5c7897439ec77d4beae55d87f`, отложенных репозиториев 126, использовано строк 0). Строки `touched_loc=0` и не-`direct_agent` в пул не входят; #001 не изменялся.
+Правило: `direct_agent rows of the frozen #003/#006/#012 wave-1 canonical export with touched_loc>0 and repo in wave1 main manifest (deferred holdout excluded); rows are assigned by priority to strata new_swallowed, new_deep_if, removed, touched_existing_only, cycle, control; within each stratum order by sha256(seed:stratum:repo_id:sha) and take per_stratum rows`. Версия отбора `semantic-calibration-v1`, seed `20261219`, `per_stratum=4`. Источник — `data/corpora/wave1/canonical_012/commit_samples_canonical.csv` (sha256 `4a363bab3efba8a59c3d6f74d6fdb8a598aa3f025bd518b99c8047cabc849013`, строк 5315), main-манифест волны 1 `data/samples/wave1_manifest.json` (sha256 `ca5c97ed7cdbf9952333516b0ee6d4c97f26e30b1d6685f01554ae05bae652e9`, main-репозиториев 468), holdout `data/samples/wave1_holdout.json` (sha256 `0a7fed8fccb24bbe6ff573675c81b32ecf427ba5c7897439ec77d4beae55d87f`, отложенных репозиториев 126, использовано строк 0). Строки `touched_loc=0` и не-`direct_agent` в пул не входят; #001 не изменялся.
 
 | Страта | Кандидатов в пуле | Взято в подвыборку |
 |---|---|---|
@@ -133,8 +133,8 @@
 ```bash
 export MAIN=/home/localadm/projects/arch-mimicry
 export PY="$MAIN/tmp/venv/bin/python"
-export CACHE=/home/localadm/projects/arch-mimicry/tmp/wave2_006/data/cache/repos
-export CANON=/home/localadm/projects/arch-mimicry/tmp/wave1_012/commit_samples_canonical.csv
+export CACHE=/home/localadm/projects/arch-mimicry/data/corpora/wave1/data/cache/repos
+export CANON=/home/localadm/projects/arch-mimicry/data/corpora/wave1/canonical_012/commit_samples_canonical.csv
 PYTHONPATH=src "$PY" scripts/semantic_layer.py freeze \
   --config configs/semantic.yaml --canonical-csv "$CANON" \
   --wave1-manifest data/samples/wave1_manifest.json \

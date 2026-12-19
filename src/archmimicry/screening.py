@@ -482,7 +482,7 @@ def _clone_and_analyze(conn, cfg, row, attempts: int, timeout: int) -> ScreenOut
                              Reason(new_row["status_reason"]), False, error=exc.detail)
 
     try:
-        if budget.dir_size_bytes(budget.cache_dir(cfg)) > cfg.limits.disk_budget_bytes:
+        if budget.used_bytes(cfg) > cfg.limits.disk_budget_bytes:
             budget.remove_repo_cache(cfg, repo_id)
             lifecycle.transition(
                 conn, repo_id, RepoState.FAILED, Reason.DISK_BUDGET_EXCEEDED,

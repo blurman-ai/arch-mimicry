@@ -1,0 +1,2849 @@
+{
+  "date": "2026-12-20",
+  "flag": {
+    "common": {
+      "available": true,
+      "beta": 1.314318371187115,
+      "bootstrap": {
+        "ci": {
+          "beta": {
+            "hi": 1.6608375346367332,
+            "lo": 0.9972398066462242,
+            "n": 1000
+          },
+          "rr": {
+            "hi": 5.263717544568867,
+            "lo": 2.710789190344399,
+            "n": 1000
+          }
+        },
+        "failures": 0,
+        "replicates": 1000
+      },
+      "bootstrap_p_direction": 0.0,
+      "ci": {
+        "hi": 5.263717544568867,
+        "lo": 2.710789190344399,
+        "n": 1000
+      },
+      "converged": true,
+      "events": 2949,
+      "exposure": "flag",
+      "gap": 1.0,
+      "n_obs": 4992,
+      "n_repos": 441,
+      "q1": 0.0,
+      "q3": 1.0,
+      "rr": 3.7222129527551533,
+      "se_cluster": 0.191858145747071,
+      "se_model": 0.09706040033813645,
+      "theta": 0.4194573159422951,
+      "verdict": "growth"
+    },
+    "kinds": {
+      "deep_if": {
+        "available": true,
+        "beta": {
+          "deep_if": 1.7107540725501378,
+          "dep_cycle": 0.13451523063072804,
+          "swallowed_error": -0.038095754622227626
+        },
+        "bootstrap": {
+          "ci": {
+            "delta": {
+              "hi": 2.171826732329989,
+              "lo": 1.2296694869288933,
+              "n": 1000
+            },
+            "rr": {
+              "hi": 8.774297703237718,
+              "lo": 3.4200989620537467,
+              "n": 1000
+            }
+          },
+          "failures": 0,
+          "replicates": 1000
+        },
+        "bootstrap_p_direction": 0.0,
+        "ci": {
+          "hi": 8.774297703237718,
+          "lo": 3.4200989620537467,
+          "n": 1000
+        },
+        "converged": true,
+        "delta": 1.6625443345458877,
+        "events": 1672,
+        "n_obs": 4992,
+        "n_repos": 441,
+        "rr": 5.272709328600957,
+        "se_cluster": 0.23964648916278972,
+        "se_model": 0.15852529339706073,
+        "sparse": {
+          "cells": {
+            "deep_if": {
+              "events_in_exposed": 1303,
+              "repos_in_exposed": 194,
+              "sparse": false
+            },
+            "dep_cycle": {
+              "events_in_exposed": 296,
+              "repos_in_exposed": 48,
+              "sparse": false
+            },
+            "swallowed_error": {
+              "events_in_exposed": 987,
+              "repos_in_exposed": 161,
+              "sparse": false
+            }
+          },
+          "event_repos": 237,
+          "sparse": false,
+          "total_events": 1672
+        },
+        "sparse_outcome": false,
+        "theta": 0.28081499873102705,
+        "verdict": "growth",
+        "verdict_eligible": true
+      },
+      "dep_cycle": {
+        "available": true,
+        "beta": {
+          "deep_if": 0.012796074083667418,
+          "dep_cycle": 1.3993342408728657,
+          "swallowed_error": 0.03484910158149914
+        },
+        "bootstrap": {
+          "ci": {
+            "delta": {
+              "hi": 2.2588221781116937,
+              "lo": 0.3970244796479717,
+              "n": 1000
+            },
+            "rr": {
+              "hi": 9.57180863911645,
+              "lo": 1.487392340446538,
+              "n": 1000
+            }
+          },
+          "failures": 0,
+          "replicates": 1000
+        },
+        "bootstrap_p_direction": 0.003,
+        "ci": {
+          "hi": 9.57180863911645,
+          "lo": 1.487392340446538,
+          "n": 1000
+        },
+        "converged": true,
+        "delta": 1.3755116530402824,
+        "events": 49,
+        "n_obs": 4992,
+        "n_repos": 441,
+        "rr": 3.957100867736176,
+        "se_cluster": 0.449639029018481,
+        "se_model": 0.42737816940617707,
+        "sparse": {
+          "cells": {
+            "deep_if": {
+              "events_in_exposed": 32,
+              "repos_in_exposed": 24,
+              "sparse": false
+            },
+            "dep_cycle": {
+              "events_in_exposed": 22,
+              "repos_in_exposed": 16,
+              "sparse": false
+            },
+            "swallowed_error": {
+              "events_in_exposed": 29,
+              "repos_in_exposed": 21,
+              "sparse": false
+            }
+          },
+          "event_repos": 37,
+          "sparse": false,
+          "total_events": 49
+        },
+        "sparse_outcome": false,
+        "theta": 2.8105374503917124,
+        "verdict": "growth",
+        "verdict_eligible": true
+      },
+      "swallowed_error": {
+        "available": true,
+        "beta": {
+          "deep_if": 0.03263601394211649,
+          "dep_cycle": 0.133483349450124,
+          "swallowed_error": 1.8011636873252774
+        },
+        "bootstrap": {
+          "ci": {
+            "delta": {
+              "hi": 2.070361971508819,
+              "lo": 1.340357463841934,
+              "n": 1000
+            },
+            "rr": {
+              "hi": 7.927692197261753,
+              "lo": 3.8204089193588033,
+              "n": 1000
+            }
+          },
+          "failures": 0,
+          "replicates": 1000
+        },
+        "bootstrap_p_direction": 0.0,
+        "ci": {
+          "hi": 7.927692197261753,
+          "lo": 3.8204089193588033,
+          "n": 1000
+        },
+        "converged": true,
+        "delta": 1.7181040056291572,
+        "events": 1228,
+        "n_obs": 4992,
+        "n_repos": 441,
+        "rr": 5.573950261019761,
+        "se_cluster": 0.18565816088996148,
+        "se_model": 0.14537359149065543,
+        "sparse": {
+          "cells": {
+            "deep_if": {
+              "events_in_exposed": 783,
+              "repos_in_exposed": 162,
+              "sparse": false
+            },
+            "dep_cycle": {
+              "events_in_exposed": 221,
+              "repos_in_exposed": 46,
+              "sparse": false
+            },
+            "swallowed_error": {
+              "events_in_exposed": 971,
+              "repos_in_exposed": 187,
+              "sparse": false
+            }
+          },
+          "event_repos": 243,
+          "sparse": false,
+          "total_events": 1228
+        },
+        "sparse_outcome": false,
+        "theta": 0.596781905862042,
+        "verdict": "growth",
+        "verdict_eligible": true
+      }
+    }
+  },
+  "inputs": {
+    "build_summary": {
+      "errors": [],
+      "input_export": "/home/localadm/projects/arch-mimicry/data/corpora/wave1/data/catalog/exports_wave1/commit_samples.csv",
+      "input_export_sha256": "5e5f431b7d510520e2eab74bc447c2cda8dfb53e011cdfc3e6d451d1bf8c73d3",
+      "output": "/home/localadm/projects/arch-mimicry/data/corpora/wave1/canonical_overrides_2026-12-20/commit_samples_canonical.csv",
+      "output_sha256": "798d968fb8edf2e3b8454b26a9ef5a82a4e59096cab4d71f59af9339bbde841e",
+      "overrides": [
+        "alexsmn/scada-client",
+        "azalio/map-framework",
+        "genesis-ai-dev/codex-editor",
+        "hostinger/mcp"
+      ],
+      "rows": 5313,
+      "rows_dropped_by_overrides": 2,
+      "rows_total_input": 5315,
+      "rows_with_touched_loc_zero": 321,
+      "tasks": 444,
+      "workers": 10
+    },
+    "canonical": "/home/localadm/projects/arch-mimicry/data/corpora/wave1/canonical_overrides_2026-12-20/commit_samples_canonical.csv",
+    "canonical_sha256": "798d968fb8edf2e3b8454b26a9ef5a82a4e59096cab4d71f59af9339bbde841e",
+    "pilot_export": "/home/localadm/projects/arch-mimicry/data/catalog/exports/commit_samples.csv",
+    "validation": {
+      "export_direct_rows": 5315,
+      "flag_mismatch": {},
+      "rows_missing_in_export": 0
+    },
+    "wave1_export": "/home/localadm/projects/arch-mimicry/data/catalog/exports_wave1/commit_samples.csv",
+    "wave1_export_sha256": "5e5f431b7d510520e2eab74bc447c2cda8dfb53e011cdfc3e6d451d1bf8c73d3"
+  },
+  "invisible": {
+    "deep_if": {
+      "available": true,
+      "bootstrap": {
+        "ci": {
+          "diff_deep_if": {
+            "hi": 1.0068606485919955,
+            "lo": 0.3654971278501618,
+            "n": 1000
+          },
+          "diff_dep_cycle": {
+            "hi": 1.443111051042496,
+            "lo": -0.561574087900705,
+            "n": 1000
+          },
+          "diff_swallowed_error": {
+            "hi": 0.20357085696790736,
+            "lo": -0.40079409121337295,
+            "n": 1000
+          },
+          "invisible_deep_if": {
+            "hi": 0.48379899762970774,
+            "lo": 0.04252448721891929,
+            "n": 1000
+          },
+          "invisible_dep_cycle": {
+            "hi": 0.35099366179977814,
+            "lo": -1.0731041721592411,
+            "n": 1000
+          },
+          "invisible_swallowed_error": {
+            "hi": 0.20931033362755896,
+            "lo": -0.1909859498431212,
+            "n": 1000
+          },
+          "visible_deep_if": {
+            "hi": 1.114309494329202,
+            "lo": 0.8148318126796024,
+            "n": 1000
+          },
+          "visible_dep_cycle": {
+            "hi": 0.5739816934760558,
+            "lo": -0.42158336308946126,
+            "n": 1000
+          },
+          "visible_swallowed_error": {
+            "hi": 0.10639149002797749,
+            "lo": -0.2712630273215999,
+            "n": 1000
+          }
+        },
+        "failures": 0,
+        "replicates": 1000
+      },
+      "ci": {
+        "diff_deep_if": {
+          "hi": 1.0068606485919955,
+          "lo": 0.3654971278501618,
+          "n": 1000
+        },
+        "diff_dep_cycle": {
+          "hi": 1.443111051042496,
+          "lo": -0.561574087900705,
+          "n": 1000
+        },
+        "diff_swallowed_error": {
+          "hi": 0.20357085696790736,
+          "lo": -0.40079409121337295,
+          "n": 1000
+        },
+        "invisible_deep_if": {
+          "hi": 0.48379899762970774,
+          "lo": 0.04252448721891929,
+          "n": 1000
+        },
+        "invisible_dep_cycle": {
+          "hi": 0.35099366179977814,
+          "lo": -1.0731041721592411,
+          "n": 1000
+        },
+        "invisible_swallowed_error": {
+          "hi": 0.20931033362755896,
+          "lo": -0.1909859498431212,
+          "n": 1000
+        },
+        "visible_deep_if": {
+          "hi": 1.114309494329202,
+          "lo": 0.8148318126796024,
+          "n": 1000
+        },
+        "visible_dep_cycle": {
+          "hi": 0.5739816934760558,
+          "lo": -0.42158336308946126,
+          "n": 1000
+        },
+        "visible_swallowed_error": {
+          "hi": 0.10639149002797749,
+          "lo": -0.2712630273215999,
+          "n": 1000
+        }
+      },
+      "converged": true,
+      "diff": {
+        "deep_if": 0.7103959554795802,
+        "dep_cycle": 0.37750375664313746,
+        "swallowed_error": -0.09305545844173901
+      },
+      "invisible": {
+        "deep_if": 0.2552366091783443,
+        "dep_cycle": -0.21206443729568722,
+        "swallowed_error": 0.013538787892896788
+      },
+      "local_condition_met": true,
+      "n_obs": 4992,
+      "n_repos": 441,
+      "sparse": {
+        "cells": {
+          "deep_if": {
+            "events_in_exposed": 1303,
+            "repos_in_exposed": 194,
+            "sparse": false
+          },
+          "dep_cycle": {
+            "events_in_exposed": 296,
+            "repos_in_exposed": 48,
+            "sparse": false
+          },
+          "swallowed_error": {
+            "events_in_exposed": 987,
+            "repos_in_exposed": 161,
+            "sparse": false
+          }
+        },
+        "event_repos": 237,
+        "sparse": false,
+        "total_events": 1672
+      },
+      "theta": 0.5518088287460733,
+      "visible": {
+        "deep_if": 0.9656325646579246,
+        "dep_cycle": 0.16543931934745024,
+        "swallowed_error": -0.07951667054884223
+      }
+    },
+    "dep_cycle": {
+      "available": true,
+      "bootstrap": {
+        "ci": {
+          "diff_deep_if": {
+            "hi": 0.29564444709297266,
+            "lo": -1.3294688633105114,
+            "n": 1000
+          },
+          "diff_dep_cycle": {
+            "hi": 2.923792762478775,
+            "lo": -1.3610913280107158,
+            "n": 1000
+          },
+          "diff_swallowed_error": {
+            "hi": 1.4620996209819426,
+            "lo": -0.39182175253495477,
+            "n": 1000
+          },
+          "invisible_deep_if": {
+            "hi": 0.9750282416745085,
+            "lo": -0.10171991421474963,
+            "n": 1000
+          },
+          "invisible_dep_cycle": {
+            "hi": 1.183875101884295,
+            "lo": -1.3153063657687172,
+            "n": 1000
+          },
+          "invisible_swallowed_error": {
+            "hi": 0.25480553757029006,
+            "lo": -0.95876170036746,
+            "n": 1000
+          },
+          "visible_deep_if": {
+            "hi": 0.35857863463932504,
+            "lo": -0.5377546241928985,
+            "n": 1000
+          },
+          "visible_dep_cycle": {
+            "hi": 1.8910317090962137,
+            "lo": -0.4024418047373858,
+            "n": 1000
+          },
+          "visible_swallowed_error": {
+            "hi": 0.8154431810979507,
+            "lo": -0.3958485720731834,
+            "n": 1000
+          }
+        },
+        "failures": 0,
+        "replicates": 1000
+      },
+      "ci": {
+        "diff_deep_if": {
+          "hi": 0.29564444709297266,
+          "lo": -1.3294688633105114,
+          "n": 1000
+        },
+        "diff_dep_cycle": {
+          "hi": 2.923792762478775,
+          "lo": -1.3610913280107158,
+          "n": 1000
+        },
+        "diff_swallowed_error": {
+          "hi": 1.4620996209819426,
+          "lo": -0.39182175253495477,
+          "n": 1000
+        },
+        "invisible_deep_if": {
+          "hi": 0.9750282416745085,
+          "lo": -0.10171991421474963,
+          "n": 1000
+        },
+        "invisible_dep_cycle": {
+          "hi": 1.183875101884295,
+          "lo": -1.3153063657687172,
+          "n": 1000
+        },
+        "invisible_swallowed_error": {
+          "hi": 0.25480553757029006,
+          "lo": -0.95876170036746,
+          "n": 1000
+        },
+        "visible_deep_if": {
+          "hi": 0.35857863463932504,
+          "lo": -0.5377546241928985,
+          "n": 1000
+        },
+        "visible_dep_cycle": {
+          "hi": 1.8910317090962137,
+          "lo": -0.4024418047373858,
+          "n": 1000
+        },
+        "visible_swallowed_error": {
+          "hi": 0.8154431810979507,
+          "lo": -0.3958485720731834,
+          "n": 1000
+        }
+      },
+      "converged": true,
+      "diff": {
+        "deep_if": -0.5213525664682572,
+        "dep_cycle": 0.39471736285058,
+        "swallowed_error": 0.5098502167092189
+      },
+      "invisible": {
+        "deep_if": 0.4664058609138893,
+        "dep_cycle": 0.3549607732491371,
+        "swallowed_error": -0.21434855002653597
+      },
+      "local_condition_met": false,
+      "n_obs": 4992,
+      "n_repos": 441,
+      "sparse": {
+        "cells": {
+          "deep_if": {
+            "events_in_exposed": 32,
+            "repos_in_exposed": 24,
+            "sparse": false
+          },
+          "dep_cycle": {
+            "events_in_exposed": 22,
+            "repos_in_exposed": 16,
+            "sparse": false
+          },
+          "swallowed_error": {
+            "events_in_exposed": 29,
+            "repos_in_exposed": 21,
+            "sparse": false
+          }
+        },
+        "event_repos": 37,
+        "sparse": false,
+        "total_events": 49
+      },
+      "theta": 2.549864735530703,
+      "visible": {
+        "deep_if": -0.05494670555436794,
+        "dep_cycle": 0.7496781360997171,
+        "swallowed_error": 0.295501666682683
+      }
+    },
+    "swallowed_error": {
+      "available": true,
+      "bootstrap": {
+        "ci": {
+          "diff_deep_if": {
+            "hi": 0.08284125753493637,
+            "lo": -0.44215563783150913,
+            "n": 1000
+          },
+          "diff_dep_cycle": {
+            "hi": 1.0936276516854515,
+            "lo": -1.1579610312619788,
+            "n": 1000
+          },
+          "diff_swallowed_error": {
+            "hi": 1.0790858961826106,
+            "lo": 0.5806283508748288,
+            "n": 1000
+          },
+          "invisible_deep_if": {
+            "hi": 0.33912575920931015,
+            "lo": -0.049558327498356404,
+            "n": 1000
+          },
+          "invisible_dep_cycle": {
+            "hi": 0.2394859634917757,
+            "lo": -0.811991911091481,
+            "n": 1000
+          },
+          "invisible_swallowed_error": {
+            "hi": 0.4323511754039989,
+            "lo": 0.12303397021675665,
+            "n": 1000
+          },
+          "visible_deep_if": {
+            "hi": 0.0873594227274554,
+            "lo": -0.17359580346850423,
+            "n": 1000
+          },
+          "visible_dep_cycle": {
+            "hi": 0.3643446449235261,
+            "lo": -0.952378664579229,
+            "n": 1000
+          },
+          "visible_swallowed_error": {
+            "hi": 1.2535720430715913,
+            "lo": 0.9782318790254244,
+            "n": 1000
+          }
+        },
+        "failures": 0,
+        "replicates": 1000
+      },
+      "ci": {
+        "diff_deep_if": {
+          "hi": 0.08284125753493637,
+          "lo": -0.44215563783150913,
+          "n": 1000
+        },
+        "diff_dep_cycle": {
+          "hi": 1.0936276516854515,
+          "lo": -1.1579610312619788,
+          "n": 1000
+        },
+        "diff_swallowed_error": {
+          "hi": 1.0790858961826106,
+          "lo": 0.5806283508748288,
+          "n": 1000
+        },
+        "invisible_deep_if": {
+          "hi": 0.33912575920931015,
+          "lo": -0.049558327498356404,
+          "n": 1000
+        },
+        "invisible_dep_cycle": {
+          "hi": 0.2394859634917757,
+          "lo": -0.811991911091481,
+          "n": 1000
+        },
+        "invisible_swallowed_error": {
+          "hi": 0.4323511754039989,
+          "lo": 0.12303397021675665,
+          "n": 1000
+        },
+        "visible_deep_if": {
+          "hi": 0.0873594227274554,
+          "lo": -0.17359580346850423,
+          "n": 1000
+        },
+        "visible_dep_cycle": {
+          "hi": 0.3643446449235261,
+          "lo": -0.952378664579229,
+          "n": 1000
+        },
+        "visible_swallowed_error": {
+          "hi": 1.2535720430715913,
+          "lo": 0.9782318790254244,
+          "n": 1000
+        }
+      },
+      "converged": true,
+      "diff": {
+        "deep_if": -0.17445621348401624,
+        "dep_cycle": 0.053769033367048996,
+        "swallowed_error": 0.8420497151148549
+      },
+      "invisible": {
+        "deep_if": 0.13011143395606525,
+        "dep_cycle": -0.262079309872872,
+        "swallowed_error": 0.2737378713662641
+      },
+      "local_condition_met": true,
+      "n_obs": 4992,
+      "n_repos": 441,
+      "sparse": {
+        "cells": {
+          "deep_if": {
+            "events_in_exposed": 783,
+            "repos_in_exposed": 162,
+            "sparse": false
+          },
+          "dep_cycle": {
+            "events_in_exposed": 221,
+            "repos_in_exposed": 46,
+            "sparse": false
+          },
+          "swallowed_error": {
+            "events_in_exposed": 971,
+            "repos_in_exposed": 187,
+            "sparse": false
+          }
+        },
+        "event_repos": 243,
+        "sparse": false,
+        "total_events": 1228
+      },
+      "theta": 0.9948752100119562,
+      "visible": {
+        "deep_if": -0.044344779527950996,
+        "dep_cycle": -0.20831027650582298,
+        "swallowed_error": 1.115787586481119
+      }
+    }
+  },
+  "net": {
+    "deep_if": {
+      "available": true,
+      "bootstrap": {
+        "ci": {
+          "rate_net": {
+            "hi": 1.075529583374278,
+            "lo": 0.2548409629942493,
+            "n": 1000
+          },
+          "rate_new": {
+            "hi": 1.8881005554985535,
+            "lo": 1.269065137567594,
+            "n": 1000
+          },
+          "rate_removed": {
+            "hi": 1.308842368726998,
+            "lo": 0.5321554032903203,
+            "n": 1000
+          }
+        },
+        "failures": 0,
+        "replicates": 1000
+      },
+      "ci": {
+        "rate_net": {
+          "hi": 1.075529583374278,
+          "lo": 0.2548409629942493,
+          "n": 1000
+        },
+        "rate_new": {
+          "hi": 1.8881005554985535,
+          "lo": 1.269065137567594,
+          "n": 1000
+        },
+        "rate_removed": {
+          "hi": 1.308842368726998,
+          "lo": 0.5321554032903203,
+          "n": 1000
+        }
+      },
+      "defined": true,
+      "events_new": 1672,
+      "events_removed": 908,
+      "rate_net": 0.7117073057127553,
+      "rate_new": 1.557558396795454,
+      "rate_removed": 0.8458510910826987
+    },
+    "dep_cycle": {
+      "available": true,
+      "bootstrap": {
+        "ci": {
+          "rate_net": {
+            "hi": 0.05977867704721705,
+            "lo": 0.030385547918455914,
+            "n": 1000
+          },
+          "rate_new": {
+            "hi": 0.05977867704721705,
+            "lo": 0.030385547918455914,
+            "n": 1000
+          },
+          "rate_removed": {
+            "hi": 0.0,
+            "lo": 0.0,
+            "n": 1000
+          }
+        },
+        "failures": 0,
+        "replicates": 1000
+      },
+      "ci": {
+        "rate_net": {
+          "hi": 0.05977867704721705,
+          "lo": 0.030385547918455914,
+          "n": 1000
+        },
+        "rate_new": {
+          "hi": 0.05977867704721705,
+          "lo": 0.030385547918455914,
+          "n": 1000
+        }
+      },
+      "defined": false,
+      "events_new": 49,
+      "events_removed": 0,
+      "rate_net": 0.04564614918838352,
+      "rate_new": 0.04564614918838352,
+      "rate_removed": 0.0
+    },
+    "swallowed_error": {
+      "available": true,
+      "bootstrap": {
+        "ci": {
+          "rate_net": {
+            "hi": 0.8988526853328687,
+            "lo": -0.3924140753322906,
+            "n": 1000
+          },
+          "rate_new": {
+            "hi": 1.330330724930561,
+            "lo": 0.9647430275390282,
+            "n": 1000
+          },
+          "rate_removed": {
+            "hi": 1.4890808700896412,
+            "lo": 0.31078690238443085,
+            "n": 1000
+          }
+        },
+        "failures": 0,
+        "replicates": 1000
+      },
+      "ci": {
+        "rate_net": {
+          "hi": 0.8988526853328687,
+          "lo": -0.3924140753322906,
+          "n": 1000
+        },
+        "rate_new": {
+          "hi": 1.330330724930561,
+          "lo": 0.9647430275390282,
+          "n": 1000
+        },
+        "rate_removed": {
+          "hi": 1.4890808700896412,
+          "lo": 0.31078690238443085,
+          "n": 1000
+        }
+      },
+      "defined": true,
+      "events_new": 1228,
+      "events_removed": 764,
+      "rate_net": 0.4322410861920399,
+      "rate_new": 1.1439483919047952,
+      "rate_removed": 0.7117073057127553
+    }
+  },
+  "old_pilot": {
+    "matrix": {
+      "deep_if": {
+        "new_cycle_imports": {
+          "clean_rate": 0.08622311406534144,
+          "clean_rows": 667,
+          "dirty_rate": 0.590249085113918,
+          "dirty_rows": 286,
+          "ratio": 6.845601571135746
+        },
+        "new_deep_if": {
+          "clean_rate": 0.5643694738822349,
+          "clean_rows": 667,
+          "dirty_rate": 2.9006526468455403,
+          "dirty_rows": 286,
+          "ratio": 5.139634195471759
+        },
+        "new_swallowed": {
+          "clean_rate": 0.4232771054116762,
+          "clean_rows": 667,
+          "dirty_rate": 0.6239776042632849,
+          "dirty_rows": 286,
+          "ratio": 1.4741586452128301
+        }
+      },
+      "dep_cycle": {
+        "new_cycle_imports": {
+          "clean_rate": 0.04822792517437409,
+          "clean_rows": 874,
+          "dirty_rate": 1.8100409640849766,
+          "dirty_rows": 79,
+          "ratio": 37.53097313518148
+        },
+        "new_deep_if": {
+          "clean_rate": 1.28406850776771,
+          "clean_rows": 874,
+          "dirty_rate": 1.476612365437744,
+          "dirty_rows": 79,
+          "ratio": 1.1499482749598477
+        },
+        "new_swallowed": {
+          "clean_rate": 0.506393214330928,
+          "clean_rows": 874,
+          "dirty_rate": 0.33342859864723257,
+          "dirty_rows": 79,
+          "ratio": 0.6584381251786224
+        }
+      },
+      "swallowed_error": {
+        "new_cycle_imports": {
+          "clean_rate": 0.12361024316881726,
+          "clean_rows": 793,
+          "dirty_rate": 0.6787220633150725,
+          "dirty_rows": 160,
+          "ratio": 5.490823785437641
+        },
+        "new_deep_if": {
+          "clean_rate": 1.1124921885193553,
+          "clean_rows": 793,
+          "dirty_rate": 1.9876860425655694,
+          "dirty_rows": 160,
+          "ratio": 1.786696628594788
+        },
+        "new_swallowed": {
+          "clean_rate": 0.30902560792204314,
+          "clean_rows": 793,
+          "dirty_rate": 1.1150433897319048,
+          "dirty_rows": 160,
+          "ratio": 3.60825563043045
+        }
+      }
+    },
+    "median_lines": {
+      "deep_if": {
+        "clean": 33.0,
+        "dirty": 66.5
+      },
+      "dep_cycle": {
+        "clean": 41.0,
+        "dirty": 102.0
+      },
+      "swallowed_error": {
+        "clean": 35.0,
+        "dirty": 104.5
+      }
+    },
+    "rows": 953
+  },
+  "per_language": {
+    "cpp": {
+      "common": {
+        "available": true,
+        "beta": 1.1843005653076886,
+        "bootstrap": {
+          "ci": {
+            "beta": {
+              "hi": 1.6078246251148387,
+              "lo": 0.4947062202090252,
+              "n": 984
+            },
+            "rr": {
+              "hi": 24.808313552309016,
+              "lo": 2.6859566234755703,
+              "n": 984
+            }
+          },
+          "failures": 16,
+          "replicates": 1000
+        },
+        "bootstrap_p_direction": 0.0,
+        "ci": {
+          "hi": 24.808313552309016,
+          "lo": 2.6859566234755703,
+          "n": 984
+        },
+        "converged": true,
+        "events": 140,
+        "exposure": "density",
+        "gap": 1.9972195790010583,
+        "n_obs": 182,
+        "n_repos": 18,
+        "q1": 0.0,
+        "q3": 1.9972195790010583,
+        "rr": 10.647320629885378,
+        "se_cluster": 0.3998302848050779,
+        "se_model": 0.33053140322812957,
+        "theta": 1.369735773737735,
+        "verdict": "growth"
+      },
+      "kinds": {
+        "deep_if": {
+          "available": false,
+          "bootstrap": null,
+          "error": "нулевые колонки контекста: density_dep_cycle (модель плана с тремя видами контекста неразрешима)",
+          "sparse": {
+            "cells": {
+              "deep_if": {
+                "events_in_exposed": 113,
+                "repos_in_exposed": 9,
+                "sparse": false
+              },
+              "dep_cycle": {
+                "events_in_exposed": 0,
+                "repos_in_exposed": 0,
+                "sparse": true
+              },
+              "swallowed_error": {
+                "events_in_exposed": 9,
+                "repos_in_exposed": 1,
+                "sparse": true
+              }
+            },
+            "event_repos": 13,
+            "sparse": false,
+            "total_events": 136
+          }
+        },
+        "dep_cycle": {
+          "sparse": {
+            "cells": {
+              "deep_if": {
+                "events_in_exposed": 0,
+                "repos_in_exposed": 0,
+                "sparse": true
+              },
+              "dep_cycle": {
+                "events_in_exposed": 0,
+                "repos_in_exposed": 0,
+                "sparse": true
+              },
+              "swallowed_error": {
+                "events_in_exposed": 0,
+                "repos_in_exposed": 0,
+                "sparse": true
+              }
+            },
+            "event_repos": 0,
+            "sparse": true,
+            "total_events": 0
+          },
+          "sparse_outcome": true
+        },
+        "swallowed_error": {
+          "sparse": {
+            "cells": {
+              "deep_if": {
+                "events_in_exposed": 0,
+                "repos_in_exposed": 0,
+                "sparse": true
+              },
+              "dep_cycle": {
+                "events_in_exposed": 0,
+                "repos_in_exposed": 0,
+                "sparse": true
+              },
+              "swallowed_error": {
+                "events_in_exposed": 0,
+                "repos_in_exposed": 0,
+                "sparse": true
+              }
+            },
+            "event_repos": 2,
+            "sparse": true,
+            "total_events": 4
+          },
+          "sparse_outcome": true
+        }
+      }
+    },
+    "python": {
+      "common": {
+        "available": true,
+        "beta": 0.8207861468777243,
+        "bootstrap": {
+          "ci": {
+            "beta": {
+              "hi": 0.952950603771397,
+              "lo": 0.7030470445948015,
+              "n": 1000
+            },
+            "rr": {
+              "hi": 4.915896214320854,
+              "lo": 3.237691840416091,
+              "n": 1000
+            }
+          },
+          "failures": 0,
+          "replicates": 1000
+        },
+        "bootstrap_p_direction": 0.0,
+        "ci": {
+          "hi": 4.915896214320854,
+          "lo": 3.237691840416091,
+          "n": 1000
+        },
+        "converged": true,
+        "events": 1084,
+        "exposure": "density",
+        "gap": 1.6710982430403492,
+        "n_obs": 2123,
+        "n_repos": 190,
+        "q1": 0.0,
+        "q3": 1.6710982430403492,
+        "rr": 3.9417086150893454,
+        "se_cluster": 0.11555830874320305,
+        "se_model": 0.08998401644042503,
+        "theta": 0.7228216593729994,
+        "verdict": "growth"
+      },
+      "kinds": {
+        "deep_if": {
+          "available": true,
+          "beta": {
+            "deep_if": 0.9740480738625936,
+            "dep_cycle": 0.16975252094177987,
+            "swallowed_error": -0.05273131733795387
+          },
+          "bootstrap": {
+            "ci": {
+              "delta": {
+                "hi": 1.3744134909821044,
+                "lo": 0.5746123895667026,
+                "n": 1000
+              },
+              "rr": {
+                "hi": 3.9527577148821558,
+                "lo": 1.7764418260629153,
+                "n": 1000
+              }
+            },
+            "failures": 0,
+            "replicates": 1000
+          },
+          "bootstrap_p_direction": 0.0,
+          "ci": {
+            "hi": 3.9527577148821558,
+            "lo": 1.7764418260629153,
+            "n": 1000
+          },
+          "converged": true,
+          "delta": 0.9155374720606806,
+          "events": 677,
+          "n_obs": 2123,
+          "n_repos": 190,
+          "rr": 2.4981175595386973,
+          "se_cluster": 0.1871644163585223,
+          "se_model": 0.14300057034791,
+          "sparse": {
+            "cells": {
+              "deep_if": {
+                "events_in_exposed": 531,
+                "repos_in_exposed": 93,
+                "sparse": false
+              },
+              "dep_cycle": {
+                "events_in_exposed": 167,
+                "repos_in_exposed": 30,
+                "sparse": false
+              },
+              "swallowed_error": {
+                "events_in_exposed": 415,
+                "repos_in_exposed": 75,
+                "sparse": false
+              }
+            },
+            "event_repos": 108,
+            "sparse": false,
+            "total_events": 677
+          },
+          "sparse_outcome": false,
+          "theta": 0.4830643702890173,
+          "verdict": "growth",
+          "verdict_eligible": true
+        },
+        "dep_cycle": {
+          "available": true,
+          "beta": {
+            "deep_if": -0.1910620466483702,
+            "dep_cycle": 0.8382071823483424,
+            "swallowed_error": 0.5204029508791087
+          },
+          "bootstrap": {
+            "ci": {
+              "delta": {
+                "hi": 1.5025213278721528,
+                "lo": -0.6878450057828857,
+                "n": 1000
+              },
+              "rr": {
+                "hi": 4.493003135145189,
+                "lo": 0.5026581280910497,
+                "n": 1000
+              }
+            },
+            "failures": 0,
+            "replicates": 1000
+          },
+          "bootstrap_p_direction": 0.102,
+          "ci": {
+            "hi": 4.493003135145189,
+            "lo": 0.5026581280910497,
+            "n": 1000
+          },
+          "converged": true,
+          "delta": 0.6735367302329731,
+          "events": 30,
+          "n_obs": 2123,
+          "n_repos": 190,
+          "rr": 1.961161167522322,
+          "se_cluster": 0.3874399574126722,
+          "se_model": 0.43701102118891816,
+          "sparse": {
+            "cells": {
+              "deep_if": {
+                "events_in_exposed": 19,
+                "repos_in_exposed": 13,
+                "sparse": false
+              },
+              "dep_cycle": {
+                "events_in_exposed": 17,
+                "repos_in_exposed": 11,
+                "sparse": false
+              },
+              "swallowed_error": {
+                "events_in_exposed": 18,
+                "repos_in_exposed": 11,
+                "sparse": false
+              }
+            },
+            "event_repos": 20,
+            "sparse": false,
+            "total_events": 30
+          },
+          "sparse_outcome": false,
+          "theta": 3.913461663778752,
+          "verdict": "inconclusive",
+          "verdict_eligible": true
+        },
+        "swallowed_error": {
+          "available": true,
+          "beta": {
+            "deep_if": 0.22842703162663774,
+            "dep_cycle": -0.1417304466658599,
+            "swallowed_error": 1.1118213485373565
+          },
+          "bootstrap": {
+            "ci": {
+              "delta": {
+                "hi": 1.522606411504175,
+                "lo": 0.7271469028792542,
+                "n": 1000
+              },
+              "rr": {
+                "hi": 4.584157839425876,
+                "lo": 2.0691686388879784,
+                "n": 1000
+              }
+            },
+            "failures": 0,
+            "replicates": 1000
+          },
+          "bootstrap_p_direction": 0.0,
+          "ci": {
+            "hi": 4.584157839425876,
+            "lo": 2.0691686388879784,
+            "n": 1000
+          },
+          "converged": true,
+          "delta": 1.0684730560569675,
+          "events": 377,
+          "n_obs": 2123,
+          "n_repos": 190,
+          "rr": 2.9109312758665715,
+          "se_cluster": 0.19680645384105722,
+          "se_model": 0.17078646478591558,
+          "sparse": {
+            "cells": {
+              "deep_if": {
+                "events_in_exposed": 264,
+                "repos_in_exposed": 67,
+                "sparse": false
+              },
+              "dep_cycle": {
+                "events_in_exposed": 103,
+                "repos_in_exposed": 24,
+                "sparse": false
+              },
+              "swallowed_error": {
+                "events_in_exposed": 289,
+                "repos_in_exposed": 71,
+                "sparse": false
+              }
+            },
+            "event_repos": 93,
+            "sparse": false,
+            "total_events": 377
+          },
+          "sparse_outcome": false,
+          "theta": 0.9150788759661006,
+          "verdict": "growth",
+          "verdict_eligible": true
+        }
+      }
+    },
+    "ts_js": {
+      "common": {
+        "available": true,
+        "beta": 0.8367929631562581,
+        "bootstrap": {
+          "ci": {
+            "beta": {
+              "hi": 1.0379141424287468,
+              "lo": 0.6260289140017087,
+              "n": 1000
+            },
+            "rr": {
+              "hi": 4.7248424362795545,
+              "lo": 2.5513137220554984,
+              "n": 1000
+            }
+          },
+          "failures": 0,
+          "replicates": 1000
+        },
+        "bootstrap_p_direction": 0.0,
+        "ci": {
+          "hi": 4.7248424362795545,
+          "lo": 2.5513137220554984,
+          "n": 1000
+        },
+        "converged": true,
+        "events": 1725,
+        "exposure": "density",
+        "gap": 1.4961104681904354,
+        "n_obs": 2687,
+        "n_repos": 233,
+        "q1": 0.0,
+        "q3": 1.4961104681904354,
+        "rr": 3.4971023020522027,
+        "se_cluster": 0.17596774306184496,
+        "se_model": 0.07690747747767536,
+        "theta": 0.5469844540406055,
+        "verdict": "growth"
+      },
+      "kinds": {
+        "deep_if": {
+          "available": true,
+          "beta": {
+            "deep_if": 1.1033080047920012,
+            "dep_cycle": 0.15860790825757415,
+            "swallowed_error": -0.07476328506772222
+          },
+          "bootstrap": {
+            "ci": {
+              "delta": {
+                "hi": 1.5368121498350182,
+                "lo": 0.6563396303115756,
+                "n": 1000
+              },
+              "rr": {
+                "hi": 4.649743932647102,
+                "lo": 1.9277232248577798,
+                "n": 1000
+              }
+            },
+            "failures": 0,
+            "replicates": 1000
+          },
+          "bootstrap_p_direction": 0.0,
+          "ci": {
+            "hi": 4.649743932647102,
+            "lo": 1.9277232248577798,
+            "n": 1000
+          },
+          "converged": true,
+          "delta": 1.0613856931970753,
+          "events": 859,
+          "n_obs": 2687,
+          "n_repos": 233,
+          "rr": 2.890373386318773,
+          "se_cluster": 0.19063510753224575,
+          "se_model": 0.18663161679978296,
+          "sparse": {
+            "cells": {
+              "deep_if": {
+                "events_in_exposed": 659,
+                "repos_in_exposed": 92,
+                "sparse": false
+              },
+              "dep_cycle": {
+                "events_in_exposed": 129,
+                "repos_in_exposed": 18,
+                "sparse": false
+              },
+              "swallowed_error": {
+                "events_in_exposed": 563,
+                "repos_in_exposed": 85,
+                "sparse": false
+              }
+            },
+            "event_repos": 116,
+            "sparse": false,
+            "total_events": 859
+          },
+          "sparse_outcome": false,
+          "theta": 0.42543520338374724,
+          "verdict": "growth",
+          "verdict_eligible": true
+        },
+        "dep_cycle": {
+          "sparse": {
+            "cells": {
+              "deep_if": {
+                "events_in_exposed": 13,
+                "repos_in_exposed": 11,
+                "sparse": false
+              },
+              "dep_cycle": {
+                "events_in_exposed": 5,
+                "repos_in_exposed": 5,
+                "sparse": true
+              },
+              "swallowed_error": {
+                "events_in_exposed": 11,
+                "repos_in_exposed": 10,
+                "sparse": false
+              }
+            },
+            "event_repos": 17,
+            "sparse": true,
+            "total_events": 19
+          },
+          "sparse_outcome": true
+        },
+        "swallowed_error": {
+          "available": true,
+          "beta": {
+            "deep_if": -0.029209745897442258,
+            "dep_cycle": -0.2584929798684852,
+            "swallowed_error": 1.182005093234596
+          },
+          "bootstrap": {
+            "ci": {
+              "delta": {
+                "hi": 1.7110180906748296,
+                "lo": 0.9865465845664964,
+                "n": 1000
+              },
+              "rr": {
+                "hi": 5.5345933281266495,
+                "lo": 2.6819565511661425,
+                "n": 1000
+              }
+            },
+            "failures": 0,
+            "replicates": 1000
+          },
+          "bootstrap_p_direction": 0.0,
+          "ci": {
+            "hi": 5.5345933281266495,
+            "lo": 2.6819565511661425,
+            "n": 1000
+          },
+          "converged": true,
+          "delta": 1.3258564561175596,
+          "events": 847,
+          "n_obs": 2687,
+          "n_repos": 233,
+          "rr": 3.7654088818702047,
+          "se_cluster": 0.16070068605540117,
+          "se_model": 0.168067169736418,
+          "sparse": {
+            "cells": {
+              "deep_if": {
+                "events_in_exposed": 519,
+                "repos_in_exposed": 95,
+                "sparse": false
+              },
+              "dep_cycle": {
+                "events_in_exposed": 118,
+                "repos_in_exposed": 22,
+                "sparse": false
+              },
+              "swallowed_error": {
+                "events_in_exposed": 682,
+                "repos_in_exposed": 116,
+                "sparse": false
+              }
+            },
+            "event_repos": 148,
+            "sparse": false,
+            "total_events": 847
+          },
+          "sparse_outcome": false,
+          "theta": 1.0021143943509554,
+          "verdict": "growth",
+          "verdict_eligible": true
+        }
+      }
+    }
+  },
+  "placebo": {
+    "common_rr": {
+      "failures": 0,
+      "hi": 2.197809426263068,
+      "lo": 1.7067477096069916,
+      "median": 1.9459632716865864,
+      "observed": 3.7739408043519114,
+      "passed": false,
+      "reason": "median outside [0.90,1.10]",
+      "valid": 1000
+    },
+    "kind_deep_if_rr": {
+      "failures": 0,
+      "hi": 2.064578640154606,
+      "lo": 1.2600692396675026,
+      "median": 1.5728225371808402,
+      "observed": 2.814799768288046,
+      "passed": false,
+      "reason": "median outside [0.90,1.10]",
+      "valid": 1000
+    },
+    "kind_dep_cycle_rr": {
+      "failures": 0,
+      "hi": 3.44262604973842,
+      "lo": 1.0312205483191847,
+      "median": 2.1903694942520477,
+      "observed": 2.342919918264222,
+      "passed": false,
+      "reason": "median outside [0.90,1.10]",
+      "valid": 1000
+    },
+    "kind_swallowed_error_rr": {
+      "failures": 0,
+      "hi": 2.3180460632785547,
+      "lo": 1.4946712210452529,
+      "median": 1.8507337838090594,
+      "observed": 3.866615739372588,
+      "passed": false,
+      "reason": "median outside [0.90,1.10]",
+      "valid": 1000
+    },
+    "permuted_columns": [
+      "density_deep_if",
+      "density_dep_cycle",
+      "density_dir_deep_if",
+      "density_dir_dep_cycle",
+      "density_dir_swallowed_error",
+      "density_file_deep_if",
+      "density_file_dep_cycle",
+      "density_file_swallowed_error",
+      "density_func_deep_if",
+      "density_func_dep_cycle",
+      "density_func_swallowed_error",
+      "density_invisible_deep_if",
+      "density_invisible_dep_cycle",
+      "density_invisible_swallowed_error",
+      "density_repo_deep_if",
+      "density_repo_dep_cycle",
+      "density_repo_swallowed_error",
+      "density_swallowed_error"
+    ],
+    "replicates": 1000,
+    "seed": 20261220
+  },
+  "primary": {
+    "common": {
+      "available": true,
+      "beta": 0.8317594476925924,
+      "bootstrap": {
+        "ci": {
+          "beta": {
+            "hi": 0.9560601507733862,
+            "lo": 0.7143910283526369,
+            "n": 1000
+          },
+          "rr": {
+            "hi": 4.602492867887041,
+            "lo": 3.1289911255823646,
+            "n": 1000
+          }
+        },
+        "failures": 0,
+        "replicates": 1000
+      },
+      "bootstrap_p_direction": 0.0,
+      "ci": {
+        "hi": 4.602492867887041,
+        "lo": 3.1289911255823646,
+        "n": 1000
+      },
+      "converged": true,
+      "events": 2949,
+      "exposure": "density",
+      "gap": 1.5967594541743295,
+      "n_obs": 4992,
+      "n_repos": 441,
+      "q1": 0.0,
+      "q3": 1.5967594541743295,
+      "rr": 3.7739408043519114,
+      "se_cluster": 0.11600967425592094,
+      "se_model": 0.05669986738253367,
+      "theta": 0.6653221010693958,
+      "verdict": "growth"
+    },
+    "kinds": {
+      "deep_if": {
+        "available": true,
+        "beta": {
+          "deep_if": 1.042859835035459,
+          "dep_cycle": 0.0802511962364223,
+          "swallowed_error": -0.0643137837477033
+        },
+        "bootstrap": {
+          "ci": {
+            "delta": {
+              "hi": 1.3933495739766448,
+              "lo": 0.7929181682785889,
+              "n": 1000
+            },
+            "rr": {
+              "hi": 4.028320638017768,
+              "lo": 2.209835698682881,
+              "n": 1000
+            }
+          },
+          "failures": 0,
+          "replicates": 1000
+        },
+        "bootstrap_p_direction": 0.0,
+        "ci": {
+          "hi": 4.028320638017768,
+          "lo": 2.209835698682881,
+          "n": 1000
+        },
+        "converged": true,
+        "delta": 1.0348911287910996,
+        "events": 1672,
+        "n_obs": 4992,
+        "n_repos": 441,
+        "p_holm": 0.0,
+        "rr": 2.814799768288046,
+        "se_cluster": 0.14698897107076234,
+        "se_model": 0.10494301861303675,
+        "sparse": {
+          "cells": {
+            "deep_if": {
+              "events_in_exposed": 1303,
+              "repos_in_exposed": 194,
+              "sparse": false
+            },
+            "dep_cycle": {
+              "events_in_exposed": 296,
+              "repos_in_exposed": 48,
+              "sparse": false
+            },
+            "swallowed_error": {
+              "events_in_exposed": 987,
+              "repos_in_exposed": 161,
+              "sparse": false
+            }
+          },
+          "event_repos": 237,
+          "sparse": false,
+          "total_events": 1672
+        },
+        "sparse_outcome": false,
+        "theta": 0.4846637860579145,
+        "verdict": "growth",
+        "verdict_eligible": true
+      },
+      "dep_cycle": {
+        "available": true,
+        "beta": {
+          "deep_if": 0.0838460939063333,
+          "dep_cycle": 1.0376294375274557,
+          "swallowed_error": 0.2886168215546844
+        },
+        "bootstrap": {
+          "ci": {
+            "delta": {
+              "hi": 1.4355263754676026,
+              "lo": -0.03244285728025442,
+              "n": 1000
+            },
+            "rr": {
+              "hi": 4.201856180795485,
+              "lo": 0.9680777668473315,
+              "n": 1000
+            }
+          },
+          "failures": 0,
+          "replicates": 1000
+        },
+        "bootstrap_p_direction": 0.029,
+        "ci": {
+          "hi": 4.201856180795485,
+          "lo": 0.9680777668473315,
+          "n": 1000
+        },
+        "converged": true,
+        "delta": 0.8513979797969469,
+        "events": 49,
+        "n_obs": 4992,
+        "n_repos": 441,
+        "p_holm": 0.029,
+        "rr": 2.342919918264222,
+        "se_cluster": 0.332348825875242,
+        "se_model": 0.3847941739682025,
+        "sparse": {
+          "cells": {
+            "deep_if": {
+              "events_in_exposed": 32,
+              "repos_in_exposed": 24,
+              "sparse": false
+            },
+            "dep_cycle": {
+              "events_in_exposed": 22,
+              "repos_in_exposed": 16,
+              "sparse": false
+            },
+            "swallowed_error": {
+              "events_in_exposed": 29,
+              "repos_in_exposed": 21,
+              "sparse": false
+            }
+          },
+          "event_repos": 37,
+          "sparse": false,
+          "total_events": 49
+        },
+        "sparse_outcome": false,
+        "theta": 2.112118505640375,
+        "verdict": "inconclusive",
+        "verdict_eligible": true
+      },
+      "swallowed_error": {
+        "available": true,
+        "beta": {
+          "deep_if": 0.006941603096071256,
+          "dep_cycle": -0.2913431476467597,
+          "swallowed_error": 1.2101788662302118
+        },
+        "bootstrap": {
+          "ci": {
+            "delta": {
+              "hi": 1.6440684948747686,
+              "lo": 1.1127767688427388,
+              "n": 1000
+            },
+            "rr": {
+              "hi": 5.176186016754336,
+              "lo": 3.042795815245301,
+              "n": 1000
+            }
+          },
+          "failures": 0,
+          "replicates": 1000
+        },
+        "bootstrap_p_direction": 0.0,
+        "ci": {
+          "hi": 5.176186016754336,
+          "lo": 3.042795815245301,
+          "n": 1000
+        },
+        "converged": true,
+        "delta": 1.352379638505556,
+        "events": 1228,
+        "n_obs": 4992,
+        "n_repos": 441,
+        "p_holm": 0.0,
+        "rr": 3.866615739372588,
+        "se_cluster": 0.12674959294889618,
+        "se_model": 0.11388361881098319,
+        "sparse": {
+          "cells": {
+            "deep_if": {
+              "events_in_exposed": 783,
+              "repos_in_exposed": 162,
+              "sparse": false
+            },
+            "dep_cycle": {
+              "events_in_exposed": 221,
+              "repos_in_exposed": 46,
+              "sparse": false
+            },
+            "swallowed_error": {
+              "events_in_exposed": 971,
+              "repos_in_exposed": 187,
+              "sparse": false
+            }
+          },
+          "event_repos": 243,
+          "sparse": false,
+          "total_events": 1228
+        },
+        "sparse_outcome": false,
+        "theta": 0.9278973539535399,
+        "verdict": "growth",
+        "verdict_eligible": true
+      }
+    }
+  },
+  "rings": {
+    "common": {
+      "available": true,
+      "bootstrap": {
+        "ci": {
+          "invalid": {
+            "failures": 117,
+            "replicates": 1000
+          }
+        },
+        "failures": 117,
+        "replicates": 1000
+      },
+      "ci": {},
+      "coef": {
+        "dir": 0.15701689813947523,
+        "file": 0.308995157850636,
+        "func": 0.5644693850505502,
+        "repo": 0.19946351614326135
+      },
+      "converged": true,
+      "dropped_zero_columns": [],
+      "func_repo": 0.36500586890728887,
+      "n_obs": 4992,
+      "n_repos": 441,
+      "theta": 0.8977307433657983
+    },
+    "kinds": {
+      "deep_if": {
+        "available": true,
+        "bootstrap": {
+          "ci": {
+            "invalid": {
+              "failures": 302,
+              "replicates": 1000
+            }
+          },
+          "failures": 302,
+          "replicates": 1000
+        },
+        "ci": {},
+        "coef": {
+          "deep_if": {
+            "dir": 0.33954108690789614,
+            "file": 0.403605282049082,
+            "func": 0.7394568349117575,
+            "repo": 0.1431420953235758
+          },
+          "dep_cycle": {
+            "dir": -0.444319986180244,
+            "file": null,
+            "func": 0.11439139831825973,
+            "repo": 0.23976431281358496
+          },
+          "swallowed_error": {
+            "dir": -0.1312580271834023,
+            "file": -0.11186990477148837,
+            "func": -0.05813829091951396,
+            "repo": 0.24518147424615727
+          }
+        },
+        "converged": true,
+        "dropped_zero_columns": [
+          "density_file_dep_cycle"
+        ],
+        "func_repo": {
+          "deep_if": 0.5963147395881817,
+          "dep_cycle": -0.12537291449532523,
+          "swallowed_error": -0.3033197651656712
+        },
+        "n_obs": 4992,
+        "n_repos": 441,
+        "sparse": {
+          "cells": {
+            "deep_if": {
+              "events_in_exposed": 1303,
+              "repos_in_exposed": 194,
+              "sparse": false
+            },
+            "dep_cycle": {
+              "events_in_exposed": 296,
+              "repos_in_exposed": 48,
+              "sparse": false
+            },
+            "swallowed_error": {
+              "events_in_exposed": 987,
+              "repos_in_exposed": 161,
+              "sparse": false
+            }
+          },
+          "event_repos": 237,
+          "sparse": false,
+          "total_events": 1672
+        },
+        "theta": 0.6923865489507878
+      },
+      "dep_cycle": {
+        "available": true,
+        "bootstrap": {
+          "ci": {
+            "coef_dir_deep_if": {
+              "hi": 1.0746391895796943,
+              "lo": -0.018619672034705832,
+              "n": 1000
+            },
+            "coef_dir_dep_cycle": {
+              "hi": 1.2544240595220124,
+              "lo": -1.3309471481662212,
+              "n": 1000
+            },
+            "coef_dir_swallowed_error": {
+              "hi": 0.2197879880615163,
+              "lo": -1.1532293787894998,
+              "n": 1000
+            },
+            "coef_file_deep_if": {
+              "hi": 0.3619412105169073,
+              "lo": -0.8612568444572681,
+              "n": 1000
+            },
+            "coef_file_swallowed_error": {
+              "hi": 0.7024680452893425,
+              "lo": -0.3525009692930032,
+              "n": 1000
+            },
+            "coef_func_deep_if": {
+              "hi": 0.3846960159100108,
+              "lo": -0.28390851031953546,
+              "n": 1000
+            },
+            "coef_func_dep_cycle": {
+              "hi": 1.7608678495253631,
+              "lo": -0.5605251953079363,
+              "n": 1000
+            },
+            "coef_func_swallowed_error": {
+              "hi": 0.5754273238429735,
+              "lo": -0.33704920769186464,
+              "n": 1000
+            },
+            "coef_repo_deep_if": {
+              "hi": 0.1633178918411041,
+              "lo": -1.207333701330028,
+              "n": 1000
+            },
+            "coef_repo_dep_cycle": {
+              "hi": 1.010225778743351,
+              "lo": -0.8153907008691709,
+              "n": 1000
+            },
+            "coef_repo_swallowed_error": {
+              "hi": 0.7710261887518473,
+              "lo": -0.5412141299244018,
+              "n": 1000
+            },
+            "func_repo_deep_if": {
+              "hi": 1.4060830452959707,
+              "lo": -0.27091764180709127,
+              "n": 1000
+            },
+            "func_repo_dep_cycle": {
+              "hi": 1.8171044278500044,
+              "lo": -0.9981429664153415,
+              "n": 1000
+            },
+            "func_repo_swallowed_error": {
+              "hi": 0.8604838026292354,
+              "lo": -0.9124039481827271,
+              "n": 1000
+            }
+          },
+          "failures": 0,
+          "replicates": 1000
+        },
+        "ci": {
+          "coef_dir_deep_if": {
+            "hi": 1.0746391895796943,
+            "lo": -0.018619672034705832,
+            "n": 1000
+          },
+          "coef_dir_dep_cycle": {
+            "hi": 1.2544240595220124,
+            "lo": -1.3309471481662212,
+            "n": 1000
+          },
+          "coef_dir_swallowed_error": {
+            "hi": 0.2197879880615163,
+            "lo": -1.1532293787894998,
+            "n": 1000
+          },
+          "coef_file_deep_if": {
+            "hi": 0.3619412105169073,
+            "lo": -0.8612568444572681,
+            "n": 1000
+          },
+          "coef_file_swallowed_error": {
+            "hi": 0.7024680452893425,
+            "lo": -0.3525009692930032,
+            "n": 1000
+          },
+          "coef_func_deep_if": {
+            "hi": 0.3846960159100108,
+            "lo": -0.28390851031953546,
+            "n": 1000
+          },
+          "coef_func_dep_cycle": {
+            "hi": 1.7608678495253631,
+            "lo": -0.5605251953079363,
+            "n": 1000
+          },
+          "coef_func_swallowed_error": {
+            "hi": 0.5754273238429735,
+            "lo": -0.33704920769186464,
+            "n": 1000
+          },
+          "coef_repo_deep_if": {
+            "hi": 0.1633178918411041,
+            "lo": -1.207333701330028,
+            "n": 1000
+          },
+          "coef_repo_dep_cycle": {
+            "hi": 1.010225778743351,
+            "lo": -0.8153907008691709,
+            "n": 1000
+          },
+          "coef_repo_swallowed_error": {
+            "hi": 0.7710261887518473,
+            "lo": -0.5412141299244018,
+            "n": 1000
+          },
+          "func_repo_deep_if": {
+            "hi": 1.4060830452959707,
+            "lo": -0.27091764180709127,
+            "n": 1000
+          },
+          "func_repo_dep_cycle": {
+            "hi": 1.8171044278500044,
+            "lo": -0.9981429664153415,
+            "n": 1000
+          },
+          "func_repo_swallowed_error": {
+            "hi": 0.8604838026292354,
+            "lo": -0.9124039481827271,
+            "n": 1000
+          }
+        },
+        "coef": {
+          "deep_if": {
+            "dir": 0.5330877053901597,
+            "file": -0.1243546793506497,
+            "func": 0.06493187562785364,
+            "repo": -0.36666516652031667
+          },
+          "dep_cycle": {
+            "dir": 0.35925449753734223,
+            "file": null,
+            "func": 0.6513738556383232,
+            "repo": 0.3654783124713144
+          },
+          "swallowed_error": {
+            "dir": -0.3730110895906526,
+            "file": 0.2531587955573194,
+            "func": 0.14595458731530533,
+            "repo": 0.19737544783416527
+          }
+        },
+        "converged": true,
+        "dropped_zero_columns": [
+          "density_file_dep_cycle"
+        ],
+        "func_repo": {
+          "deep_if": 0.4315970421481703,
+          "dep_cycle": 0.28589554316700877,
+          "swallowed_error": -0.05142086051885994
+        },
+        "n_obs": 4992,
+        "n_repos": 441,
+        "sparse": {
+          "cells": {
+            "deep_if": {
+              "events_in_exposed": 32,
+              "repos_in_exposed": 24,
+              "sparse": false
+            },
+            "dep_cycle": {
+              "events_in_exposed": 22,
+              "repos_in_exposed": 16,
+              "sparse": false
+            },
+            "swallowed_error": {
+              "events_in_exposed": 29,
+              "repos_in_exposed": 21,
+              "sparse": false
+            }
+          },
+          "event_repos": 37,
+          "sparse": false,
+          "total_events": 49
+        },
+        "theta": 3.082668445499427
+      },
+      "swallowed_error": {
+        "available": true,
+        "bootstrap": {
+          "ci": {
+            "coef_dir_deep_if": {
+              "hi": 0.30425356062474745,
+              "lo": -0.04442780429639745,
+              "n": 1000
+            },
+            "coef_dir_dep_cycle": {
+              "hi": 0.25910457014003435,
+              "lo": -0.9625549815368173,
+              "n": 1000
+            },
+            "coef_dir_swallowed_error": {
+              "hi": 0.38597234973863065,
+              "lo": 0.06823848683518022,
+              "n": 1000
+            },
+            "coef_file_deep_if": {
+              "hi": 0.1747331632779552,
+              "lo": -0.11394415877655756,
+              "n": 1000
+            },
+            "coef_file_swallowed_error": {
+              "hi": 0.5860633608277577,
+              "lo": 0.2801753883883704,
+              "n": 1000
+            },
+            "coef_func_deep_if": {
+              "hi": 0.04712417441073974,
+              "lo": -0.17140040965840342,
+              "n": 1000
+            },
+            "coef_func_dep_cycle": {
+              "hi": 0.21221950206760248,
+              "lo": -1.0772418843825977,
+              "n": 1000
+            },
+            "coef_func_swallowed_error": {
+              "hi": 0.9003656769728923,
+              "lo": 0.6837991216057553,
+              "n": 1000
+            },
+            "coef_repo_deep_if": {
+              "hi": 0.27663223160395145,
+              "lo": -0.037480032808151556,
+              "n": 1000
+            },
+            "coef_repo_dep_cycle": {
+              "hi": 0.4102183521726651,
+              "lo": -0.8156205629381778,
+              "n": 1000
+            },
+            "coef_repo_swallowed_error": {
+              "hi": 0.33965228093255917,
+              "lo": 0.022860494276294094,
+              "n": 1000
+            },
+            "func_repo_deep_if": {
+              "hi": 0.004284835501931754,
+              "lo": -0.3805341170037314,
+              "n": 1000
+            },
+            "func_repo_dep_cycle": {
+              "hi": 0.5486459388602859,
+              "lo": -0.9715532254923391,
+              "n": 1000
+            },
+            "func_repo_swallowed_error": {
+              "hi": 0.8022487902718852,
+              "lo": 0.40822697490914217,
+              "n": 1000
+            }
+          },
+          "failures": 0,
+          "replicates": 1000
+        },
+        "ci": {
+          "coef_dir_deep_if": {
+            "hi": 0.30425356062474745,
+            "lo": -0.04442780429639745,
+            "n": 1000
+          },
+          "coef_dir_dep_cycle": {
+            "hi": 0.25910457014003435,
+            "lo": -0.9625549815368173,
+            "n": 1000
+          },
+          "coef_dir_swallowed_error": {
+            "hi": 0.38597234973863065,
+            "lo": 0.06823848683518022,
+            "n": 1000
+          },
+          "coef_file_deep_if": {
+            "hi": 0.1747331632779552,
+            "lo": -0.11394415877655756,
+            "n": 1000
+          },
+          "coef_file_swallowed_error": {
+            "hi": 0.5860633608277577,
+            "lo": 0.2801753883883704,
+            "n": 1000
+          },
+          "coef_func_deep_if": {
+            "hi": 0.04712417441073974,
+            "lo": -0.17140040965840342,
+            "n": 1000
+          },
+          "coef_func_dep_cycle": {
+            "hi": 0.21221950206760248,
+            "lo": -1.0772418843825977,
+            "n": 1000
+          },
+          "coef_func_swallowed_error": {
+            "hi": 0.9003656769728923,
+            "lo": 0.6837991216057553,
+            "n": 1000
+          },
+          "coef_repo_deep_if": {
+            "hi": 0.27663223160395145,
+            "lo": -0.037480032808151556,
+            "n": 1000
+          },
+          "coef_repo_dep_cycle": {
+            "hi": 0.4102183521726651,
+            "lo": -0.8156205629381778,
+            "n": 1000
+          },
+          "coef_repo_swallowed_error": {
+            "hi": 0.33965228093255917,
+            "lo": 0.022860494276294094,
+            "n": 1000
+          },
+          "func_repo_deep_if": {
+            "hi": 0.004284835501931754,
+            "lo": -0.3805341170037314,
+            "n": 1000
+          },
+          "func_repo_dep_cycle": {
+            "hi": 0.5486459388602859,
+            "lo": -0.9715532254923391,
+            "n": 1000
+          },
+          "func_repo_swallowed_error": {
+            "hi": 0.8022487902718852,
+            "lo": 0.40822697490914217,
+            "n": 1000
+          }
+        },
+        "coef": {
+          "deep_if": {
+            "dir": 0.1288252882568643,
+            "file": 0.032788418620426356,
+            "func": -0.06495958766163965,
+            "repo": 0.1480303919571443
+          },
+          "dep_cycle": {
+            "dir": -0.3677319453248062,
+            "file": null,
+            "func": -0.31483224238195656,
+            "repo": -0.1117189000147789
+          },
+          "swallowed_error": {
+            "dir": 0.22498725175499107,
+            "file": 0.4306054621936976,
+            "func": 0.7888144859215568,
+            "repo": 0.1943985463958956
+          }
+        },
+        "converged": true,
+        "dropped_zero_columns": [
+          "density_file_dep_cycle"
+        ],
+        "func_repo": {
+          "deep_if": -0.21298997961878394,
+          "dep_cycle": -0.20311334236717765,
+          "swallowed_error": 0.5944159395256612
+        },
+        "n_obs": 4992,
+        "n_repos": 441,
+        "sparse": {
+          "cells": {
+            "deep_if": {
+              "events_in_exposed": 783,
+              "repos_in_exposed": 162,
+              "sparse": false
+            },
+            "dep_cycle": {
+              "events_in_exposed": 221,
+              "repos_in_exposed": 46,
+              "sparse": false
+            },
+            "swallowed_error": {
+              "events_in_exposed": 971,
+              "repos_in_exposed": 187,
+              "sparse": false
+            }
+          },
+          "event_repos": 243,
+          "sparse": false,
+          "total_events": 1228
+        },
+        "theta": 1.0037478867308154
+      }
+    }
+  },
+  "sample": {
+    "descriptive": {
+      "all": {
+        "cycles": {
+          "edge_in_existing_scc": 6,
+          "new_gross_dep_cycle": 49,
+          "scc_grown": 27
+        },
+        "kinds": {
+          "new_gross_deep_if": {
+            "events": 1672,
+            "repos": 237,
+            "rows_positive": 503
+          },
+          "new_gross_dep_cycle": {
+            "events": 49,
+            "repos": 37,
+            "rows_positive": 43
+          },
+          "new_gross_swallowed_error": {
+            "events": 1228,
+            "repos": 243,
+            "rows_positive": 523
+          },
+          "removed_deep_if": {
+            "events": 908,
+            "repos": 142,
+            "rows_positive": 254
+          },
+          "removed_dep_cycle": {
+            "events": 0,
+            "repos": 0,
+            "rows_positive": 0
+          },
+          "removed_swallowed_error": {
+            "events": 764,
+            "repos": 149,
+            "rows_positive": 230
+          },
+          "touched_existing_deep_if": {
+            "events": 731,
+            "repos": 133,
+            "rows_positive": 237
+          },
+          "touched_existing_dep_cycle": {
+            "events": 0,
+            "repos": 0,
+            "rows_positive": 0
+          },
+          "touched_existing_swallowed_error": {
+            "events": 447,
+            "repos": 154,
+            "rows_positive": 242
+          }
+        },
+        "lines": 1073475,
+        "repos": 441,
+        "rows": 4992
+      },
+      "cpp": {
+        "cycles": {
+          "edge_in_existing_scc": 0,
+          "new_gross_dep_cycle": 0,
+          "scc_grown": 0
+        },
+        "kinds": {
+          "new_gross_deep_if": {
+            "events": 136,
+            "repos": 13,
+            "rows_positive": 36
+          },
+          "new_gross_dep_cycle": {
+            "events": 0,
+            "repos": 0,
+            "rows_positive": 0
+          },
+          "new_gross_swallowed_error": {
+            "events": 4,
+            "repos": 2,
+            "rows_positive": 4
+          },
+          "removed_deep_if": {
+            "events": 93,
+            "repos": 10,
+            "rows_positive": 22
+          },
+          "removed_dep_cycle": {
+            "events": 0,
+            "repos": 0,
+            "rows_positive": 0
+          },
+          "removed_swallowed_error": {
+            "events": 2,
+            "repos": 2,
+            "rows_positive": 2
+          },
+          "touched_existing_deep_if": {
+            "events": 102,
+            "repos": 11,
+            "rows_positive": 21
+          },
+          "touched_existing_dep_cycle": {
+            "events": 0,
+            "repos": 0,
+            "rows_positive": 0
+          },
+          "touched_existing_swallowed_error": {
+            "events": 1,
+            "repos": 1,
+            "rows_positive": 1
+          }
+        },
+        "lines": 28425,
+        "repos": 18,
+        "rows": 182
+      },
+      "python": {
+        "cycles": {
+          "edge_in_existing_scc": 4,
+          "new_gross_dep_cycle": 30,
+          "scc_grown": 20
+        },
+        "kinds": {
+          "new_gross_deep_if": {
+            "events": 677,
+            "repos": 108,
+            "rows_positive": 226
+          },
+          "new_gross_dep_cycle": {
+            "events": 30,
+            "repos": 20,
+            "rows_positive": 25
+          },
+          "new_gross_swallowed_error": {
+            "events": 377,
+            "repos": 93,
+            "rows_positive": 187
+          },
+          "removed_deep_if": {
+            "events": 486,
+            "repos": 59,
+            "rows_positive": 111
+          },
+          "removed_dep_cycle": {
+            "events": 0,
+            "repos": 0,
+            "rows_positive": 0
+          },
+          "removed_swallowed_error": {
+            "events": 505,
+            "repos": 52,
+            "rows_positive": 77
+          },
+          "touched_existing_deep_if": {
+            "events": 340,
+            "repos": 52,
+            "rows_positive": 102
+          },
+          "touched_existing_dep_cycle": {
+            "events": 0,
+            "repos": 0,
+            "rows_positive": 0
+          },
+          "touched_existing_swallowed_error": {
+            "events": 160,
+            "repos": 52,
+            "rows_positive": 84
+          }
+        },
+        "lines": 396268,
+        "repos": 190,
+        "rows": 2123
+      },
+      "ts_js": {
+        "cycles": {
+          "edge_in_existing_scc": 2,
+          "new_gross_dep_cycle": 19,
+          "scc_grown": 7
+        },
+        "kinds": {
+          "new_gross_deep_if": {
+            "events": 859,
+            "repos": 116,
+            "rows_positive": 241
+          },
+          "new_gross_dep_cycle": {
+            "events": 19,
+            "repos": 17,
+            "rows_positive": 18
+          },
+          "new_gross_swallowed_error": {
+            "events": 847,
+            "repos": 148,
+            "rows_positive": 332
+          },
+          "removed_deep_if": {
+            "events": 329,
+            "repos": 73,
+            "rows_positive": 121
+          },
+          "removed_dep_cycle": {
+            "events": 0,
+            "repos": 0,
+            "rows_positive": 0
+          },
+          "removed_swallowed_error": {
+            "events": 257,
+            "repos": 95,
+            "rows_positive": 151
+          },
+          "touched_existing_deep_if": {
+            "events": 289,
+            "repos": 70,
+            "rows_positive": 114
+          },
+          "touched_existing_dep_cycle": {
+            "events": 0,
+            "repos": 0,
+            "rows_positive": 0
+          },
+          "touched_existing_swallowed_error": {
+            "events": 286,
+            "repos": 101,
+            "rows_positive": 157
+          }
+        },
+        "lines": 648782,
+        "repos": 233,
+        "rows": 2687
+      }
+    },
+    "direct_repos": 444,
+    "direct_rows": 5313,
+    "excluded_by_lang": {
+      "cpp": 24,
+      "python": 152,
+      "ts_js": 145
+    },
+    "excluded_touched_loc_zero": 321,
+    "model_repos": 441,
+    "model_rows": 4992
+  },
+  "secondary": {
+    "removed": {
+      "deep_if": {
+        "available": true,
+        "beta": {
+          "deep_if": 1.4861668193591024,
+          "dep_cycle": 1.3191893031043418,
+          "swallowed_error": 0.049165959394500934
+        },
+        "bootstrap": {
+          "ci": {
+            "invalid": {
+              "failures": 228,
+              "replicates": 1000
+            }
+          },
+          "failures": 228,
+          "replicates": 1000
+        },
+        "bootstrap_p_direction": 0.0,
+        "ci": null,
+        "converged": true,
+        "delta": 0.8019891881096811,
+        "events": 908,
+        "n_obs": 4992,
+        "n_repos": 441,
+        "rr": 2.2299723540533365,
+        "se_cluster": 0.2510057427124313,
+        "se_model": 0.11043112906418605,
+        "sparse": {
+          "cells": {
+            "deep_if": {
+              "events_in_exposed": 832,
+              "repos_in_exposed": 137,
+              "sparse": false
+            },
+            "dep_cycle": {
+              "events_in_exposed": 321,
+              "repos_in_exposed": 31,
+              "sparse": false
+            },
+            "swallowed_error": {
+              "events_in_exposed": 613,
+              "repos_in_exposed": 106,
+              "sparse": false
+            }
+          },
+          "event_repos": 142,
+          "sparse": false,
+          "total_events": 908
+        },
+        "sparse_outcome": false,
+        "theta": 0.237528751002886,
+        "verdict": null,
+        "verdict_eligible": true
+      },
+      "dep_cycle": {
+        "sparse": {
+          "cells": {
+            "deep_if": {
+              "events_in_exposed": 0,
+              "repos_in_exposed": 0,
+              "sparse": true
+            },
+            "dep_cycle": {
+              "events_in_exposed": 0,
+              "repos_in_exposed": 0,
+              "sparse": true
+            },
+            "swallowed_error": {
+              "events_in_exposed": 0,
+              "repos_in_exposed": 0,
+              "sparse": true
+            }
+          },
+          "event_repos": 0,
+          "sparse": true,
+          "total_events": 0
+        },
+        "sparse_outcome": true
+      },
+      "swallowed_error": {
+        "available": false,
+        "bootstrap": null,
+        "error": "FitError: IRLS did not converge",
+        "sparse": {
+          "cells": {
+            "deep_if": {
+              "events_in_exposed": 650,
+              "repos_in_exposed": 103,
+              "sparse": false
+            },
+            "dep_cycle": {
+              "events_in_exposed": 465,
+              "repos_in_exposed": 32,
+              "sparse": false
+            },
+            "swallowed_error": {
+              "events_in_exposed": 736,
+              "repos_in_exposed": 142,
+              "sparse": false
+            }
+          },
+          "event_repos": 149,
+          "sparse": false,
+          "total_events": 764
+        }
+      }
+    },
+    "touched_existing": {
+      "deep_if": {
+        "available": true,
+        "beta": {
+          "deep_if": 1.7384623775973327,
+          "dep_cycle": -0.07299063109286155,
+          "swallowed_error": 0.0031957140696583647
+        },
+        "bootstrap": {
+          "ci": {
+            "delta": {
+              "hi": 2.431515926246409,
+              "lo": 1.3491702761673243,
+              "n": 1000
+            },
+            "rr": {
+              "hi": 11.376114365613388,
+              "lo": 3.8542262602403987,
+              "n": 1000
+            }
+          },
+          "failures": 0,
+          "replicates": 1000
+        },
+        "bootstrap_p_direction": 0.0,
+        "ci": {
+          "hi": 11.376114365613388,
+          "lo": 3.8542262602403987,
+          "n": 1000
+        },
+        "converged": true,
+        "delta": 1.7733598361089342,
+        "events": 731,
+        "n_obs": 4992,
+        "n_repos": 441,
+        "rr": 5.890611640198969,
+        "se_cluster": 0.2307310644976137,
+        "se_model": 0.15513049889961278,
+        "sparse": {
+          "cells": {
+            "deep_if": {
+              "events_in_exposed": 731,
+              "repos_in_exposed": 133,
+              "sparse": false
+            },
+            "dep_cycle": {
+              "events_in_exposed": 151,
+              "repos_in_exposed": 29,
+              "sparse": false
+            },
+            "swallowed_error": {
+              "events_in_exposed": 487,
+              "repos_in_exposed": 102,
+              "sparse": false
+            }
+          },
+          "event_repos": 133,
+          "sparse": false,
+          "total_events": 731
+        },
+        "sparse_outcome": false,
+        "theta": 0.8680959018372467,
+        "verdict": "growth",
+        "verdict_eligible": true
+      },
+      "dep_cycle": {
+        "sparse": {
+          "cells": {
+            "deep_if": {
+              "events_in_exposed": 0,
+              "repos_in_exposed": 0,
+              "sparse": true
+            },
+            "dep_cycle": {
+              "events_in_exposed": 0,
+              "repos_in_exposed": 0,
+              "sparse": true
+            },
+            "swallowed_error": {
+              "events_in_exposed": 0,
+              "repos_in_exposed": 0,
+              "sparse": true
+            }
+          },
+          "event_repos": 0,
+          "sparse": true,
+          "total_events": 0
+        },
+        "sparse_outcome": true
+      },
+      "swallowed_error": {
+        "available": true,
+        "beta": {
+          "deep_if": 0.04089190329250918,
+          "dep_cycle": -0.05342529881930393,
+          "swallowed_error": 2.0509047458499596
+        },
+        "bootstrap": {
+          "ci": {
+            "delta": {
+              "hi": 2.692164807055586,
+              "lo": 1.6360409350906204,
+              "n": 1000
+            },
+            "rr": {
+              "hi": 14.763601700524687,
+              "lo": 5.13480020981813,
+              "n": 1000
+            }
+          },
+          "failures": 0,
+          "replicates": 1000
+        },
+        "bootstrap_p_direction": 0.0,
+        "ci": {
+          "hi": 14.763601700524687,
+          "lo": 5.13480020981813,
+          "n": 1000
+        },
+        "converged": true,
+        "delta": 2.057171443613357,
+        "events": 447,
+        "n_obs": 4992,
+        "n_repos": 441,
+        "rr": 7.823808399477772,
+        "se_cluster": 0.2138346644326669,
+        "se_model": 0.15768341794136476,
+        "sparse": {
+          "cells": {
+            "deep_if": {
+              "events_in_exposed": 338,
+              "repos_in_exposed": 108,
+              "sparse": false
+            },
+            "dep_cycle": {
+              "events_in_exposed": 100,
+              "repos_in_exposed": 32,
+              "sparse": false
+            },
+            "swallowed_error": {
+              "events_in_exposed": 447,
+              "repos_in_exposed": 154,
+              "sparse": false
+            }
+          },
+          "event_repos": 154,
+          "sparse": false,
+          "total_events": 447
+        },
+        "sparse_outcome": false,
+        "theta": 1.1059387680733097,
+        "verdict": "growth",
+        "verdict_eligible": true
+      }
+    }
+  },
+  "seeds": {
+    "bootstrap": 20261219,
+    "bootstrap_reps": 1000,
+    "placebo": 20261220,
+    "placebo_reps": 1000
+  },
+  "wave1_old_new": {
+    "matrix": {
+      "deep_if": {
+        "deep_if": {
+          "new_ratio": 1.9122301269311874,
+          "old_ratio": 1.7259513515184712
+        },
+        "dep_cycle": {
+          "new_ratio": 1.4991629018476367,
+          "old_ratio": 2.447851925673094
+        },
+        "swallowed_error": {
+          "new_ratio": 1.2559847334665375,
+          "old_ratio": 1.4214589334644838
+        }
+      },
+      "dep_cycle": {
+        "deep_if": {
+          "new_ratio": 0.9992761684009324,
+          "old_ratio": 1.1102246882137015
+        },
+        "dep_cycle": {
+          "new_ratio": 3.9850779122864033,
+          "old_ratio": 13.931028668160875
+        },
+        "swallowed_error": {
+          "new_ratio": 1.0586953792520453,
+          "old_ratio": 1.5364155806405413
+        }
+      },
+      "swallowed_error": {
+        "deep_if": {
+          "new_ratio": 1.1936487022511533,
+          "old_ratio": 1.1062076798126126
+        },
+        "dep_cycle": {
+          "new_ratio": 1.4251106622965484,
+          "old_ratio": 2.1107864472802382
+        },
+        "swallowed_error": {
+          "new_ratio": 2.618384111289591,
+          "old_ratio": 2.625950921562365
+        }
+      }
+    },
+    "rows": 5315
+  }
+}

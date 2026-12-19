@@ -24,8 +24,8 @@ Outputs (in --out-dir):
 
 Usage:
   PYTHONPATH=src python scripts/new_occurrence_inputs.py \\
-    --pilot-export /home/localadm/projects/arch-mimicry/tmp/wave2_006/data/catalog/exports_wave1/commit_samples.csv \\
-    --canonical-export /home/localadm/projects/arch-mimicry/tmp/wave1_012/commit_samples_canonical.csv \\
+    --pilot-export /home/localadm/projects/arch-mimicry/data/corpora/wave1/data/catalog/exports_wave1/commit_samples.csv \\
+    --canonical-export /home/localadm/projects/arch-mimicry/data/corpora/wave1/canonical_012/commit_samples_canonical.csv \\
     --cache /home/localadm/projects/arch-mimicry/data/cache/repos \\
     --out-dir tmp/wave3_005/new_occurrence_inputs
 """

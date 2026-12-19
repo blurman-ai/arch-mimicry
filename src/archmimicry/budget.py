@@ -17,9 +17,13 @@ def reservation_key(cfg: Config, repo_id: int) -> tuple[str, int]:
 
 
 def reserve_budget(cfg: Config, key: tuple[str, int], extra_bytes: int) -> None:
-    """Reserve estimated clone bytes so parallel workers cannot overshoot the budget."""
+    """Reserve estimated clone bytes so parallel workers cannot overshoot the budget.
+
+    The budget covers every corpus of the project: the active cache, permanent
+    corpus directories and temporary clones under tmp/wave*.
+    """
     with _RESERVATIONS_LOCK:
-        used = dir_size_bytes(cache_dir(cfg))
+        used = used_bytes(cfg)
         reserved = sum(v for k, v in _RESERVATIONS.items() if k[0] == key[0])
         limit = cfg.limits.disk_budget_bytes
         if used + reserved + extra_bytes > limit:
@@ -72,18 +76,57 @@ def repo_dir(cfg: Config, repo_id: int) -> Path:
     return repos_dir(cfg) / str(int(repo_id))
 
 
+def _relative_label(cfg: Config, path: Path) -> str:
+    try:
+        return path.resolve().relative_to(cfg.root.resolve()).as_posix()
+    except ValueError:
+        return str(path)
+
+
+def corpus_paths(cfg: Config) -> list[tuple[str, Path]]:
+    """Active cache, permanent data/corpora/* and temporary tmp/wave* corpora."""
+    candidates: list[tuple[str, Path]] = [
+        (_relative_label(cfg, cache_dir(cfg)), cache_dir(cfg)),
+    ]
+    corpora_root = cfg.root / "data" / "corpora"
+    if corpora_root.exists():
+        for entry in sorted(corpora_root.iterdir()):
+            if entry.is_dir() and not entry.is_symlink():
+                candidates.append((_relative_label(cfg, entry), entry))
+    tmp_root = cfg.root / "tmp"
+    if tmp_root.exists():
+        for entry in sorted(tmp_root.glob("wave*")):
+            if entry.is_dir() and not entry.is_symlink():
+                candidates.append((_relative_label(cfg, entry), entry))
+    # Shallowest paths win, so a nested cache_dir is not counted twice.
+    ordered = sorted(
+        enumerate(candidates),
+        key=lambda item: (len(item[1][1].resolve().parts), item[0]),
+    )
+    kept: list[tuple[str, Path]] = []
+    kept_resolved: list[Path] = []
+    for _index, (label, path) in ordered:
+        resolved = path.resolve()
+        if any(resolved == parent or parent in resolved.parents for parent in kept_resolved):
+            continue
+        kept.append((label, path))
+        kept_resolved.append(resolved)
+    return kept
+
+
+def used_bytes(cfg: Config) -> int:
+    """Total bytes of every corpus counted against the project disk budget."""
+    return sum(dir_size_bytes(path) for _label, path in corpus_paths(cfg))
+
+
 def disk_status(cfg: Config, conn) -> dict:
     base = cache_dir(cfg)
     by_repo = []
-    total = 0
-    if base.exists():
-        for root, _dirs, files in os.walk(base):
-            for name in files:
-                fp = os.path.join(root, name)
-                try:
-                    total += os.path.getsize(fp)
-                except OSError:
-                    continue
+    breakdown = [
+        {"name": label, "path": str(path), "bytes": dir_size_bytes(path)}
+        for label, path in corpus_paths(cfg)
+    ]
+    total = sum(item["bytes"] for item in breakdown)
     rdir = repos_dir(cfg)
     if rdir.exists():
         for entry in sorted(rdir.iterdir()):
@@ -106,6 +149,7 @@ def disk_status(cfg: Config, conn) -> dict:
     return {
         "used_bytes": total,
         "limit_bytes": cfg.limits.disk_budget_bytes,
+        "breakdown": breakdown,
         "top_repos": by_repo[:10],
         "repo_count": len(by_repo),
     }
@@ -117,7 +161,7 @@ def estimate_clone_bytes(metadata_size_kb: int) -> int:
 
 
 def check_budget(cfg: Config, extra_bytes: int) -> None:
-    used = dir_size_bytes(cache_dir(cfg))
+    used = used_bytes(cfg)
     limit = cfg.limits.disk_budget_bytes
     if used + extra_bytes > limit:
         raise BudgetExceeded(used, limit, extra_bytes)
@@ -126,7 +170,7 @@ def check_budget(cfg: Config, extra_bytes: int) -> None:
 def prune_cache(cfg: Config, conn, *, target_bytes: int | None = None) -> int:
     """Delete rejected/failed caches first, then completed sampled accepted caches."""
     limit = cfg.limits.disk_budget_bytes if target_bytes is None else target_bytes
-    used = dir_size_bytes(cache_dir(cfg))
+    used = used_bytes(cfg)
     if used <= limit:
         return 0
     rows = conn.execute(

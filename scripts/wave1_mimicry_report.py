@@ -911,8 +911,8 @@ def _render_commands(args: argparse.Namespace, build_summary: dict[str, Any]) ->
     except ValueError:
         summary_display = args.summary_json
     lines.append("```bash")
-    lines.append("W=/home/localadm/projects/arch-mimicry/tmp/wave2_006")
-    lines.append("T=/home/localadm/projects/arch-mimicry/tmp/wave1_012")
+    lines.append("W=/home/localadm/projects/arch-mimicry/data/corpora/wave1")
+    lines.append("T=/home/localadm/projects/arch-mimicry/data/corpora/wave1/canonical_012")
     lines.append("PY=/home/localadm/projects/arch-mimicry/tmp/venv/bin/python")
     lines.append("PYTHONPATH=src $PY scripts/wave1_canonical.py \\")
     lines.append("  --export $W/data/catalog/exports_wave1/commit_samples.csv \\")
@@ -920,7 +920,7 @@ def _render_commands(args: argparse.Namespace, build_summary: dict[str, Any]) ->
     lines.append("  --cache $W/data/cache/repos \\")
     lines.append("  --manifest data/samples/wave1_manifest.json \\")
     lines.append("  --repos $W/data/catalog/exports_wave1/accepted_candidates.csv \\")
-    lines.append("  --config configs/wave1.yaml --workers 10 \\")
+    lines.append("  --config configs/wave1_2026-12-19.yaml --workers 10 \\")
     lines.append("  --out $T/commit_samples_canonical.csv --summary $T/canonical_build_summary.json")
     lines.append("PYTHONPATH=src $PY scripts/wave1_mimicry_report.py \\")
     lines.append("  --canonical $T/commit_samples_canonical.csv \\")
@@ -934,7 +934,7 @@ def _render_commands(args: argparse.Namespace, build_summary: dict[str, Any]) ->
     lines.append("```")
     lines.append("")
     lines.append(f"Входные sha256: экспорт волны 1 `{build_summary.get('input_export_sha256', '—')}`; канонический экспорт `{build_summary.get('output_sha256', '—')}`. "
-                 "Канонический экспорт и summary JSON лежат в постоянном `tmp/` основной копии (вне Git, как клоны и экспорт #006); в Git — скрипты, отчёт и тесты.")
+                 "Канонический экспорт и summary JSON лежат в постоянном каталоге корпуса `data/corpora/wave1/` (вне Git); в Git — компактные экспорты `data/catalog/exports_wave1/`, `data/samples/wave1_commit_samples_canonical.csv`, скрипты, отчёт и тесты.")
     lines.append("")
     return lines
 

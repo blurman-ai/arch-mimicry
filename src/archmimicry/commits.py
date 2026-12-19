@@ -42,6 +42,10 @@ def sampling_fingerprint(cfg: Config) -> str:
         "history_days": limits.history_days,
         "attribution": attribution_fingerprint(cfg.attribution),
     }
+    # Keep the historical fingerprint unchanged for configs without overrides;
+    # overrides change outcomes and must invalidate cached commit sampling.
+    if cfg.overrides:
+        payload["overrides"] = cfg.overrides
     raw = json.dumps(payload, ensure_ascii=False, sort_keys=True).encode("utf-8")
     return hashlib.sha256(raw).hexdigest()[:16]
 

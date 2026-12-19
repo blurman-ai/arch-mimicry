@@ -77,7 +77,9 @@ python scripts/contrast_check.py                     # проверка конт
   людьми не считаются (#015). Ключи Jev — `~/.config/jev/jev.env`, брать `jev-1.16`.
 - Рабочая SQLite-БД каталога (`data/catalog/catalog.sqlite`) не в Git; в Git —
   экспорт `data/catalog/exports/` и манифесты `data/samples/`.
-- Клоны и сырьё — в `data/cache/` и `tmp/`, в Git не входят. Корпус волны 1 пока лежит в
-  `tmp/wave2_006` и не учитывается бюджетом диска — #019.
+- Клоны и сырьё — в `data/cache/`, `data/corpora/` и `tmp/`, в Git не входят. Корпус волны 1
+  лежит в `data/corpora/wave1/`; бюджет диска (`budget.py`, `status`) считает `data/cache`,
+  `data/corpora/*` и `tmp/wave*` (#019). Компактные экспорты волны 1 — в
+  `data/catalog/exports_wave1/` и `data/samples/wave1_*canonical*.csv`.
 - Образец экономии диска — cpparch: `--filter=blob:none`, sparse-checkout по
   расширениям языка, `GIT_LFS_SKIP_SMUDGE=1`, shallow / bare по необходимости.

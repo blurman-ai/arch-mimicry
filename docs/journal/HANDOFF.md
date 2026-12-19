@@ -101,8 +101,8 @@ cd ~/projects/arch-mimicry && git log --oneline -3 && PYTHONPATH=src tmp/venv/bi
 - `main` локально впереди `origin/main` (push — только по «да» владельца).
 - Волна 3: 7 деревьев `tmp/worktrees/{002,005,010,011,013,015,017}` на ветках `feat/<NNN>-…`
   от `00c6b94`.
-- Корпус волны 1: `tmp/wave2_006` (БД, экспорт, 7,4 ГБ клонов), канонический экспорт #012 —
-  `tmp/wave1_012`, отложенная — `tmp/wave1_013` (2,2 ГБ).
+- Корпус волны 1: `data/corpora/wave1` (БД, экспорт, 7,4 ГБ клонов), канонический экспорт #012 —
+  `data/corpora/wave1/canonical_012`, отложенная — `data/corpora/wave1/holdout_013` (2,2 ГБ).
 - Таймер `arch-mimicry-background.timer` работает (конфиг пилота, `data/catalog`).
 - `tmp/worktrees/cc-jev-replay` — временное дерево clean-contour для замера версий Jev;
   удалить, когда провайдеры Go перенесены в clean-contour (#017).
