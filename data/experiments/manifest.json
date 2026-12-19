@@ -507,7 +507,8 @@
             "copy_to": "eval_tests/BankappAccountHistory.java",
             "command": "/jdk/bin/javac -encoding UTF-8 -cp /jars/h2-2.1.210.jar -d /tmp/classes $(find src/main/java -name '*.java') eval_tests/BankappAccountHistory.java && /jdk/bin/java -Djava.awt.headless=true -cp /tmp/classes:/jars/h2-2.1.210.jar BankappAccountHistory",
             "timeout_seconds": 180
-          }
+          },
+          "source_note": "Account History behavior was introduced in f69f92f (parent 2d622e6); 2d622e6 fixes the broken AboutForm compile in that commit without changing the account-history repository/model code."
         }
       ],
       "equivalence": {

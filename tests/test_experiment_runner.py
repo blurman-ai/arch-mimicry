@@ -359,3 +359,19 @@ def test_real_manifest_go_has_four_conditions_and_java_five():
     assert [agent["model"] for agent in manifest["agents"]] == [
         "opencode-go/deepseek-v4.1-flash", "opencode-go/kimi-k3",
         "opencode-go/claude-haiku-5-5"]
+
+
+def test_real_manifest_full_design_has_432_runs_and_go_without_cycle():
+    manifest_path = ROOT / "data/experiments/manifest.json"
+    manifest = er.load_manifest(manifest_path)
+    seed, runs = er.build_runs(manifest, repeats=2, seed=20261219)
+    assert seed == 20261219
+    assert len(runs) == 432
+    assert len({run.run_id for run in runs}) == 432
+    assert sum(1 for run in runs if run.base_id == "asynq") == 72
+    assert sum(1 for run in runs if run.base_id == "bankapp") == 90
+    assert {run.condition_id for run in runs if run.base_id == "asynq"} == {
+        "clean", "dirty_swallowed", "dirty_deep_if", "dirty_swallowed_neighbor"}
+    assert len({run.condition_id for run in runs if run.base_id == "bankapp"}) == 5
+    assert {run.agent_id for run in runs} == {
+        "deepseek-v4.1-flash", "kimi-k3", "claude-haiku-5-5"}
