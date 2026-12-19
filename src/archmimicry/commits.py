@@ -516,6 +516,8 @@ def sample_repo_commits(
     cfg: Config,
     repo_id: int,
     as_of: datetime | None = None,
+    *,
+    open_deferred: bool = False,
 ) -> dict[str, Any]:
     row = conn.execute("SELECT * FROM repos WHERE id = ?", (repo_id,)).fetchone()
     if row is None:
@@ -526,7 +528,7 @@ def sample_repo_commits(
         partition = partition_for(conn, repo_id)
         if partition is None:
             raise ValueError(f"repo {repo_id} has no selection_partition")
-        if partition == "deferred":
+        if partition == "deferred" and not open_deferred:
             raise ValueError(f"repo {repo_id} is deferred; outcomes stay closed until #013")
     repo_dir = budget.repo_dir(cfg, repo_id)
     if not repo_dir.exists():
