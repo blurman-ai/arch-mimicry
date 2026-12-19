@@ -2,9 +2,10 @@
 
 **Created:** 2026-12-19
 **Started:** 2026-12-19
+**Finished:** 2026-12-19
 **Deadline:** 2026-12-22
 **Milestone:** M0 — честный оценщик
-**Status:** wip
+**Status:** completed
 **Module:** MEASURE / commits.py, parsing.py, signals.py
 **Priority:** blocker
 **Difficulty:** M

@@ -87,6 +87,12 @@
 `new_occurrences.csv` содержит только заголовок, генератор готов в
 `scripts/manual_audit.py new-occurrences`, входные колонки описаны в README.
 
+После слияния #003 (19.12.2026) отчёт `reports/mimicry/counter_v2_2026-12-19.md`
+и код счётчика v2 в `main`; построчного экспорта вхождений и 20 примеров в CSV
+в ветке #003 нет (экспорт v2 пересобирается в `tmp/` командами из отчёта).
+Перед сборкой `new_occurrences.csv` нужны два входных CSV; их придётся получить
+из отчёта/кода #003 (`scripts/counter_v2_report.py`, отпечатки в `parsing.py`).
+
 ## Changed files
 
 | File | Change |
