@@ -67,6 +67,8 @@ def run(args) -> None:
     todo = [it for it in items if it.id not in done]
     print(f"fragments {len(items)}, cached {len(done)}, to call {len(todo)}", flush=True)
     env = env_with_key()
+    if args.key_var:
+        env["JEV_API_KEY"] = env[args.key_var]  # jev_judge reads JEV_API_KEY first
     judge = worktree / "tools" / "jev_judge.py"
     with cache.open("a") as f:
         for n, it in enumerate(todo, 1):
@@ -113,6 +115,7 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("cmd", choices=["run", "score"])
     ap.add_argument("--worktree", default="tmp/worktrees/cc-jev-replay")
+    ap.add_argument("--key-var", default=None, help="take the key from this variable in tmp/jev.env (e.g. OPENCODE_PAID_API_KEY)")
     ap.add_argument("--provider", default="opencode", help="opencode (jev-1.13-free) | opencode-go-1.14 | opencode-go-1.16")
     a = ap.parse_args()
     run(a) if a.cmd == "run" else score(a)
