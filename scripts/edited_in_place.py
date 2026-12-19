@@ -18,6 +18,7 @@ import argparse
 import csv
 import hashlib
 import json
+import posixpath
 import sys
 from collections import Counter, defaultdict
 from concurrent.futures import ProcessPoolExecutor, as_completed
@@ -185,9 +186,166 @@ def _format_spans(spans: Sequence[tuple[int, int]]) -> str:
     return ";".join(f"{lo}-{hi}" for lo, hi in spans)
 
 
+class _MyersPattern:
+    """Bit-parallel Levenshtein pattern (exact distance for token sequences)."""
+
+    __slots__ = ("m", "peq", "mask", "high_bit")
+
+    def __init__(self, tokens: Sequence[str]):
+        m = len(tokens)
+        peq: dict[str, int] = {}
+        bit = 1
+        for token in tokens:
+            peq[token] = peq.get(token, 0) | bit
+            bit <<= 1
+        self.m = m
+        self.peq = peq
+        self.mask = (1 << m) - 1
+        self.high_bit = 1 << (m - 1)
+
+    def distance(self, text: Sequence[str]) -> int:
+        peq = self.peq
+        mask = self.mask
+        high_bit = self.high_bit
+        pv = mask
+        mv = 0
+        score = self.m
+        for token in text:
+            eq = peq.get(token, 0)
+            xv = eq | mv
+            xh = (((eq & pv) + pv) ^ pv) | eq
+            ph = mv | (~(xh | pv) & mask)
+            mh = pv & xh
+            if ph & high_bit:
+                score += 1
+            elif mh & high_bit:
+                score -= 1
+            ph = ((ph << 1) | 1) & mask
+            mh = (mh << 1) & mask
+            pv = (mh | (~(xv | ph) & mask)) & mask
+            mv = (ph & xv) & mask
+        return score
+
+
+def _fast_normalized_distance(query_fp: str, query_tokens: Sequence[str],
+                              cand_fp: str, cand_tokens: Sequence[str],
+                              patterns: dict[str, _MyersPattern]) -> float:
+    if query_fp == cand_fp or query_tokens == cand_tokens:
+        return 0.0
+    max_len = max(len(query_tokens), len(cand_tokens))
+    if len(query_tokens) <= len(cand_tokens):
+        pattern = patterns.get(query_fp)
+        if pattern is None:
+            pattern = _MyersPattern(query_tokens)
+            patterns[query_fp] = pattern
+        score = pattern.distance(cand_tokens)
+    else:
+        pattern = patterns.get(cand_fp)
+        if pattern is None:
+            pattern = _MyersPattern(cand_tokens)
+            patterns[cand_fp] = pattern
+        score = pattern.distance(query_tokens)
+    return score / max_len
+
+
+def _nearest_in_scope_fast(query_occ: ps.Occ, query_tokens: tuple[str, ...],
+                           candidates: list[ps.Occ],
+                           tokens_by_fp: dict[str, tuple[str, ...]],
+                           patterns: dict[str, _MyersPattern]
+                           ) -> tuple[float | None, ps.Occ | None]:
+    if not candidates:
+        return None, None
+    best_by_fp: dict[str, ps.Occ] = {}
+    for occ in candidates:
+        current = best_by_fp.get(occ.fingerprint)
+        if current is None or (
+            occ.path, occ.block_line, occ.line, occ.detail
+        ) < (current.path, current.block_line, current.line, current.detail):
+            best_by_fp[occ.fingerprint] = occ
+    if query_occ.fingerprint in best_by_fp:
+        return 0.0, best_by_fp[query_occ.fingerprint]
+    ordered = sorted(best_by_fp.values(), key=lambda occ: (
+        abs(occ.size - query_occ.size), occ.path, occ.block_line,
+        occ.line, occ.detail, occ.fingerprint,
+    ))
+    best_distance: float | None = None
+    best_occ: ps.Occ | None = None
+    for candidate in ordered:
+        max_len = max(query_occ.size, candidate.size)
+        if best_distance is not None:
+            lower_bound = abs(query_occ.size - candidate.size) / max_len
+            if lower_bound >= best_distance:
+                continue
+        distance = _fast_normalized_distance(
+            query_occ.fingerprint, query_tokens,
+            candidate.fingerprint, tokens_by_fp[candidate.fingerprint],
+            patterns,
+        )
+        if best_distance is None or distance < best_distance:
+            best_distance = distance
+            best_occ = candidate
+            if best_distance == 0.0:
+                break
+    return best_distance, best_occ
+
+
+def _nearest_for_query_fast(kind: str, query_occ: ps.Occ,
+                            parent_by_language: dict[str, list[ps.Occ]],
+                            tokens_by_fp: dict[str, tuple[str, ...]],
+                            patterns: dict[str, _MyersPattern]) -> dict[str, Any]:
+    repo_candidates = parent_by_language.get(query_occ.language, [])
+    query_dir = posixpath.dirname(query_occ.path)
+    file_candidates: list[ps.Occ] = []
+    dir_candidates: list[ps.Occ] = []
+    for candidate in repo_candidates:
+        if candidate.path == query_occ.path:
+            file_candidates.append(candidate)
+        if posixpath.dirname(candidate.path) == query_dir:
+            dir_candidates.append(candidate)
+    query_tokens = tokens_by_fp[query_occ.fingerprint]
+    cache: dict[tuple[int, ...], tuple[float | None, ps.Occ | None]] = {}
+    scopes = {}
+    for name, candidates in (
+        ("file", file_candidates), ("dir", dir_candidates), ("repo", repo_candidates),
+    ):
+        key = tuple(id(occ) for occ in candidates)
+        if key not in cache:
+            cache[key] = _nearest_in_scope_fast(
+                query_occ, query_tokens, candidates, tokens_by_fp, patterns,
+            )
+        scopes[name] = cache[key]
+    file_distance, file_ref = scopes["file"]
+    dir_distance, dir_ref = scopes["dir"]
+    repo_distance, repo_ref = scopes["repo"]
+    nearest_scope = ""
+    nearest_ref: ps.Occ | None = None
+    if repo_distance is not None:
+        if file_distance is not None and file_distance <= repo_distance + 1e-12:
+            nearest_scope, nearest_ref = "file", file_ref
+        elif dir_distance is not None and dir_distance <= repo_distance + 1e-12:
+            nearest_scope, nearest_ref = "dir", dir_ref
+        else:
+            nearest_scope, nearest_ref = "repo", repo_ref
+    return {
+        "parent_count_repo": len(repo_candidates),
+        "parent_count_dir": len(dir_candidates),
+        "parent_count_file": len(file_candidates),
+        "local_file_distance": file_distance,
+        "local_dir_distance": dir_distance,
+        "local_repo_distance": repo_distance,
+        "nearest_scope": nearest_scope,
+        "nearest_path": nearest_ref.path if nearest_ref else None,
+        "nearest_line": nearest_ref.line if nearest_ref else None,
+        "nearest_block_line": nearest_ref.block_line if nearest_ref else None,
+        "nearest_block_end_line": nearest_ref.block_end_line if nearest_ref else None,
+        "nearest_fingerprint": nearest_ref.fingerprint if nearest_ref else None,
+    }
+
+
 def _process_row(row: dict[str, str], repo: dict[str, str], repo_dir: Path,
                  revfiles: RevFiles, shapes: dict[str, str],
                  tokens_by_fp: dict[str, tuple[str, ...]],
+                 patterns: dict[str, _MyersPattern],
                  occurrences: list[dict[str, Any]],
                  counts: dict[str, int]) -> None:
     expected = {kind: _new_count(row, kind) for kind in KINDS}
@@ -218,8 +376,8 @@ def _process_row(row: dict[str, str], repo: dict[str, str], repo_dir: Path,
         for occ in pre_list:
             parent_by_language[occ.language].append(occ)
         for new_occ in selected:
-            nearest = ps._nearest_for_query(
-                kind, new_occ, parent_by_language, tokens_by_fp,
+            nearest = _nearest_for_query_fast(
+                kind, new_occ, parent_by_language, tokens_by_fp, patterns,
             )
             edited, mapped = _is_edited_in_place(
                 nearest, new_occ.path, new_occ.block_line,
@@ -270,6 +428,7 @@ def process_repo(job: dict[str, Any]) -> dict[str, Any]:
     )
     shapes: dict[str, str] = {}
     tokens_by_fp: dict[str, tuple[str, ...]] = {}
+    patterns: dict[str, _MyersPattern] = {}
     for row in job["rows"]:
         counts = {
             "new_swallowed_error": 0, "new_deep_if": 0,
@@ -278,7 +437,7 @@ def process_repo(job: dict[str, Any]) -> dict[str, Any]:
         try:
             _process_row(
                 row, repo, repo_dir, revfiles, shapes, tokens_by_fp,
-                result["occurrences"], counts,
+                patterns, result["occurrences"], counts,
             )
         except Exception as exc:  # recorded per row; non-zero exit if any error
             result["errors"].append(
