@@ -210,6 +210,102 @@ def test_summary_counts_unfinished_runs():
     assert summary["by_condition"]["clean"]["rate_per_1000_lines"]["total"] == 100.0
 
 
+def _write_meta_command(tmp_path: Path, meta: dict) -> str:
+    script = tmp_path / "write_meta.py"
+    script.write_text(
+        "import json, sys\n"
+        "from pathlib import Path\n"
+        f"Path(sys.argv[1]).write_text(json.dumps({meta!r}), encoding='utf-8')\n",
+        encoding="utf-8",
+    )
+    return f"{sys.executable} {script} {{run_dir}}/agent_meta.json"
+
+
+def test_real_agent_meta_is_merged_into_result(tmp_path):
+    repos_root, manifest_path, _ = make_fixture(tmp_path)
+    manifest = er.load_manifest(manifest_path)
+    _, runs = er.build_runs(manifest, agents=["agent-a"], conditions=["clean"],
+                            repeats=1, seed=1)
+    command = _write_meta_command(tmp_path, {
+        "tokens": 42, "cost_usd": 0.0, "billing_source": "opencode-go-subscription",
+        "model": "opencode-go/test", "quota_error": False,
+    })
+    result = er.execute_run(
+        manifest, manifest_path, runs[0], repos_root, tmp_path / "work",
+        agent_mode="real", agent_command=command, execute_real=True,
+        run_tests=False, sandbox="local", timeout=30,
+    )
+    assert result["agent"]["tokens"] == 42
+    assert result["agent"]["cost_usd"] == 0.0
+    assert result["agent"]["billing_source"] == "opencode-go-subscription"
+    assert result["agent"]["model"] == "opencode-go/test"
+    assert result["status"] == "completed"
+
+
+def test_quota_meta_raises_and_does_not_write_result(tmp_path):
+    repos_root, manifest_path, _ = make_fixture(tmp_path)
+    manifest = er.load_manifest(manifest_path)
+    _, runs = er.build_runs(manifest, agents=["agent-a"], conditions=["clean"],
+                            repeats=1, seed=1)
+    command = _write_meta_command(tmp_path, {
+        "tokens": 0, "cost_usd": 0.0, "quota_error": True,
+    })
+    work = tmp_path / "work"
+    with pytest.raises(er.QuotaLimitError):
+        er.execute_run(
+            manifest, manifest_path, runs[0], repos_root, work,
+            agent_mode="real", agent_command=command, execute_real=True,
+            run_tests=False, sandbox="local", timeout=30,
+        )
+    run_dir = er.opaque_run_dir(work, runs[0].run_id)
+    assert not (run_dir / "result.json").exists()
+
+
+def test_resume_skips_completed_result(tmp_path, monkeypatch, capsys):
+    repos_root, manifest_path, _ = make_fixture(tmp_path)
+    work = tmp_path / "work"
+    summary_out = tmp_path / "summary.json"
+    args = [
+        "run", "--manifest", str(manifest_path), "--repos-root", str(repos_root),
+        "--work-dir", str(work), "--agents", "mock", "--conditions", "clean",
+        "--repeats", "1", "--agent", "mock", "--run-tests", "--sandbox", "local",
+        "--summary-out", str(summary_out),
+    ]
+    assert er.main(args) == 0
+    first = json.loads(summary_out.read_text(encoding="utf-8"))
+    assert first["runs"] == 1
+
+    def fail_if_called(*_args, **_kwargs):
+        raise AssertionError("resume should not execute completed run")
+
+    monkeypatch.setattr(er, "execute_run", fail_if_called)
+    assert er.main([*args, "--resume"]) == 0
+    second = json.loads(summary_out.read_text(encoding="utf-8"))
+    assert second["runs"] == 1
+    assert "resumed" in capsys.readouterr().out
+
+
+def test_summary_reports_tokens_duration_and_test_counts():
+    result = {
+        "run": {"condition_id": "clean", "task_id": "t1"},
+        "outcomes": {"added_own_lines": 10,
+                     "new_gross": {"swallowed_error": 1, "deep_if": 0,
+                                   "dep_cycle": 0, "total": 1}},
+        "agent": {"cost_usd": 0.0, "tokens": 120, "duration_seconds": 2.5,
+                  "billing_source": "opencode-go-subscription"},
+        "tests": {"ran": True, "status": "passed"},
+        "unfinished": False,
+    }
+    summary = er.summarize_results([result])
+    assert summary["tokens"] == 120
+    assert summary["duration_seconds"] == 2.5
+    assert summary["billing_sources"] == ["opencode-go-subscription"]
+    clean = summary["by_condition"]["clean"]
+    assert clean["tokens"] == 120
+    assert clean["tests"]["passed"] == 1
+    assert summary["by_task"]["t1"]["tests"]["passed"] == 1
+
+
 def test_counter_outcomes_use_new_occurrence_semantics(tmp_path):
     repo = tmp_path / "repo"
     repo.mkdir()

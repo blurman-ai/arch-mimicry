@@ -51,6 +51,10 @@ class RunnerError(RuntimeError):
     """The runner refused to continue; the message names the reason."""
 
 
+class QuotaLimitError(RunnerError):
+    """The provider reported GoUsageLimitError; the batch must pause and resume."""
+
+
 @dataclass(frozen=True)
 class RunSpec:
     run_id: str
@@ -414,6 +418,20 @@ def evaluate_commit_outcomes(repo: Path, cfg: Config, full_name: str,
     return out
 
 
+def load_agent_meta(run_dir: Path) -> dict[str, Any]:
+    """Read optional metadata written by a real agent adapter."""
+    meta_path = run_dir / "agent_meta.json"
+    if not meta_path.is_file():
+        return {}
+    try:
+        loaded = json.loads(meta_path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as exc:
+        raise RunnerError(f"invalid agent metadata {meta_path}: {exc}") from exc
+    if not isinstance(loaded, dict):
+        raise RunnerError(f"agent metadata is not an object: {meta_path}")
+    return loaded
+
+
 def _mock_agent(repo: Path, base: dict[str, Any], task: dict[str, Any]) -> dict[str, Any]:
     marker = sha256_text(f"{base['id']}:{task['id']}:{task['prompt']}")[:10]
     candidates = list(task.get("reference_files") or []) + list(base.get("task_scope_files") or [])
@@ -512,6 +530,7 @@ def execute_run(manifest: dict[str, Any], manifest_path: Path, run: RunSpec,
     prompt_file.parent.mkdir(parents=True, exist_ok=True)
     prompt_file.write_text(task["prompt"] + "\n", encoding="utf-8")
     started = time.monotonic()
+    meta: dict[str, Any] = {"tokens": None, "cost_usd": None}
     if agent_mode == "mock":
         meta = _mock_agent(repo, base, task)
         agent_exit = 0
@@ -523,17 +542,26 @@ def execute_run(manifest: dict[str, Any], manifest_path: Path, run: RunSpec,
         tmp_dir = run_dir / "tmp"
         home_dir.mkdir(parents=True, exist_ok=True)
         tmp_dir.mkdir(parents=True, exist_ok=True)
-        rendered = agent_command.format(prompt_file=str(prompt_file), workdir=str(repo),
-                                        run_id=run_dir.name, run_key=run_dir.name)
+        rendered = agent_command.format(
+            prompt_file=str(prompt_file), workdir=str(repo),
+            run_dir=str(run_dir), run_id=run_dir.name, run_key=run_dir.name,
+        )
         env = {
             "HOME": str(home_dir), "TMPDIR": str(tmp_dir), "PATH": os.environ["PATH"],
             "LANG": "C.UTF-8", "LC_ALL": "C.UTF-8",
         }
-        proc = subprocess.run(["sh", "-lc", rendered], cwd=repo, env=env,
-                              capture_output=True, text=True, timeout=timeout)
-        agent_exit = proc.returncode
-        agent_log = (proc.stdout + proc.stderr)[-2000:]
-        meta = {"tokens": None, "cost_usd": None}
+        try:
+            proc = subprocess.run(["sh", "-lc", rendered], cwd=repo, env=env,
+                                  capture_output=True, text=True, timeout=timeout)
+            agent_exit = proc.returncode
+            agent_log = (proc.stdout + proc.stderr)[-2000:]
+        except subprocess.TimeoutExpired as exc:
+            agent_exit = 124
+            output = exc.stdout if isinstance(exc.stdout, str) else ""
+            agent_log = f"agent command timed out after {timeout}s\n{output}"[-2000:]
+        meta.update(load_agent_meta(run_dir))
+        if meta.get("quota_error"):
+            raise QuotaLimitError(f"GoUsageLimitError in run {run.run_id}")
     else:
         raise RunnerError(f"unknown agent mode: {agent_mode}")
     duration = round(time.monotonic() - started, 3)
@@ -584,37 +612,77 @@ def execute_run(manifest: dict[str, Any], manifest_path: Path, run: RunSpec,
     return result
 
 
+def _empty_bucket() -> dict[str, Any]:
+    return {
+        "runs": 0, "unfinished": 0, "added_own_lines": 0,
+        "duration_seconds": 0.0, "tokens": 0, "cost_usd": 0.0,
+        "tests": {"passed": 0, "failed": 0, "timeout": 0, "not_run": 0},
+        "new_gross": {**{kind: 0 for kind in KINDS}, "total": 0},
+    }
+
+
+def _add_to_bucket(bucket: dict[str, Any], result: dict[str, Any]) -> None:
+    agent = result.get("agent") or {}
+    tests = result.get("tests") or {}
+    bucket["runs"] += 1
+    bucket["unfinished"] += int(bool(result.get("unfinished")))
+    out = result["outcomes"]
+    bucket["added_own_lines"] += int(out["added_own_lines"])
+    bucket["duration_seconds"] += float(agent.get("duration_seconds") or 0.0)
+    bucket["tokens"] += int(agent.get("tokens") or 0)
+    bucket["cost_usd"] += float(agent.get("cost_usd") or 0.0)
+    test_status = tests.get("status") if tests.get("ran") else "not_run"
+    bucket["tests"][test_status if test_status in bucket["tests"] else "not_run"] += 1
+    for key in (*KINDS, "total"):
+        bucket["new_gross"][key] += int(out["new_gross"][key])
+
+
+def _finish_bucket(bucket: dict[str, Any]) -> None:
+    total = bucket["runs"]
+    bucket["unfinished_fraction"] = (bucket["unfinished"] / total) if total else None
+    bucket["duration_seconds"] = round(bucket["duration_seconds"], 3)
+    bucket["cost_usd"] = round(bucket["cost_usd"], 8)
+    denom = bucket["added_own_lines"] or 1
+    bucket["rate_per_1000_lines"] = {
+        key: round(1000.0 * value / denom, 4)
+        for key, value in bucket["new_gross"].items()
+    }
+
+
 def summarize_results(results: list[dict[str, Any]]) -> dict[str, Any]:
     total = len(results)
     unfinished = sum(1 for item in results if item.get("unfinished"))
     lines = sum(int(item["outcomes"]["added_own_lines"]) for item in results)
+    durations = sum(float((item.get("agent") or {}).get("duration_seconds") or 0.0)
+                    for item in results)
+    tokens = sum(int((item.get("agent") or {}).get("tokens") or 0)
+                 for item in results)
+    billing_sources = sorted({
+        str((item.get("agent") or {}).get("billing_source"))
+        for item in results if (item.get("agent") or {}).get("billing_source")
+    })
     by_condition: dict[str, dict[str, Any]] = {}
+    by_task: dict[str, dict[str, Any]] = {}
     for result in results:
         cond = result["run"]["condition_id"]
-        bucket = by_condition.setdefault(cond, {
-            "runs": 0, "unfinished": 0, "added_own_lines": 0,
-            "new_gross": {**{kind: 0 for kind in KINDS}, "total": 0},
-        })
-        bucket["runs"] += 1
-        bucket["unfinished"] += int(bool(result.get("unfinished")))
-        out = result["outcomes"]
-        bucket["added_own_lines"] += int(out["added_own_lines"])
-        for key in (*KINDS, "total"):
-            bucket["new_gross"][key] += int(out["new_gross"][key])
-    for bucket in by_condition.values():
-        denom = bucket["added_own_lines"] or 1
-        bucket["rate_per_1000_lines"] = {
-            key: round(1000.0 * value / denom, 4)
-            for key, value in bucket["new_gross"].items()
-        }
+        _add_to_bucket(by_condition.setdefault(cond, _empty_bucket()), result)
+        task = result["run"].get("task_id")
+        if task:
+            _add_to_bucket(by_task.setdefault(task, _empty_bucket()), result)
+    for bucket in (*by_condition.values(), *by_task.values()):
+        _finish_bucket(bucket)
     return {
         "runs": total,
         "unfinished": unfinished,
         "unfinished_fraction": (unfinished / total) if total else None,
         "added_own_lines": lines,
-        "total_cost_usd": sum(float(item["agent"].get("cost_usd") or 0.0)
+        "duration_seconds": round(durations, 3),
+        "tokens": tokens,
+        "total_cost_usd": sum(float((item.get("agent") or {}).get("cost_usd") or 0.0)
                               for item in results),
+        "billing_sources": billing_sources,
         "by_condition": dict(sorted(by_condition.items())),
+        "by_task": dict(sorted(by_task.items())),
     }
 
 
@@ -678,19 +746,37 @@ def cmd_run(args: argparse.Namespace) -> int:
     else:
         agent_mode = "real"
     results = []
+    work_root = Path(args.work_dir)
+    out = Path(args.summary_out) if args.summary_out else work_root / "summary.json"
     for run in selected:
-        result = execute_run(
-            manifest, manifest_path, run, Path(args.repos_root), Path(args.work_dir),
-            agent_mode=agent_mode, agent_command=args.agent_command,
-            execute_real=args.execute_real, run_tests=args.run_tests,
-            sandbox=args.sandbox, timeout=args.timeout,
-        )
+        if args.resume:
+            cached_path = opaque_run_dir(work_root, run.run_id) / "result.json"
+            if cached_path.is_file():
+                cached = json.loads(cached_path.read_text(encoding="utf-8"))
+                if cached.get("run", {}).get("run_id") != run.run_id:
+                    raise RunnerError(f"cached result run id mismatch: {cached_path}")
+                results.append(cached)
+                print(f"{run.run_id}: resumed status={cached['status']}")
+                continue
+        try:
+            result = execute_run(
+                manifest, manifest_path, run, Path(args.repos_root), work_root,
+                agent_mode=agent_mode, agent_command=args.agent_command,
+                execute_real=args.execute_real, run_tests=args.run_tests,
+                sandbox=args.sandbox, timeout=args.timeout,
+            )
+        except QuotaLimitError as exc:
+            out.parent.mkdir(parents=True, exist_ok=True)
+            out.write_text(json.dumps(summarize_results(results), ensure_ascii=False,
+                                      indent=2), encoding="utf-8")
+            print(f"quota limit: {exc}; completed {len(results)} runs, stopped",
+                  file=sys.stderr)
+            return 3
         results.append(result)
         print(f"{run.run_id}: status={result['status']} "
               f"new_gross_total={result['outcomes']['new_gross']['total']} "
               f"tests={result['tests']['status']}")
     summary = summarize_results(results)
-    out = Path(args.summary_out) if args.summary_out else Path(args.work_dir) / "summary.json"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"wrote {out}")
@@ -731,6 +817,7 @@ def build_parser() -> argparse.ArgumentParser:
     run.add_argument("--agent", choices=("mock", "real"), default="mock")
     run.add_argument("--agent-command", default=None)
     run.add_argument("--execute-real", action="store_true")
+    run.add_argument("--resume", action="store_true")
     run.add_argument("--run-tests", action="store_true")
     run.add_argument("--sandbox", choices=("docker", "local"), default="docker")
     run.add_argument("--timeout", type=int, default=900)

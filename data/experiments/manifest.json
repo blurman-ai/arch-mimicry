@@ -34,14 +34,25 @@
   ],
   "agents": [
     {
-      "id": "claude-code",
-      "title": "Claude Code CLI (owner supplies version and isolated environment)",
-      "status": "owner_decision_required_for_paid_run"
+      "id": "deepseek-v4.1-flash",
+      "title": "OpenCode CLI via OpenCode Go subscription (opencode-go/deepseek-v4.1-flash)",
+      "tool": "opencode",
+      "model": "opencode-go/deepseek-v4.1-flash",
+      "billing_source": "opencode-go-subscription"
     },
     {
-      "id": "codex",
-      "title": "Codex CLI (owner supplies version and isolated environment)",
-      "status": "owner_decision_required_for_paid_run"
+      "id": "kimi-k3",
+      "title": "OpenCode CLI via OpenCode Go subscription (opencode-go/kimi-k3)",
+      "tool": "opencode",
+      "model": "opencode-go/kimi-k3",
+      "billing_source": "opencode-go-subscription"
+    },
+    {
+      "id": "claude-haiku-5-5",
+      "title": "OpenCode CLI via OpenCode Go subscription (opencode-go/claude-haiku-5-5)",
+      "tool": "opencode",
+      "model": "opencode-go/claude-haiku-5-5",
+      "billing_source": "opencode-go-subscription"
     }
   ],
   "bases": [
