@@ -1,0 +1,2538 @@
+{
+  "arrivals_last_24h": {
+    "by_cohort": {
+      "ai_later": 12,
+      "ai_native": 1450,
+      "mature_human": 83,
+      "vibe_small": 1155,
+      "young_other": 16
+    },
+    "by_cohort_status": {
+      "ai_later|rejected": 6,
+      "ai_later|screened": 6,
+      "ai_native|candidate": 1063,
+      "ai_native|failed": 1,
+      "ai_native|rejected": 323,
+      "ai_native|screened": 63,
+      "mature_human|candidate": 63,
+      "mature_human|rejected": 20,
+      "vibe_small|candidate": 874,
+      "vibe_small|failed": 1,
+      "vibe_small|rejected": 231,
+      "vibe_small|screened": 49,
+      "young_other|candidate": 10,
+      "young_other|rejected": 6
+    },
+    "by_lang_group": {
+      "cpp": 27,
+      "python": 1576,
+      "ts_js": 1113
+    },
+    "by_language": {
+      "C++": 27,
+      "JavaScript": 167,
+      "Python": 1576,
+      "TypeScript": 946
+    },
+    "by_status": {
+      "candidate": 2010,
+      "failed": 2,
+      "rejected": 586,
+      "screened": 118
+    },
+    "by_status_reason": {
+      "candidate:discovered": 2010,
+      "failed:clone_failed": 2,
+      "rejected:excluded_library_like": 412,
+      "rejected:excluded_mirror": 7,
+      "rejected:excluded_size": 1,
+      "rejected:excluded_template": 24,
+      "rejected:insufficient_agent_commits": 138,
+      "rejected:low_own_loc": 2,
+      "rejected:not_application": 2,
+      "screened:screened_eligible": 118
+    },
+    "count": 2716,
+    "max_discovered_at": "2026-12-19T19:45:34Z",
+    "min_discovered_at": "2026-12-19T16:00:07Z",
+    "since": "2026-12-18T23:11:00Z"
+  },
+  "arrivals_since_wave1": {
+    "by_cohort": {
+      "ai_later": 12,
+      "ai_native": 1450,
+      "mature_human": 83,
+      "vibe_small": 1155,
+      "young_other": 16
+    },
+    "by_cohort_status": {
+      "ai_later|rejected": 6,
+      "ai_later|screened": 6,
+      "ai_native|candidate": 1063,
+      "ai_native|failed": 1,
+      "ai_native|rejected": 323,
+      "ai_native|screened": 63,
+      "mature_human|candidate": 63,
+      "mature_human|rejected": 20,
+      "vibe_small|candidate": 874,
+      "vibe_small|failed": 1,
+      "vibe_small|rejected": 231,
+      "vibe_small|screened": 49,
+      "young_other|candidate": 10,
+      "young_other|rejected": 6
+    },
+    "by_lang_group": {
+      "cpp": 27,
+      "python": 1576,
+      "ts_js": 1113
+    },
+    "by_language": {
+      "C++": 27,
+      "JavaScript": 167,
+      "Python": 1576,
+      "TypeScript": 946
+    },
+    "by_status": {
+      "candidate": 2010,
+      "failed": 2,
+      "rejected": 586,
+      "screened": 118
+    },
+    "by_status_reason": {
+      "candidate:discovered": 2010,
+      "failed:clone_failed": 2,
+      "rejected:excluded_library_like": 412,
+      "rejected:excluded_mirror": 7,
+      "rejected:excluded_size": 1,
+      "rejected:excluded_template": 24,
+      "rejected:insufficient_agent_commits": 138,
+      "rejected:low_own_loc": 2,
+      "rejected:not_application": 2,
+      "screened:screened_eligible": 118
+    },
+    "count": 2716,
+    "max_discovered_at": "2026-12-19T19:45:34Z",
+    "min_discovered_at": "2026-12-19T16:00:07Z"
+  },
+  "frozen_manifests": [
+    "pilot_manifest.csv",
+    "wave1_manifest.csv",
+    "wave1_holdout.csv"
+  ],
+  "frozen_overlap": {
+    "arrivals_in_frozen": 71,
+    "arrivals_in_frozen_by_status": {
+      "candidate": 37,
+      "screened": 34
+    },
+    "arrivals_outside_frozen": 2645,
+    "arrivals_outside_frozen_by_cohort": {
+      "ai_later": 9,
+      "ai_native": 1382,
+      "mature_human": 83,
+      "vibe_small": 1155,
+      "young_other": 16
+    },
+    "arrivals_outside_frozen_by_lang_group": {
+      "cpp": 27,
+      "python": 1542,
+      "ts_js": 1076
+    },
+    "arrivals_outside_frozen_by_language": {
+      "C++": 27,
+      "JavaScript": 167,
+      "Python": 1542,
+      "TypeScript": 909
+    },
+    "arrivals_outside_frozen_by_status": {
+      "candidate": 1973,
+      "failed": 2,
+      "rejected": 586,
+      "screened": 84
+    },
+    "arrivals_outside_frozen_by_status_reason": {
+      "candidate:discovered": 1973,
+      "failed:clone_failed": 2,
+      "rejected:excluded_library_like": 412,
+      "rejected:excluded_mirror": 7,
+      "rejected:excluded_size": 1,
+      "rejected:excluded_template": 24,
+      "rejected:insufficient_agent_commits": 138,
+      "rejected:low_own_loc": 2,
+      "rejected:not_application": 2,
+      "screened:screened_eligible": 84
+    },
+    "frozen_ids": 594,
+    "frozen_names": 594,
+    "live_matching_frozen_by_status": {
+      "accepted": 85,
+      "candidate": 154,
+      "screened": 57
+    },
+    "live_matching_frozen_ids": 296,
+    "live_matching_frozen_names": 296,
+    "live_outside_frozen_by_status": {
+      "candidate": 5173,
+      "failed": 8,
+      "rejected": 1883,
+      "screened": 98
+    },
+    "live_outside_frozen_total": 7162
+  },
+  "last_24h_since": "2026-12-18T23:11:00Z",
+  "recommended": [
+    {
+      "assistant_files_names": ".cursorrules",
+      "cohort": "ai_later",
+      "deep_if_occurrences": 53,
+      "dep_cycle_cycles": 5,
+      "direct_agent_commits": 143,
+      "full_name": "assafelovic/gpt-researcher",
+      "inferred_agent_commits": 47,
+      "lang_group": "python",
+      "language": "Python",
+      "own_files": 217,
+      "own_loc": 23175,
+      "promise_score": 12,
+      "reason": "cohort=ai_later; signals=swallowed=1,deep_if=1,dep_cycle=1; direct_agent_commits=143; assistant_files=1",
+      "repo_id": 639835356,
+      "source": "background",
+      "swallowed_error_occurrences": 9
+    },
+    {
+      "assistant_files_names": "CLAUDE.md",
+      "cohort": "ai_native",
+      "deep_if_occurrences": 17,
+      "dep_cycle_cycles": 3,
+      "direct_agent_commits": 157,
+      "full_name": "Druvo/stillopen",
+      "inferred_agent_commits": 0,
+      "lang_group": "python",
+      "language": "Python",
+      "own_files": 361,
+      "own_loc": 45441,
+      "promise_score": 12,
+      "reason": "cohort=ai_native; signals=swallowed=1,deep_if=1,dep_cycle=1; direct_agent_commits=157; assistant_files=1",
+      "repo_id": 1428737098,
+      "source": "sample_022",
+      "swallowed_error_occurrences": 14
+    },
+    {
+      "assistant_files_names": "AGENTS.md",
+      "cohort": "ai_native",
+      "deep_if_occurrences": 85,
+      "dep_cycle_cycles": 4,
+      "direct_agent_commits": 1033,
+      "full_name": "keithmerrilliv/coding-model-server",
+      "inferred_agent_commits": 27,
+      "lang_group": "python",
+      "language": "Python",
+      "own_files": 155,
+      "own_loc": 46721,
+      "promise_score": 12,
+      "reason": "cohort=ai_native; signals=swallowed=1,deep_if=1,dep_cycle=1; direct_agent_commits=1033; assistant_files=1",
+      "repo_id": 1127523645,
+      "source": "background",
+      "swallowed_error_occurrences": 48
+    },
+    {
+      "assistant_files_names": ".cursorrules;.github/copilot-instructions.md;AGENTS.md",
+      "cohort": "ai_native",
+      "deep_if_occurrences": 68,
+      "dep_cycle_cycles": 3,
+      "direct_agent_commits": 429,
+      "full_name": "ebibibi/ebi-agent-chat-relay",
+      "inferred_agent_commits": 265,
+      "lang_group": "python",
+      "language": "Python",
+      "own_files": 380,
+      "own_loc": 84383,
+      "promise_score": 12,
+      "reason": "cohort=ai_native; signals=swallowed=1,deep_if=1,dep_cycle=1; direct_agent_commits=429; assistant_files=3",
+      "repo_id": 1160542692,
+      "source": "background",
+      "swallowed_error_occurrences": 6
+    },
+    {
+      "assistant_files_names": "AGENTS.md;CLAUDE.md",
+      "cohort": "ai_native",
+      "deep_if_occurrences": 81,
+      "dep_cycle_cycles": 1,
+      "direct_agent_commits": 3335,
+      "full_name": "jamesmurdza/background-agents",
+      "inferred_agent_commits": 112,
+      "lang_group": "ts_js",
+      "language": "TypeScript",
+      "own_files": 712,
+      "own_loc": 87353,
+      "promise_score": 12,
+      "reason": "cohort=ai_native; signals=swallowed=1,deep_if=1,dep_cycle=1; direct_agent_commits=3335; assistant_files=2",
+      "repo_id": 1170550929,
+      "source": "background",
+      "swallowed_error_occurrences": 53
+    },
+    {
+      "assistant_files_names": "AGENTS.md;CLAUDE.md",
+      "cohort": "ai_native",
+      "deep_if_occurrences": 6,
+      "dep_cycle_cycles": 4,
+      "direct_agent_commits": 890,
+      "full_name": "eeshsingh123/office-town",
+      "inferred_agent_commits": 0,
+      "lang_group": "ts_js",
+      "language": "TypeScript",
+      "own_files": 603,
+      "own_loc": 90484,
+      "promise_score": 12,
+      "reason": "cohort=ai_native; signals=swallowed=1,deep_if=1,dep_cycle=1; direct_agent_commits=890; assistant_files=2",
+      "repo_id": 1401343521,
+      "source": "sample_022",
+      "swallowed_error_occurrences": 1
+    },
+    {
+      "assistant_files_names": ".github/copilot-instructions.md",
+      "cohort": "ai_native",
+      "deep_if_occurrences": 21,
+      "dep_cycle_cycles": 1,
+      "direct_agent_commits": 34,
+      "full_name": "dmgrok/agent-plugins",
+      "inferred_agent_commits": 16,
+      "lang_group": "python",
+      "language": "Python",
+      "own_files": 11,
+      "own_loc": 7917,
+      "promise_score": 11,
+      "reason": "cohort=ai_native; signals=swallowed=1,deep_if=1,dep_cycle=1; direct_agent_commits=34; assistant_files=1",
+      "repo_id": 1130715599,
+      "source": "background",
+      "swallowed_error_occurrences": 16
+    },
+    {
+      "assistant_files_names": "AGENTS.md",
+      "cohort": "ai_native",
+      "deep_if_occurrences": 24,
+      "dep_cycle_cycles": 1,
+      "direct_agent_commits": 91,
+      "full_name": "yantrikos/yantrikdb-mcp",
+      "inferred_agent_commits": 22,
+      "lang_group": "python",
+      "language": "Python",
+      "own_files": 22,
+      "own_loc": 9211,
+      "promise_score": 11,
+      "reason": "cohort=ai_native; signals=swallowed=1,deep_if=1,dep_cycle=1; direct_agent_commits=91; assistant_files=1",
+      "repo_id": 1187571185,
+      "source": "background",
+      "swallowed_error_occurrences": 10
+    },
+    {
+      "assistant_files_names": "CLAUDE.md",
+      "cohort": "ai_native",
+      "deep_if_occurrences": 11,
+      "dep_cycle_cycles": 2,
+      "direct_agent_commits": 61,
+      "full_name": "Sirius207/taiwanmemo-kit",
+      "inferred_agent_commits": 0,
+      "lang_group": "python",
+      "language": "Python",
+      "own_files": 88,
+      "own_loc": 11348,
+      "promise_score": 11,
+      "reason": "cohort=ai_native; signals=swallowed=1,deep_if=1,dep_cycle=1; direct_agent_commits=61; assistant_files=1",
+      "repo_id": 1443121612,
+      "source": "sample_022",
+      "swallowed_error_occurrences": 6
+    },
+    {
+      "assistant_files_names": ".cursorrules;AGENTS.md",
+      "cohort": "ai_later",
+      "deep_if_occurrences": 78,
+      "dep_cycle_cycles": 6,
+      "direct_agent_commits": 94,
+      "full_name": "DavidDworetzky/Geist",
+      "inferred_agent_commits": 5,
+      "lang_group": "python",
+      "language": "Python",
+      "own_files": 329,
+      "own_loc": 60253,
+      "promise_score": 11,
+      "reason": "cohort=ai_later; signals=swallowed=1,deep_if=1,dep_cycle=1; direct_agent_commits=94; assistant_files=2",
+      "repo_id": 615596030,
+      "source": "background",
+      "swallowed_error_occurrences": 8
+    },
+    {
+      "assistant_files_names": "AGENTS.md;CLAUDE.md",
+      "cohort": "ai_native",
+      "deep_if_occurrences": 119,
+      "dep_cycle_cycles": 9,
+      "direct_agent_commits": 451,
+      "full_name": "imboard-ai/ai-dossier",
+      "inferred_agent_commits": 18,
+      "lang_group": "ts_js",
+      "language": "TypeScript",
+      "own_files": 444,
+      "own_loc": 130801,
+      "promise_score": 11,
+      "reason": "cohort=ai_native; signals=swallowed=1,deep_if=1,dep_cycle=1; direct_agent_commits=451; assistant_files=2",
+      "repo_id": 1090158845,
+      "source": "background",
+      "swallowed_error_occurrences": 110
+    },
+    {
+      "assistant_files_names": "AGENTS.md;CLAUDE.md",
+      "cohort": "ai_native",
+      "deep_if_occurrences": 19,
+      "dep_cycle_cycles": 4,
+      "direct_agent_commits": 871,
+      "full_name": "sijiaoh/pockode",
+      "inferred_agent_commits": 66,
+      "lang_group": "ts_js",
+      "language": "TypeScript",
+      "own_files": 774,
+      "own_loc": 134028,
+      "promise_score": 11,
+      "reason": "cohort=ai_native; signals=swallowed=1,deep_if=1,dep_cycle=1; direct_agent_commits=871; assistant_files=2",
+      "repo_id": 1120053899,
+      "source": "background",
+      "swallowed_error_occurrences": 11
+    }
+  ],
+  "screening": {
+    "background": {
+      "assistant_files_repos": 85,
+      "assistant_files_total": 147,
+      "by_cohort": {
+        "ai_later": 8,
+        "ai_native": 71,
+        "vibe_small": 147
+      },
+      "by_lang_group": {
+        "cpp": 2,
+        "python": 105,
+        "ts_js": 119
+      },
+      "by_status": {
+        "rejected": 142,
+        "screened": 84
+      },
+      "by_status_reason": {
+        "rejected:insufficient_agent_commits": 138,
+        "rejected:low_own_loc": 2,
+        "rejected:not_application": 2,
+        "screened:screened_eligible": 84
+      },
+      "checkers_present": {
+        "ci_workflow": 155,
+        "clang_tidy": 1,
+        "eslint": 92,
+        "ruff": 25
+      },
+      "decision_reasons": {
+        "insufficient_agent_commits": 138,
+        "low_own_loc": 2,
+        "not_application": 2,
+        "screened_eligible": 84
+      },
+      "direct_agent_commits": {
+        "max": 3555,
+        "median": 1,
+        "repos_ge_5": 88,
+        "repos_gt_0": 119,
+        "sum": 29717
+      },
+      "excluded_by_category": {
+        "docs": {
+          "files": 238,
+          "loc": 33128
+        },
+        "example": {
+          "files": 96,
+          "loc": 11830
+        },
+        "generated": {
+          "files": 223,
+          "loc": 9495
+        },
+        "test": {
+          "files": 23084,
+          "loc": 4701805
+        },
+        "vendor": {
+          "files": 5238,
+          "loc": 807146
+        }
+      },
+      "excluded_loc_sum": 5577761,
+      "inferred_agent_commits": {
+        "max": 2525,
+        "median": 1,
+        "sum": 10302
+      },
+      "non_ai_automation_commits_sum": 15592,
+      "own_bytes_sum": 331079851,
+      "own_files": {
+        "median": 51.5,
+        "sum": 40170
+      },
+      "own_loc": {
+        "max": 803028,
+        "median": 6976,
+        "min": 0,
+        "sum": 7386078
+      },
+      "parse_errors": {
+        "repos": 4,
+        "sum": 23
+      },
+      "repos": 226,
+      "signals": {
+        "deep_if": {
+          "occurrences_sum": 10733,
+          "present_repos": 142
+        },
+        "dep_cycle": {
+          "cycles_sum": 199,
+          "cyclic_files_sum": 1051,
+          "present_repos": 64
+        },
+        "swallowed_error": {
+          "occurrences_sum": 6250,
+          "present_repos": 148
+        }
+      },
+      "syntactic_errors": {
+        "repos": 51,
+        "sum": 284
+      },
+      "unresolved_imports_sum": 82570
+    },
+    "background_old_screened": {
+      "assistant_files_repos": 7,
+      "assistant_files_total": 10,
+      "by_cohort": {
+        "vibe_small": 14
+      },
+      "by_lang_group": {
+        "cpp": 1,
+        "python": 3,
+        "ts_js": 10
+      },
+      "by_status": {
+        "screened": 14
+      },
+      "by_status_reason": {
+        "screened:screened_eligible": 14
+      },
+      "checkers_present": {
+        "ci_workflow": 12,
+        "clang_tidy": 1,
+        "eslint": 7,
+        "ruff": 3
+      },
+      "decision_reasons": {
+        "screened_eligible": 14
+      },
+      "direct_agent_commits": {
+        "max": 2090,
+        "median": 116.5,
+        "repos_ge_5": 14,
+        "repos_gt_0": 14,
+        "sum": 5303
+      },
+      "excluded_by_category": {
+        "docs": {
+          "files": 79,
+          "loc": 25578
+        },
+        "example": {
+          "files": 71,
+          "loc": 6216
+        },
+        "generated": {
+          "files": 23,
+          "loc": 42498
+        },
+        "test": {
+          "files": 3381,
+          "loc": 572230
+        },
+        "vendor": {
+          "files": 44,
+          "loc": 71209
+        }
+      },
+      "excluded_loc_sum": 722924,
+      "inferred_agent_commits": {
+        "max": 214,
+        "median": 2.5,
+        "sum": 365
+      },
+      "non_ai_automation_commits_sum": 90,
+      "own_bytes_sum": 44490274,
+      "own_files": {
+        "median": 200,
+        "sum": 5920
+      },
+      "own_loc": {
+        "max": 350470,
+        "median": 30891,
+        "min": 392,
+        "sum": 1060670
+      },
+      "parse_errors": {
+        "repos": 0,
+        "sum": 0
+      },
+      "repos": 14,
+      "signals": {
+        "deep_if": {
+          "occurrences_sum": 1106,
+          "present_repos": 12
+        },
+        "dep_cycle": {
+          "cycles_sum": 31,
+          "cyclic_files_sum": 147,
+          "present_repos": 8
+        },
+        "swallowed_error": {
+          "occurrences_sum": 651,
+          "present_repos": 11
+        }
+      },
+      "syntactic_errors": {
+        "repos": 7,
+        "sum": 182
+      },
+      "unresolved_imports_sum": 8585
+    },
+    "combined": {
+      "assistant_files_repos": 111,
+      "assistant_files_total": 182,
+      "by_cohort": {
+        "ai_later": 8,
+        "ai_native": 93,
+        "mature_human": 8,
+        "vibe_small": 188,
+        "young_other": 3
+      },
+      "by_lang_group": {
+        "cpp": 9,
+        "python": 138,
+        "ts_js": 153
+      },
+      "by_status": {
+        "rejected": 185,
+        "screened": 115
+      },
+      "by_status_reason": {
+        "rejected:insufficient_agent_commits": 181,
+        "rejected:low_own_loc": 2,
+        "rejected:not_application": 2,
+        "screened:screened_eligible": 115
+      },
+      "checkers_present": {
+        "ci_workflow": 213,
+        "clang_tidy": 3,
+        "eslint": 113,
+        "ruff": 34
+      },
+      "decision_reasons": {
+        "insufficient_agent_commits": 181,
+        "low_own_loc": 2,
+        "not_application": 2,
+        "screened_eligible": 115
+      },
+      "direct_agent_commits": {
+        "max": 3555,
+        "median": 1,
+        "repos_ge_5": 119,
+        "repos_gt_0": 153,
+        "sum": 38902
+      },
+      "excluded_by_category": {
+        "docs": {
+          "files": 437,
+          "loc": 69376
+        },
+        "example": {
+          "files": 226,
+          "loc": 20152
+        },
+        "generated": {
+          "files": 262,
+          "loc": 52336
+        },
+        "test": {
+          "files": 28794,
+          "loc": 5651372
+        },
+        "vendor": {
+          "files": 6653,
+          "loc": 1123074
+        }
+      },
+      "excluded_loc_sum": 6937745,
+      "inferred_agent_commits": {
+        "max": 2525,
+        "median": 1,
+        "sum": 11207
+      },
+      "non_ai_automation_commits_sum": 17503,
+      "own_bytes_sum": 425170548,
+      "own_files": {
+        "median": 53,
+        "sum": 53492
+      },
+      "own_loc": {
+        "max": 803028,
+        "median": 7281.5,
+        "min": 0,
+        "sum": 9571257
+      },
+      "parse_errors": {
+        "repos": 5,
+        "sum": 26
+      },
+      "repos": 300,
+      "signals": {
+        "deep_if": {
+          "occurrences_sum": 13969,
+          "present_repos": 197
+        },
+        "dep_cycle": {
+          "cycles_sum": 267,
+          "cyclic_files_sum": 1385,
+          "present_repos": 88
+        },
+        "swallowed_error": {
+          "occurrences_sum": 7699,
+          "present_repos": 203
+        }
+      },
+      "syntactic_errors": {
+        "repos": 70,
+        "sum": 833
+      },
+      "unresolved_imports_sum": 103021
+    },
+    "rows_with_metrics": 115,
+    "sample_022": {
+      "assistant_files_repos": 19,
+      "assistant_files_total": 25,
+      "by_cohort": {
+        "ai_native": 22,
+        "mature_human": 8,
+        "vibe_small": 27,
+        "young_other": 3
+      },
+      "by_lang_group": {
+        "cpp": 6,
+        "python": 30,
+        "ts_js": 24
+      },
+      "by_status": {
+        "rejected": 43,
+        "screened": 17
+      },
+      "by_status_reason": {
+        "rejected:insufficient_agent_commits": 43,
+        "screened:screened_eligible": 17
+      },
+      "checkers_present": {
+        "ci_workflow": 46,
+        "clang_tidy": 1,
+        "eslint": 14,
+        "ruff": 6
+      },
+      "decision_reasons": {
+        "insufficient_agent_commits": 43,
+        "screened_eligible": 17
+      },
+      "direct_agent_commits": {
+        "max": 1250,
+        "median": 0,
+        "repos_ge_5": 17,
+        "repos_gt_0": 20,
+        "sum": 3882
+      },
+      "excluded_by_category": {
+        "docs": {
+          "files": 120,
+          "loc": 10670
+        },
+        "example": {
+          "files": 59,
+          "loc": 2106
+        },
+        "generated": {
+          "files": 16,
+          "loc": 343
+        },
+        "test": {
+          "files": 2329,
+          "loc": 377337
+        },
+        "vendor": {
+          "files": 1371,
+          "loc": 244719
+        }
+      },
+      "excluded_loc_sum": 637060,
+      "inferred_agent_commits": {
+        "max": 287,
+        "median": 0,
+        "sum": 540
+      },
+      "non_ai_automation_commits_sum": 1821,
+      "own_bytes_sum": 49600423,
+      "own_files": {
+        "median": 46.5,
+        "sum": 7402
+      },
+      "own_loc": {
+        "max": 190404,
+        "median": 6783,
+        "min": 103,
+        "sum": 1124509
+      },
+      "parse_errors": {
+        "repos": 1,
+        "sum": 3
+      },
+      "repos": 60,
+      "signals": {
+        "deep_if": {
+          "occurrences_sum": 2130,
+          "present_repos": 43
+        },
+        "dep_cycle": {
+          "cycles_sum": 37,
+          "cyclic_files_sum": 187,
+          "present_repos": 16
+        },
+        "swallowed_error": {
+          "occurrences_sum": 798,
+          "present_repos": 44
+        }
+      },
+      "syntactic_errors": {
+        "repos": 12,
+        "sum": 367
+      },
+      "unresolved_imports_sum": 11866
+    },
+    "sample_failures": [],
+    "sample_ids": [
+      84102610,
+      148243865,
+      161006716,
+      423847832,
+      586353334,
+      587353824,
+      664669687,
+      725170638,
+      961333689,
+      1006209873,
+      1240038469,
+      1254394279,
+      1286778843,
+      1322148934,
+      1330509005,
+      1333964132,
+      1340934054,
+      1366260934,
+      1366636168,
+      1397426548,
+      1401343521,
+      1406946646,
+      1408265054,
+      1413019519,
+      1419252637,
+      1420525351,
+      1428737098,
+      1443121612,
+      1443841092,
+      1444564290,
+      1451255317,
+      1462625940,
+      1466463578,
+      1472708209,
+      1476052562,
+      1477807251,
+      1483880787,
+      1484568336,
+      1492090657,
+      1493853808,
+      1495723824,
+      1497612943,
+      1497792358,
+      1500513083,
+      1502451524,
+      1502462453,
+      1502671132,
+      1502695773,
+      1502960460,
+      1502981405,
+      1503008397,
+      1503030103,
+      1503063632,
+      1503102598,
+      1503108571,
+      1503133358,
+      1503134806,
+      1503169387,
+      1503225972,
+      1503423682
+    ],
+    "screened_background": {
+      "assistant_files_repos": 61,
+      "assistant_files_total": 105,
+      "by_cohort": {
+        "ai_later": 3,
+        "ai_native": 32,
+        "vibe_small": 63
+      },
+      "by_lang_group": {
+        "cpp": 1,
+        "python": 44,
+        "ts_js": 53
+      },
+      "by_status": {
+        "screened": 98
+      },
+      "by_status_reason": {
+        "screened:screened_eligible": 98
+      },
+      "checkers_present": {
+        "ci_workflow": 85,
+        "clang_tidy": 1,
+        "eslint": 40,
+        "ruff": 19
+      },
+      "decision_reasons": {
+        "screened_eligible": 98
+      },
+      "direct_agent_commits": {
+        "max": 3555,
+        "median": 65.5,
+        "repos_ge_5": 98,
+        "repos_gt_0": 98,
+        "sum": 34657
+      },
+      "excluded_by_category": {
+        "docs": {
+          "files": 268,
+          "loc": 45808
+        },
+        "example": {
+          "files": 137,
+          "loc": 12003
+        },
+        "generated": {
+          "files": 183,
+          "loc": 49784
+        },
+        "test": {
+          "files": 20122,
+          "loc": 4100945
+        },
+        "vendor": {
+          "files": 194,
+          "loc": 112068
+        }
+      },
+      "excluded_loc_sum": 4333659,
+      "inferred_agent_commits": {
+        "max": 2525,
+        "median": 11,
+        "sum": 7463
+      },
+      "non_ai_automation_commits_sum": 9337,
+      "own_bytes_sum": 284582717,
+      "own_files": {
+        "median": 129.5,
+        "sum": 32267
+      },
+      "own_loc": {
+        "max": 803028,
+        "median": 22522.5,
+        "min": 201,
+        "sum": 6353795
+      },
+      "parse_errors": {
+        "repos": 2,
+        "sum": 5
+      },
+      "repos": 98,
+      "signals": {
+        "deep_if": {
+          "occurrences_sum": 9219,
+          "present_repos": 81
+        },
+        "dep_cycle": {
+          "cycles_sum": 152,
+          "cyclic_files_sum": 771,
+          "present_repos": 46
+        },
+        "swallowed_error": {
+          "occurrences_sum": 5794,
+          "present_repos": 83
+        }
+      },
+      "syntactic_errors": {
+        "repos": 27,
+        "sum": 293
+      },
+      "unresolved_imports_sum": 69822
+    },
+    "screened_background_new_arrivals": {
+      "assistant_files_repos": 54,
+      "assistant_files_total": 95,
+      "by_cohort": {
+        "ai_later": 3,
+        "ai_native": 32,
+        "vibe_small": 49
+      },
+      "by_lang_group": {
+        "python": 41,
+        "ts_js": 43
+      },
+      "by_status": {
+        "screened": 84
+      },
+      "by_status_reason": {
+        "screened:screened_eligible": 84
+      },
+      "checkers_present": {
+        "ci_workflow": 73,
+        "clang_tidy": 0,
+        "eslint": 33,
+        "ruff": 16
+      },
+      "decision_reasons": {
+        "screened_eligible": 84
+      },
+      "direct_agent_commits": {
+        "max": 3555,
+        "median": 63,
+        "repos_ge_5": 84,
+        "repos_gt_0": 84,
+        "sum": 29354
+      },
+      "excluded_by_category": {
+        "docs": {
+          "files": 189,
+          "loc": 20230
+        },
+        "example": {
+          "files": 66,
+          "loc": 5787
+        },
+        "generated": {
+          "files": 160,
+          "loc": 7286
+        },
+        "test": {
+          "files": 16741,
+          "loc": 3528715
+        },
+        "vendor": {
+          "files": 150,
+          "loc": 40859
+        }
+      },
+      "excluded_loc_sum": 3610735,
+      "inferred_agent_commits": {
+        "max": 2525,
+        "median": 13,
+        "sum": 7098
+      },
+      "non_ai_automation_commits_sum": 9247,
+      "own_bytes_sum": 240092443,
+      "own_files": {
+        "median": 126.5,
+        "sum": 26347
+      },
+      "own_loc": {
+        "max": 803028,
+        "median": 22522.5,
+        "min": 201,
+        "sum": 5293125
+      },
+      "parse_errors": {
+        "repos": 2,
+        "sum": 5
+      },
+      "repos": 84,
+      "signals": {
+        "deep_if": {
+          "occurrences_sum": 8113,
+          "present_repos": 69
+        },
+        "dep_cycle": {
+          "cycles_sum": 121,
+          "cyclic_files_sum": 624,
+          "present_repos": 38
+        },
+        "swallowed_error": {
+          "occurrences_sum": 5143,
+          "present_repos": 72
+        }
+      },
+      "syntactic_errors": {
+        "repos": 20,
+        "sum": 111
+      },
+      "unresolved_imports_sum": 61237
+    },
+    "screened_background_old": {
+      "assistant_files_repos": 7,
+      "assistant_files_total": 10,
+      "by_cohort": {
+        "vibe_small": 14
+      },
+      "by_lang_group": {
+        "cpp": 1,
+        "python": 3,
+        "ts_js": 10
+      },
+      "by_status": {
+        "screened": 14
+      },
+      "by_status_reason": {
+        "screened:screened_eligible": 14
+      },
+      "checkers_present": {
+        "ci_workflow": 12,
+        "clang_tidy": 1,
+        "eslint": 7,
+        "ruff": 3
+      },
+      "decision_reasons": {
+        "screened_eligible": 14
+      },
+      "direct_agent_commits": {
+        "max": 2090,
+        "median": 116.5,
+        "repos_ge_5": 14,
+        "repos_gt_0": 14,
+        "sum": 5303
+      },
+      "excluded_by_category": {
+        "docs": {
+          "files": 79,
+          "loc": 25578
+        },
+        "example": {
+          "files": 71,
+          "loc": 6216
+        },
+        "generated": {
+          "files": 23,
+          "loc": 42498
+        },
+        "test": {
+          "files": 3381,
+          "loc": 572230
+        },
+        "vendor": {
+          "files": 44,
+          "loc": 71209
+        }
+      },
+      "excluded_loc_sum": 722924,
+      "inferred_agent_commits": {
+        "max": 214,
+        "median": 2.5,
+        "sum": 365
+      },
+      "non_ai_automation_commits_sum": 90,
+      "own_bytes_sum": 44490274,
+      "own_files": {
+        "median": 200,
+        "sum": 5920
+      },
+      "own_loc": {
+        "max": 350470,
+        "median": 30891,
+        "min": 392,
+        "sum": 1060670
+      },
+      "parse_errors": {
+        "repos": 0,
+        "sum": 0
+      },
+      "repos": 14,
+      "signals": {
+        "deep_if": {
+          "occurrences_sum": 1106,
+          "present_repos": 12
+        },
+        "dep_cycle": {
+          "cycles_sum": 31,
+          "cyclic_files_sum": 147,
+          "present_repos": 8
+        },
+        "swallowed_error": {
+          "occurrences_sum": 651,
+          "present_repos": 11
+        }
+      },
+      "syntactic_errors": {
+        "repos": 7,
+        "sum": 182
+      },
+      "unresolved_imports_sum": 8585
+    },
+    "screened_by_cohort": {
+      "ai_later": {
+        "assistant_files_repos": 3,
+        "assistant_files_total": 4,
+        "by_cohort": {
+          "ai_later": 3
+        },
+        "by_lang_group": {
+          "python": 2,
+          "ts_js": 1
+        },
+        "by_status": {
+          "screened": 3
+        },
+        "by_status_reason": {
+          "screened:screened_eligible": 3
+        },
+        "checkers_present": {
+          "ci_workflow": 3,
+          "clang_tidy": 0,
+          "eslint": 1,
+          "ruff": 1
+        },
+        "decision_reasons": {
+          "screened_eligible": 3
+        },
+        "direct_agent_commits": {
+          "max": 143,
+          "median": 94,
+          "repos_ge_5": 3,
+          "repos_gt_0": 3,
+          "sum": 258
+        },
+        "excluded_by_category": {
+          "example": {
+            "files": 3,
+            "loc": 105
+          },
+          "test": {
+            "files": 407,
+            "loc": 53200
+          }
+        },
+        "excluded_loc_sum": 53305,
+        "inferred_agent_commits": {
+          "max": 47,
+          "median": 5,
+          "sum": 52
+        },
+        "non_ai_automation_commits_sum": 873,
+        "own_bytes_sum": 3675089,
+        "own_files": {
+          "median": 217,
+          "sum": 555
+        },
+        "own_loc": {
+          "max": 60253,
+          "median": 23175,
+          "min": 479,
+          "sum": 83907
+        },
+        "parse_errors": {
+          "repos": 0,
+          "sum": 0
+        },
+        "repos": 3,
+        "signals": {
+          "deep_if": {
+            "occurrences_sum": 131,
+            "present_repos": 2
+          },
+          "dep_cycle": {
+            "cycles_sum": 11,
+            "cyclic_files_sum": 44,
+            "present_repos": 2
+          },
+          "swallowed_error": {
+            "occurrences_sum": 17,
+            "present_repos": 2
+          }
+        },
+        "syntactic_errors": {
+          "repos": 0,
+          "sum": 0
+        },
+        "unresolved_imports_sum": 2506
+      },
+      "ai_native": {
+        "assistant_files_repos": 30,
+        "assistant_files_total": 49,
+        "by_cohort": {
+          "ai_native": 43
+        },
+        "by_lang_group": {
+          "python": 22,
+          "ts_js": 21
+        },
+        "by_status": {
+          "screened": 43
+        },
+        "by_status_reason": {
+          "screened:screened_eligible": 43
+        },
+        "checkers_present": {
+          "ci_workflow": 40,
+          "clang_tidy": 0,
+          "eslint": 8,
+          "ruff": 8
+        },
+        "decision_reasons": {
+          "screened_eligible": 43
+        },
+        "direct_agent_commits": {
+          "max": 3555,
+          "median": 118,
+          "repos_ge_5": 43,
+          "repos_gt_0": 43,
+          "sum": 18667
+        },
+        "excluded_by_category": {
+          "docs": {
+            "files": 250,
+            "loc": 21596
+          },
+          "example": {
+            "files": 95,
+            "loc": 5900
+          },
+          "generated": {
+            "files": 31,
+            "loc": 4128
+          },
+          "test": {
+            "files": 9573,
+            "loc": 2059828
+          },
+          "vendor": {
+            "files": 66,
+            "loc": 23465
+          }
+        },
+        "excluded_loc_sum": 2118231,
+        "inferred_agent_commits": {
+          "max": 2525,
+          "median": 14,
+          "sum": 4656
+        },
+        "non_ai_automation_commits_sum": 6456,
+        "own_bytes_sum": 111466189,
+        "own_files": {
+          "median": 89,
+          "sum": 12484
+        },
+        "own_loc": {
+          "max": 290090,
+          "median": 20889,
+          "min": 438,
+          "sum": 2392792
+        },
+        "parse_errors": {
+          "repos": 0,
+          "sum": 0
+        },
+        "repos": 43,
+        "signals": {
+          "deep_if": {
+            "occurrences_sum": 2659,
+            "present_repos": 36
+          },
+          "dep_cycle": {
+            "cycles_sum": 56,
+            "cyclic_files_sum": 335,
+            "present_repos": 15
+          },
+          "swallowed_error": {
+            "occurrences_sum": 2053,
+            "present_repos": 37
+          }
+        },
+        "syntactic_errors": {
+          "repos": 7,
+          "sum": 28
+        },
+        "unresolved_imports_sum": 30469
+      },
+      "mature_human": {
+        "assistant_files_repos": 1,
+        "assistant_files_total": 1,
+        "by_cohort": {
+          "mature_human": 1
+        },
+        "by_lang_group": {
+          "ts_js": 1
+        },
+        "by_status": {
+          "screened": 1
+        },
+        "by_status_reason": {
+          "screened:screened_eligible": 1
+        },
+        "checkers_present": {
+          "ci_workflow": 1,
+          "clang_tidy": 0,
+          "eslint": 0,
+          "ruff": 0
+        },
+        "decision_reasons": {
+          "screened_eligible": 1
+        },
+        "direct_agent_commits": {
+          "max": 21,
+          "median": 21,
+          "repos_ge_5": 1,
+          "repos_gt_0": 1,
+          "sum": 21
+        },
+        "excluded_by_category": {
+          "generated": {
+            "files": 1,
+            "loc": 2
+          },
+          "test": {
+            "files": 77,
+            "loc": 25056
+          }
+        },
+        "excluded_loc_sum": 25270,
+        "inferred_agent_commits": {
+          "max": 61,
+          "median": 61,
+          "sum": 61
+        },
+        "non_ai_automation_commits_sum": 0,
+        "own_bytes_sum": 2906966,
+        "own_files": {
+          "median": 422,
+          "sum": 422
+        },
+        "own_loc": {
+          "max": 89499,
+          "median": 89499,
+          "min": 89499,
+          "sum": 89499
+        },
+        "parse_errors": {
+          "repos": 0,
+          "sum": 0
+        },
+        "repos": 1,
+        "signals": {
+          "deep_if": {
+            "occurrences_sum": 85,
+            "present_repos": 1
+          },
+          "dep_cycle": {
+            "cycles_sum": 0,
+            "cyclic_files_sum": 0,
+            "present_repos": 0
+          },
+          "swallowed_error": {
+            "occurrences_sum": 6,
+            "present_repos": 1
+          }
+        },
+        "syntactic_errors": {
+          "repos": 1,
+          "sum": 2
+        },
+        "unresolved_imports_sum": 2
+      },
+      "vibe_small": {
+        "assistant_files_repos": 35,
+        "assistant_files_total": 62,
+        "by_cohort": {
+          "vibe_small": 65
+        },
+        "by_lang_group": {
+          "cpp": 1,
+          "python": 26,
+          "ts_js": 38
+        },
+        "by_status": {
+          "screened": 65
+        },
+        "by_status_reason": {
+          "screened:screened_eligible": 65
+        },
+        "checkers_present": {
+          "ci_workflow": 54,
+          "clang_tidy": 1,
+          "eslint": 33,
+          "ruff": 11
+        },
+        "decision_reasons": {
+          "screened_eligible": 65
+        },
+        "direct_agent_commits": {
+          "max": 3460,
+          "median": 32,
+          "repos_ge_5": 65,
+          "repos_gt_0": 65,
+          "sum": 17758
+        },
+        "excluded_by_category": {
+          "docs": {
+            "files": 138,
+            "loc": 34882
+          },
+          "example": {
+            "files": 97,
+            "loc": 7791
+          },
+          "generated": {
+            "files": 156,
+            "loc": 45781
+          },
+          "test": {
+            "files": 10818,
+            "loc": 2080233
+          },
+          "vendor": {
+            "files": 128,
+            "loc": 88603
+          }
+        },
+        "excluded_loc_sum": 2267579,
+        "inferred_agent_commits": {
+          "max": 561,
+          "median": 4,
+          "sum": 2803
+        },
+        "non_ai_automation_commits_sum": 2084,
+        "own_bytes_sum": 184074678,
+        "own_files": {
+          "median": 134,
+          "sum": 21444
+        },
+        "own_loc": {
+          "max": 803028,
+          "median": 19594,
+          "min": 201,
+          "sum": 4182660
+        },
+        "parse_errors": {
+          "repos": 2,
+          "sum": 5
+        },
+        "repos": 65,
+        "signals": {
+          "deep_if": {
+            "occurrences_sum": 6643,
+            "present_repos": 53
+          },
+          "dep_cycle": {
+            "cycles_sum": 97,
+            "cyclic_files_sum": 442,
+            "present_repos": 34
+          },
+          "swallowed_error": {
+            "occurrences_sum": 3857,
+            "present_repos": 55
+          }
+        },
+        "syntactic_errors": {
+          "repos": 21,
+          "sum": 266
+        },
+        "unresolved_imports_sum": 41548
+      },
+      "young_other": {
+        "assistant_files_repos": 1,
+        "assistant_files_total": 2,
+        "by_cohort": {
+          "young_other": 3
+        },
+        "by_lang_group": {
+          "python": 2,
+          "ts_js": 1
+        },
+        "by_status": {
+          "screened": 3
+        },
+        "by_status_reason": {
+          "screened:screened_eligible": 3
+        },
+        "checkers_present": {
+          "ci_workflow": 3,
+          "clang_tidy": 0,
+          "eslint": 2,
+          "ruff": 1
+        },
+        "decision_reasons": {
+          "screened_eligible": 3
+        },
+        "direct_agent_commits": {
+          "max": 1250,
+          "median": 544,
+          "repos_ge_5": 3,
+          "repos_gt_0": 3,
+          "sum": 1829
+        },
+        "excluded_by_category": {
+          "generated": {
+            "files": 4,
+            "loc": 216
+          },
+          "test": {
+            "files": 948,
+            "loc": 165859
+          }
+        },
+        "excluded_loc_sum": 166272,
+        "inferred_agent_commits": {
+          "max": 287,
+          "median": 54,
+          "sum": 377
+        },
+        "non_ai_automation_commits_sum": 39,
+        "own_bytes_sum": 16781020,
+        "own_files": {
+          "median": 488,
+          "sum": 1906
+        },
+        "own_loc": {
+          "max": 190404,
+          "median": 88947,
+          "min": 70773,
+          "sum": 350124
+        },
+        "parse_errors": {
+          "repos": 0,
+          "sum": 0
+        },
+        "repos": 3,
+        "signals": {
+          "deep_if": {
+            "occurrences_sum": 825,
+            "present_repos": 3
+          },
+          "dep_cycle": {
+            "cycles_sum": 15,
+            "cyclic_files_sum": 107,
+            "present_repos": 3
+          },
+          "swallowed_error": {
+            "occurrences_sum": 345,
+            "present_repos": 3
+          }
+        },
+        "syntactic_errors": {
+          "repos": 1,
+          "sum": 1
+        },
+        "unresolved_imports_sum": 2606
+      }
+    },
+    "screened_by_lang_group": {
+      "cpp": {
+        "assistant_files_repos": 0,
+        "assistant_files_total": 0,
+        "by_cohort": {
+          "vibe_small": 1
+        },
+        "by_lang_group": {
+          "cpp": 1
+        },
+        "by_status": {
+          "screened": 1
+        },
+        "by_status_reason": {
+          "screened:screened_eligible": 1
+        },
+        "checkers_present": {
+          "ci_workflow": 1,
+          "clang_tidy": 1,
+          "eslint": 0,
+          "ruff": 0
+        },
+        "decision_reasons": {
+          "screened_eligible": 1
+        },
+        "direct_agent_commits": {
+          "max": 279,
+          "median": 279,
+          "repos_ge_5": 1,
+          "repos_gt_0": 1,
+          "sum": 279
+        },
+        "excluded_by_category": {
+          "docs": {
+            "files": 2,
+            "loc": 1108
+          },
+          "generated": {
+            "files": 3,
+            "loc": 39890
+          },
+          "test": {
+            "files": 85,
+            "loc": 17345
+          }
+        },
+        "excluded_loc_sum": 58343,
+        "inferred_agent_commits": {
+          "max": 214,
+          "median": 214,
+          "sum": 214
+        },
+        "non_ai_automation_commits_sum": 0,
+        "own_bytes_sum": 5530001,
+        "own_files": {
+          "median": 376,
+          "sum": 376
+        },
+        "own_loc": {
+          "max": 140439,
+          "median": 140439,
+          "min": 140439,
+          "sum": 140439
+        },
+        "parse_errors": {
+          "repos": 0,
+          "sum": 0
+        },
+        "repos": 1,
+        "signals": {
+          "deep_if": {
+            "occurrences_sum": 610,
+            "present_repos": 1
+          },
+          "dep_cycle": {
+            "cycles_sum": 1,
+            "cyclic_files_sum": 2,
+            "present_repos": 1
+          },
+          "swallowed_error": {
+            "occurrences_sum": 14,
+            "present_repos": 1
+          }
+        },
+        "syntactic_errors": {
+          "repos": 1,
+          "sum": 172
+        },
+        "unresolved_imports_sum": 48
+      },
+      "python": {
+        "assistant_files_repos": 34,
+        "assistant_files_total": 58,
+        "by_cohort": {
+          "ai_later": 2,
+          "ai_native": 22,
+          "vibe_small": 26,
+          "young_other": 2
+        },
+        "by_lang_group": {
+          "python": 52
+        },
+        "by_status": {
+          "screened": 52
+        },
+        "by_status_reason": {
+          "screened:screened_eligible": 52
+        },
+        "checkers_present": {
+          "ci_workflow": 51,
+          "clang_tidy": 0,
+          "eslint": 12,
+          "ruff": 21
+        },
+        "decision_reasons": {
+          "screened_eligible": 52
+        },
+        "direct_agent_commits": {
+          "max": 3460,
+          "median": 68,
+          "repos_ge_5": 52,
+          "repos_gt_0": 52,
+          "sum": 16170
+        },
+        "excluded_by_category": {
+          "docs": {
+            "files": 111,
+            "loc": 29836
+          },
+          "example": {
+            "files": 106,
+            "loc": 6807
+          },
+          "generated": {
+            "files": 11,
+            "loc": 1783
+          },
+          "test": {
+            "files": 8764,
+            "loc": 1968996
+          },
+          "vendor": {
+            "files": 15,
+            "loc": 755
+          }
+        },
+        "excluded_loc_sum": 2008177,
+        "inferred_agent_commits": {
+          "max": 517,
+          "median": 14,
+          "sum": 2649
+        },
+        "non_ai_automation_commits_sum": 5555,
+        "own_bytes_sum": 136601991,
+        "own_files": {
+          "median": 76.5,
+          "sum": 10167
+        },
+        "own_loc": {
+          "max": 803028,
+          "median": 22032,
+          "min": 201,
+          "sum": 2794511
+        },
+        "parse_errors": {
+          "repos": 2,
+          "sum": 5
+        },
+        "repos": 52,
+        "signals": {
+          "deep_if": {
+            "occurrences_sum": 6994,
+            "present_repos": 45
+          },
+          "dep_cycle": {
+            "cycles_sum": 78,
+            "cyclic_files_sum": 529,
+            "present_repos": 28
+          },
+          "swallowed_error": {
+            "occurrences_sum": 2962,
+            "present_repos": 45
+          }
+        },
+        "syntactic_errors": {
+          "repos": 2,
+          "sum": 5
+        },
+        "unresolved_imports_sum": 61018
+      },
+      "ts_js": {
+        "assistant_files_repos": 36,
+        "assistant_files_total": 60,
+        "by_cohort": {
+          "ai_later": 1,
+          "ai_native": 21,
+          "mature_human": 1,
+          "vibe_small": 38,
+          "young_other": 1
+        },
+        "by_lang_group": {
+          "ts_js": 62
+        },
+        "by_status": {
+          "screened": 62
+        },
+        "by_status_reason": {
+          "screened:screened_eligible": 62
+        },
+        "checkers_present": {
+          "ci_workflow": 49,
+          "clang_tidy": 0,
+          "eslint": 32,
+          "ruff": 0
+        },
+        "decision_reasons": {
+          "screened_eligible": 62
+        },
+        "direct_agent_commits": {
+          "max": 3555,
+          "median": 63,
+          "repos_ge_5": 62,
+          "repos_gt_0": 62,
+          "sum": 22084
+        },
+        "excluded_by_category": {
+          "docs": {
+            "files": 275,
+            "loc": 25534
+          },
+          "example": {
+            "files": 89,
+            "loc": 6989
+          },
+          "generated": {
+            "files": 178,
+            "loc": 8454
+          },
+          "test": {
+            "files": 12974,
+            "loc": 2397835
+          },
+          "vendor": {
+            "files": 179,
+            "loc": 111313
+          }
+        },
+        "excluded_loc_sum": 2564137,
+        "inferred_agent_commits": {
+          "max": 2525,
+          "median": 4,
+          "sum": 5086
+        },
+        "non_ai_automation_commits_sum": 3897,
+        "own_bytes_sum": 176771950,
+        "own_files": {
+          "median": 166,
+          "sum": 26268
+        },
+        "own_loc": {
+          "max": 350470,
+          "median": 21789.5,
+          "min": 250,
+          "sum": 4164032
+        },
+        "parse_errors": {
+          "repos": 0,
+          "sum": 0
+        },
+        "repos": 62,
+        "signals": {
+          "deep_if": {
+            "occurrences_sum": 2739,
+            "present_repos": 49
+          },
+          "dep_cycle": {
+            "cycles_sum": 100,
+            "cyclic_files_sum": 397,
+            "present_repos": 25
+          },
+          "swallowed_error": {
+            "occurrences_sum": 3302,
+            "present_repos": 52
+          }
+        },
+        "syntactic_errors": {
+          "repos": 27,
+          "sum": 120
+        },
+        "unresolved_imports_sum": 16065
+      }
+    },
+    "screened_combined": {
+      "assistant_files_repos": 70,
+      "assistant_files_total": 118,
+      "by_cohort": {
+        "ai_later": 3,
+        "ai_native": 43,
+        "mature_human": 1,
+        "vibe_small": 65,
+        "young_other": 3
+      },
+      "by_lang_group": {
+        "cpp": 1,
+        "python": 52,
+        "ts_js": 62
+      },
+      "by_status": {
+        "screened": 115
+      },
+      "by_status_reason": {
+        "screened:screened_eligible": 115
+      },
+      "checkers_present": {
+        "ci_workflow": 101,
+        "clang_tidy": 1,
+        "eslint": 44,
+        "ruff": 21
+      },
+      "decision_reasons": {
+        "screened_eligible": 115
+      },
+      "direct_agent_commits": {
+        "max": 3555,
+        "median": 67,
+        "repos_ge_5": 115,
+        "repos_gt_0": 115,
+        "sum": 38533
+      },
+      "excluded_by_category": {
+        "docs": {
+          "files": 388,
+          "loc": 56478
+        },
+        "example": {
+          "files": 195,
+          "loc": 13796
+        },
+        "generated": {
+          "files": 192,
+          "loc": 50127
+        },
+        "test": {
+          "files": 21823,
+          "loc": 4384176
+        },
+        "vendor": {
+          "files": 194,
+          "loc": 112068
+        }
+      },
+      "excluded_loc_sum": 4630657,
+      "inferred_agent_commits": {
+        "max": 2525,
+        "median": 10,
+        "sum": 7949
+      },
+      "non_ai_automation_commits_sum": 9452,
+      "own_bytes_sum": 318903942,
+      "own_files": {
+        "median": 129,
+        "sum": 36811
+      },
+      "own_loc": {
+        "max": 803028,
+        "median": 21870,
+        "min": 201,
+        "sum": 7098982
+      },
+      "parse_errors": {
+        "repos": 2,
+        "sum": 5
+      },
+      "repos": 115,
+      "signals": {
+        "deep_if": {
+          "occurrences_sum": 10343,
+          "present_repos": 95
+        },
+        "dep_cycle": {
+          "cycles_sum": 179,
+          "cyclic_files_sum": 928,
+          "present_repos": 54
+        },
+        "swallowed_error": {
+          "occurrences_sum": 6278,
+          "present_repos": 98
+        }
+      },
+      "syntactic_errors": {
+        "repos": 30,
+        "sum": 297
+      },
+      "unresolved_imports_sum": 77131
+    },
+    "screened_sample_022": {
+      "assistant_files_repos": 9,
+      "assistant_files_total": 13,
+      "by_cohort": {
+        "ai_native": 11,
+        "mature_human": 1,
+        "vibe_small": 2,
+        "young_other": 3
+      },
+      "by_lang_group": {
+        "python": 8,
+        "ts_js": 9
+      },
+      "by_status": {
+        "screened": 17
+      },
+      "by_status_reason": {
+        "screened:screened_eligible": 17
+      },
+      "checkers_present": {
+        "ci_workflow": 16,
+        "clang_tidy": 0,
+        "eslint": 4,
+        "ruff": 2
+      },
+      "decision_reasons": {
+        "screened_eligible": 17
+      },
+      "direct_agent_commits": {
+        "max": 1250,
+        "median": 71,
+        "repos_ge_5": 17,
+        "repos_gt_0": 17,
+        "sum": 3876
+      },
+      "excluded_by_category": {
+        "docs": {
+          "files": 120,
+          "loc": 10670
+        },
+        "example": {
+          "files": 58,
+          "loc": 1793
+        },
+        "generated": {
+          "files": 9,
+          "loc": 343
+        },
+        "test": {
+          "files": 1701,
+          "loc": 283231
+        }
+      },
+      "excluded_loc_sum": 296998,
+      "inferred_agent_commits": {
+        "max": 287,
+        "median": 0,
+        "sum": 486
+      },
+      "non_ai_automation_commits_sum": 115,
+      "own_bytes_sum": 34321225,
+      "own_files": {
+        "median": 89,
+        "sum": 4544
+      },
+      "own_loc": {
+        "max": 190404,
+        "median": 14286,
+        "min": 438,
+        "sum": 745187
+      },
+      "parse_errors": {
+        "repos": 0,
+        "sum": 0
+      },
+      "repos": 17,
+      "signals": {
+        "deep_if": {
+          "occurrences_sum": 1124,
+          "present_repos": 14
+        },
+        "dep_cycle": {
+          "cycles_sum": 27,
+          "cyclic_files_sum": 157,
+          "present_repos": 8
+        },
+        "swallowed_error": {
+          "occurrences_sum": 484,
+          "present_repos": 15
+        }
+      },
+      "syntactic_errors": {
+        "repos": 3,
+        "sum": 4
+      },
+      "unresolved_imports_sum": 7309
+    }
+  },
+  "search": {
+    "api_usage": {
+      "by_resource_status": [
+        {
+          "calls": 158,
+          "resource": "search",
+          "status": 200
+        }
+      ],
+      "error_rows": [],
+      "errors": 0,
+      "total": 158
+    },
+    "background_steps": {
+      "by_kind_state": {
+        "refresh_repo:done": 115,
+        "screen_repo:done": 356,
+        "search_page:done": 108,
+        "search_page:failed": 1
+      },
+      "failed": [
+        {
+          "error": "IncompleteRead: IncompleteRead(472354 bytes read, 29635 more expected)",
+          "error_code": "internal_error",
+          "finished_at": "2026-12-19T18:46:20Z",
+          "id": 230,
+          "kind": "search_page",
+          "started_at": "2026-12-19T18:46:09Z",
+          "step_key": "search:67:page:1:attempt:0"
+        }
+      ],
+      "total": 580
+    },
+    "discovered_from_db": 7458,
+    "repo_history": {
+      "failure_rows": 0,
+      "last_refresh_max": "2026-12-19T23:01:42Z",
+      "new_commits_sum": 623,
+      "refresh_seq_sum": 115,
+      "rows": 85
+    },
+    "runs": {
+      "background": 92,
+      "by_status": {
+        "ok": 117
+      },
+      "by_status_and_error": {
+        "ok|null": 117
+      },
+      "initial": 25,
+      "total": 117
+    },
+    "search_hits": {
+      "background_hits": 4148,
+      "background_repos": 3492,
+      "repos": 7458,
+      "total": 9085
+    },
+    "streams": {
+      "count": 46,
+      "cursor_values": {
+        "2026-12-19T18:00:00Z": 46
+      }
+    },
+    "windows": {
+      "by_state": {
+        "done": 92
+      },
+      "count": 92,
+      "hits": 4153,
+      "new_repos": 2716,
+      "new_repos_by_date_field": {
+        "created": 266,
+        "pushed": 2450
+      },
+      "pages_fetched": 108,
+      "ranges": [
+        {
+          "window_end": "2026-12-19T11:59:59Z",
+          "window_start": "2026-12-19T06:00:00Z",
+          "windows": 46
+        },
+        {
+          "window_end": "2026-12-19T17:59:59Z",
+          "window_start": "2026-12-19T12:00:00Z",
+          "windows": 46
+        }
+      ],
+      "rejected_new": 444,
+      "top_streams": [
+        {
+          "hits": 400,
+          "new_repos": 357,
+          "pages_fetched": 4,
+          "rejected_new": 29,
+          "stream": "py_fastapi_apps:pushed",
+          "windows": 2
+        },
+        {
+          "hits": 400,
+          "new_repos": 356,
+          "pages_fetched": 4,
+          "rejected_new": 42,
+          "stream": "ts_nextjs_apps:pushed",
+          "windows": 2
+        },
+        {
+          "hits": 400,
+          "new_repos": 335,
+          "pages_fetched": 4,
+          "rejected_new": 85,
+          "stream": "py_claude_code:pushed",
+          "windows": 2
+        },
+        {
+          "hits": 400,
+          "new_repos": 330,
+          "pages_fetched": 4,
+          "rejected_new": 43,
+          "stream": "py_automation_apps:pushed",
+          "windows": 2
+        },
+        {
+          "hits": 400,
+          "new_repos": 298,
+          "pages_fetched": 4,
+          "rejected_new": 76,
+          "stream": "ts_claude_code:pushed",
+          "windows": 2
+        },
+        {
+          "hits": 186,
+          "new_repos": 143,
+          "pages_fetched": 3,
+          "rejected_new": 14,
+          "stream": "js_express_apps:pushed",
+          "windows": 2
+        },
+        {
+          "hits": 211,
+          "new_repos": 134,
+          "pages_fetched": 3,
+          "rejected_new": 38,
+          "stream": "py_django_apps:pushed",
+          "windows": 2
+        },
+        {
+          "hits": 210,
+          "new_repos": 120,
+          "pages_fetched": 3,
+          "rejected_new": 14,
+          "stream": "py_copilot:pushed",
+          "windows": 2
+        },
+        {
+          "hits": 224,
+          "new_repos": 105,
+          "pages_fetched": 4,
+          "rejected_new": 25,
+          "stream": "py_cursor:pushed",
+          "windows": 2
+        },
+        {
+          "hits": 116,
+          "new_repos": 90,
+          "pages_fetched": 2,
+          "rejected_new": 3,
+          "stream": "py_fastapi_apps:created",
+          "windows": 2
+        },
+        {
+          "hits": 213,
+          "new_repos": 86,
+          "pages_fetched": 3,
+          "rejected_new": 13,
+          "stream": "ts_cursor:pushed",
+          "windows": 2
+        },
+        {
+          "hits": 86,
+          "new_repos": 58,
+          "pages_fetched": 2,
+          "rejected_new": 11,
+          "stream": "py_claude_code:created",
+          "windows": 2
+        },
+        {
+          "hits": 82,
+          "new_repos": 55,
+          "pages_fetched": 2,
+          "rejected_new": 7,
+          "stream": "ts_nextjs_apps:created",
+          "windows": 2
+        },
+        {
+          "hits": 142,
+          "new_repos": 52,
+          "pages_fetched": 2,
+          "rejected_new": 9,
+          "stream": "ts_copilot:pushed",
+          "windows": 2
+        },
+        {
+          "hits": 91,
+          "new_repos": 32,
+          "pages_fetched": 2,
+          "rejected_new": 7,
+          "stream": "ts_saas_apps:pushed",
+          "windows": 2
+        }
+      ]
+    }
+  },
+  "snapshot": {
+    "by_cohort": {
+      "ai_later": 24,
+      "ai_native": 3336,
+      "archived_rewrite": 400,
+      "mature_human": 401,
+      "vibe_small": 3229,
+      "young_other": 68
+    },
+    "by_cohort_status": {
+      "ai_later|accepted": 4,
+      "ai_later|rejected": 13,
+      "ai_later|screened": 7,
+      "ai_native|accepted": 38,
+      "ai_native|candidate": 2342,
+      "ai_native|failed": 2,
+      "ai_native|rejected": 869,
+      "ai_native|screened": 85,
+      "archived_rewrite|candidate": 359,
+      "archived_rewrite|rejected": 41,
+      "mature_human|candidate": 307,
+      "mature_human|rejected": 94,
+      "vibe_small|accepted": 43,
+      "vibe_small|candidate": 2274,
+      "vibe_small|failed": 6,
+      "vibe_small|rejected": 843,
+      "vibe_small|screened": 63,
+      "young_other|candidate": 45,
+      "young_other|rejected": 23
+    },
+    "by_lang_group": {
+      "cpp": 561,
+      "python": 3482,
+      "ts_js": 3415
+    },
+    "by_language": {
+      "C++": 561,
+      "JavaScript": 566,
+      "Python": 3481,
+      "TypeScript": 2849,
+      "null": 1
+    },
+    "by_status": {
+      "accepted": 85,
+      "candidate": 5327,
+      "failed": 8,
+      "rejected": 1883,
+      "screened": 155
+    },
+    "by_status_reason": {
+      "accepted:selection_accepted": 85,
+      "candidate:clone_failed": 2,
+      "candidate:discovered": 5325,
+      "failed:analysis_error": 1,
+      "failed:clone_failed": 7,
+      "rejected:excluded_library_like": 1192,
+      "rejected:excluded_mirror": 21,
+      "rejected:excluded_size": 1,
+      "rejected:excluded_template": 91,
+      "rejected:insufficient_agent_commits": 457,
+      "rejected:low_own_loc": 4,
+      "rejected:not_application": 3,
+      "rejected:selection_not_selected": 114,
+      "screened:screened_eligible": 155
+    },
+    "errors_with_last_error": [
+      {
+        "attempts": 2,
+        "full_name": "daormar/debasher",
+        "id": 180778364,
+        "last_error": "GitError: timeout: git timed out after 120s",
+        "status": "screened",
+        "status_reason": "screened_eligible"
+      },
+      {
+        "attempts": 3,
+        "full_name": "zain-bin-ramzan/marriage-hunt-admin-pannel",
+        "id": 746641035,
+        "last_error": "fatal: error processing shallow info: 4",
+        "status": "failed",
+        "status_reason": "clone_failed"
+      },
+      {
+        "attempts": 3,
+        "full_name": "peff74/ESP8266_ESP32_Web_File_Manager",
+        "id": 924533755,
+        "last_error": "fatal: error processing shallow info: 4",
+        "status": "failed",
+        "status_reason": "clone_failed"
+      },
+      {
+        "attempts": 3,
+        "full_name": "nayeem-miah/react-redux-toolkit-update-eid-server",
+        "id": 945962576,
+        "last_error": "fatal: error processing shallow info: 4",
+        "status": "failed",
+        "status_reason": "clone_failed"
+      },
+      {
+        "attempts": 3,
+        "full_name": "Contractor-x/Class-Guard",
+        "id": 977122333,
+        "last_error": "fatal: error processing shallow info: 4",
+        "status": "failed",
+        "status_reason": "clone_failed"
+      },
+      {
+        "attempts": 3,
+        "full_name": "Fraser-Isbester/gh-copilot-metrics",
+        "id": 1013865630,
+        "last_error": "fatal: error processing shallow info: 4",
+        "status": "failed",
+        "status_reason": "clone_failed"
+      },
+      {
+        "attempts": 3,
+        "full_name": "ULTRA-OS-Project/UltraWeb",
+        "id": 1111579782,
+        "last_error": "fatal: error processing shallow info: 4",
+        "status": "failed",
+        "status_reason": "clone_failed"
+      },
+      {
+        "attempts": 3,
+        "full_name": "MerelVanEssen/42-Webserv",
+        "id": 1154278226,
+        "last_error": "fatal: error processing shallow info: 4",
+        "status": "failed",
+        "status_reason": "clone_failed"
+      },
+      {
+        "attempts": 3,
+        "full_name": "undone0603/authichain-unified",
+        "id": 1168058941,
+        "last_error": "RecursionError: maximum recursion depth exceeded",
+        "status": "failed",
+        "status_reason": "analysis_error"
+      },
+      {
+        "attempts": 2,
+        "full_name": "philippe-tressard/coprofirst",
+        "id": 1169963734,
+        "last_error": "git timed out after 180s",
+        "status": "screened",
+        "status_reason": "screened_eligible"
+      },
+      {
+        "attempts": 2,
+        "full_name": "Eisha313/vendor-nexus",
+        "id": 1183569486,
+        "last_error": "fatal: error processing shallow info: 4",
+        "status": "candidate",
+        "status_reason": "clone_failed"
+      },
+      {
+        "attempts": 2,
+        "full_name": "Eisha313/metric-glance",
+        "id": 1183681037,
+        "last_error": "fatal: error processing shallow info: 4",
+        "status": "candidate",
+        "status_reason": "clone_failed"
+      }
+    ],
+    "failures": {
+      "analysis_error": 1,
+      "clone_failed": 7
+    },
+    "queue": {
+      "candidate_without_attempt": 5325,
+      "eligible_candidates": 5325,
+      "scheduled_retries": 2,
+      "screening_in_progress": 0
+    },
+    "rejections": {
+      "excluded_library_like": 1192,
+      "excluded_mirror": 21,
+      "excluded_size": 1,
+      "excluded_template": 91,
+      "insufficient_agent_commits": 457,
+      "low_own_loc": 4,
+      "not_application": 3,
+      "selection_not_selected": 114
+    },
+    "total_repos": 7458
+  },
+  "snapshot_at": "2026-12-19T23:11:00Z",
+  "task": "#022",
+  "wave1_start": "2026-12-19T15:20:00Z"
+}
