@@ -9,7 +9,7 @@
 **Priority:** critical
 **Difficulty:** M
 **Blocks:** #012, #014; внешняя проверка для #015
-**Blocked by:** — (часть 3 — после #003)
+**Blocked by:** — (часть 3 выполнена 19.12.2026 после #003)
 **Related:** #001 Next steps п. 3; постановка §5, §6
 
 ## Goal
@@ -50,17 +50,19 @@
   прямого маркера; все 120 коммитов найдены в кеше), `owncode_files.csv` (20
   случайных актуальных строк), `owncode_trees.csv` (10 спорных: 5 крупнейших
   vendor+generated + 5 крупнейших own с нестандартной раскладкой),
-  `new_occurrences.csv` (заголовок шаблона, 0 строк — ждёт #003).
+  `new_occurrences.csv` (на этапе волны 1 — заголовок шаблона, 0 строк;
+  часть 3 заполнена ниже).
 - `human_label` пуст во всех листах; человеком размечено **0** строк. В отдельной
   колонке `model_label` (+ `model_score`) — предварительные метки `jev-1.16`
-  через OpenCode Go: 150 вызовов (120+20+10), ключ из `~/.config/jev/jev.env`,
+  через OpenCode Go: в листах волны 1 — 150 вызовов (120+20+10), в
+  `new_occurrences.csv` — ещё 50 (см. ниже), ключ из `~/.config/jev/jev.env`,
   имена и почты авторов в Jev не отправлялись, кэш ответов в
   `tmp/manual_audit/responses.jsonl` вне git. Это не ручная разметка.
 - `scripts/manual_audit.py`: `build` (выборка + проверка коммитов в кеше),
   `label` (Jev с кэшем), `metrics` (выводит `n=0` при пустом `human_label`;
   после заполнения считает доли с 95% Уилсоном), `new-occurrences` (вход из
-  #003: 20 расхождений + 30 случайных вхождений). 5 тестов, `pytest -q` — 43
-  passed.
+  #003: 20 расхождений + 30 случайных вхождений). 5 тестов генератора листов
+  (итого после #012 и части 3 — 113 passed, см. ниже).
 - Отчёт `reports/discovery/audit_2026-12.md` и инструкция разметчика
   `data/annotations/audit_2026-12/README.md`: как заполнять, как считать
   точность, источник меток модели, команды повтора.
@@ -70,39 +72,83 @@
   Замороженный экспорт не менялся; выборка и объёмы считаются по строкам
   `sha == repos.csv.head_sha` (42 435 строк), устаревшие перечислены в выводе
   `build`.
+- 19.12.2026 — часть 3, новые вхождения: лист
+  `data/annotations/audit_2026-12/new_occurrences.csv` — **50 строк**, seed
+  `20261219` в каждой: 20 расхождений из отчёта #003 (7 `swallowed_error`, 10
+  `deep_if`, 3 `dep_cycle`) и 30 случайных `new_gross`-вхождений (9
+  `swallowed_error`, 21 `deep_if`; пул 1180: 344+836; 64 репозитория; 22
+  репозитория в листе). `human_label` пуст, человеком размечено **0** строк;
+  `model_label`/`model_score` — предварительные метки `jev-1.16` (50 вызовов,
+  вопрос `choice` `novelty`; среди расхождений `edited_old` 12 / `new` 6 /
+  `moved` 2, среди `new_gross` `new` 24 / `edited_old` 6; ключ не печатался,
+  кэш `tmp/manual_audit/responses.jsonl` вне git). Входные CSV собирает
+  `scripts/new_occurrence_inputs.py` из отчёта #003, экспорта волны 1 #006
+  (отфильтрованного по 2475 замороженным ключам #001; старые колонки — 0
+  расхождений, 12 сумм #003 сошлись с отчётом, 20 примеров переотобраны кодом
+  #003 совпали со списком отчёта, `new_gross_*` на 953 общих `direct_agent`
+  строках совпали с каноническим экспортом #012) и read-only кеша пилота; все 50
+  SHA найдены в кеше (`git cat-file -t` → `commit`), пути устранённых — в
+  родителе (`parent_sha`). Тесты: `pytest -q` — **113 passed** (108 из main +
+  5 новых тестов #005).
 
 ## Next steps
 
 1. Человеку — заполнить `human_label` в `attribution.csv`, `owncode_files.csv`,
-   `owncode_trees.csv`; скрыть `model_label`/`model_score` на время разметки.
-   После заполнения — `PYTHONPATH=src tmp/venv/bin/python scripts/manual_audit.py metrics`.
+   `owncode_trees.csv`, `new_occurrences.csv`; скрыть `model_label`/`model_score`
+   на время разметки. После заполнения — `PYTHONPATH=src tmp/venv/bin/python
+   scripts/manual_audit.py metrics`.
 2. По ошибочным `owncode_files`/`owncode_trees` оформить
    `project-specific overrides` в `configs/pilot.yaml` с записью в журнал.
-3. После #003 (отчёт `reports/mimicry/counter_v2_*.md` и экспорт) собрать
-   `new_occurrences.csv` командой `new-occurrences` (см. README) и разметить.
+3. Часть 3 (лист `new_occurrences.csv`) собрана 19.12.2026: разметить 50 строк
+   (`new`/`moved`/`edited_old`/`unclear`) и прогнать `metrics`; команды
+   пересборки — в README и отчёте.
 
-## Что ждёт #003
+## Часть 3 — новые вхождения (выполнено)
 
-20 примеров расхождений и 30 случайных новых вхождений не выдумывались:
-`new_occurrences.csv` содержит только заголовок, генератор готов в
-`scripts/manual_audit.py new-occurrences`, входные колонки описаны в README.
+Отчёт #003 `reports/mimicry/counter_v2_2026-12-19.md` и код счётчика v2 в
+`main`; построчного экспорта вхождений и 20 примеров в CSV в ветке #003 нет.
+Канонический экспорт #012 — 5315 `direct_agent` из 444 репозиториев волны 1,
+но в кеше пилота только 953 из этих строк (83 репозитория), остальные 4362 —
+другие репозитории волны 1. Поэтому входы части 3 взяты из выборки #003 (2475
+строк #001, все роли, 85 репозиториев): v2-колонки — из экспорта волны 1 #006,
+отфильтрованного по замороженным ключам; суммы 12 колонок #003 сошлись с
+отчётом, 20 примеров переотобраны `counter_v2_report._select_examples` и
+совпали со списком отчёта, 953 общих `direct_agent` строки совпали с
+каноническим #012 (`new_gross_swallowed_error`, `new_gross_deep_if`,
+`new_gross_dep_cycle = scc_new` и др.). Вхождения `new_gross` (1180) заново
+извлечены из снимков родителя/коммита парсером #003/`precedent_similarity.py`
+с проверкой мультимножеств отпечатков по экспорту.
 
-После слияния #003 (19.12.2026) отчёт `reports/mimicry/counter_v2_2026-12-19.md`
-и код счётчика v2 в `main`; построчного экспорта вхождений и 20 примеров в CSV
-в ветке #003 нет (экспорт v2 пересобирается в `tmp/` командами из отчёта).
-Перед сборкой `new_occurrences.csv` нужны два входных CSV; их придётся получить
-из отчёта/кода #003 (`scripts/counter_v2_report.py`, отпечатки в `parsing.py`).
+Ограничения и выборы части 3:
+
+- 30 случайных `new_gross` взяты из пула 1180 (344 `swallowed_error` + 836
+  `deep_if`) с seed `20261219`; вышло 9 `swallowed_error` и 21 `deep_if`.
+  `dep_cycle` в случайную часть не входит: у него нет отпечатка-вхождения,
+  только `scc_new`/`scc_grown`/`edge_in_existing_scc` (компоненты SCC); он
+  покрыт 3 строками расхождений.
+- Для каждой строки расхождения показан один представитель по категории
+  отчёта `representative`: при `old > new` — вхождение, засчитанное старым
+  счётчиком в коммите; при `new > old` — `new_gross`-вхождение; для
+  устранённого — удалённое вхождение родителя; для `dep_cycle` — новое ребро
+  в старой SCC или новая/выросшая SCC (`fingerprint` пуст). Полные счётчики и
+  `parent_sha` — в `evidence`.
+- `old_count`/`new_count` в листе: у расхождений — старый счётчик #001 и новый
+  #003 (`new_gross`, для цикла `scc_new`); у случайных вхождений — число
+  вхождений того же отпечатка в родителе и коммите (у 68 из 1180
+  `old_count > 0` — копии/рост кратности).
 
 ## Changed files
 
 | File | Change |
 |---|---|
-| `scripts/manual_audit.py` | Генератор листов (`build`), метки Jev (`label`), точность (`metrics`), сборка листа #003 (`new-occurrences`) |
+| `scripts/manual_audit.py` | Генератор листов (`build`), метки Jev (`label`, добавлен вопрос `novelty` и состояние для `new_occurrences`), точность (`metrics`), сборка листа #003 (`new-occurrences`, передача `source_report` из входа); `build` не перезаписывает заполненный `new_occurrences.csv` |
+| `scripts/new_occurrence_inputs.py` | Сборка входных CSV части 3 из отчёта #003, экспорта волны 1 #006, канонического #012 (сверка) и read-only кеша: 20 расхождений + 1180 `new_gross`; проверки сумм/списка/отпечатков/циклов, `summary.json` |
 | `tests/test_manual_audit.py` | 5 тестов: стратифицированная выборка, спорные деревья, Уилсон, `metrics` с пустым/заполненным `human_label`, воспроизводимость `new-occurrences` |
-| `data/annotations/audit_2026-12/README.md` | Инструкция разметчика, колонки, источник `model_label`, подсчёт точности, генератор части 3 |
+| `tests/test_new_occurrence_inputs.py` | 5 тестов части 3: категория/режим представителя, выбор представителя, SCC-ребро/компонента, сверка с #012 и её отказ на расхождении, `source_report` и ответ `novelty` модели |
+| `data/annotations/audit_2026-12/README.md` | Инструкция разметчика, колонки, источник `model_label`, подсчёт точности, часть 3: сборка входов/листа, ограничения, вопрос `novelty` |
 | `data/annotations/audit_2026-12/attribution.csv` | 120 строк (40/40/40), seed 20261219, `human_label` пуст, `model_label` `jev-1.16` |
 | `data/annotations/audit_2026-12/owncode_files.csv` | 20 случайных актуальных классификаций, `human_label` пуст, `model_label` `jev-1.16` |
 | `data/annotations/audit_2026-12/owncode_trees.csv` | 10 спорных деревьев (5 vendor+generated + 5 own non-standard), `human_label` пуст, `model_label` `jev-1.16` |
-| `data/annotations/audit_2026-12/new_occurrences.csv` | Шаблон заголовка, 0 строк — ждёт #003 |
-| `reports/discovery/audit_2026-12.md` | Отчёт волны 1: состав, дефект данных #001, метки модели, как считать точность, команды повтора |
-| `backlog/wip/005_crt_manual_audit_attribution_owncode.md` | Задача перенесена из `new/` в `wip/`, Started/Status, Done, Next steps, Changed files |
+| `data/annotations/audit_2026-12/new_occurrences.csv` | 50 строк: 20 расхождений (7 `swallowed_error`, 10 `deep_if`, 3 `dep_cycle`) + 30 случайных `new_gross` (9 `swallowed_error`, 21 `deep_if`), seed 20261219, `human_label` пуст, `model_label` `jev-1.16` (50 вызовов) |
+| `reports/discovery/audit_2026-12.md` | Отчёт: расхождение постановки части 3 (#012 vs кеш пилота), состав/числа/ограничения части 3, метки модели, как считать точность, команды повтора, открытые вопросы |
+| `backlog/wip/005_crt_manual_audit_attribution_owncode.md` | Задача перенесена из `new/` в `wip/`, Started/Status, Done (волна 1 и часть 3), Next steps, Changed files, ограничения части 3 |

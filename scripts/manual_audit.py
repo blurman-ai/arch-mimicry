@@ -134,6 +134,18 @@ TREE_QUESTION = {
         },
     }
 }
+NEW_OCCURRENCE_QUESTION = {
+    "novelty": {
+        "type": "choice",
+        "question": "How should this occurrence from the #003 counter_v2 new_occurrence sheet be classified for the manual audit?",
+        "criteria": {
+            "new": "Genuinely new code introduced by this commit: the occurrence was not present in the parent revision and is not a move, copy or edit of an existing occurrence.",
+            "moved": "Moved, copied or renamed from another place in the parent revision: the same or nearly the same occurrence existed elsewhere before this commit.",
+            "edited_old": "An edit or continuation of an existing occurrence at the same place in the parent revision; its normalized shape changed because the old block was modified.",
+            "unclear": "The supplied diff/context is not enough to decide.",
+        },
+    }
+}
 
 
 def rng_for(seed: int, label: str) -> random.Random:
@@ -463,8 +475,11 @@ def build(args) -> None:
         guard_existing_annotations(path, args.force)
         write_sheet(path, columns, rows)
     new_occ_path = out_dir / "new_occurrences.csv"
-    guard_existing_annotations(new_occ_path, args.force)
-    write_sheet(new_occ_path, NEW_OCC_COLUMNS, [])
+    if not new_occ_path.exists():
+        write_sheet(new_occ_path, NEW_OCC_COLUMNS, [])
+        new_occ_note = "template 0 rows (fill with new-occurrences)"
+    else:
+        new_occ_note = f"kept {len(read_csv(new_occ_path))} rows"
 
     print(f"seed {seed}; sheets in {out_dir}")
     print(f"attribution {len(attr_rows)} rows ({', '.join(f'{r}: {sum(x['stratum'] == r for x in attr_rows)}' for r in ROLES)})")
@@ -472,7 +487,7 @@ def build(args) -> None:
     print(f"owncode_trees {len(tree_rows)} rows: "
           f"{sum(r['selection_reason'] == 'largest_vendor_generated' for r in tree_rows)} largest vendor+generated, "
           f"{sum(r['selection_reason'] == 'largest_own_nonstandard_layout' for r in tree_rows)} largest own non-standard")
-    print(f"new_occurrences template 0 rows (waiting #003)")
+    print(f"new_occurrences {new_occ_note}")
     print(f"file_classifications: {len(current_files)} current-head rows; "
           f"{len(stale_files)} stale rows from {len(stale_repos)} repos excluded "
           f"({', '.join(manifest.get(rid, {}).get('full_name', rid) for rid in stale_repos)})")
@@ -537,6 +552,66 @@ def _tree_state(row: dict[str, str]) -> str:
     )
 
 
+def _new_occ_state(row: dict[str, str], cache: Path) -> str:
+    from archmimicry import git_ops
+
+    repo_dir = cache / row["repo_id"]
+    evidence = row["evidence"]
+    parts = {}
+    for item in evidence.split("; "):
+        if "=" in item:
+            key, value = item.split("=", 1)
+            parts[key] = value
+    parent = parts["parent_sha"]
+    block = parts["block"] if "block" in parts else None
+    lines = [
+        f"Sheet: {row['sheet']}",
+        f"Repository: {row['full_name']}",
+        f"Commit: {row['sha']}",
+        f"Parent: {parent}",
+        f"File: {row['path']}",
+        f"Kind: {row['kind']}",
+        f"Counts: old_count={row['old_count']}, new_count={row['new_count']}",
+    ]
+    if row["fingerprint"]:
+        lines.append(f"Fingerprint: {row['fingerprint']}")
+    lines.append(f"Evidence: {evidence}")
+    try:
+        diff = git_ops.run_git_text(
+            ["show", "--no-renames", "--format=", "--unified=4", row["sha"], "--", row["path"]],
+            repo_dir, 60, lazy_fetch=False,
+        )
+    except git_ops.GitError:
+        diff = "(file diff not available in the cached clone)"
+    lines.append("Commit diff of this file (author and message omitted):")
+    lines.append(diff[:6000] + ("\n[... diff truncated ...]" if len(diff) > 6000 else ""))
+    if parent:
+        snippet = _parent_snippet(repo_dir, parent, row["path"], block, git_ops)
+        lines.append("Parent file context (same path):")
+        lines.append(snippet)
+    return "\n".join(lines) + "\n"
+
+
+def _parent_snippet(repo_dir: Path, parent: str, path: str, block: str | None, git_ops) -> str:
+    try:
+        text = git_ops.run_git_text(["show", f"{parent}:{path}"], repo_dir, 60, lazy_fetch=False)
+    except git_ops.GitError:
+        return "(file not present in the parent revision)"
+    source_lines = text.splitlines()
+    if block and "-" in block:
+        start_text, end_text = block.split("-", 1)
+        start, end = int(start_text), int(end_text)
+        low = max(1, start - 12)
+        high = min(len(source_lines), end + 12)
+        selected = source_lines[low - 1:high]
+        prefix = f"Lines {low}-{high}:\n"
+    else:
+        selected = source_lines[:100]
+        prefix = "First 100 lines:\n"
+    snippet = "\n".join(f"{index}: {line}" for index, line in enumerate(selected, low if block and "-" in block else 1))
+    return prefix + snippet[:3000] + ("\n[... parent snippet truncated ...]" if len(snippet) > 3000 else "")
+
+
 def _jev_call(model: str, state: str, questions: dict, key: str) -> dict:
     endpoint = PROBE.MODELS[model][0]
     body = json.dumps({"model": model, "state": state, "questions": questions}).encode()
@@ -580,6 +655,15 @@ def _jev_key(model: str) -> str:
 
 def _cache_key(task: str, model: str, repo_id: str, sha: str, path: str) -> str:
     return "|".join((MODEL_PROMPT_VERSION, task, model, repo_id, sha, path))
+
+
+def _sheet_cache_key(task: str, model: str, row: dict[str, str]) -> str:
+    if task == "new_occurrence":
+        return "|".join((
+            MODEL_PROMPT_VERSION, task, model, row["repo_id"], row["sha"], row["path"],
+            row["kind"], row["fingerprint"], row["annotation_id"],
+        ))
+    return _cache_key(task, model, row["repo_id"], row["sha"], row.get("path", ""))
 
 
 def _load_response_cache(path: Path) -> dict[str, dict]:
@@ -626,6 +710,7 @@ def label(args) -> None:
         ("attribution.csv", ATTR_COLUMNS, "attribution", lambda r: _probe_state(r, cache_dir, manifest, logs_for(r["repo_id"]))),
         ("owncode_files.csv", FILE_COLUMNS, "owncode_file", lambda r: _file_state(r, cache_dir)),
         ("owncode_trees.csv", TREE_COLUMNS, "disputed_tree", lambda r: _tree_state(r)),
+        ("new_occurrences.csv", NEW_OCC_COLUMNS, "new_occurrence", lambda r: _new_occ_state(r, cache_dir)),
     ]
     key = _jev_key(model)
     jobs: list[tuple[str, list[str], str, str, str, dict[str, str], dict]] = []
@@ -640,7 +725,7 @@ def label(args) -> None:
             if not args.relabel and (row.get("model_label") or "").strip() not in ("", "unavailable"):
                 continue
             repo_id, sha, rel_path = row["repo_id"], row["sha"], row.get("path", "")
-            ckey = _cache_key(task, model, repo_id, sha, rel_path)
+            ckey = _sheet_cache_key(task, model, row)
             state = state_fn(row)
             jobs.append((name, columns, task, repo_id, sha, row, {"key": ckey, "state": state}))
 
@@ -660,6 +745,7 @@ def label(args) -> None:
                 "attribution": PROBE.QUESTION,
                 "owncode_file": FILE_QUESTION,
                 "disputed_tree": TREE_QUESTION,
+                "new_occurrence": NEW_OCCURRENCE_QUESTION,
             }[task]
             answer = _jev_call(model, meta["state"], questions, key)
             if "_error" in answer:
@@ -695,7 +781,10 @@ def _answer_record(key: str, task: str, model: str, answer: dict) -> dict:
                     "error": f"missing noul: {str(answers)[:160]}"}
         rec["p_agent"] = float(p)
     else:
-        qname = "category" if task == "owncode_file" else "verdict"
+        qname = {
+            "owncode_file": "category", "disputed_tree": "verdict",
+            "new_occurrence": "novelty",
+        }[task]
         q = answers.get(qname) or {}
         choice = q.get("choice")
         probs = q.get("probabilities") or {}
@@ -830,7 +919,7 @@ def _occ_row(base: dict[str, str], sheet: str, index: int, seed: int,
         "new_count": base.get("new_count", ""),
         "fingerprint": base.get("fingerprint", ""),
         "evidence": base.get("evidence", ""),
-        "source_report": source_report,
+        "source_report": base.get("source_report", "").strip() or source_report,
         "model_label": "",
         "model_score": "",
         "human_label": HUMAN_PLACEHOLDER,

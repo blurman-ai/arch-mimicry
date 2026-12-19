@@ -6,7 +6,10 @@ _Подготовлено 19.12.2026, seed `20261219`._ Разметчик за�
 подстраивать ответ под модель. Все строки в `human_label` сейчас пустые;
 размечено человеком: **0**.
 
-Генератор и подсчёт точности: `scripts/manual_audit.py`.
+Генератор и подсчёт точности: `scripts/manual_audit.py`; входные CSV части 3
+(`discrepancies.csv`, `occurrences.csv`) собирает `scripts/new_occurrence_inputs.py`
+из отчёта #003 и кеша пилота. Seed всех листов — `20261219`.
+
 Повтор без сети (проверка seed и состава):
 
 ```bash
@@ -76,26 +79,74 @@ largest_vendor_generated`) и 5 деревьев с наибольшим `own_lo
 glob'ы и нужную категорию с причиной — это кандидаты в
 `configs/pilot.yaml:overrides` с записью в журнал.
 
-## `new_occurrences.csv` — шаблон, ждёт #003
+## `new_occurrences.csv` — 50 строк (20 расхождений + 30 `new_gross`)
 
-Сейчас файл содержит только заголовок (0 строк): 20 примеров расхождений и
-30 случайных новых вхождений должны прийти из отчёта и экспорта #003
-(`reports/mimicry/counter_v2_*.md`). Когда они появятся, лист собирается:
+Лист собран 19.12.2026 из отчёта #003
+(`reports/mimicry/counter_v2_2026-12-19.md`) и замороженной выборки #001
+(2475 строк, 85 репозиториев): 20 примеров расхождений (7 `swallowed_error`,
+10 `deep_if`, 3 `dep_cycle`) и 30 случайных `new_gross`-вхождений (9
+`swallowed_error`, 21 `deep_if`; `dep_cycle` в случайную часть не входит — у
+него нет отпечатка-вхождения, только компоненты SCC, он покрыт 3 строками
+расхождений). Пул новых вхождений — все 1180 `new_gross` выборки #003
+(344 `swallowed_error` + 836 `deep_if`, 64 репозитория); 30 выбираются
+генератором с seed `20261219`. У всех 50 строк `human_label` пуст (размечено
+человеком: **0**); `model_label`/`model_score` — предварительные метки
+`jev-1.16`, см. ниже.
+
+Сборка входов и листа:
 
 ```bash
+PYTHONPATH=src tmp/venv/bin/python scripts/new_occurrence_inputs.py \
+  --pilot-export /home/localadm/projects/arch-mimicry/tmp/wave2_006/data/catalog/exports_wave1/commit_samples.csv \
+  --canonical-export /home/localadm/projects/arch-mimicry/tmp/wave1_012/commit_samples_canonical.csv \
+  --cache /home/localadm/projects/arch-mimicry/data/cache/repos \
+  --out-dir tmp/wave3_005/new_occurrence_inputs
 PYTHONPATH=src tmp/venv/bin/python scripts/manual_audit.py new-occurrences \
-  --discrepancies-csv <CSV: 20 примеров расхождений из #003> \
-  --occurrences-csv <CSV: new_gross-вхождения из #003> \
+  --discrepancies-csv tmp/wave3_005/new_occurrence_inputs/discrepancies.csv \
+  --occurrences-csv tmp/wave3_005/new_occurrence_inputs/occurrences.csv \
   --seed 20261219 --out data/annotations/audit_2026-12/new_occurrences.csv
 ```
 
-Входные CSV должны иметь колонки `repo_id, full_name, sha, path, kind` и могут
-иметь `old_count, new_count, fingerprint, evidence`. Скрипт требует ровно 20
-строк расхождений и не меньше 30 новых вхождений, сортирует и берёт 30 случайных
-с seed, заполняет `sheet` (`discrepancy` / `new_occurrence`), `source_report` и
-оставляет `human_label` пустым. В `human_label` для обеих частей: `new`
-(действительно новое вхождение), `moved` (перенос), `edited_old` (правка
-старого), `unclear`.
+Входные CSV имеют колонки `repo_id, full_name, sha, path, kind, old_count,
+new_count, fingerprint, evidence, source_report`; генератор требует ровно 20
+строк расхождений и не меньше 30 новых вхождений, сортирует и берёт 30
+случайных с seed, заполняет `sheet` (`discrepancy` / `new_occurrence`) и
+оставляет `human_label` пустым. Колонки для разметчика:
+
+- `kind` — вид долга (`swallowed_error`, `deep_if`, `dep_cycle`);
+- `old_count` / `new_count`: для `sheet=discrepancy` — старый счётчик #001
+  (`new_swallowed`, `new_deep_if`, для цикла `new_cycle_imports`) и новый
+  счётчик #003 (`new_gross_swallowed`, `new_gross_deep_if`; для цикла
+  `scc_new`); для `sheet=new_occurrence` — число вхождений того же отпечатка
+  в родителе и в коммите;
+- `fingerprint` — нормализованный отпечаток вхождения #003; у `dep_cycle`
+  пуст (отпечатка-поддерева нет, в `evidence` указаны ребро/состав SCC);
+- `evidence` — категория расхождения из #003 или параметры вхождения
+  (`role`, `language`, `line`, `block`, `detail`, `size`, `parent_sha`,
+  `touched_by_added`); у расхождений также все счётчики
+  `old_counter/new_gross/removed/touched_existing` и какая сторона показана
+  (`representative`): при `old>new` — вхождение, засчитанное старым счётчиком
+  в коммите; при `new>old` — `new_gross`-вхождение; при устранённом — вхождение
+  родителя; у `dep_cycle` — новое ребро в старой SCC или новая/выросшая
+  компонента;
+- `source_report` — `reports/mimicry/counter_v2_2026-12-19.md` (у новых
+  вхождений — с пометкой `new_gross` и путём экспорта волны 1 #006).
+
+В `human_label` для обеих частей: `new` (действительно новое вхождение),
+`moved` (перенос/копия), `edited_old` (правка старого), `unclear`. Для
+`sheet=discrepancy` с `kind=dep_cycle` и для устранённых вхождений смотрите
+`git show <parent_sha>:<path>` (в `evidence` записан `parent_sha`) и
+`git -C /home/localadm/projects/arch-mimicry/data/cache/repos/<repo_id> show
+<sha> -- <path>`; все 50 SHA найдены в кеше пилота (`git cat-file -t` →
+`commit`).
+
+Предварительные метки `model_label` / `model_score` в этом листе — `jev-1.16`
+через OpenCode Go (50 вызовов, ключ из `~/.config/jev/jev.env` не печатался и
+не коммитился; ответы в `tmp/manual_audit/responses.jsonl` вне git). Вопрос
+`choice` `novelty` с вариантами `new`/`moved`/`edited_old`/`unclear`;
+состояние — поля строки и `evidence`, дифф файла в коммите (без автора и
+сообщения) и контекст родителя вокруг блока. Это не ручная разметка и не
+результат аудита; перед разметкой колонки модели лучше скрыть.
 
 ## Подсчёт точности после заполнения
 
@@ -114,8 +165,9 @@ PYTHONPATH=src tmp/venv/bin/python scripts/manual_audit.py metrics
 - **Классификация файлов:** доля `human_label == category` среди решений без
   `unclear` с интервалом Уилсона; ошибки — кандидаты в overrides.
 - **Спорные деревья:** доля `ok` среди `ok`+`wrong` с интервалом Уилсона.
-- **Новые вхождения:** если строки появятся, печатаются доли
-  `new`/`moved`/`edited_old`/`unclear` по `sheet`.
+- **Новые вхождения:** доли `new`/`moved`/`edited_old`/`unclear` по `sheet`
+  (`discrepancy` и `new_occurrence`); при пустом `human_label` строки не
+  считаются.
 
 Интервал Уилсона: `(p + z²/2n ± z·sqrt(p(1-p)/n + z²/4n²)) / (1 + z²/n)`,
 `z = 1.96`; при `n = 0` интервала нет.
@@ -131,3 +183,7 @@ PYTHONPATH=src tmp/venv/bin/python scripts/manual_audit.py metrics
 `human`. Для файлов и деревьев — вопросы `choice` из `scripts/manual_audit.py`
 (`own`/`test`/.../`unclear` и `ok`/`wrong`/`unclear`); для файла в состояние
 идут путь, размер, число строк и первые 3000 символов, если blob есть в клоне.
+Для `new_occurrences.csv` — вопрос `choice` `novelty`
+(`new`/`moved`/`edited_old`/`unclear`), состояние — поля строки, `evidence`,
+дифф файла в коммите без автора и сообщения (до 6000 символов) и контекст
+родителя вокруг блока (до 3000 символов).
