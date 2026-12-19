@@ -87,6 +87,8 @@ def load_pilot_ids(cfg: Config) -> set[int]:
 
 
 def _new_total_for_main(required_main: int, fraction: float) -> int:
+    # DECISION 2026-12-19: inflate the selection cap so the main sample still reaches
+    # the #006 target after the deferred holdout is removed (owner not confirmed).
     if required_main <= 0:
         return 0
     if fraction <= 0.0:
@@ -126,6 +128,8 @@ def _partition_selected(
         if rid not in pilot_ids:
             by_lang[by_id[rid].lang_group].append(rid)
     for lang in sorted(by_lang):
+        # DECISION 2026-12-19: stratify the seeded holdout by language so every
+        # language keeps its 75% main share; order is sha256(seed:repo_id) (owner not confirmed).
         ordered = sorted(
             by_lang[lang],
             key=lambda rid: hashlib.sha256(f"{seed}:{rid}".encode("utf-8")).hexdigest(),

@@ -66,7 +66,7 @@ def _repo_rows(conn: sqlite3.Connection, cfg: Config) -> list[dict[str, Any]]:
 
 
 def _is_wave_config(cfg: Config) -> bool:
-    return cfg.manifest.name != "pilot" or cfg.manifest.holdout_fraction > 0.0
+    return cfg.manifest.holdout_fraction > 0.0
 
 
 def _sampling_as_of(conn: sqlite3.Connection, accepted: list[dict[str, Any]]) -> Any:

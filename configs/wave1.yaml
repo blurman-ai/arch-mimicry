@@ -27,6 +27,8 @@ limits:
   sampling_headroom_bytes: 536870912
   min_own_loc: 200
   target_repos: 2307
+  # DECISION 2026-12-19: power_sim gives only the total for the pilot mixture;
+  # ts_js/python split equally as in the pilot (40/40), cpp keeps the 20 quota (owner not confirmed).
   target_by_lang:
     ts_js: 1144
     python: 1143

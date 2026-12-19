@@ -147,6 +147,8 @@ def prune_cache(cfg: Config, conn, *, target_bytes: int | None = None) -> int:
             freed += size
             used -= size
     if used > limit:
+        # DECISION 2026-12-19: once measurements are stored, accepted clones are a
+        # cache like any other; drop them before refusing new work (owner not confirmed).
         sampled = conn.execute(
             """
             SELECT r.id FROM repos r
