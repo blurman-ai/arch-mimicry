@@ -109,6 +109,41 @@ def test_wave1_selection_keeps_pilot_main_and_splits_new_quarter(cfg, tmp_path):
     conn.close()
 
 
+def test_requeue_interrupted_screening_returns_candidate_and_drops_cache(cfg):
+    conn = db.connect(cfg)
+    db.insert_repo(
+        conn, repo_metadata(903, "acme/interrupted"), lang_group="python",
+        cohort="ai_native", cohort_evidence="test", inclusion_reason="test",
+        queue_priority=0,
+    )
+    conn.commit()
+    assert screening.claim_next(conn, cfg, set(), {"ai_native"}, {"python"}) == 903
+    repo = cfg.paths.cache_dir / "repos" / "903"
+    repo.mkdir(parents=True)
+    (repo / "partial").write_text("x", encoding="utf-8")
+    screening.requeue_failed(conn, 903, cfg)
+    row = conn.execute("SELECT status, status_reason FROM repos WHERE id = 903").fetchone()
+    assert row["status"] == "candidate"
+    assert row["status_reason"] == "manual_requeue"
+    assert not repo.exists()
+    conn.close()
+
+
+def test_screen_cohort_filter_claims_only_requested_cohort(cfg):
+    conn = db.connect(cfg)
+    for rid, cohort in ((901, "ai_native"), (902, "vibe_small")):
+        db.insert_repo(
+            conn, repo_metadata(rid, f"acme/c{rid}"), lang_group="python",
+            cohort=cohort, cohort_evidence="test", inclusion_reason="test",
+            queue_priority=0,
+        )
+    conn.commit()
+    assert screening.claim_next(conn, cfg, set(), {"vibe_small"}) == 902
+    status = dict(conn.execute("SELECT id, status FROM repos"))
+    assert status == {901: "candidate", 902: "screening"}
+    conn.close()
+
+
 def test_wave1_export_writes_main_manifest_and_separate_holdout(cfg, tmp_path):
     wave = _wave_cfg(cfg, tmp_path, pilot_ids=[1])
     conn = db.connect(wave)

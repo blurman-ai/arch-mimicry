@@ -68,26 +68,31 @@ def iso(dt: datetime) -> str:
 
 
 def claim_next(conn: sqlite3.Connection, cfg: Config, in_flight: set[int],
-               cohorts: set[str] | None = None) -> int | None:
+               cohorts: set[str] | None = None,
+               langs: set[str] | None = None) -> int | None:
     """Atomically claim a candidate or resume an interrupted/rescreen row."""
     conn.execute("BEGIN IMMEDIATE")
     try:
         now = iso(now_utc())
-        cohort_clause = ""
-        cohort_params: list[Any] = []
+        clauses = ""
+        clause_params: list[Any] = []
         if cohorts:
             ordered = sorted(cohorts)
-            cohort_clause = f" AND cohort IN ({','.join('?' for _ in ordered)})"
-            cohort_params = ordered
+            clauses += f" AND cohort IN ({','.join('?' for _ in ordered)})"
+            clause_params.extend(ordered)
+        if langs:
+            ordered_langs = sorted(langs)
+            clauses += f" AND lang_group IN ({','.join('?' for _ in ordered_langs)})"
+            clause_params.extend(ordered_langs)
         row = conn.execute(
             f"""
             SELECT id FROM repos
              WHERE status = 'candidate'
                AND (next_attempt_at IS NULL OR next_attempt_at <= ?)
-               {cohort_clause}
+               {clauses}
              ORDER BY queue_priority ASC, id ASC LIMIT 1
             """,
-            [now, *cohort_params],
+            [now, *clause_params],
         ).fetchone()
         if row is not None:
             repo_id = int(row["id"])
@@ -104,9 +109,9 @@ def claim_next(conn: sqlite3.Connection, cfg: Config, in_flight: set[int],
         if excluded:
             query += f" AND id NOT IN ({placeholders})"
             params.extend(excluded)
-        if cohorts:
-            query += cohort_clause
-            params.extend(cohort_params)
+        if clauses:
+            query += clauses
+            params.extend(clause_params)
         query += " ORDER BY queue_priority ASC, id ASC LIMIT 1"
         row = conn.execute(query, params).fetchone()
         conn.commit()
@@ -618,11 +623,14 @@ def screen_pending(
     limit: int | None = None,
     workers: int | None = None,
     cohorts: set[str] | None = None,
+    langs: set[str] | None = None,
 ) -> ScreenStats:
     workers_n = workers if workers is not None else cfg.limits.workers
     params: dict[str, Any] = {"limit": limit, "workers": workers_n}
     if cohorts:
         params["cohorts"] = sorted(cohorts)
+    if langs:
+        params["langs"] = sorted(langs)
     run_id = db.start_run(conn, "screen", params)
     stats = {"processed": 0, "screened": 0, "rejected": 0, "retried": 0,
              "failed": 0, "cache_hits": 0}
@@ -631,7 +639,7 @@ def screen_pending(
     futures = {}
     with ThreadPoolExecutor(max_workers=max(1, workers_n)) as pool:
         while limit is None or stats["processed"] + len(in_flight) < limit:
-            repo_id = claim_next(conn, cfg, in_flight, cohorts)
+            repo_id = claim_next(conn, cfg, in_flight, cohorts, langs)
             if repo_id is None:
                 break
             in_flight.add(repo_id)
@@ -712,7 +720,14 @@ def request_rescreen(conn: sqlite3.Connection, cfg: Config, repo_ids: list[int])
     return count
 
 
-def requeue_failed(conn: sqlite3.Connection, repo_id: int) -> None:
+def requeue_failed(conn: sqlite3.Connection, repo_id: int,
+                   cfg: Config | None = None) -> None:
+    row = conn.execute("SELECT status FROM repos WHERE id = ?", (repo_id,)).fetchone()
+    if row is None:
+        return
+    was_screening = row["status"] == RepoState.SCREENING.value
     lifecycle.transition(conn, repo_id, RepoState.CANDIDATE, Reason.MANUAL_REQUEUE,
                          detail={"manual_request": True})
+    if was_screening and cfg is not None:
+        budget.remove_repo_cache(cfg, repo_id)
     conn.commit()

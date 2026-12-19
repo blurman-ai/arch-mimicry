@@ -69,6 +69,7 @@ TRANSITIONS: dict[tuple[RepoState, RepoState], frozenset[Reason]] = {
         Reason.CLONE_FAILED,
         Reason.CHECKOUT_FAILED,
         Reason.ANALYSIS_ERROR,
+        Reason.MANUAL_REQUEUE,
     }),
     (RepoState.SCREENING, RepoState.FAILED): frozenset({
         Reason.CLONE_TIMEOUT,

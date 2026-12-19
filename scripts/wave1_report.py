@@ -410,6 +410,8 @@ def _cli_command(config_arg: str, row: sqlite3.Row) -> str:
         parts = []
         if params.get("cohorts"):
             parts.append("--cohorts " + ",".join(params["cohorts"]))
+        if params.get("langs"):
+            parts.append("--langs " + ",".join(params["langs"]))
         if params.get("limit") is not None:
             parts.append(f"--limit {params['limit']}")
         if params.get("workers") is not None:

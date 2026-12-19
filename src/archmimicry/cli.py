@@ -37,6 +37,8 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--workers", type=int, default=None)
     p.add_argument("--cohorts", default=None,
                    help="comma-separated cohort filter, e.g. ai_native,ai_later")
+    p.add_argument("--langs", default=None,
+                   help="comma-separated language group filter, e.g. cpp")
 
     sub.add_parser("select", help="deterministic quota selection from screened pool")
 
@@ -135,8 +137,12 @@ def main(argv: list[str] | None = None) -> int:
             cohorts = None
             if args.cohorts:
                 cohorts = {part.strip() for part in args.cohorts.split(",") if part.strip()}
+            langs = None
+            if args.langs:
+                langs = {part.strip() for part in args.langs.split(",") if part.strip()}
             result = screening.screen_pending(
-                conn, cfg, limit=args.limit, workers=args.workers, cohorts=cohorts,
+                conn, cfg, limit=args.limit, workers=args.workers,
+                cohorts=cohorts, langs=langs,
             )
             print(json.dumps(result.__dict__, ensure_ascii=False, sort_keys=True))
         elif args.command == "select":
@@ -167,7 +173,7 @@ def main(argv: list[str] | None = None) -> int:
             print(json.dumps({"rescreen_requested": count}, ensure_ascii=False))
         elif args.command == "requeue":
             for repo_id in _ids(args.ids):
-                screening.requeue_failed(conn, repo_id)
+                screening.requeue_failed(conn, repo_id, cfg)
             print(json.dumps({"requeued": len(_ids(args.ids))}, ensure_ascii=False))
         elif args.command == "prune":
             freed = budget.prune_cache(cfg, conn)
