@@ -225,6 +225,15 @@ discovery:
     - name: cpp_copilot
       lang_group: cpp
       query: 'language:C++ copilot in:description,topics is:public archived:false fork:false size:30..120000 pushed:>=2026-01-01'
+background:
+  # DECISION 2026-12-19: те же стартовые окна и refresh, что в пилоте (#016);
+  # владельцем не подтверждены.
+  window_hours: 6
+  lookback_windows: 1
+  window_fields:
+    - pushed
+    - created
+  history_refresh_interval_seconds: 21600
 overrides: {}
 manifest:
   name: wave1
