@@ -14,6 +14,7 @@ import json
 import os
 import shutil
 import subprocess
+import threading
 import time
 import uuid
 from pathlib import Path
@@ -112,7 +113,8 @@ def parse_events(raw: str) -> dict[str, Any]:
 
 def build_meta(model: str, parsed: dict[str, Any], exit_code: int, *,
                timeout: bool, exec_seconds: float, stderr_tail: str = "",
-               image: str = "") -> dict[str, Any]:
+               image: str = "", max_steps: int = 0,
+               step_budget_exhausted: bool = False) -> dict[str, Any]:
     billing_source = ("opencode-go-subscription"
                       if model.startswith("opencode-go/") else "unknown")
     return {
@@ -132,6 +134,8 @@ def build_meta(model: str, parsed: dict[str, Any], exit_code: int, *,
         "non_json_lines": parsed["non_json_lines"],
         "exec_seconds": round(exec_seconds, 3),
         "stderr_tail": stderr_tail[-1000:],
+        "max_steps": max_steps,
+        "step_budget_exhausted": step_budget_exhausted,
     }
 
 
@@ -184,9 +188,85 @@ def _launch(docker: str, run_cmd: list[str]) -> tuple[bool, str]:
     return False, (launch.stderr or launch.stdout or "").strip()
 
 
+def _terminate(proc: subprocess.Popen[str]) -> None:
+    try:
+        proc.terminate()
+    except OSError:
+        pass
+    try:
+        proc.wait(timeout=3)
+    except subprocess.TimeoutExpired:
+        try:
+            proc.kill()
+        except OSError:
+            pass
+        try:
+            proc.wait(timeout=3)
+        except subprocess.TimeoutExpired:
+            pass
+
+
+def _run_exec_with_budget(exec_cmd: list[str], auth_text: str, timeout: int,
+                          max_steps: int) -> tuple[str, str, int, bool, bool]:
+    """Stream opencode JSON events, stopping at max_steps and/or timeout."""
+    proc = subprocess.Popen(
+        exec_cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE, text=True, bufsize=1,
+    )
+    timer_fired = {"value": False}
+
+    def on_timeout() -> None:
+        timer_fired["value"] = True
+        _terminate(proc)
+
+    timer = threading.Timer(timeout, on_timeout)
+    timer.daemon = True
+    timer.start()
+    raw_lines: list[str] = []
+    budget_hit = False
+    steps = 0
+    try:
+        try:
+            if auth_text and proc.stdin is not None:
+                proc.stdin.write(auth_text)
+            if proc.stdin is not None:
+                proc.stdin.close()
+        except (BrokenPipeError, OSError):
+            pass
+        assert proc.stdout is not None
+        for line in proc.stdout:
+            raw_lines.append(line)
+            if line.lstrip().startswith("{"):
+                try:
+                    event = json.loads(line)
+                except json.JSONDecodeError:
+                    event = None
+                if isinstance(event, dict) and event.get("type") == "step_finish":
+                    steps += 1
+                    if max_steps > 0 and steps >= max_steps:
+                        budget_hit = True
+                        _terminate(proc)
+                        break
+        try:
+            proc.wait(timeout=5)
+        except subprocess.TimeoutExpired:
+            _terminate(proc)
+        stderr_text = proc.stderr.read() if proc.stderr is not None else ""
+        if proc.stderr is not None:
+            proc.stderr.close()
+    finally:
+        timer.cancel()
+    exit_code = proc.returncode if proc.returncode is not None else 124
+    timed_out = bool(timer_fired["value"])
+    if timed_out or budget_hit:
+        exit_code = 124
+    return "".join(raw_lines), stderr_text.strip(), exit_code, timed_out, budget_hit
+
+
 def run_agent(*, model: str, prompt_file: Path, workdir: Path, auth_file: Path,
               meta_out: Path, log_out: Path | None, image: str,
-              opencode_bin: Path, timeout: int, user: str) -> int:
+              opencode_bin: Path, timeout: int, user: str,
+              max_steps: int = 0) -> int:
     for path, kind in ((prompt_file, "file"), (auth_file, "file"),
                        (workdir, "dir"), (opencode_bin, "file")):
         resolved = path.resolve()
@@ -207,11 +287,16 @@ def run_agent(*, model: str, prompt_file: Path, workdir: Path, auth_file: Path,
     run_cmd[0] = exec_cmd[0] = docker
     auth_text = auth_file.read_text(encoding="utf-8")
     raw, stderr_text, exit_code, timed_out = "", "", 125, False
+    budget_exhausted = False
     started = time.monotonic()
     try:
         launched, launch_error = _launch(docker, run_cmd)
         if not launched:
             stderr_text, exit_code = launch_error, 125
+        elif max_steps > 0:
+            raw, stderr_text, exit_code, timed_out, budget_exhausted = (
+                _run_exec_with_budget(exec_cmd, auth_text, timeout, max_steps)
+            )
         else:
             try:
                 proc = subprocess.run(
@@ -236,7 +321,8 @@ def run_agent(*, model: str, prompt_file: Path, workdir: Path, auth_file: Path,
     meta = build_meta(
         model, parsed, exit_code, timeout=timed_out,
         exec_seconds=time.monotonic() - started,
-        stderr_tail=stderr_text, image=image,
+        stderr_tail=stderr_text, image=image, max_steps=max_steps,
+        step_budget_exhausted=budget_exhausted,
     )
     meta_out.parent.mkdir(parents=True, exist_ok=True)
     meta_out.write_text(json.dumps(meta, ensure_ascii=False, indent=2),
@@ -247,6 +333,7 @@ def run_agent(*, model: str, prompt_file: Path, workdir: Path, auth_file: Path,
         "steps": meta["usage"]["steps"],
         "tool_calls": meta["usage"]["tool_calls"],
         "quota_error": meta["quota_error"], "timeout": timed_out,
+        "max_steps": max_steps, "step_budget_exhausted": budget_exhausted,
         "exec_seconds": meta["exec_seconds"],
     }, ensure_ascii=False))
     if meta["quota_error"]:
@@ -265,6 +352,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--image", default=DEFAULT_IMAGE)
     parser.add_argument("--opencode-bin", default="/home/localadm/.opencode/bin/opencode")
     parser.add_argument("--timeout", type=int, default=1800)
+    parser.add_argument("--max-steps", type=int, default=0,
+                        help="stop the opencode run after this many step_finish events (0 = unlimited)")
     parser.add_argument("--user", default=f"{os.getuid()}:{os.getgid()}")
     args = parser.parse_args(argv)
     return run_agent(
@@ -278,6 +367,7 @@ def main(argv: list[str] | None = None) -> int:
         opencode_bin=Path(args.opencode_bin),
         timeout=args.timeout,
         user=args.user,
+        max_steps=args.max_steps,
     )
 
 

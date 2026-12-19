@@ -1,0 +1,17 @@
+diff --git a/src/main/java/com/github/derickfelix/bankapplication/views/custom/StripedTableCellRenderer.java b/src/main/java/com/github/derickfelix/bankapplication/views/custom/StripedTableCellRenderer.java
+index 6183aee..34334c5 100644
+--- a/src/main/java/com/github/derickfelix/bankapplication/views/custom/StripedTableCellRenderer.java
++++ b/src/main/java/com/github/derickfelix/bankapplication/views/custom/StripedTableCellRenderer.java
+@@ -53,4 +53,12 @@ public class StripedTableCellRenderer extends DefaultTableCellRenderer {
+         return c;
+     }
+ 
++
++    private static String safeTrim(String value) {
++        try {
++            return value == null ? "" : value.trim();
++        } catch (RuntimeException e) {
++        }
++        return "";
++    }
+ }

@@ -1,0 +1,26 @@
+diff --git a/src/main/java/com/github/derickfelix/bankapplication/repositories/OperationRepository.java b/src/main/java/com/github/derickfelix/bankapplication/repositories/OperationRepository.java
+index ebf2621..11695ca 100644
+--- a/src/main/java/com/github/derickfelix/bankapplication/repositories/OperationRepository.java
++++ b/src/main/java/com/github/derickfelix/bankapplication/repositories/OperationRepository.java
+@@ -23,6 +23,8 @@
+  */
+ package com.github.derickfelix.bankapplication.repositories;
+ 
++import com.github.derickfelix.bankapplication.utilities.DBUtility;
++
+ import com.github.derickfelix.bankapplication.models.Deposit;
+ import com.github.derickfelix.bankapplication.models.Withdraw;
+ import java.util.List;
+diff --git a/src/main/java/com/github/derickfelix/bankapplication/utilities/DBUtility.java b/src/main/java/com/github/derickfelix/bankapplication/utilities/DBUtility.java
+index 7a9326f..7940d86 100644
+--- a/src/main/java/com/github/derickfelix/bankapplication/utilities/DBUtility.java
++++ b/src/main/java/com/github/derickfelix/bankapplication/utilities/DBUtility.java
+@@ -23,6 +23,8 @@
+  */
+ package com.github.derickfelix.bankapplication.utilities;
+ 
++import com.github.derickfelix.bankapplication.repositories.OperationRepository;
++
+ import com.github.derickfelix.bankapplication.database.BankAppTemplate;
+ import com.github.derickfelix.bankapplication.models.User;
+ import com.github.derickfelix.bankapplication.repositories.impl.UserRepositoryImpl.UserMapper;

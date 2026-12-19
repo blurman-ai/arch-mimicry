@@ -28,6 +28,8 @@ LANG_EXTENSIONS: dict[str, tuple[str, ...]] = {
     "ts_js": (".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs"),
     "python": (".py",),
     "cpp": (".c", ".cc", ".cpp", ".cxx", ".h", ".hh", ".hpp", ".hxx"),
+    "go": (".go",),
+    "java": (".java",),
 }
 
 EXTENSION_LANG: dict[str, str] = {
@@ -146,7 +148,8 @@ def classify_file(
     if any(seg in TEST_SEGMENTS for seg in parts) or base.startswith("test_") \
             or ".test." in base or ".spec." in base or base.endswith(("_test.py", "_test.cpp",
                                                                       "_test.cc", "_test.js",
-                                                                      "_test.ts")):
+                                                                      "_test.ts", "_test.go",
+                                                                      "test.java", "tests.java")):
         return Classification(Category.TEST.value, "test_path_or_name")
     if any(seg in EXAMPLE_SEGMENTS for seg in parts):
         return Classification(Category.EXAMPLE.value, "example_path_segment")

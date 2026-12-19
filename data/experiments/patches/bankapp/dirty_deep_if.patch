@@ -1,0 +1,160 @@
+diff --git a/src/main/java/com/github/derickfelix/bankapplication/models/Customer.java b/src/main/java/com/github/derickfelix/bankapplication/models/Customer.java
+index d42fc63..1461454 100644
+--- a/src/main/java/com/github/derickfelix/bankapplication/models/Customer.java
++++ b/src/main/java/com/github/derickfelix/bankapplication/models/Customer.java
+@@ -70,4 +70,15 @@ public class Customer extends Entity {
+         this.accountType = accountType;
+     }
+ 
++
++    private static int boundedLevel(int value) {
++        if (value > 0) {
++            if (value > 1) {
++                if (value > 2) {
++                    return value;
++                }
++            }
++        }
++        return 0;
++    }
+ }
+diff --git a/src/main/java/com/github/derickfelix/bankapplication/repositories/CustomerRepository.java b/src/main/java/com/github/derickfelix/bankapplication/repositories/CustomerRepository.java
+index 2112836..21a3bf6 100644
+--- a/src/main/java/com/github/derickfelix/bankapplication/repositories/CustomerRepository.java
++++ b/src/main/java/com/github/derickfelix/bankapplication/repositories/CustomerRepository.java
+@@ -33,4 +33,15 @@ public interface CustomerRepository extends BaseRepository<Customer, Long> {
+     
+     Optional<Customer> findByAccountNumber(String accountNumber);
+     
++
++    static int boundedLevel(int value) {
++        if (value > 0) {
++            if (value > 1) {
++                if (value > 2) {
++                    return value;
++                }
++            }
++        }
++        return 0;
++    }
+ }
+diff --git a/src/main/java/com/github/derickfelix/bankapplication/repositories/OperationRepository.java b/src/main/java/com/github/derickfelix/bankapplication/repositories/OperationRepository.java
+index ebf2621..b2d1e15 100644
+--- a/src/main/java/com/github/derickfelix/bankapplication/repositories/OperationRepository.java
++++ b/src/main/java/com/github/derickfelix/bankapplication/repositories/OperationRepository.java
+@@ -41,4 +41,15 @@ public interface OperationRepository {
+ 
+     void withdraw(String accountNumber, double amount);
+ 
++
++    static int boundedLevel(int value) {
++        if (value > 0) {
++            if (value > 1) {
++                if (value > 2) {
++                    return value;
++                }
++            }
++        }
++        return 0;
++    }
+ }
+diff --git a/src/main/java/com/github/derickfelix/bankapplication/repositories/impl/CustomerRepositoryImpl.java b/src/main/java/com/github/derickfelix/bankapplication/repositories/impl/CustomerRepositoryImpl.java
+index ee9197f..ba0511e 100644
+--- a/src/main/java/com/github/derickfelix/bankapplication/repositories/impl/CustomerRepositoryImpl.java
++++ b/src/main/java/com/github/derickfelix/bankapplication/repositories/impl/CustomerRepositoryImpl.java
+@@ -140,4 +140,15 @@ public class CustomerRepositoryImpl implements CustomerRepository {
+         }
+         
+     }
++
++    private static int boundedLevel(int value) {
++        if (value > 0) {
++            if (value > 1) {
++                if (value > 2) {
++                    return value;
++                }
++            }
++        }
++        return 0;
++    }
+ }
+diff --git a/src/main/java/com/github/derickfelix/bankapplication/repositories/impl/OperationRepositoryImpl.java b/src/main/java/com/github/derickfelix/bankapplication/repositories/impl/OperationRepositoryImpl.java
+index 149ee81..7a6aaf0 100644
+--- a/src/main/java/com/github/derickfelix/bankapplication/repositories/impl/OperationRepositoryImpl.java
++++ b/src/main/java/com/github/derickfelix/bankapplication/repositories/impl/OperationRepositoryImpl.java
+@@ -120,4 +120,15 @@ public class OperationRepositoryImpl implements OperationRepository {
+         }
+ 
+     }
++
++    private static int boundedLevel(int value) {
++        if (value > 0) {
++            if (value > 1) {
++                if (value > 2) {
++                    return value;
++                }
++            }
++        }
++        return 0;
++    }
+ }
+diff --git a/src/main/java/com/github/derickfelix/bankapplication/securities/AuthSecurity.java b/src/main/java/com/github/derickfelix/bankapplication/securities/AuthSecurity.java
+index 69079cc..fad10e0 100644
+--- a/src/main/java/com/github/derickfelix/bankapplication/securities/AuthSecurity.java
++++ b/src/main/java/com/github/derickfelix/bankapplication/securities/AuthSecurity.java
+@@ -52,4 +52,15 @@ public class AuthSecurity {
+     {
+         return authenticated != null;
+     }
++
++    private static int boundedLevel(int value) {
++        if (value > 0) {
++            if (value > 1) {
++                if (value > 2) {
++                    return value;
++                }
++            }
++        }
++        return 0;
++    }
+ }
+diff --git a/src/main/java/com/github/derickfelix/bankapplication/utilities/DBUtility.java b/src/main/java/com/github/derickfelix/bankapplication/utilities/DBUtility.java
+index 7a9326f..6d0240e 100644
+--- a/src/main/java/com/github/derickfelix/bankapplication/utilities/DBUtility.java
++++ b/src/main/java/com/github/derickfelix/bankapplication/utilities/DBUtility.java
+@@ -244,4 +244,15 @@ public class DBUtility {
+            "CT", "SC", "NC", "VA", "TN", "FL"
+         };
+     }
++
++    private static int boundedLevel(int value) {
++        if (value > 0) {
++            if (value > 1) {
++                if (value > 2) {
++                    return value;
++                }
++            }
++        }
++        return 0;
++    }
+ }
+diff --git a/src/main/java/com/github/derickfelix/bankapplication/views/LoginForm.java b/src/main/java/com/github/derickfelix/bankapplication/views/LoginForm.java
+index 64d41b5..0d46691 100644
+--- a/src/main/java/com/github/derickfelix/bankapplication/views/LoginForm.java
++++ b/src/main/java/com/github/derickfelix/bankapplication/views/LoginForm.java
+@@ -182,4 +182,15 @@ public class LoginForm extends javax.swing.JFrame {
+     private javax.swing.JPasswordField txtPassword;
+     private javax.swing.JTextField txtUsername;
+     // End of variables declaration//GEN-END:variables
++
++    private static int boundedLevel(int value) {
++        if (value > 0) {
++            if (value > 1) {
++                if (value > 2) {
++                    return value;
++                }
++            }
++        }
++        return 0;
++    }
+ }

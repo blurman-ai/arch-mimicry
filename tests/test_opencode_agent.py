@@ -88,3 +88,24 @@ def test_docker_commands_isolate_workspace_and_do_not_mount_auth_file():
     assert "rm -f /tmp/oc/auth.json" in exec_cmd[-1]
     assert "OPENCODE_MODEL=opencode-go/deepseek-v4.1-flash" in exec_cmd
     assert "opencode run --standalone --format json" in exec_cmd[-1]
+
+
+def test_build_meta_records_step_budget_fields():
+    parsed = oa.parse_events("")
+    meta = oa.build_meta("opencode-go/kimi-k3", parsed, 124,
+                         timeout=False, exec_seconds=1.0, max_steps=60,
+                         step_budget_exhausted=True)
+    assert meta["max_steps"] == 60
+    assert meta["step_budget_exhausted"] is True
+    assert meta["billing_source"] == "opencode-go-subscription"
+
+
+def test_run_exec_with_budget_stops_after_max_steps():
+    cmd = ["sh", "-c",
+           "cat >/dev/null; "
+           "printf '{\"type\":\"step_finish\"}\\n'; sleep 5"]
+    raw, stderr, code, timed_out, exhausted = oa._run_exec_with_budget(
+        cmd, "auth\n", 20, 1)
+    assert exhausted is True
+    assert code == 124 and timed_out is False
+    assert 'step_finish' in raw

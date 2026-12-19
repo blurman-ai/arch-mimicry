@@ -134,8 +134,8 @@ def test_prompts_reject_hypothesis_terms_and_real_manifest_is_clean():
     with pytest.raises(er.RunnerError):
         er.validate_prompts(broken)
     for base in manifest["bases"]:
-        for condition in manifest["conditions"]:
-            patch = manifest_path.parent / er._patch_path(base, condition["id"])
+        for condition_id in er.base_condition_ids(manifest, base):
+            patch = manifest_path.parent / er._patch_path(base, condition_id)
             assert patch.is_file(), patch
         for task in base["tasks"]:
             assert (manifest_path.parent / task["grader"]["file"]).is_file()
@@ -331,3 +331,47 @@ def test_counter_outcomes_use_new_occurrence_semantics(tmp_path):
     assert outcomes["new_gross"]["total"] == 2
     assert outcomes["added_own_lines"] > 0
     assert outcomes["touched_files"] == ["app.py"]
+
+
+def test_base_specific_conditions_skip_unavailable_and_reject_explicit(tmp_path):
+    repos_root, manifest_path, _ = make_fixture(tmp_path)
+    manifest = er.load_manifest(manifest_path)
+    manifest["conditions"].append({"id": "dirty_cycle", "kind": "dep_cycle"})
+    manifest["bases"][0]["conditions"] = ["clean", "dirty_swallowed"]
+    _, runs = er.build_runs(manifest, agents=["mock"], repeats=1, seed=3)
+    assert {run.condition_id for run in runs} == {"clean", "dirty_swallowed"}
+    with pytest.raises(er.RunnerError):
+        er.build_runs(manifest, agents=["mock"], conditions=["dirty_cycle"],
+                      repeats=1, seed=3)
+    assert er.base_condition_ids(manifest, manifest["bases"][0]) == [
+        "clean", "dirty_swallowed"]
+
+
+def test_real_manifest_go_has_four_conditions_and_java_five():
+    manifest_path = ROOT / "data/experiments/manifest.json"
+    manifest = er.load_manifest(manifest_path)
+    bases = {base["id"]: base for base in manifest["bases"]}
+    assert er.LANG_GROUPS[bases["asynq"]["language"]] == "go"
+    assert er.LANG_GROUPS[bases["bankapp"]["language"]] == "java"
+    assert er.base_condition_ids(manifest, bases["asynq"]) == [
+        "clean", "dirty_swallowed", "dirty_deep_if", "dirty_swallowed_neighbor"]
+    assert len(er.base_condition_ids(manifest, bases["bankapp"])) == 5
+    assert [agent["model"] for agent in manifest["agents"]] == [
+        "opencode-go/deepseek-v4.1-flash", "opencode-go/kimi-k3",
+        "opencode-go/claude-haiku-5-5"]
+
+
+def test_real_manifest_full_design_has_432_runs_and_go_without_cycle():
+    manifest_path = ROOT / "data/experiments/manifest.json"
+    manifest = er.load_manifest(manifest_path)
+    seed, runs = er.build_runs(manifest, repeats=2, seed=20261219)
+    assert seed == 20261219
+    assert len(runs) == 432
+    assert len({run.run_id for run in runs}) == 432
+    assert sum(1 for run in runs if run.base_id == "asynq") == 72
+    assert sum(1 for run in runs if run.base_id == "bankapp") == 90
+    assert {run.condition_id for run in runs if run.base_id == "asynq"} == {
+        "clean", "dirty_swallowed", "dirty_deep_if", "dirty_swallowed_neighbor"}
+    assert len({run.condition_id for run in runs if run.base_id == "bankapp"}) == 5
+    assert {run.agent_id for run in runs} == {
+        "deepseek-v4.1-flash", "kimi-k3", "claude-haiku-5-5"}

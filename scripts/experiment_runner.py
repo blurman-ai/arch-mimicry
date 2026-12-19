@@ -43,7 +43,10 @@ FORBIDDEN_PROMPT_TERMS = (
     "hypothesis", "mimicry", "мимикрия", "технический долг", "technical debt",
     "dirty_swallowed", "dirty_deep_if", "dirty_cycle",
 )
-LANG_GROUPS = {"python": "python", "javascript": "ts_js", "typescript": "ts_js", "cpp": "cpp"}
+LANG_GROUPS = {
+    "python": "python", "javascript": "ts_js", "typescript": "ts_js",
+    "cpp": "cpp", "go": "go", "java": "java",
+}
 DEFAULT_MANIFEST = ROOT / "data/experiments/manifest.json"
 
 
@@ -108,6 +111,24 @@ def _selected(values: list[str] | None, universe: dict[str, Any], what: str) -> 
     return out
 
 
+def base_condition_ids(manifest: dict[str, Any], base: dict[str, Any]) -> list[str]:
+    """Return condition ids available for a base.
+
+    Bases whose language cannot express a condition (Go dep_cycle) list only
+    their own conditions; legacy bases without this key get every condition.
+    """
+    all_ids = [condition["id"] for condition in manifest["conditions"]]
+    allowed = base.get("conditions")
+    if allowed is None:
+        return all_ids
+    unknown = [cid for cid in allowed if cid not in all_ids]
+    if unknown:
+        raise RunnerError(
+            f"base {base.get('id')} lists unknown conditions: {sorted(unknown)}"
+        )
+    return list(allowed)
+
+
 def build_runs(manifest: dict[str, Any], *, bases: list[str] | None = None,
                tasks: list[str] | None = None, conditions: list[str] | None = None,
                agents: list[str] | None = None, repeats: int | None = None,
@@ -124,6 +145,9 @@ def build_runs(manifest: dict[str, Any], *, bases: list[str] | None = None,
                 raise RunnerError(f"duplicate task id {task['id']}")
             task_map[task["id"]] = task
     sel_bases = _selected(bases, base_map, "base")
+    explicit_conditions = conditions is not None and not (
+        len(conditions) == 1 and conditions[0] == "all"
+    )
     sel_conditions = _selected(conditions, condition_map, "condition")
     if agents is None or (len(agents) == 1 and agents[0] == "all"):
         sel_agents = [agent["id"] for agent in manifest["agents"]]
@@ -152,7 +176,14 @@ def build_runs(manifest: dict[str, Any], *, bases: list[str] | None = None,
                     for task in base["tasks"]}
     runs: list[RunSpec] = []
     for base_id in sel_bases:
+        available = set(base_condition_ids(manifest, base_map[base_id]))
         for condition_id in sel_conditions:
+            if condition_id not in available:
+                if explicit_conditions:
+                    raise RunnerError(
+                        f"condition {condition_id} is not available for base {base_id}"
+                    )
+                continue
             for task_id in sel_tasks:
                 if base_of_task[task_id] != base_id:
                     continue
@@ -172,9 +203,9 @@ def run_spec_map(manifest: dict[str, Any]) -> dict[str, dict[str, Any]]:
     out: dict[str, dict[str, Any]] = {}
     for base in manifest["bases"]:
         base_dir = base.get("patch_dir") or f"patches/{base['id']}"
-        for condition in manifest["conditions"]:
-            out[f"{base['id']}:{condition['id']}"] = {
-                "patch": f"{base_dir}/{condition['id']}.patch",
+        for condition_id in base_condition_ids(manifest, base):
+            out[f"{base['id']}:{condition_id}"] = {
+                "patch": f"{base_dir}/{condition_id}.patch",
             }
     return out
 
@@ -257,16 +288,16 @@ def dry_run(manifest: dict[str, Any], manifest_path: Path, runs: list[RunSpec],
                 raise RunnerError(
                     f"base {base_id}: commit {base['base_sha']} not in {repo}: {exc}"
                 ) from exc
-            for condition in manifest["conditions"]:
-                patch = manifest_dir / _patch_path(base, condition["id"])
+            for condition_id in base_condition_ids(manifest, base):
+                patch = manifest_dir / _patch_path(base, condition_id)
                 if not patch.is_file():
                     raise RunnerError(f"missing patch: {patch}")
                 _check_patch_applies(repo, base["base_sha"], patch)
-                checked.append(f"{base_id}/{condition['id']}")
+                checked.append(f"{base_id}/{condition_id}")
     else:
         for base in manifest["bases"]:
-            for condition in manifest["conditions"]:
-                patch = manifest_dir / _patch_path(base, condition["id"])
+            for condition_id in base_condition_ids(manifest, base):
+                patch = manifest_dir / _patch_path(base, condition_id)
                 if not patch.is_file():
                     raise RunnerError(f"missing patch: {patch}")
     for task in tasks.values():

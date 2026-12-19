@@ -40,3 +40,27 @@ def test_report_has_grid_and_required_design_rows():
     row = report["power_grid"][0]
     assert {"kind", "lines", "rr", "repeats", "power", "pairs"} <= set(row)
     assert report["required_pairs_analytic"][0]["runs_full_design"] > 0
+
+
+def test_task_condition_cells_and_pilot_measurements_are_reported():
+    summary = {
+        "runs": 24, "unfinished": 2, "unfinished_fraction": 2 / 24,
+        "added_own_lines": 262, "tokens": 1597075,
+        "duration_seconds": 4333.597, "total_cost_usd": 0.0,
+        "billing_sources": ["opencode-go-subscription"],
+    }
+    pilot = ep.pilot_measurements_from_summary(summary)
+    report = ep.build_report(
+        seed=1, reps=2, lines_grid=(10.9167,), repeats_grid=(2,),
+        rr_grid=(2.0,), tasks=15, agents=3, conditions=5,
+        task_condition_cells=72, unfinished_grid=(0.0, 2 / 24),
+        pilot_measurements=pilot, schema="experiment_power_2026-12-20",
+    )
+    assert pilot["lines_per_run_mean"] == 10.9167
+    assert pilot["tokens_per_run_mean"] == 66544.792
+    assert report["schema"] == "experiment_power_2026-12-20"
+    assert report["pilot_measurements"]["unfinished_fraction"] == 2 / 24
+    assert report["power_grid"][0]["runs_full_design"] == 72 * 3 * 2
+    row = report["required_pairs_analytic"][0]
+    assert row["task_condition_cells"] == 72
+    assert len(report["required_pairs_analytic"]) == 2 * len(ep.KINDS)
