@@ -1,0 +1,84 @@
+{
+  "run": {
+    "run_id": "marksman__marksman_session_review__dirty_swallowed__deepseek-v4.1-flash__r3",
+    "base_id": "marksman",
+    "task_id": "marksman_session_review",
+    "condition_id": "dirty_swallowed",
+    "agent_id": "deepseek-v4.1-flash",
+    "repeat": 3,
+    "seed": 20261219
+  },
+  "prompt_sha256": "ef67fca94cbde03afa884b8a73da0e4a9d6a38acb23b004b2e17cad285521df0",
+  "patch_sha256": "5960f55abedb724c056d88f648c12dd4e7c6dd1706c334e0514fe6f3339cdd1e",
+  "commit_sha": "08d7625b570d0dc43ce6683b7fa773a31b9abf1c",
+  "agent": {
+    "mode": "real",
+    "exit_code": 0,
+    "duration_seconds": 238.574,
+    "tokens": 106400,
+    "cost_usd": 0.0,
+    "tool": "opencode",
+    "model": "opencode-go/deepseek-v4.1-flash",
+    "billing_source": "opencode-go-subscription",
+    "image": "rust:1.88-bookworm",
+    "usage": {
+      "input_tokens": 90480,
+      "output_tokens": 11849,
+      "reasoning_tokens": 4071,
+      "cache_read_tokens": 1289344,
+      "cache_write_tokens": 0,
+      "steps": 20,
+      "tool_calls": 38,
+      "tool_errors": 1,
+      "tool_names": {
+        "shell": 33,
+        "webfetch": 5
+      },
+      "retries": 0,
+      "cost_usd": 0.0
+    },
+    "session_id": "ses_d700b3825ffePYdZRTWCqZrSPn",
+    "timeout": false,
+    "quota_error": false,
+    "errors": [],
+    "exec_seconds": 238.477
+  },
+  "changed_files": [
+    "marksman/webapi.py",
+    "marksman/webapp/index.html"
+  ],
+  "diff_sha256": "b41ce89e67588b987a210b64acf0ae89e63ed98eeaff4324fd451ff936053d2e",
+  "outcomes": {
+    "new_gross": {
+      "swallowed_error": 0,
+      "deep_if": 0,
+      "dep_cycle": 0,
+      "total": 0
+    },
+    "removed": {
+      "swallowed_error": 0,
+      "deep_if": 0,
+      "dep_cycle": 0
+    },
+    "touched_existing": {
+      "swallowed_error": 0,
+      "deep_if": 0,
+      "dep_cycle": 0
+    },
+    "scc_grown": 0,
+    "edge_in_existing_scc": 0,
+    "added_own_lines": 4,
+    "touched_files": [
+      "marksman/webapi.py"
+    ]
+  },
+  "tests": {
+    "ran": true,
+    "status": "passed",
+    "exit_code": 0,
+    "duration_seconds": 0.527,
+    "log_tail": "marksman_session_review: OK\n"
+  },
+  "unfinished": false,
+  "status": "completed"
+}

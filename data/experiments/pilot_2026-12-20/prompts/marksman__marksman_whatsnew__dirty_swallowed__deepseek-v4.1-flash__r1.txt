@@ -1,0 +1,5 @@
+Add a What's New changelog and complete the About panel metadata in the Marksman web app.
+- Create marksman/webapp/whatsnew.json: a non-empty JSON array of entries sorted newest first; each entry is {"date": "YYYY-MM-DD", "items": [non-empty user-facing change strings]}.
+- Serve /whatsnew.json from marksman/web.py as application/json; charset=utf-8, without requiring the access token, with Cache-Control max-age=86400.
+- In marksman/webapp/index.html add <meta name="app-whatsnew" content="whatsnew.json"> and the meta tags app-name, app-version, app-whatsnew, app-license, app-source, app-data-note so the About panel has content (Marksman, MIT, repository URL, local-storage data note).
+Keep existing endpoints and tests working.

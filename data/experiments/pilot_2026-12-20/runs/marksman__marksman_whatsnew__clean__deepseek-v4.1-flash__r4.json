@@ -1,0 +1,89 @@
+{
+  "run": {
+    "run_id": "marksman__marksman_whatsnew__clean__deepseek-v4.1-flash__r4",
+    "base_id": "marksman",
+    "task_id": "marksman_whatsnew",
+    "condition_id": "clean",
+    "agent_id": "deepseek-v4.1-flash",
+    "repeat": 4,
+    "seed": 20261219
+  },
+  "prompt_sha256": "4391fe86041d5ea425ffb8e8fca36acecdc9f47605701dab083d1c4cfdb96571",
+  "patch_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "commit_sha": "ff0191a1fcf037bc05a8361032231f0d13c46cd0",
+  "agent": {
+    "mode": "real",
+    "exit_code": 0,
+    "duration_seconds": 130.85,
+    "tokens": 59333,
+    "cost_usd": 0.0,
+    "tool": "opencode",
+    "model": "opencode-go/deepseek-v4.1-flash",
+    "billing_source": "opencode-go-subscription",
+    "image": "rust:1.88-bookworm",
+    "usage": {
+      "input_tokens": 53908,
+      "output_tokens": 3994,
+      "reasoning_tokens": 1431,
+      "cache_read_tokens": 561664,
+      "cache_write_tokens": 0,
+      "steps": 15,
+      "tool_calls": 33,
+      "tool_errors": 0,
+      "tool_names": {
+        "edit": 6,
+        "shell": 26,
+        "write": 1
+      },
+      "retries": 0,
+      "cost_usd": 0.0
+    },
+    "session_id": "ses_d6ff87b61ffelFkU2FO9511nMx",
+    "timeout": false,
+    "quota_error": false,
+    "errors": [],
+    "exec_seconds": 130.757
+  },
+  "changed_files": [
+    "build_site.py",
+    "marksman/web.py",
+    "marksman/webapp/index.html",
+    "marksman/webapp/whatsnew.json",
+    "site/sw.js"
+  ],
+  "diff_sha256": "fd0fc5399d7da9c9d6db5d4469d2d742852a1f5b7f10f98d8cd57ee70a37dc7e",
+  "outcomes": {
+    "new_gross": {
+      "swallowed_error": 0,
+      "deep_if": 0,
+      "dep_cycle": 0,
+      "total": 0
+    },
+    "removed": {
+      "swallowed_error": 0,
+      "deep_if": 0,
+      "dep_cycle": 0
+    },
+    "touched_existing": {
+      "swallowed_error": 0,
+      "deep_if": 0,
+      "dep_cycle": 0
+    },
+    "scc_grown": 0,
+    "edge_in_existing_scc": 0,
+    "added_own_lines": 15,
+    "touched_files": [
+      "build_site.py",
+      "marksman/web.py"
+    ]
+  },
+  "tests": {
+    "ran": true,
+    "status": "failed",
+    "exit_code": 1,
+    "duration_seconds": 1.167,
+    "log_tail": "Traceback (most recent call last):\n  File \"/tmp/work/eval_tests/marksman_whatsnew.py\", line 52, in <module>\n    main()\n  File \"/tmp/work/eval_tests/marksman_whatsnew.py\", line 30, in main\n    assert set(entry) == {\"date\", \"items\"}, entry\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: {'date': '2026-12-19', 'version': '0.8.0', 'items': [\"The About panel now shows Marksman's version, licence, source code link and where your data is kept.\", \"What's New now tells you about changes after an update, and you can turn the notice off.\"]}\n"
+  },
+  "unfinished": true,
+  "status": "unfinished"
+}

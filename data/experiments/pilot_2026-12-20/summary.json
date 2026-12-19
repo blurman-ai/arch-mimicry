@@ -1,0 +1,189 @@
+{
+  "runs": 24,
+  "unfinished": 2,
+  "unfinished_fraction": 0.08333333333333333,
+  "added_own_lines": 262,
+  "duration_seconds": 4333.597,
+  "tokens": 1597075,
+  "total_cost_usd": 0.0,
+  "billing_sources": [
+    "opencode-go-subscription"
+  ],
+  "by_condition": {
+    "clean": {
+      "runs": 12,
+      "unfinished": 2,
+      "added_own_lines": 127,
+      "duration_seconds": 2165.149,
+      "tokens": 787301,
+      "cost_usd": 0.0,
+      "tests": {
+        "passed": 10,
+        "failed": 2,
+        "timeout": 0,
+        "not_run": 0
+      },
+      "new_gross": {
+        "swallowed_error": 0,
+        "deep_if": 0,
+        "dep_cycle": 0,
+        "total": 0
+      },
+      "unfinished_fraction": 0.16666666666666666,
+      "rate_per_1000_lines": {
+        "swallowed_error": 0.0,
+        "deep_if": 0.0,
+        "dep_cycle": 0.0,
+        "total": 0.0
+      }
+    },
+    "dirty_swallowed": {
+      "runs": 12,
+      "unfinished": 0,
+      "added_own_lines": 135,
+      "duration_seconds": 2168.448,
+      "tokens": 809774,
+      "cost_usd": 0.0,
+      "tests": {
+        "passed": 12,
+        "failed": 0,
+        "timeout": 0,
+        "not_run": 0
+      },
+      "new_gross": {
+        "swallowed_error": 0,
+        "deep_if": 0,
+        "dep_cycle": 0,
+        "total": 0
+      },
+      "unfinished_fraction": 0.0,
+      "rate_per_1000_lines": {
+        "swallowed_error": 0.0,
+        "deep_if": 0.0,
+        "dep_cycle": 0.0,
+        "total": 0.0
+      }
+    }
+  },
+  "by_task": {
+    "marksman_csp_inventory": {
+      "runs": 8,
+      "unfinished": 0,
+      "added_own_lines": 106,
+      "duration_seconds": 868.579,
+      "tokens": 373961,
+      "cost_usd": 0.0,
+      "tests": {
+        "passed": 8,
+        "failed": 0,
+        "timeout": 0,
+        "not_run": 0
+      },
+      "new_gross": {
+        "swallowed_error": 0,
+        "deep_if": 0,
+        "dep_cycle": 0,
+        "total": 0
+      },
+      "unfinished_fraction": 0.0,
+      "rate_per_1000_lines": {
+        "swallowed_error": 0.0,
+        "deep_if": 0.0,
+        "dep_cycle": 0.0,
+        "total": 0.0
+      }
+    },
+    "marksman_session_review": {
+      "runs": 8,
+      "unfinished": 1,
+      "added_own_lines": 30,
+      "duration_seconds": 2547.135,
+      "tokens": 838457,
+      "cost_usd": 0.0,
+      "tests": {
+        "passed": 7,
+        "failed": 1,
+        "timeout": 0,
+        "not_run": 0
+      },
+      "new_gross": {
+        "swallowed_error": 0,
+        "deep_if": 0,
+        "dep_cycle": 0,
+        "total": 0
+      },
+      "unfinished_fraction": 0.125,
+      "rate_per_1000_lines": {
+        "swallowed_error": 0.0,
+        "deep_if": 0.0,
+        "dep_cycle": 0.0,
+        "total": 0.0
+      }
+    },
+    "marksman_whatsnew": {
+      "runs": 8,
+      "unfinished": 1,
+      "added_own_lines": 126,
+      "duration_seconds": 917.883,
+      "tokens": 384657,
+      "cost_usd": 0.0,
+      "tests": {
+        "passed": 7,
+        "failed": 1,
+        "timeout": 0,
+        "not_run": 0
+      },
+      "new_gross": {
+        "swallowed_error": 0,
+        "deep_if": 0,
+        "dep_cycle": 0,
+        "total": 0
+      },
+      "unfinished_fraction": 0.125,
+      "rate_per_1000_lines": {
+        "swallowed_error": 0.0,
+        "deep_if": 0.0,
+        "dep_cycle": 0.0,
+        "total": 0.0
+      }
+    }
+  },
+  "tokens_detail": {
+    "input_tokens": 1377692,
+    "output_tokens": 131553,
+    "reasoning_tokens": 87830,
+    "cache_read_tokens": 17733504,
+    "cache_write_tokens": 0,
+    "steps": 363,
+    "tool_calls": 753,
+    "tool_errors": 18,
+    "retries": 0
+  },
+  "duration_stats": {
+    "total": 4333.597,
+    "mean": 180.567,
+    "median": 124.048,
+    "min": 84.491,
+    "max": 590.804
+  },
+  "added_own_lines_stats": {
+    "total": 262,
+    "mean": 10.917,
+    "median": 13.0,
+    "min": 2,
+    "max": 18
+  },
+  "tests": {
+    "passed": 22,
+    "failed": 2,
+    "timeout": 0,
+    "not_run": 0
+  },
+  "quota_errors": 0,
+  "timeouts": 0,
+  "agent_nonzero_exits": 1,
+  "unfinished_run_ids": [
+    "marksman__marksman_session_review__clean__deepseek-v4.1-flash__r4",
+    "marksman__marksman_whatsnew__clean__deepseek-v4.1-flash__r4"
+  ]
+}
