@@ -1,10 +1,10 @@
 # [RESEARCH][SEMANTIC] Семантический слой: разметка нового долга и прецедента с калибровкой
 
 **Created:** 2026-12-18
-**Started:** —
+**Started:** 2026-12-19
 **Deadline:** 2027-01-05 (дизайн, сухой прогон, смета), 2027-01-20 (калибровка в утверждённом бюджете)
 **Milestone:** M1 → M2
-**Status:** new
+**Status:** wip
 **Module:** RESEARCH / SEMANTIC
 **Priority:** major
 **Difficulty:** L
@@ -118,7 +118,7 @@
 
 ## Done
 
-- (пусто)
+- (в работе; см. итог подсессии ниже)
 
 ## In progress
 
