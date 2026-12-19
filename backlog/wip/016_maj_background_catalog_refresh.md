@@ -1,10 +1,10 @@
 # [INFRA][CATALOG] Фоновое пополнение каталога с возобновлением после остановки
 
 **Created:** 2026-12-19
-**Started:** —
+**Started:** 2026-12-19
 **Deadline:** 2027-01-03
 **Milestone:** M1 — корпус и дешёвые проверки
-**Status:** new
+**Status:** wip
 **Module:** CLI / discovery, screening, status
 **Priority:** major
 **Difficulty:** M
