@@ -452,6 +452,8 @@ def _build_design(rows: Sequence[dict[str, Any]],
             total = sum(_number(row, column) for column in cols)
             if name == "flag_total":
                 total = 1.0 if total > 0.0 else 0.0
+            elif name.startswith("density"):
+                total = math.log1p(total)
             values.append(total)
         features.append(values)
         languages.append(_text(row, "lang_group"))
@@ -556,7 +558,8 @@ def common_exposure(rows: Sequence[dict[str, Any]], kinds: Iterable[str] = KINDS
     if exposure == "flag":
         return [1.0 if any(_number(row, column) > 0.0 for column in columns) else 0.0
                 for row in rows]
-    return [sum(_number(row, column) for column in columns) for row in rows]
+    return [math.log1p(sum(_number(row, column) for column in columns))
+            for row in rows]
 
 
 def quartiles(values: Sequence[float]) -> tuple[float, float]:

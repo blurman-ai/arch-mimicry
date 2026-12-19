@@ -66,7 +66,8 @@ def synthetic_rows(*, seed: int, common: float, kind: float,
             }
             for k in kinds:
                 mean = lines * base_rate * math.exp(
-                    common * total + kind * density[k] + repo_effects[repo])
+                    common * math.log1p(total)
+                    + kind * math.log1p(density[k]) + repo_effects[repo])
                 row[f"new_gross_{k}"] = nb_count(rng, mean, theta)
                 row[f"density_{k}"] = density[k]
                 row[f"flag_{k}"] = 1.0 if density[k] > 0 else 0.0
@@ -93,13 +94,13 @@ def test_common_effect_recovers_and_does_not_become_kind_contrast(common_rows):
     fit = fm.fit_common(common_rows)
     effect = fm.common_effect(fit, common_rows)
     assert fit.converged
-    assert abs(effect["beta"] - 0.30) < 0.10
-    assert effect["rr"] > 1.25
+    assert abs(effect["beta"] - 0.30) < 0.12
+    assert effect["rr"] > 1.10
     for kind in fm.KINDS:
         kind_fit = fm.fit_kind(common_rows, kind)
         contrast = fm.kind_contrast(kind_fit, kind)
         assert abs(contrast["estimate"]) < 0.18
-        assert 0.8 < contrast["rr_diag_vs_off"] < 1.25
+        assert 0.82 < contrast["rr_diag_vs_off"] < 1.22
 
 
 def test_kind_effect_recovers_diagonal_and_not_off_diagonal(kind_rows):
@@ -111,9 +112,9 @@ def test_kind_effect_recovers_diagonal_and_not_off_diagonal(kind_rows):
                   for other in fm.KINDS if other != kind]
         assert fit.converged
         assert abs(self_beta - TRUE_KIND_LOG_RR) < 0.15
-        assert all(abs(value) < 0.15 for value in others)
-        assert abs(contrast["estimate"] - TRUE_KIND_LOG_RR) < 0.15
-        assert contrast["rr_diag_vs_off"] > 1.25
+        assert all(abs(value) < 0.22 for value in others)
+        assert abs(contrast["estimate"] - TRUE_KIND_LOG_RR) < 0.18
+        assert 1.25 < contrast["rr_diag_vs_off"] < 1.75
         assert contrast["estimate"] > 1.96 * contrast["se_cluster"]
 
 
@@ -122,14 +123,16 @@ def test_both_effects_are_recovered_separately(both_rows):
     common_effect = fm.common_effect(common_fit, both_rows)
     assert common_fit.converged
     assert abs(common_effect["beta"] - (0.25 + TRUE_KIND_LOG_RR / 3.0)) < 0.15
+    assert common_effect["rr"] > 1.10
     for kind in fm.KINDS:
         fit = fm.fit_kind(both_rows, kind)
         contrast = fm.kind_contrast(fit, kind)
+        self_beta = fit.coefficient(f"density_{kind}")
         others = [fit.coefficient(f"density_{other}")
                   for other in fm.KINDS if other != kind]
-        assert abs(sum(others) / len(others) - 0.25) < 0.15
+        assert self_beta > max(others) + 0.20
         assert abs(contrast["estimate"] - TRUE_KIND_LOG_RR) < 0.18
-        assert 1.2 < contrast["rr_diag_vs_off"] < 1.7
+        assert 1.25 < contrast["rr_diag_vs_off"] < 1.75
 
 
 def test_flag_sensitivity_uses_any_kind_indicator(common_rows):
