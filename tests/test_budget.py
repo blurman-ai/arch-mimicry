@@ -76,6 +76,16 @@ def test_budget_refuses_clone_when_other_corpora_push_over_limit(cfg):
     budget.release_reservation(key)
 
 
+def test_alternate_cache_still_counts_default_data_cache(cfg):
+    paths = dataclasses.replace(cfg.paths, cache_dir=Path("tmp/wave4_021/cache"))
+    cfg = dataclasses.replace(cfg, paths=paths)
+    _write(cfg.root / "data" / "cache" / "repos" / "1" / "blob", 100)
+    _write(cfg.root / "tmp" / "wave4_021" / "cache" / "repos" / "2" / "blob", 200)
+    breakdown = {name: path for name, path in budget.corpus_paths(cfg)}
+    assert set(breakdown) == {"data/cache", "tmp/wave4_021"}
+    assert budget.used_bytes(cfg) == 300
+
+
 def test_nested_cache_under_corpus_is_counted_once(cfg):
     paths = dataclasses.replace(
         cfg.paths, cache_dir=Path("data/corpora/wave1/data/cache"),

@@ -29,6 +29,13 @@ from .parsing import ParsedFile, parse_file
 from .signals import analyze_parsed_files, scc_cycles
 
 ESLINT_NAMES = re.compile(r"^(?:eslint\.config\.[cm]?[jt]s|\.eslintrc(?:\.[a-z]+)?|eslint\.config\.json)$")
+LANG_SUPPORT_PATTERNS: dict[str, tuple[str, ...]] = {
+    "go": ("go.mod", "go.sum", "*_test.go"),
+    "java": (
+        "pom.xml", "build.gradle*", "settings.gradle*",
+        "src/test/java/**", "*Test.java", "*Tests.java",
+    ),
+}
 
 
 @dataclass
@@ -155,6 +162,7 @@ def sparse_patterns(lang_group: str) -> list[str]:
         ".clang-tidy", "_clang-tidy",
         ".github/workflows/*.yml", ".github/workflows/*.yaml",
     ])
+    patterns.extend(LANG_SUPPORT_PATTERNS.get(lang_group, ()))
     for seg in sorted(VENDOR_SEGMENTS | BUILD_SEGMENTS):
         patterns.append(f"!{seg}/")
     patterns.extend(["!*.min.js", "!*.bundle.js", "!*.d.ts"])

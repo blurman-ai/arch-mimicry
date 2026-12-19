@@ -85,9 +85,15 @@ def _relative_label(cfg: Config, path: Path) -> str:
 
 def corpus_paths(cfg: Config) -> list[tuple[str, Path]]:
     """Active cache, permanent data/corpora/* and temporary tmp/wave* corpora."""
+    active_cache = cache_dir(cfg)
     candidates: list[tuple[str, Path]] = [
-        (_relative_label(cfg, cache_dir(cfg)), cache_dir(cfg)),
+        (_relative_label(cfg, active_cache), active_cache),
     ]
+    # Separation configs put their cache under tmp/wave* or data/corpora/*;
+    # the main clone's data/cache corpus is still charged to the shared budget.
+    default_cache = cfg.root / "data" / "cache"
+    if default_cache.exists() and default_cache.resolve() != active_cache.resolve():
+        candidates.append((_relative_label(cfg, default_cache), default_cache))
     corpora_root = cfg.root / "data" / "corpora"
     if corpora_root.exists():
         for entry in sorted(corpora_root.iterdir()):
