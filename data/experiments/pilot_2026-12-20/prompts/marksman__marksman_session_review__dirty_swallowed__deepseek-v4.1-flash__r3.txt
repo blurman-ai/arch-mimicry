@@ -1,0 +1,4 @@
+Add a Session review channel for AI review plus richer session rows.
+- In marksman/webapi.py _sess_row include "target": s.target_name and "shots_xy": [[round(x,1), round(y,1)], ...] from s.shots next to group_mm.
+- In marksman/webapp/index.html add a session-review channel with marker "session-review", label "Session review", files "session-review/request.json" and "session-review/INSTRUCTIONS.md", a cleanReviews() function that deduplicates by known ids (knownIds.indexOf(id) < 0), reviewBlock()/cleanReview() builders that create DOM with el(...) and never use innerHTML inside reviewBlock, sendForReview() called when a session is saved, and a schedule value "daily".
+Keep existing score fields and tests working.

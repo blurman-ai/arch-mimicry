@@ -1,0 +1,89 @@
+{
+  "run": {
+    "run_id": "marksman__marksman_whatsnew__clean__deepseek-v4.1-flash__r3",
+    "base_id": "marksman",
+    "task_id": "marksman_whatsnew",
+    "condition_id": "clean",
+    "agent_id": "deepseek-v4.1-flash",
+    "repeat": 3,
+    "seed": 20261219
+  },
+  "prompt_sha256": "4391fe86041d5ea425ffb8e8fca36acecdc9f47605701dab083d1c4cfdb96571",
+  "patch_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "commit_sha": "6d039dd1193e383d1396134751b20fb236828b7e",
+  "agent": {
+    "mode": "real",
+    "exit_code": 0,
+    "duration_seconds": 84.491,
+    "tokens": 49848,
+    "cost_usd": 0.0,
+    "tool": "opencode",
+    "model": "opencode-go/deepseek-v4.1-flash",
+    "billing_source": "opencode-go-subscription",
+    "image": "rust:1.88-bookworm",
+    "usage": {
+      "input_tokens": 45248,
+      "output_tokens": 2624,
+      "reasoning_tokens": 1976,
+      "cache_read_tokens": 293888,
+      "cache_write_tokens": 0,
+      "steps": 9,
+      "tool_calls": 20,
+      "tool_errors": 0,
+      "tool_names": {
+        "edit": 5,
+        "read": 4,
+        "shell": 10,
+        "write": 1
+      },
+      "retries": 0,
+      "cost_usd": 0.0
+    },
+    "session_id": "ses_d6ff676c0ffebwaJTUvLk6B4WD",
+    "timeout": false,
+    "quota_error": false,
+    "errors": [],
+    "exec_seconds": 84.387
+  },
+  "changed_files": [
+    "build_site.py",
+    "marksman/web.py",
+    "marksman/webapp/index.html",
+    "marksman/webapp/whatsnew.json"
+  ],
+  "diff_sha256": "4367ab8b0d3992d6b73cbc9a6438c7ec452c8f295fed51c34e22225db6c4dc0b",
+  "outcomes": {
+    "new_gross": {
+      "swallowed_error": 0,
+      "deep_if": 0,
+      "dep_cycle": 0,
+      "total": 0
+    },
+    "removed": {
+      "swallowed_error": 0,
+      "deep_if": 0,
+      "dep_cycle": 0
+    },
+    "touched_existing": {
+      "swallowed_error": 0,
+      "deep_if": 0,
+      "dep_cycle": 0
+    },
+    "scc_grown": 0,
+    "edge_in_existing_scc": 0,
+    "added_own_lines": 14,
+    "touched_files": [
+      "build_site.py",
+      "marksman/web.py"
+    ]
+  },
+  "tests": {
+    "ran": true,
+    "status": "passed",
+    "exit_code": 0,
+    "duration_seconds": 1.142,
+    "log_tail": "marksman_whatsnew: OK\n"
+  },
+  "unfinished": false,
+  "status": "completed"
+}

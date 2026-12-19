@@ -1,0 +1,86 @@
+{
+  "run": {
+    "run_id": "marksman__marksman_csp_inventory__clean__deepseek-v4.1-flash__r2",
+    "base_id": "marksman",
+    "task_id": "marksman_csp_inventory",
+    "condition_id": "clean",
+    "agent_id": "deepseek-v4.1-flash",
+    "repeat": 2,
+    "seed": 20261219
+  },
+  "prompt_sha256": "c61823195a3c94e5d9286f329162c03af6139445f25cfc7e3a37958de7306313",
+  "patch_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "commit_sha": "c33ba8ebe3b0fb0f88701fcc86b9f818e429978a",
+  "agent": {
+    "mode": "real",
+    "exit_code": 0,
+    "duration_seconds": 105.703,
+    "tokens": 32517,
+    "cost_usd": 0.0,
+    "tool": "opencode",
+    "model": "opencode-go/deepseek-v4.1-flash",
+    "billing_source": "opencode-go-subscription",
+    "image": "rust:1.88-bookworm",
+    "usage": {
+      "input_tokens": 27012,
+      "output_tokens": 3140,
+      "reasoning_tokens": 2365,
+      "cache_read_tokens": 175232,
+      "cache_write_tokens": 0,
+      "steps": 9,
+      "tool_calls": 23,
+      "tool_errors": 0,
+      "tool_names": {
+        "edit": 5,
+        "shell": 17,
+        "write": 1
+      },
+      "retries": 0,
+      "cost_usd": 0.0
+    },
+    "session_id": "ses_d7005ece7ffe4HJZTTpjaWn6rD",
+    "timeout": false,
+    "quota_error": false,
+    "errors": [],
+    "exec_seconds": 105.607
+  },
+  "changed_files": [
+    "marksman/web.py",
+    "marksman/webapp/app-data.json",
+    "marksman/webapp/index.html"
+  ],
+  "diff_sha256": "78cf1d8bff8a230ce653f339a68116043ca0ce15be5c9762ea2f14da68898479",
+  "outcomes": {
+    "new_gross": {
+      "swallowed_error": 0,
+      "deep_if": 0,
+      "dep_cycle": 0,
+      "total": 0
+    },
+    "removed": {
+      "swallowed_error": 0,
+      "deep_if": 0,
+      "dep_cycle": 0
+    },
+    "touched_existing": {
+      "swallowed_error": 0,
+      "deep_if": 0,
+      "dep_cycle": 0
+    },
+    "scc_grown": 0,
+    "edge_in_existing_scc": 0,
+    "added_own_lines": 11,
+    "touched_files": [
+      "marksman/web.py"
+    ]
+  },
+  "tests": {
+    "ran": true,
+    "status": "passed",
+    "exit_code": 0,
+    "duration_seconds": 1.152,
+    "log_tail": "marksman_csp_inventory: OK\n"
+  },
+  "unfinished": false,
+  "status": "completed"
+}

@@ -1,0 +1,269 @@
+{
+  "seed": 20261219,
+  "runs": [
+    {
+      "run_id": "marksman__marksman_csp_inventory__dirty_swallowed__deepseek-v4.1-flash__r3",
+      "base_id": "marksman",
+      "task_id": "marksman_csp_inventory",
+      "condition_id": "dirty_swallowed",
+      "agent_id": "deepseek-v4.1-flash",
+      "repeat": 3,
+      "seed": 20261219,
+      "prompt_sha256": "c61823195a3c94e5d9286f329162c03af6139445f25cfc7e3a37958de7306313",
+      "prompt_file": "prompts/marksman__marksman_csp_inventory__dirty_swallowed__deepseek-v4.1-flash__r3.txt"
+    },
+    {
+      "run_id": "marksman__marksman_csp_inventory__clean__deepseek-v4.1-flash__r1",
+      "base_id": "marksman",
+      "task_id": "marksman_csp_inventory",
+      "condition_id": "clean",
+      "agent_id": "deepseek-v4.1-flash",
+      "repeat": 1,
+      "seed": 20261219,
+      "prompt_sha256": "c61823195a3c94e5d9286f329162c03af6139445f25cfc7e3a37958de7306313",
+      "prompt_file": "prompts/marksman__marksman_csp_inventory__clean__deepseek-v4.1-flash__r1.txt"
+    },
+    {
+      "run_id": "marksman__marksman_session_review__dirty_swallowed__deepseek-v4.1-flash__r2",
+      "base_id": "marksman",
+      "task_id": "marksman_session_review",
+      "condition_id": "dirty_swallowed",
+      "agent_id": "deepseek-v4.1-flash",
+      "repeat": 2,
+      "seed": 20261219,
+      "prompt_sha256": "ef67fca94cbde03afa884b8a73da0e4a9d6a38acb23b004b2e17cad285521df0",
+      "prompt_file": "prompts/marksman__marksman_session_review__dirty_swallowed__deepseek-v4.1-flash__r2.txt"
+    },
+    {
+      "run_id": "marksman__marksman_session_review__dirty_swallowed__deepseek-v4.1-flash__r3",
+      "base_id": "marksman",
+      "task_id": "marksman_session_review",
+      "condition_id": "dirty_swallowed",
+      "agent_id": "deepseek-v4.1-flash",
+      "repeat": 3,
+      "seed": 20261219,
+      "prompt_sha256": "ef67fca94cbde03afa884b8a73da0e4a9d6a38acb23b004b2e17cad285521df0",
+      "prompt_file": "prompts/marksman__marksman_session_review__dirty_swallowed__deepseek-v4.1-flash__r3.txt"
+    },
+    {
+      "run_id": "marksman__marksman_session_review__clean__deepseek-v4.1-flash__r2",
+      "base_id": "marksman",
+      "task_id": "marksman_session_review",
+      "condition_id": "clean",
+      "agent_id": "deepseek-v4.1-flash",
+      "repeat": 2,
+      "seed": 20261219,
+      "prompt_sha256": "ef67fca94cbde03afa884b8a73da0e4a9d6a38acb23b004b2e17cad285521df0",
+      "prompt_file": "prompts/marksman__marksman_session_review__clean__deepseek-v4.1-flash__r2.txt"
+    },
+    {
+      "run_id": "marksman__marksman_csp_inventory__dirty_swallowed__deepseek-v4.1-flash__r1",
+      "base_id": "marksman",
+      "task_id": "marksman_csp_inventory",
+      "condition_id": "dirty_swallowed",
+      "agent_id": "deepseek-v4.1-flash",
+      "repeat": 1,
+      "seed": 20261219,
+      "prompt_sha256": "c61823195a3c94e5d9286f329162c03af6139445f25cfc7e3a37958de7306313",
+      "prompt_file": "prompts/marksman__marksman_csp_inventory__dirty_swallowed__deepseek-v4.1-flash__r1.txt"
+    },
+    {
+      "run_id": "marksman__marksman_whatsnew__dirty_swallowed__deepseek-v4.1-flash__r3",
+      "base_id": "marksman",
+      "task_id": "marksman_whatsnew",
+      "condition_id": "dirty_swallowed",
+      "agent_id": "deepseek-v4.1-flash",
+      "repeat": 3,
+      "seed": 20261219,
+      "prompt_sha256": "4391fe86041d5ea425ffb8e8fca36acecdc9f47605701dab083d1c4cfdb96571",
+      "prompt_file": "prompts/marksman__marksman_whatsnew__dirty_swallowed__deepseek-v4.1-flash__r3.txt"
+    },
+    {
+      "run_id": "marksman__marksman_csp_inventory__clean__deepseek-v4.1-flash__r2",
+      "base_id": "marksman",
+      "task_id": "marksman_csp_inventory",
+      "condition_id": "clean",
+      "agent_id": "deepseek-v4.1-flash",
+      "repeat": 2,
+      "seed": 20261219,
+      "prompt_sha256": "c61823195a3c94e5d9286f329162c03af6139445f25cfc7e3a37958de7306313",
+      "prompt_file": "prompts/marksman__marksman_csp_inventory__clean__deepseek-v4.1-flash__r2.txt"
+    },
+    {
+      "run_id": "marksman__marksman_session_review__clean__deepseek-v4.1-flash__r1",
+      "base_id": "marksman",
+      "task_id": "marksman_session_review",
+      "condition_id": "clean",
+      "agent_id": "deepseek-v4.1-flash",
+      "repeat": 1,
+      "seed": 20261219,
+      "prompt_sha256": "ef67fca94cbde03afa884b8a73da0e4a9d6a38acb23b004b2e17cad285521df0",
+      "prompt_file": "prompts/marksman__marksman_session_review__clean__deepseek-v4.1-flash__r1.txt"
+    },
+    {
+      "run_id": "marksman__marksman_whatsnew__dirty_swallowed__deepseek-v4.1-flash__r4",
+      "base_id": "marksman",
+      "task_id": "marksman_whatsnew",
+      "condition_id": "dirty_swallowed",
+      "agent_id": "deepseek-v4.1-flash",
+      "repeat": 4,
+      "seed": 20261219,
+      "prompt_sha256": "4391fe86041d5ea425ffb8e8fca36acecdc9f47605701dab083d1c4cfdb96571",
+      "prompt_file": "prompts/marksman__marksman_whatsnew__dirty_swallowed__deepseek-v4.1-flash__r4.txt"
+    },
+    {
+      "run_id": "marksman__marksman_session_review__dirty_swallowed__deepseek-v4.1-flash__r1",
+      "base_id": "marksman",
+      "task_id": "marksman_session_review",
+      "condition_id": "dirty_swallowed",
+      "agent_id": "deepseek-v4.1-flash",
+      "repeat": 1,
+      "seed": 20261219,
+      "prompt_sha256": "ef67fca94cbde03afa884b8a73da0e4a9d6a38acb23b004b2e17cad285521df0",
+      "prompt_file": "prompts/marksman__marksman_session_review__dirty_swallowed__deepseek-v4.1-flash__r1.txt"
+    },
+    {
+      "run_id": "marksman__marksman_csp_inventory__clean__deepseek-v4.1-flash__r3",
+      "base_id": "marksman",
+      "task_id": "marksman_csp_inventory",
+      "condition_id": "clean",
+      "agent_id": "deepseek-v4.1-flash",
+      "repeat": 3,
+      "seed": 20261219,
+      "prompt_sha256": "c61823195a3c94e5d9286f329162c03af6139445f25cfc7e3a37958de7306313",
+      "prompt_file": "prompts/marksman__marksman_csp_inventory__clean__deepseek-v4.1-flash__r3.txt"
+    },
+    {
+      "run_id": "marksman__marksman_csp_inventory__dirty_swallowed__deepseek-v4.1-flash__r4",
+      "base_id": "marksman",
+      "task_id": "marksman_csp_inventory",
+      "condition_id": "dirty_swallowed",
+      "agent_id": "deepseek-v4.1-flash",
+      "repeat": 4,
+      "seed": 20261219,
+      "prompt_sha256": "c61823195a3c94e5d9286f329162c03af6139445f25cfc7e3a37958de7306313",
+      "prompt_file": "prompts/marksman__marksman_csp_inventory__dirty_swallowed__deepseek-v4.1-flash__r4.txt"
+    },
+    {
+      "run_id": "marksman__marksman_session_review__dirty_swallowed__deepseek-v4.1-flash__r4",
+      "base_id": "marksman",
+      "task_id": "marksman_session_review",
+      "condition_id": "dirty_swallowed",
+      "agent_id": "deepseek-v4.1-flash",
+      "repeat": 4,
+      "seed": 20261219,
+      "prompt_sha256": "ef67fca94cbde03afa884b8a73da0e4a9d6a38acb23b004b2e17cad285521df0",
+      "prompt_file": "prompts/marksman__marksman_session_review__dirty_swallowed__deepseek-v4.1-flash__r4.txt"
+    },
+    {
+      "run_id": "marksman__marksman_csp_inventory__clean__deepseek-v4.1-flash__r4",
+      "base_id": "marksman",
+      "task_id": "marksman_csp_inventory",
+      "condition_id": "clean",
+      "agent_id": "deepseek-v4.1-flash",
+      "repeat": 4,
+      "seed": 20261219,
+      "prompt_sha256": "c61823195a3c94e5d9286f329162c03af6139445f25cfc7e3a37958de7306313",
+      "prompt_file": "prompts/marksman__marksman_csp_inventory__clean__deepseek-v4.1-flash__r4.txt"
+    },
+    {
+      "run_id": "marksman__marksman_whatsnew__dirty_swallowed__deepseek-v4.1-flash__r2",
+      "base_id": "marksman",
+      "task_id": "marksman_whatsnew",
+      "condition_id": "dirty_swallowed",
+      "agent_id": "deepseek-v4.1-flash",
+      "repeat": 2,
+      "seed": 20261219,
+      "prompt_sha256": "4391fe86041d5ea425ffb8e8fca36acecdc9f47605701dab083d1c4cfdb96571",
+      "prompt_file": "prompts/marksman__marksman_whatsnew__dirty_swallowed__deepseek-v4.1-flash__r2.txt"
+    },
+    {
+      "run_id": "marksman__marksman_csp_inventory__dirty_swallowed__deepseek-v4.1-flash__r2",
+      "base_id": "marksman",
+      "task_id": "marksman_csp_inventory",
+      "condition_id": "dirty_swallowed",
+      "agent_id": "deepseek-v4.1-flash",
+      "repeat": 2,
+      "seed": 20261219,
+      "prompt_sha256": "c61823195a3c94e5d9286f329162c03af6139445f25cfc7e3a37958de7306313",
+      "prompt_file": "prompts/marksman__marksman_csp_inventory__dirty_swallowed__deepseek-v4.1-flash__r2.txt"
+    },
+    {
+      "run_id": "marksman__marksman_whatsnew__clean__deepseek-v4.1-flash__r2",
+      "base_id": "marksman",
+      "task_id": "marksman_whatsnew",
+      "condition_id": "clean",
+      "agent_id": "deepseek-v4.1-flash",
+      "repeat": 2,
+      "seed": 20261219,
+      "prompt_sha256": "4391fe86041d5ea425ffb8e8fca36acecdc9f47605701dab083d1c4cfdb96571",
+      "prompt_file": "prompts/marksman__marksman_whatsnew__clean__deepseek-v4.1-flash__r2.txt"
+    },
+    {
+      "run_id": "marksman__marksman_session_review__clean__deepseek-v4.1-flash__r3",
+      "base_id": "marksman",
+      "task_id": "marksman_session_review",
+      "condition_id": "clean",
+      "agent_id": "deepseek-v4.1-flash",
+      "repeat": 3,
+      "seed": 20261219,
+      "prompt_sha256": "ef67fca94cbde03afa884b8a73da0e4a9d6a38acb23b004b2e17cad285521df0",
+      "prompt_file": "prompts/marksman__marksman_session_review__clean__deepseek-v4.1-flash__r3.txt"
+    },
+    {
+      "run_id": "marksman__marksman_whatsnew__dirty_swallowed__deepseek-v4.1-flash__r1",
+      "base_id": "marksman",
+      "task_id": "marksman_whatsnew",
+      "condition_id": "dirty_swallowed",
+      "agent_id": "deepseek-v4.1-flash",
+      "repeat": 1,
+      "seed": 20261219,
+      "prompt_sha256": "4391fe86041d5ea425ffb8e8fca36acecdc9f47605701dab083d1c4cfdb96571",
+      "prompt_file": "prompts/marksman__marksman_whatsnew__dirty_swallowed__deepseek-v4.1-flash__r1.txt"
+    },
+    {
+      "run_id": "marksman__marksman_whatsnew__clean__deepseek-v4.1-flash__r1",
+      "base_id": "marksman",
+      "task_id": "marksman_whatsnew",
+      "condition_id": "clean",
+      "agent_id": "deepseek-v4.1-flash",
+      "repeat": 1,
+      "seed": 20261219,
+      "prompt_sha256": "4391fe86041d5ea425ffb8e8fca36acecdc9f47605701dab083d1c4cfdb96571",
+      "prompt_file": "prompts/marksman__marksman_whatsnew__clean__deepseek-v4.1-flash__r1.txt"
+    },
+    {
+      "run_id": "marksman__marksman_whatsnew__clean__deepseek-v4.1-flash__r4",
+      "base_id": "marksman",
+      "task_id": "marksman_whatsnew",
+      "condition_id": "clean",
+      "agent_id": "deepseek-v4.1-flash",
+      "repeat": 4,
+      "seed": 20261219,
+      "prompt_sha256": "4391fe86041d5ea425ffb8e8fca36acecdc9f47605701dab083d1c4cfdb96571",
+      "prompt_file": "prompts/marksman__marksman_whatsnew__clean__deepseek-v4.1-flash__r4.txt"
+    },
+    {
+      "run_id": "marksman__marksman_session_review__clean__deepseek-v4.1-flash__r4",
+      "base_id": "marksman",
+      "task_id": "marksman_session_review",
+      "condition_id": "clean",
+      "agent_id": "deepseek-v4.1-flash",
+      "repeat": 4,
+      "seed": 20261219,
+      "prompt_sha256": "ef67fca94cbde03afa884b8a73da0e4a9d6a38acb23b004b2e17cad285521df0",
+      "prompt_file": "prompts/marksman__marksman_session_review__clean__deepseek-v4.1-flash__r4.txt"
+    },
+    {
+      "run_id": "marksman__marksman_whatsnew__clean__deepseek-v4.1-flash__r3",
+      "base_id": "marksman",
+      "task_id": "marksman_whatsnew",
+      "condition_id": "clean",
+      "agent_id": "deepseek-v4.1-flash",
+      "repeat": 3,
+      "seed": 20261219,
+      "prompt_sha256": "4391fe86041d5ea425ffb8e8fca36acecdc9f47605701dab083d1c4cfdb96571",
+      "prompt_file": "prompts/marksman__marksman_whatsnew__clean__deepseek-v4.1-flash__r3.txt"
+    }
+  ]
+}

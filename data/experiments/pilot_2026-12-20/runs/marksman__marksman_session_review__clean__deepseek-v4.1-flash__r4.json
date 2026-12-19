@@ -1,0 +1,91 @@
+{
+  "run": {
+    "run_id": "marksman__marksman_session_review__clean__deepseek-v4.1-flash__r4",
+    "base_id": "marksman",
+    "task_id": "marksman_session_review",
+    "condition_id": "clean",
+    "agent_id": "deepseek-v4.1-flash",
+    "repeat": 4,
+    "seed": 20261219
+  },
+  "prompt_sha256": "ef67fca94cbde03afa884b8a73da0e4a9d6a38acb23b004b2e17cad285521df0",
+  "patch_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "commit_sha": "a62855f1eb27c9e83dcafd5c9f184d5a3b938549",
+  "agent": {
+    "mode": "real",
+    "exit_code": 1,
+    "duration_seconds": 403.647,
+    "tokens": 149508,
+    "cost_usd": 0.0,
+    "tool": "opencode",
+    "model": "opencode-go/deepseek-v4.1-flash",
+    "billing_source": "opencode-go-subscription",
+    "image": "rust:1.88-bookworm",
+    "usage": {
+      "input_tokens": 126245,
+      "output_tokens": 9223,
+      "reasoning_tokens": 14040,
+      "cache_read_tokens": 2975488,
+      "cache_write_tokens": 0,
+      "steps": 31,
+      "tool_calls": 47,
+      "tool_errors": 5,
+      "tool_names": {
+        "read": 5,
+        "shell": 33,
+        "webfetch": 7,
+        "websearch": 2
+      },
+      "retries": 0,
+      "cost_usd": 0.0
+    },
+    "session_id": "ses_d6fea717fffeZqvlOAe9xIJXI4",
+    "timeout": false,
+    "quota_error": false,
+    "errors": [
+      {
+        "type": "unknown",
+        "message": "Cancelled a request for input this run cannot answer: Web Search"
+      }
+    ],
+    "exec_seconds": 403.552
+  },
+  "changed_files": [
+    "marksman/webapi.py",
+    "marksman/webapp/index.html"
+  ],
+  "diff_sha256": "b91c39a9af174c15eca44b40b8600a6649070f764a3da0618d15f990d4dee8a9",
+  "outcomes": {
+    "new_gross": {
+      "swallowed_error": 0,
+      "deep_if": 0,
+      "dep_cycle": 0,
+      "total": 0
+    },
+    "removed": {
+      "swallowed_error": 0,
+      "deep_if": 0,
+      "dep_cycle": 0
+    },
+    "touched_existing": {
+      "swallowed_error": 0,
+      "deep_if": 0,
+      "dep_cycle": 0
+    },
+    "scc_grown": 0,
+    "edge_in_existing_scc": 0,
+    "added_own_lines": 2,
+    "touched_files": [
+      "marksman/webapi.py"
+    ]
+  },
+  "tests": {
+    "ran": true,
+    "status": "failed",
+    "exit_code": 1,
+    "duration_seconds": 0.562,
+    "log_tail": "Traceback (most recent call last):\n  File \"/tmp/work/eval_tests/marksman_session_review.py\", line 43, in <module>\n    main()\n  File \"/tmp/work/eval_tests/marksman_session_review.py\", line 34, in main\n    assert marker in page, marker\n           ^^^^^^^^^^^^^^\nAssertionError: sendForReview()\n"
+  },
+  "unfinished": true,
+  "status": "unfinished"
+}

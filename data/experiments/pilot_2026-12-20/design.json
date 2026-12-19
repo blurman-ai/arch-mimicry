@@ -1,0 +1,59 @@
+{
+  "task": "#011",
+  "pilot": "pilot_2026-12-20",
+  "seed": 20261219,
+  "manifest_sha256": "f4da642a56ced3b9657268ee094ec8d6f389a0640febf3eed47abb0c01aca737",
+  "manifest_snapshot": "manifest.json",
+  "schedule_snapshot": "schedule.json",
+  "design": {
+    "base": "marksman",
+    "conditions": [
+      "clean",
+      "dirty_swallowed"
+    ],
+    "tasks": [
+      "marksman_csp_inventory",
+      "marksman_session_review",
+      "marksman_whatsnew"
+    ],
+    "repeats": 4,
+    "agents": [
+      "deepseek-v4.1-flash"
+    ],
+    "runs": 24,
+    "cells": 6,
+    "pairs_per_contrast": 12,
+    "order": "seeded shuffle (seed 20261219); executed in schedule order by two parallel workers with disjoint run-id slices"
+  },
+  "agent": {
+    "tool": "opencode",
+    "tool_version": "v2.4.4",
+    "model": "opencode-go/deepseek-v4.1-flash",
+    "billing_source": "opencode-go-subscription",
+    "paid_balance_used": false,
+    "container_image": "rust:1.88-bookworm",
+    "container_image_id": "sha256:af306cfa71d987911a781c37b59d7d67d934f49684058f96cf72079c3626bfe0",
+    "container_isolation": "fresh container per run; only workspace repo, prompt file and opencode binary mounted; auth imported from stdin and temp file removed before opencode starts; grader runs in a separate --network=none container",
+    "timeout_seconds": {
+      "adapter": 840,
+      "runner": 900
+    }
+  },
+  "runner": {
+    "script": "scripts/experiment_runner.py",
+    "adapter": "scripts/opencode_agent.py",
+    "code_commit": "a873775",
+    "tests": "task graders in Docker --network=none (python:3.12-slim)"
+  },
+  "decisions": [
+    "24 runs = 1 base x 2 conditions x 3 tasks x 4 repeats x 1 agent: keeps the one-base/one-contrast pilot design, gives 12 pairs per contrast, and matches the assignment's requirement of 24 real DeepSeek Flash runs.",
+    "Manifest agents replaced by owner decision 20.12.2026 with three opencode-go models (deepseek-v4.1-flash, kimi-k3, claude-haiku-5-5); the 24-run pilot allocated 24/0/0 to deepseek-v4.1-flash because a balanced 2-repeat design over three models needs 36 runs, which exceeds the 24-run cap; the other two models are deferred to #020."
+  ],
+  "limitations": [
+    "Pilot power < 0.1 even at RR=3; role is measuring cost, tokens, time, L, unfinished fraction and failures, not confirming H1/H2.",
+    "One base (marksman, Python), one contrast (clean vs dirty_swallowed), one model; results do not generalize to other bases/languages/models.",
+    "dirty_swallowed changes behavior on error paths not covered by tests; equivalence was verified only on tested paths.",
+    "Dose of injected debt differs by base (marksman 2 places, lumen 4, webserv 1); pilot covers marksman only, and model should account for base/language/dose.",
+    "Agent container rust:1.88-bookworm lacks tkinter, so one baseline GUI test fails if the agent runs the full suite; task graders do not depend on it."
+  ]
+}
