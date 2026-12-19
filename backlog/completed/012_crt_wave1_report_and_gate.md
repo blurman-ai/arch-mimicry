@@ -2,9 +2,10 @@
 
 **Created:** 2026-12-19
 **Started:** 2026-12-19
+**Finished:** 2026-12-19
 **Deadline:** 2027-01-10
 **Milestone:** ворота между M1 и M2
-**Status:** wip
+**Status:** completed
 **Module:** REPORT / `reports/mimicry/`
 **Priority:** critical
 **Difficulty:** M
