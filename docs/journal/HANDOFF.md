@@ -25,7 +25,8 @@ cd ~/projects/arch-mimicry && git log --oneline -3 && .agents/bin/doctor.sh --te
   репозиториях людьми не считаются (#015); гипотеза двухчастная — общая и по видам.
 - Jev: ключи для всех агентов — `~/.config/jev/jev.env` (описание рядом, `README.md`). Брать
   **`jev-1.16` через OpenCode Go** (`JEV_GO_API_KEY`): на экзамене clean-contour C1–C17 полнота
-  95,2 %, ложных 1,6 %. Запасной — `jev-1.13-free` (`JEV_FREE_API_KEY`), окно около 800 вызовов.
+  95,2 %, ложных 1,6 %. `jev-1.13-free` (`JEV_FREE_API_KEY`) фактически закрыта:
+  после ~800 вызовов `429 FreeLimitGoActiveError` держится часами, `Retry-After` вводит в заблуждение.
 - Разведка #015 на `jev-1.13-free`: немаркированные коммиты агентских репозиториев оцениваются
   как агентские (AUC 0,87–0,89 против людей 2018–2020), эпоха не различается (AUC 0,48–0,53).
   Непроверенная помеха — тип проекта.
@@ -98,10 +99,11 @@ cd ~/projects/arch-mimicry && git log --oneline -3 && .agents/bin/doctor.sh --te
 ## Состояние на диске
 
 - `main` = `origin/main` = `9c4c013`, рабочее дерево чистое.
-- Фоном (из прошлой сессии) может идти повтор экзамена на `jev-1.13-free`:
-  `tmp/jev_replay/answers-opencode.jsonl`; итог — `python3 scripts/jev_exam_replay.py score --provider opencode`.
+- Фоновых процессов нет. Повтор экзамена на `jev-1.13-free` не состоялся (бесплатный доступ
+  закрыт); 1.14 и 1.16 измерены, ответы в `tmp/jev_replay/answers-opencode-go-*.jsonl`.
   Временное дерево `tmp/worktrees/cc-jev-replay` (clean-contour на `de33684`, правленая копия
-  `jev_judge.py`) удалить после этого замера: `git -C ~/projects/clean-contour worktree remove …`.
+  `jev_judge.py` с провайдерами Go) удалить, когда правка перенесена в clean-contour (#017):
+  `git -C ~/projects/clean-contour worktree remove --force ~/projects/arch-mimicry/tmp/worktrees/cc-jev-replay`.
 - `tmp/jev_attr/` — ответы Jev разведки #015; `tmp/human_era/` — 20 blobless-клонов для
   контроля эпохи (77 МБ).
 
