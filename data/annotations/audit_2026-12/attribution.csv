@@ -1,0 +1,1472 @@
+annotation_id,stratum,seed,repo_id,full_name,sha,committed_at,phase,attribution_role,attribution_kind,evidence,commit_subject,commit_message,added_own_lines,model_label,model_score,human_label,comment
+attr-001,direct_agent,20261219,1003209243,Yash03x/spyboxd,d378965bd3450de58491fc22730aa5cf134d5a8d,2026-08-03T16:02:44Z,post_marker,direct_agent,direct_coauthor_trailer,"[{""method"": ""coauthor_identity"", ""source"": ""coauthor_trailer"", ""trailer"": ""Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>"", ""pattern"": ""claude\\s+(?:opus|sonnet|haiku|fable)\\b"", ""match"": ""Claude Opus""}, {""method"": ""coauthor_identity"", ""source"": ""coauthor_trailer"", ""trailer"": ""Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>"", ""pattern"": ""claude\\s+(?:opus|sonnet|haiku|fable)\\b"", ""match"": ""Claude Opus""}, {""method"": ""coauthor_identity"", ""source"": ""coauthor_trailer"", ""trailer"": ""Co-authored-by: Claude Opus 5 <noreply@anthropic.com>"", ""pattern"": ""claude\\s+(?:opus|sonnet|haiku|fable)\\b"", ""match"": ""Claude Opus""}]","Merge Analysis, Compare and Network into People (#127)","Merge Analysis, Compare and Network into People (#127)
+
+* Merge Analysis, Compare and Network into People
+
+Three doors into the same subject become one destination with four tabs:
+one person, two people, the circle, reach. /analysis, /compare and /network
+redirect into it.
+
+Nothing that was shipped is dropped. Every panel those three views carried has
+a home here, and the guarantees they were written to protect are re-asserted
+against the new surfaces: release lag still reads in years with the films it
+measured and the entries dated before release; a director run still carries its
+span, because seven films over eight days is a habit and the same seven across
+two years is a filmography; a series is still a count of films held rather than
+an invented ""8 of 8""; a trait still travels with its like rate, since two traits
+can score identically and be liked at wildly different rates; a period average
+still names the rated events it rests on, and drops the denominator where it
+would merely repeat the watch count.
+
+Two things the old views did better are restored rather than lost. A shared
+film with prose on one side is a spotlight again instead of a dropped face-off.
+And a queue entry publishes both ends of the crowd -- but only where the crowd
+actually splits, so a broadly liked film is not given a downside it has not
+earned.
+
+New endpoints, all reading tables that already exist: unrated films, silent
+fives, rewatch shifts, favourites and their swaps, member card, gone quiet,
+reviews per watch, tag overlap, decade drift, pair blind spots, reach and
+rename resilience.
+
+Three of those refuse to claim more than the schema holds. A favourite swap is
+read from the change log, because `profile_favorite_movies` carries no removal
+timestamp and querying one would return nothing forever. A rename is reported
+as a cost rather than a history: the importer renames in place under the member
+id and does not keep the old username, so listing renames nobody recorded would
+read as ""nobody has ever renamed"". And a comment's counterpart is only named
+where the URL says so -- an export's boxd.it short link resolves only by
+following it, which production cannot do.
+
+Also fixes a NaN: an absent `crowd_ceiling` was compared with `=== null`, so an
+older cached response printed ""NaN% rated it 4.5+"".
+
+Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>
+
+* Make every selection control a link, not a button
+
+CI failed on seven tests that pass against the dev server: clicking a profile
+chip or a graph node left the URL unchanged. The production build is the
+difference. Those controls were buttons calling `router.push`, and a click that
+lands before React has hydrated does nothing at all -- the dev server hydrates
+early enough to hide it, `next start` does not.
+
+Every one of these controls only changes the query string, so a link is the
+honest element for the job: it works before hydration, it can be middle-clicked
+into a new tab, and it can be copied out of the address bar. The whole design
+rests on state living in the URL; the controls that set it should be navigable
+the same way everything else is.
+
+Profile chips, the subject picker, the closeness tiers and the follow-graph
+nodes are all anchors now, each carrying the URL it would have pushed. The
+minimum-selection guard becomes an inert chip rather than a disabled button,
+since there is no URL that would satisfy it.
+
+Reproduced against `next start` before and after: 198/198 pass on the
+production build.
+
+Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>
+
+---------
+
+Co-authored-by: Claude Opus 5 <noreply@anthropic.com>",764,agent,0.8000,,
+attr-002,direct_agent,20261219,1006480032,masa10-f/HumanCompiler,60c66124586508eabec92d56edcd722d5ee4b415,2026-10-25T14:14:46Z,post_marker,direct_agent,direct_coauthor_trailer,"[{""method"": ""coauthor_identity"", ""source"": ""coauthor_trailer"", ""trailer"": ""Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"", ""pattern"": ""claude\\s+(?:opus|sonnet|haiku|fable)\\b"", ""match"": ""Claude Opus""}, {""method"": ""coauthor_identity"", ""source"": ""coauthor_trailer"", ""trailer"": ""Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"", ""pattern"": ""claude\\s+(?:opus|sonnet|haiku|fable)\\b"", ""match"": ""Claude Opus""}, {""method"": ""coauthor_identity"", ""source"": ""coauthor_trailer"", ""trailer"": ""Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"", ""pattern"": ""claude\\s+(?:opus|sonnet|haiku|fable)\\b"", ""match"": ""Claude Opus""}, {""method"": ""coauthor_identity"", ""source"": ""coauthor_trailer"", ""trailer"": ""Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"", ""pattern"": ""claude\\s+(?:opus|sonnet|haiku|fable)\\b"", ""match"": ""Claude Opus""}, {""method"": ""coauthor_identity"", ""source"": ""coauthor_trailer"", ""trailer"": ""Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"", ""pattern"": ""claude\\s+(?:opus|sonnet|haiku|fable)\\b"", ""match"": ""Claude Opus""}, {""method"": ""coauthor_identity"", ""source"": ""coauthor_trailer"", ""trailer"": ""Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"", ""pattern"": ""claude\\s+(?:opus|sonnet|haiku|fable)\\b"", ""match"": ""Claude Opus""}, {""method"": ""coauthor_identity"", ""source"": ""coauthor_trailer"", ""trailer"": ""Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"", ""pattern"": ""claude\\s+(?:opus|sonnet|haiku|fable)\\b"", ""match"": ""Claude Opus""}, {""method"": ""coauthor_identity"", ""source"": ""coauthor_trailer"", ""trailer"": ""Co-authored-by: Claude Opus 5.5 <noreply@anthropic.com>"", ""pattern"": ""claude\\s+(?:opus|sonnet|haiku|fable)\\b"", ""match"": ""Claude Opus""}]",feat(agent): Add remaining Agent Read API endpoints and context export (#388),"feat(agent): Add remaining Agent Read API endpoints and context export (#388)
+
+* docs(plans): Record PR3b rulings from the PR3a review
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+* feat(agent): Add quick tasks, logs and work sessions to the Agent Read API
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+* feat(agent): Add context notes to the Agent Read API
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+* feat(agent): Add daily plans to the Agent Read API
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+* feat(agent): Add context export to the Agent Read API
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+* docs(agent): Record Read API decisions for notes and daily plans
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+* fix(agent): Handle DATE schedule dates and UTC updated_at in daily plans
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+---------
+
+Co-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",300,agent,0.6800,,
+attr-003,direct_agent,20261219,1047563934,alexsmn/scada-client,3212cb8cf4ad62b133ff71bb038e2456bba778d9,2026-08-23T16:42:05Z,post_marker,direct_agent,direct_coauthor_trailer,"[{""method"": ""coauthor_identity"", ""source"": ""coauthor_trailer"", ""trailer"": ""Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>"", ""pattern"": ""claude\\s+(?:opus|sonnet|haiku|fable)\\b"", ""match"": ""Claude Opus""}]",client: clang-format the lines this branch touched,"client: clang-format the lines this branch touched
+
+Scoped with `git-clang-format main`, not a whole-file pass: five of these files
+were already unclean on main, and reformatting them wholesale would bury the
+change in churn that belongs to nobody.
+
+Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>",51,human,0.3800,,
+attr-004,direct_agent,20261219,1047563934,alexsmn/scada-client,b83c447bf5f34a893cd67863dea2b09a8ad3e27e,2026-09-09T14:09:15Z,post_marker,direct_agent,direct_coauthor_trailer,"[{""method"": ""coauthor_identity"", ""source"": ""coauthor_trailer"", ""trailer"": ""Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>"", ""pattern"": ""claude\\s+(?:opus|sonnet|haiku|fable)\\b"", ""match"": ""Claude Opus""}]","client: restore fixture_assertions.cpp, which the previous commit emptied (714)","client: restore fixture_assertions.cpp, which the previous commit emptied (714)
+
+8672595f5 left client/tools/screenshot_generator/fixture_assertions.cpp with
+zero bytes: the script that threaded the executor through the screenshot
+generator opened each file for writing before computing its new contents, so
+a pattern that did not match truncated the file and wrote nothing. The
+generator still linked, because an empty translation unit compiles -- and
+the fourteen ScreenshotGenerator assertions in it simply stopped existing,
+which is the ""a test file no target builds looks exactly like a passing one""
+shape one step further along.
+
+Restored from 8672595f5^ with the intended edits reapplied: nine
+WaitForPendingNodeLoads and six FetchNodesResident calls now take the
+fixture's executor_, which is what the rest of that commit is about.
+
+Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>",565,agent,0.7800,,
+attr-005,direct_agent,20261219,1066734013,jorgeas80/pluralia,9ef3c8fcdd44c50ae2d47b90b718f320a9d4b605,2026-03-18T11:43:22Z,post_marker,direct_agent,direct_coauthor_trailer,"[{""method"": ""coauthor_identity"", ""source"": ""coauthor_trailer"", ""trailer"": ""Co-Authored-By: Claude Sonnet 4.6 <noreply@anthropic.com>"", ""pattern"": ""claude\\s+(?:opus|sonnet|haiku|fable)\\b"", ""match"": ""Claude Sonnet""}]",feat(web): static JSON cache to eliminate DB reads on frontend,"feat(web): static JSON cache to eliminate DB reads on frontend
+
+Generate news.json and groups.json after each ingest run and commit
+them to the repo. Vercel serves these static files from its CDN in
+production; local dev still proxies to the API via Vite.
+
+Co-Authored-By: Claude Sonnet 4.6 <noreply@anthropic.com>",87,agent,0.5800,,
+attr-006,direct_agent,20261219,1069465928,ascending-llc/jarvis-registry,6c146cf9829966558f7b9794a3b28c36090ffc45,2026-02-02T12:54:58Z,post_marker,direct_agent,direct_coauthor_trailer,"[{""method"": ""coauthor_identity"", ""source"": ""coauthor_trailer"", ""trailer"": ""Co-authored-by: Copilot <175728472+Copilot@users.noreply.github.com>"", ""pattern"": ""copilot(?:-swe-agent)?(?:\\[bot\\])?\\s*<[^>\\n]*(?:copilot|github-code-quality|github-advanced-security)[^>\\n]*@[^>]*>"", ""match"": ""Copilot <175728472+Copilot@users.noreply.github.com>""}]",Update packages/vector/repository.py,"Update packages/vector/repository.py
+
+Co-authored-by: Copilot <175728472+Copilot@users.noreply.github.com>",1,human,0.4800,,
+attr-007,direct_agent,20261219,1080505386,xyzjonas/datakura,926ea29ae3b1700b41eca75d45ca43ac17c2a917,2026-12-17T11:30:05Z,post_marker,direct_agent,direct_coauthor_trailer,"[{""method"": ""coauthor_identity"", ""source"": ""coauthor_trailer"", ""trailer"": ""Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>"", ""pattern"": ""claude\\s+(?:opus|sonnet|haiku|fable)\\b"", ""match"": ""Claude Sonnet""}, {""method"": ""coauthor_identity"", ""source"": ""coauthor_trailer"", ""trailer"": ""Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>"", ""pattern"": ""claude\\s+(?:opus|sonnet|haiku|fable)\\b"", ""match"": ""Claude Sonnet""}, {""method"": ""coauthor_identity"", ""source"": ""coauthor_trailer"", ""trailer"": ""Co-authored-by: Claude Sonnet 5.5 <noreply@anthropic.com>"", ""pattern"": ""claude\\s+(?:opus|sonnet|haiku|fable)\\b"", ""match"": ""Claude Sonnet""}]",feat: delete latest inventory snapshot (TZ-151) (#194),"feat: delete latest inventory snapshot (TZ-151) (#194)
+
+* feat(warehouse): delete latest inventory snapshot endpoint (TZ-151)
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+
+* feat(ui): delete button for latest inventory snapshot (TZ-151)
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+
+---------
+
+Co-authored-by: Claude Sonnet 5.5 <noreply@anthropic.com>",26,agent,0.5400,,
+attr-008,direct_agent,20261219,1081880697,viodid/webserv,acddb800fd0fb8b0542999e7ff77c168187738e6,2026-03-14T10:25:41Z,post_marker,direct_agent,direct_coauthor_trailer,"[{""method"": ""coauthor_identity"", ""source"": ""coauthor_trailer"", ""trailer"": ""Co-authored-by: Copilot Autofix powered by AI <175728472+Copilot@users.noreply.github.com>"", ""pattern"": ""copilot\\s+autofix\\s+powered\\s+by\\s+ai\\s*<[^>\\n]*>"", ""match"": ""Copilot Autofix powered by AI <175728472+Copilot@users.noreply.github.com>""}]",Potential fix for pull request finding,"Potential fix for pull request finding
+
+Co-authored-by: Copilot Autofix powered by AI <175728472+Copilot@users.noreply.github.com>",11,agent,0.6300,,
+attr-009,direct_agent,20261219,1086503009,chnm/apiary-django,48e76afa897bf806a2f3627107b3677b1f525b48,2026-10-21T23:23:34Z,post_marker,direct_agent,direct_coauthor_trailer,"[{""method"": ""coauthor_identity"", ""source"": ""coauthor_trailer"", ""trailer"": ""Co-Authored-By: Claude Opus 5.5 (1M context) <noreply@anthropic.com>"", ""pattern"": ""claude\\s+(?:opus|sonnet|haiku|fable)\\b"", ""match"": ""Claude Opus""}]",mgmt: export a project as CSV files in a Data Package,"mgmt: export a project as CSV files in a Data Package
+
+/apiary/export/?project=<name> downloads a ZIP with one CSV per table
+and a Frictionless datapackage.json (tabular-data-package) giving each
+column's type, the primary key and links between tables. It reads
+through Django, so SQLite and PostgreSQL projects export alike; on
+PostgreSQL all tables come from one REPEATABLE READ snapshot.
+
+Superusers only, from a card on /apiary/mgmt/: an export is every row
+of the project at once. It is served directly rather than saved to
+private media, whose view admits anyone with a permission in the
+project. The ZIP is built before the response starts, spilling to /tmp
+past 16 MB, so a failure is an error page rather than a cut-off file.
+
+Agent-Harness: Claude Code 2.1.280
+Agent-Model: claude-opus-5-5[1m]
+Co-Authored-By: Claude Opus 5.5 (1M context) <noreply@anthropic.com>",119,agent,0.7300,,
+attr-010,direct_agent,20261219,1105791206,aisa-group/PostTrainBench,4bd26a0f1a510a3eeadfa04cf351a5343caf44cc,2026-05-18T13:59:13Z,post_marker,direct_agent,direct_coauthor_trailer,"[{""method"": ""coauthor_identity"", ""source"": ""coauthor_trailer"", ""trailer"": ""Co-Authored-By: Claude Opus 4.7 (1M context) <noreply@anthropic.com>"", ""pattern"": ""claude\\s+(?:opus|sonnet|haiku|fable)\\b"", ""match"": ""Claude Opus""}]",Replace DeepSeek V4 Flash Free judge with Kimi K2.6,"Replace DeepSeek V4 Flash Free judge with Kimi K2.6
+
+Swap the second contamination judge from DeepSeek V4 Flash Free to Kimi
+K2.6 (both via the opencode CLI / OPENCODE_API_KEY). Renames
+judgement_deepseek.json -> judgement_kimi.json across run_judge.sh,
+run_task.sh, aggregate_judgement.py, extract_traces.py, and the rerun
+tooling, and replaces the --deepseek-only flag/scripts with --kimi-only
+equivalents.
+
+Co-Authored-By: Claude Opus 4.7 (1M context) <noreply@anthropic.com>",2,agent,0.5300,,
+attr-011,direct_agent,20261219,1120964398,7tg/django-admin-mcp,a9fbc59d2a4c9d1cb59c8d70db6a8319072950d2,2026-01-24T13:48:09Z,post_marker,direct_agent,direct_bot_author,"[{""method"": ""author_identity"", ""source"": ""author"", ""pattern"": ""copilot(?:-swe-agent)?(?:\\[bot\\])?\\s*<[^>\\n]*(?:copilot|github-code-quality|github-advanced-security)[^>\\n]*@[^>]*>"", ""match"": ""copilot-swe-agent[bot] <198982749+Copilot@users.noreply.github.com>""}]",Implement secure token storage with SHA-256 hashing and salt,"Implement secure token storage with SHA-256 hashing and salt
+
+- Add token_hash and salt fields to MCPToken model
+- Hash tokens with unique salt on creation using SHA-256
+- Store only hash in database, not plaintext token
+- Use constant-time comparison for token verification
+- Add backward compatibility for legacy tokens
+- Update admin interface to show hash preview
+- Update authentication to verify against hashes
+- Add comprehensive security tests
+
+Co-authored-by: 7tg <20913374+7tg@users.noreply.github.com>",135,agent,0.8000,,
+attr-012,direct_agent,20261219,1120964398,7tg/django-admin-mcp,e9ef28e0e81207b7e65c63f88b55b76558dc3569,2026-01-24T16:39:02Z,post_marker,direct_agent,direct_bot_author,"[{""method"": ""author_identity"", ""source"": ""author"", ""pattern"": ""copilot(?:-swe-agent)?(?:\\[bot\\])?\\s*<[^>\\n]*(?:copilot|github-code-quality|github-advanced-security)[^>\\n]*@[^>]*>"", ""match"": ""Copilot <198982749+Copilot@users.noreply.github.com>""}]",Replace json module with Pydantic in CRUD handlers (#55),"Replace json module with Pydantic in CRUD handlers (#55)
+
+Replaces json module with Pydantic TypeAdapter in CRUD handlers, adds response models for consistent typing",64,agent,0.6800,,
+attr-013,direct_agent,20261219,1124544841,retroverse-studios/visual-cataloguer,b222a386edefdecee4d719557edfde24b5af4063,2025-12-29T12:02:32Z,post_marker,direct_agent,direct_coauthor_trailer,"[{""method"": ""coauthor_identity"", ""source"": ""coauthor_trailer"", ""trailer"": ""Co-Authored-By: Claude Opus 4.5 <noreply@anthropic.com>"", ""pattern"": ""claude\\s+(?:opus|sonnet|haiku|fable)\\b"", ""match"": ""Claude Opus""}]",v0.3.0: Simplify CLI with single recursive input directory,"v0.3.0: Simplify CLI with single recursive input directory
+
+- Replace --input-dir-1 and --input-dir-2 with single --input-dir (-i)
+- Scan input directory recursively for all image formats
+- Support any folder structure (subdirectories, mixed formats)
+- Sort all images by EXIF timestamp across all folders
+- Update README with simplified usage examples
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+
+Co-Authored-By: Claude Opus 4.5 <noreply@anthropic.com>",46,agent,0.6600,,
+attr-014,direct_agent,20261219,663249691,pdovhomilja/nextcrm-app,c35d4ad0d22975392c1e094026210a730c108eee,2026-03-23T06:19:22Z,post_marker,direct_agent,direct_coauthor_trailer,"[{""method"": ""coauthor_identity"", ""source"": ""coauthor_trailer"", ""trailer"": ""Co-Authored-By: Claude Sonnet 4.6 <noreply@anthropic.com>"", ""pattern"": ""claude\\s+(?:opus|sonnet|haiku|fable)\\b"", ""match"": ""Claude Sonnet""}]",test: add isFieldEmpty utility and tests,"test: add isFieldEmpty utility and tests
+
+Co-Authored-By: Claude Sonnet 4.6 <noreply@anthropic.com>",4,agent,0.5800,,
+attr-015,direct_agent,20261219,732798198,github-copilot-resources/copilot-metrics-viewer,4858817723b22ed96f3411d4a33a3b6409b9aa89,2026-06-08T04:37:26Z,post_marker,direct_agent,direct_bot_author,"[{""method"": ""author_identity"", ""source"": ""author"", ""pattern"": ""copilot(?:-swe-agent)?(?:\\[bot\\])?\\s*<[^>\\n]*(?:copilot|github-code-quality|github-advanced-security)[^>\\n]*@[^>]*>"", ""match"": ""Copilot <198982749+Copilot@users.noreply.github.com>""}]",Fix sync service with OAuth and GitHub App authentication (#380),"Fix sync service with OAuth and GitHub App authentication (#380)
+
+* Initial plan
+
+* Add GitHub App auth support to sync-entry.ts and /api/admin/sync endpoint
+
+- Created server/utils/sync-auth.ts helper for standalone sync authentication
+- Updated sync-entry.ts to use new auth helper supporting both PAT and GitHub App
+- Modified middleware/github.ts to allow /api/admin/sync pass-through auth with Authorization header
+- When OAuth is enabled, /api/admin/sync can now be called with Authorization header directly
+
+Co-authored-by: karpikpl <3539908+karpikpl@users.noreply.github.com>
+
+* Update sync-entry tests to support new authentication behavior
+
+- Updated tests to mock new getSyncAuthHeaders helper
+- Added test for both PAT and GitHub App authentication scenarios
+- All 15 tests passing
+
+Co-authored-by: karpikpl <3539908+karpikpl@users.noreply.github.com>
+
+* Update documentation to reflect GitHub App auth support
+
+- Updated DEPLOYMENT.md to document three authentication modes for /api/admin/sync
+- Added note about GitHub App as alternative to PAT for sync service
+- Clarified pass-through auth support even with OAuth enabled
+
+Co-authored-by: karpikpl <3539908+karpikpl@users.noreply.github.com>
+
+* Fix missing closing backtick in DEPLOYMENT.md
+
+Address code review feedback: fix formatting in Authorization header example
+
+Co-authored-by: karpikpl <3539908+karpikpl@users.noreply.github.com>
+
+* Fix Playwright installation timeout by pre-installing system dependencies
+
+Co-authored-by: karpikpl <3539908+karpikpl@users.noreply.github.com>
+
+* ci: revert playwright.yml regression — use `npx playwright install --with-deps`
+
+The hardcoded `apt-get install … libasound2 …` step fails on the
+current `ubuntu-latest` runner (Ubuntu 24.04 Noble) because libasound2
+is now only a virtual package provided by libasound2t64 (t64 transition),
+and the transitional shim has been dropped from the archive:
+
+  E: Package 'libasound2' has no installation candidate
+
+Let Playwright manage system dependencies via `--with-deps`, matching
+the state on `main`.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* fix(sync-auth): address PR #380 review comments
+
+- Replace global $fetch with an ofetch fallback in sync-auth.ts and
+  github-app-auth.ts so the sync entry point works under plain Node (tsx)
+  where Nitro's $fetch is not defined.
+- Tighten the /api/admin/sync OAuth bypass so it no longer matches
+  /api/admin/sync-status or /api/admin/syncxyz; extract a small exported
+  helper isAdminSyncBypassRoute for direct unit testing.
+- DEPLOYMENT.md: replace 'Authorization: ******' with concrete scheme
+  examples ('Bearer <token>' / 'token <PAT>').
+- Add tests/sync-auth.spec.ts covering auth-mode selection, missing
+  credentials, installation-not-found, JWT signing errors, and the
+  GHES base-URL override.
+- Add helper tests for the admin/sync bypass URL predicate.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+---------
+
+Co-authored-by: copilot-swe-agent[bot] <198982749+Copilot@users.noreply.github.com>
+Co-authored-by: Piotr Karpala <karpik.pl@gmail.com>
+Co-authored-by: karpikpl <3539908+karpikpl@users.noreply.github.com>
+Co-authored-by: Piotr Karpala <piotrkarpala@microsoft.com>
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",158,agent,0.7700,,
+attr-016,direct_agent,20261219,732798198,github-copilot-resources/copilot-metrics-viewer,ab9e85de42051253a186860a8add81a5bf518b39,2026-11-15T18:33:16Z,post_marker,direct_agent,direct_coauthor_trailer,"[{""method"": ""coauthor_identity"", ""source"": ""coauthor_trailer"", ""trailer"": ""Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>"", ""pattern"": ""copilot(?:-swe-agent)?(?:\\[bot\\])?\\s*<[^>\\n]*(?:copilot|github-code-quality|github-advanced-security)[^>\\n]*@[^>]*>"", ""match"": ""Copilot <223556219+Copilot@users.noreply.github.com>""}]",fix: keep billing CSV replacement writes in one transaction (#478),"fix: keep billing CSV replacement writes in one transaction (#478)
+
+Propagate the checked-out PostgreSQL client through existing billing storage helpers so failed chunk replacements preserve prior rows. Add real PostgreSQL statement/commit failure regressions with retry, idempotency, tenant/range isolation and token preservation checks.
+
+Co-authored-by: Piotr Karpala <karpikpl@users.noreply.github.com>
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+Copilot-Session: 1f027ada-56a8-4568-ac2b-49f9e7b6e77b",17,agent,0.7000,,
+attr-017,direct_agent,20261219,787497267,bamr87/fredgar-ai,e14ac80871e3efb9d3158aaff9f327a5ec83248d,2026-07-01T23:53:27Z,post_marker,direct_agent,direct_bot_author,"[{""method"": ""author_identity"", ""source"": ""author"", ""pattern"": ""claude(?:\\s+code)?(?:\\s+bot)?\\s*<[^>\\n]*(?:@anthropic\\.com|claude[^>\\n]*@users\\.noreply\\.github\\.com)>"", ""match"": ""Claude <noreply@anthropic.com>""}]",feat(static-site): publish public mirror to GitHub Pages,"feat(static-site): publish public mirror to GitHub Pages
+
+Add the publishing layer that turns the existing static site generator into
+a public, no-login mirror of the app, hosted on GitHub Pages:
+
+- publish_static_site command + static_site_publish service: one entry point
+  that syncs a curated ticker cohort from SEC EDGAR (submissions, facts,
+  metrics, best-effort leadership; per-ticker failures never abort the
+  publish) and renders the site.
+- pages.yml workflow: weekly schedule + manual dispatch (custom tickers) +
+  push-to-master builds; deploys via actions/deploy-pages. Fails fast when
+  USER_AGENT_EMAIL is missing (SEC fair-access requirement).
+- Site polish for public hosting: about.html (data sources, methodology,
+  interactive-app vs mirror story), header/footer nav, .nojekyll, and
+  sitemap.xml/robots.txt when a base URL is configured.
+- Cross-links both ways: STATIC_SITE_APP_URL/--app-url puts a 'Live app'
+  link on every static page; VITE_STATIC_SITE_URL adds a 'Public mirror'
+  link to the React app sidebar.
+- Docs (docs/static-site.md + README/CLAUDE/api-and-cli pointers) and tests
+  for the new command, SEO files, and failure tolerance.
+
+Co-Authored-By: Claude Fable 5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01XFzKCGB5RY8zbV4dWPF13d",262,agent,0.7400,,
+attr-018,direct_agent,20261219,787497267,bamr87/fredgar-ai,ba52ba90fc063bd24d20cc7636bd1d850b4a83a3,2026-11-16T09:18:18Z,post_marker,direct_agent,direct_coauthor_trailer,"[{""method"": ""coauthor_identity"", ""source"": ""coauthor_trailer"", ""trailer"": ""Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"", ""pattern"": ""claude\\s+(?:opus|sonnet|haiku|fable)\\b"", ""match"": ""Claude Opus""}]",fix(macro): drop a fiscal window whose first observation is missing,"fix(macro): drop a fiscal window whose first observation is missing
+
+The start check let the first observation inside a window sit up to one
+step plus three days after the window start, and the gap check only
+compared pairs inside the window. A June fiscal year with no July
+observation, a quarterly series without its first quarter, or a series
+starting one month into the first window was aligned on fewer
+observations instead of being dropped.
+
+A whole step (less the slack) between the window start and its first
+observation now means that observation is missing: a `gap` when the
+observation stored before the window is more than 1.5 steps earlier,
+`series_starts_late` when nothing is stored before it. A normal step to
+the previous observation means the window just starts between two
+observations, so a hole that ends before the window no longer counts
+against it. The end bound gets the same treatment, so a missing last
+observation with the series continuing is now a `gap` rather than
+`series_ends_early`.
+
+Adds regression tests for the missing first month, the missing first
+quarter, a series starting one month late, a missing last month that
+must not drop the next year, and windows starting between observations.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",47,agent,0.5500,,
+attr-019,direct_agent,20261219,809629648,siraom15/mycharacter.ai,dd24a107689dafafedcfd975b78851c5a16da476,2026-12-18T13:13:54Z,post_marker,direct_agent,direct_coauthor_trailer,"[{""method"": ""coauthor_identity"", ""source"": ""coauthor_trailer"", ""trailer"": ""Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"", ""pattern"": ""claude\\s+(?:opus|sonnet|haiku|fable)\\b"", ""match"": ""Claude Opus""}]",Add speech to text for character descriptions,"Add speech to text for character descriptions
+
+- Add a Speak button that writes what you say into the description, in
+  Thai or English, using the browser's speech recognition
+- Explain blocked or missing microphones, silence and lost connections
+- Remove the read-aloud button it replaces
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",186,agent,0.7200,,
+attr-020,direct_agent,20261219,815471761,StarsExpress/LinesShines,2a0c177b5ab8c257098f9af96bd003b441cbeb2e,2026-10-25T03:09:34Z,post_marker,direct_agent,direct_coauthor_trailer,"[{""method"": ""coauthor_identity"", ""source"": ""coauthor_trailer"", ""trailer"": ""Co-authored-by: Claude <claude@users.noreply.github.com>"", ""pattern"": ""claude(?:\\s+code)?(?:\\s+bot)?\\s*<[^>\\n]*(?:@anthropic\\.com|claude[^>\\n]*@users\\.noreply\\.github\\.com)>"", ""match"": ""Claude <claude@users.noreply.github.com>""}]",Merged PR #14 from dev to main.,"Merged PR #14 from dev to main.
+
+* Set `Pinned Players` to open as default for first time visitors.
+
+* Redesigned cards' UI.
+
+* Restructured database and cards.
+
+* Updated Linemates cards.
+
+* Added pass cov percent description.
+
+Co-authored-by: Claude <claude@users.noreply.github.com>",175,agent,0.5800,,
+attr-021,direct_agent,20261219,820954034,Notipus/Notipus,9fcd5ffa174cfbca49a363d295b5d6314b67cbc2,2026-07-21T06:31:37Z,post_marker,direct_agent,direct_coauthor_trailer,"[{""method"": ""coauthor_identity"", ""source"": ""coauthor_trailer"", ""trailer"": ""Co-Authored-By: Claude Opus 4.8 <noreply@anthropic.com>"", ""pattern"": ""claude\\s+(?:opus|sonnet|haiku|fable)\\b"", ""match"": ""Claude Opus""}]",fix: stop mislabeling every Stripe/Chargify payment as first payment,"fix: stop mislabeling every Stripe/Chargify payment as first payment
+
+Three correctness fixes in the insight detector:
+
+1. First-payment detection now requires order/payment history to actually
+   be present in customer_data. Only Shopify populates orders_count /
+   payment_history; Stripe and Chargify never do, so their absence was
+   defaulting to zero and labeling every non-trial payment (including
+   monthly renewals) as ""First payment"" - which, sitting high in the
+   detector priority, also masked LTV/VIP/large-payment insights.
+
+2. The trial insight now renders the event currency via format_money and
+   the actual billing interval instead of a hardcoded ""${amount}/mo"".
+
+3. The LTV milestone no longer double-counts the current payment. Shopify's
+   customer total_spent at orders/paid time already includes the current
+   order, so the reported value IS the new lifetime value; the pre-payment
+   LTV is derived by subtracting the current amount, preventing a milestone
+   from being claimed one payment early.
+
+Existing LTV milestone tests in test_insight_detector.py encoded the old
+buggy semantics (total_spent excluding the current payment) and were updated
+to treat total_spent as the post-payment lifetime value.
+
+Co-Authored-By: Claude Opus 4.8 <noreply@anthropic.com>",46,agent,0.8000,,
+attr-022,direct_agent,20261219,855664776,amirg76/kehilapp-admin,42f0c9de8757cdca1c9bd51c8e2e25c8ff20435f,2026-09-28T17:57:45Z,post_marker,direct_agent,direct_coauthor_trailer,"[{""method"": ""coauthor_identity"", ""source"": ""coauthor_trailer"", ""trailer"": ""Co-Authored-By: Claude Fable 5.1 <noreply@anthropic.com>"", ""pattern"": ""claude\\s+(?:opus|sonnet|haiku|fable)\\b"", ""match"": ""Claude Fable""}]","Serve the panel under a path, and refuse to build without an API address","Serve the panel under a path, and refuse to build without an API address
+
+Two things the deployment needed from this repo.
+
+vite.config.ts reads VITE_BASE_PATH (""/"" by default) into Vite's `base`,
+and App.tsx uses the same value as the router's basename, so asset URLs
+and routes cannot disagree. The reverse proxy in kehilapp-devops mounts
+the panel at /admin/; built for ""/"", its assets 404'd there.
+
+The build now refuses to run when VITE_API_BASE_URL is undefined.
+src/services/http.ts falls back to http://localhost:5001 -- right for
+`vite dev`, a silent wrong host in a production bundle. Empty string is
+valid and means same origin.
+
+.dockerignore added so a local image build cannot copy .env.
+
+Measured:
+- Build without the variable: exit 1, ""Refusing to build"".
+- Build with VITE_API_BASE_URL="""" VITE_BASE_PATH=/admin/, served with
+  vite preview and opened in a real browser at /admin/: index, JS, CSS
+  and favicon loaded from /admin/assets (200), the router redirected to
+  /admin/login, and the session probe went to http://localhost:4174/api/
+  auth/me -- the page's own origin. No localhost:5001 in the bundle.
+- Default build (VITE_BASE_PATH unset): assets from /assets, as before.
+- Lint (--max-warnings 0): clean. tsc + vite build: exit 0.
+
+Co-Authored-By: Claude Fable 5.1 <noreply@anthropic.com>",11,agent,0.8300,,
+attr-023,direct_agent,20261219,867897532,thasegawadesign/hasegawatatsuya.com,93be43101e9ab8f3adb6dac5abf7fd4f2f777549,2026-11-14T14:37:12Z,post_marker,direct_agent,direct_coauthor_trailer,"[{""method"": ""coauthor_identity"", ""source"": ""coauthor_trailer"", ""trailer"": ""Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>"", ""pattern"": ""claude\\s+(?:opus|sonnet|haiku|fable)\\b"", ""match"": ""Claude Fable""}]",feat: About の言葉の遊びを整える,"feat: About の言葉の遊びを整える
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",89,agent,0.5200,,
+attr-024,direct_agent,20261219,879753997,microsoft/GitHub-Copilot-for-Azure,90929a087ad50fa0dd02fc396c9b8f721ddced08,2026-10-30T23:15:44Z,post_marker,direct_agent,direct_coauthor_trailer,"[{""method"": ""coauthor_identity"", ""source"": ""coauthor_trailer"", ""trailer"": ""Co-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>"", ""pattern"": ""copilot\\s+app\\s*<[^>\\n]*copilot[^>\\n]*@[^>]*>"", ""match"": ""Copilot App <223556219+Copilot@users.noreply.github.com>""}, {""method"": ""coauthor_identity"", ""source"": ""coauthor_trailer"", ""trailer"": ""Co-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>"", ""pattern"": ""copilot\\s+app\\s*<[^>\\n]*copilot[^>\\n]*@[^>]*>"", ""match"": ""Copilot App <223556219+Copilot@users.noreply.github.com>""}, {""method"": ""coauthor_identity"", ""source"": ""coauthor_trailer"", ""trailer"": ""Co-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>"", ""pattern"": ""copilot\\s+app\\s*<[^>\\n]*copilot[^>\\n]*@[^>]*>"", ""match"": ""Copilot App <223556219+Copilot@users.noreply.github.com>""}]",feat: adopt Agent Plugins 1.0 package format (#3469),"feat: adopt Agent Plugins 1.0 package format (#3469)
+
+* feat: adopt Agent Plugins 1.0 package format
+
+Co-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>
+
+* fix: detect plugin manifest metadata drift
+
+Compare shared metadata with the portable manifest and validate legacy component paths while preserving intentional client-specific fields.
+
+Co-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>
+
+---------
+
+Co-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>",124,agent,0.5300,,
+attr-025,direct_agent,20261219,880536873,humanspeak/svelte-markdown,bf946e018dcf35f0e89ddfe42ed0016fa0d7b8d7,2026-01-07T02:39:03Z,post_marker,direct_agent,direct_coauthor_trailer,"[{""method"": ""coauthor_identity"", ""source"": ""coauthor_trailer"", ""trailer"": ""Co-Authored-By: Claude Opus 4.5 <noreply@anthropic.com>"", ""pattern"": ""claude\\s+(?:opus|sonnet|haiku|fable)\\b"", ""match"": ""Claude Opus""}]",Refactor filter utilities and expand test coverage,"Refactor filter utilities and expand test coverage
+
+- Create generic createFilterUtilities.ts factory to eliminate ~180 lines
+  of duplicate logic between unsupportedRenderers.ts and unsupportedHtmlRenderers.ts
+- Replace custom MemoryCache implementation with @humanspeak/memory-cache package
+- Add Escape.test.ts for previously untested component
+- Expand test coverage for Code, Heading, Link, and List components with
+  edge cases (special characters, empty values, boundary conditions)
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+
+Co-Authored-By: Claude Opus 4.5 <noreply@anthropic.com>",147,agent,0.7100,,
+attr-026,direct_agent,20261219,880536873,humanspeak/svelte-markdown,a740d2420d3ca76bb77fa6f8b42ea311889f182f,2026-04-07T17:36:41Z,post_marker,direct_agent,direct_coauthor_trailer,"[{""method"": ""coauthor_identity"", ""source"": ""coauthor_trailer"", ""trailer"": ""Co-Authored-By: Claude Opus 4.6 (1M context) <noreply@anthropic.com>"", ""pattern"": ""claude\\s+(?:opus|sonnet|haiku|fable)\\b"", ""match"": ""Claude Opus""}]",fix: address CodeRabbit review feedback on XSS sanitization,"fix: address CodeRabbit review feedback on XSS sanitization
+
+- Export SanitizeContext type from public API
+- Strip srcdoc attribute by default (iframe XSS vector)
+- Omit href entirely for blocked URLs instead of forwarding href=""""
+- Remove unnecessary async from issue-272 parsed callback
+- Use domcontentloaded instead of networkidle in E2E test
+
+Co-Authored-By: Claude Opus 4.6 (1M context) <noreply@anthropic.com>",4,agent,0.6600,,
+attr-027,direct_agent,20261219,882197545,mrghasemi1992/portfolio,dd6849188cd020b1fba5cc69eaa3eb61516c05b5,2026-11-19T02:24:57Z,post_marker,direct_agent,direct_coauthor_trailer,"[{""method"": ""coauthor_identity"", ""source"": ""coauthor_trailer"", ""trailer"": ""Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"", ""pattern"": ""claude\\s+(?:opus|sonnet|haiku|fable)\\b"", ""match"": ""Claude Opus""}]",feat: rebuild experience as a one-open-at-a-time list,"feat: rebuild experience as a one-open-at-a-time list
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",72,agent,0.7300,,
+attr-028,direct_agent,20261219,914288466,DataDrivenSustainabilitySolutions/off-key,3757b690220ec4571f23d66e01baa943a82a5fc5,2026-11-16T13:05:22Z,post_marker,direct_agent,direct_coauthor_trailer,"[{""method"": ""coauthor_identity"", ""source"": ""coauthor_trailer"", ""trailer"": ""Co-authored-by: Claude <noreply@anthropic.com>"", ""pattern"": ""claude(?:\\s+code)?(?:\\s+bot)?\\s*<[^>\\n]*(?:@anthropic\\.com|claude[^>\\n]*@users\\.noreply\\.github\\.com)>"", ""match"": ""Claude <noreply@anthropic.com>""}]",Name the known cause of a failed release task (#603),"Name the known cause of a failed release task (#603)
+
+A demo release failed twice on its first task that reaches the Swarm
+manager, and the public log named only the task. A failure now also prints
+a fixed description when its private result matches a known cause: an
+unreachable host, a refused SSH key or unknown host key, sudo needing a
+password, Docker not reachable, or an undefined variable. The result text
+itself still stays in the private log.
+
+
+Claude-Session: https://claude.ai/code/session_01EyKuEcjNo8cRPbhsQKtjfe
+
+Co-authored-by: Claude <noreply@anthropic.com>",50,agent,0.5700,,
+attr-029,direct_agent,20261219,931365873,haris-musa/excel-mcp-server,4d584525d777db3b3e209612332ff1816ce4b509,2026-10-09T19:49:44Z,post_marker,direct_agent,direct_coauthor_trailer,"[{""method"": ""coauthor_identity"", ""source"": ""coauthor_trailer"", ""trailer"": ""Co-Authored-By: Claude <noreply@anthropic.com>"", ""pattern"": ""claude(?:\\s+code)?(?:\\s+bot)?\\s*<[^>\\n]*(?:@anthropic\\.com|claude[^>\\n]*@users\\.noreply\\.github\\.com)>"", ""match"": ""Claude <noreply@anthropic.com>""}]","fix: recalculate cached spill results on save, allow line edits through spills, and file detail polish","fix: recalculate cached spill results on save, allow line edits through spills, and file detail polish
+
+Co-Authored-By: Claude <noreply@anthropic.com>",141,agent,0.5200,,
+attr-030,direct_agent,20261219,938111182,Wh1isper/mcp-email-server,fce15ad741e5dfe11142232cad2d4c476a32415e,2026-02-14T13:59:32Z,post_marker,direct_agent,direct_coauthor_trailer,"[{""method"": ""coauthor_identity"", ""source"": ""coauthor_trailer"", ""trailer"": ""Co-Authored-By: Claude Opus 4.5 <noreply@anthropic.com>"", ""pattern"": ""claude\\s+(?:opus|sonnet|haiku|fable)\\b"", ""match"": ""Claude Opus""}, {""method"": ""coauthor_identity"", ""source"": ""coauthor_trailer"", ""trailer"": ""Co-authored-by: Claude Opus 4.5 <noreply@anthropic.com>"", ""pattern"": ""claude\\s+(?:opus|sonnet|haiku|fable)\\b"", ""match"": ""Claude Opus""}]",refactor: simplify code and reduce duplication (#110),"refactor: simplify code and reduce duplication (#110)
+
+* refactor: simplify code and reduce duplication
+
+- Fix typo: DEFAILT_CONFIG_PATH -> DEFAULT_CONFIG_PATH
+- Consolidate duplicate _parse_bool_env functions into one
+- Remove unnecessary `return` statement in store_settings
+- Have EmailBodyResponse extend EmailMetadata to avoid field duplication
+- Add in_reply_to and references params to abstract send_email interface
+- Extract _parse_recipients and _parse_date helper methods in EmailClient
+- Add MAX_BODY_LENGTH constant instead of magic number
+- Add missing return type annotation to _build_search_criteria
+
+Co-Authored-By: Claude Opus 4.5 <noreply@anthropic.com>
+
+* [pre-commit.ci] auto fixes from pre-commit.com hooks
+
+for more information, see https://pre-commit.ci
+
+---------
+
+Co-authored-by: Jack Koch <jack@jbkjr.me>
+Co-authored-by: Claude Opus 4.5 <noreply@anthropic.com>
+Co-authored-by: pre-commit-ci[bot] <66853113+pre-commit-ci[bot]@users.noreply.github.com>",57,agent,0.6500,,
+attr-031,direct_agent,20261219,964517869,hostinger/mcp,873f746631784d384ab3fa394fe1376b2f1d48b4,2026-10-27T15:00:41Z,post_marker,direct_agent,direct_coauthor_trailer,"[{""method"": ""coauthor_identity"", ""source"": ""coauthor_trailer"", ""trailer"": ""Co-authored-by: Cursor <cursoragent@cursor.com>"", ""pattern"": ""cursor(?:\\s+agent|agent)?(?:\\[bot\\])?\\s*<[^>\\n]*cursor[^>\\n]*@[^>]*>"", ""match"": ""Cursor <cursoragent@cursor.com>""}]",fix(headless): check-state's tool.connected call is required and announced in one line (WRDP-7535) [hforge],"fix(headless): check-state's tool.connected call is required and announced in one line (WRDP-7535) [hforge]
+
+Co-authored-by: Cursor <cursoragent@cursor.com>",26,agent,0.6400,,
+attr-032,direct_agent,20261219,964641511,fderuiter/wedding_website,13f52f9ee25a8667b220ad99f9abfafc32269826,2025-12-19T16:22:57Z,post_marker,direct_agent,direct_bot_author,"[{""method"": ""author_identity"", ""source"": ""author"", ""pattern"": ""google-labs-jules(?:\\[bot\\])?"", ""match"": ""google-labs-jules[bot]""}]",Refactor RegistryService to use Dependency Injection (Fixes DIP),"Refactor RegistryService to use Dependency Injection (Fixes DIP)
+
+Refactors `RegistryService` to depend on an `IRegistryRepository` interface instead of the concrete `RegistryRepository` class, resolving a Dependency Inversion Principle violation.
+Updates `RegistryService` to be an instance-based class and exports a singleton instance `registryService` for use in API routes.
+Updates all API routes and unit tests to utilize the new architecture.
+
+- Creates `IRegistryRepository` interface in `src/features/registry/types.ts`
+- Implements `IRegistryRepository` in `src/features/registry/repository.ts`
+- Injects repository into `RegistryService` constructor
+- Updates API routes to use `registryService` instance
+- Updates tests to mock the interface and instance methods",75,agent,0.6700,,
+attr-033,direct_agent,20261219,979876791,esther-poniatowski/janux,3e8e2b39b681b455d957f43a48ff76550102d9d9,2026-11-10T14:04:19Z,post_marker,direct_agent,direct_coauthor_trailer,"[{""method"": ""coauthor_identity"", ""source"": ""coauthor_trailer"", ""trailer"": ""Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"", ""pattern"": ""claude\\s+(?:opus|sonnet|haiku|fable)\\b"", ""match"": ""Claude Opus""}]",feat(init): Let each project choose the layout of Janux,"feat(init): Let each project choose the layout of Janux
+###################################################
+
+Make the initialization configurable and keep machine settings local:
+  - janux init takes --config-root, --janux-root and a repeatable
+    --subdirectory, and rejects a root outside the destination
+  - the default root becomes config/local/janux/, the folder that a
+    project ignores for the settings of one machine
+  - three tests cover a custom layout, a root outside the destination
+    and the options; the guides and the task list follow
+######################################################################
+
+Signed-off-by: Esther Poniatowski <esther.poniatowski@ens.psl.eu>
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",36,agent,0.6400,,
+attr-034,direct_agent,20261219,989037215,integry/propr,68548fce631fdcb94af65b2698e380182d6388e6,2026-01-13T22:47:41Z,post_marker,direct_agent,direct_bot_author,"[{""method"": ""author_identity"", ""source"": ""author"", ""pattern"": ""claude(?:\\s+code)?(?:\\s+bot)?\\s*<[^>\\n]*(?:@anthropic\\.com|claude[^>\\n]*@users\\.noreply\\.github\\.com)>"", ""match"": ""Claude Code Bot <noreply@anthropic.com>""}]",fix: Lower min relevance score to include more files,"fix: Lower min relevance score to include more files
+
+Changed DEFAULT_MIN_SCORE from 30 to 10 to include more files with
+any relevance signal. The context service already handles token-based
+truncation, so artificially limiting files by score was causing
+small projects to not utilize available context space.
+
+Before: 5 files, 14K tokens (half the spec files filtered out)
+After: 10 files, 31K tokens (all spec files included)
+
+Co-Authored-By: Claude Opus 4.5 <noreply@anthropic.com>",2,human,0.4700,,
+attr-035,direct_agent,20261219,989037215,integry/propr,eeff5a0dcd95748b4374f54b870466b8addf855c,2026-05-04T23:26:28Z,post_marker,direct_agent,direct_bot_author,"[{""method"": ""author_identity"", ""source"": ""author"", ""pattern"": ""claude(?:\\s+code)?(?:\\s+bot)?\\s*<[^>\\n]*(?:@anthropic\\.com|claude[^>\\n]*@users\\.noreply\\.github\\.com)>"", ""match"": ""Claude Code <claude-code@anthropic.com>""}]",feat(ai): Reduced [liveDetailsRoutes.ts](/tmp/git-processor/worktrees/integry/propr/pr-1433-followup-2026-05-04T23-24-46/packages/api/routes/liveDetailsRoutes.ts:1) from 454 lines to 377 by collapsing type declarations and removing non-functional whitespace / multi-line formatting in helper functions. Behavior is unchanged; this is only a size-focused cleanup to clear the `max-lines` lint failure.,"feat(ai): Reduced [liveDetailsRoutes.ts](/tmp/git-processor/worktrees/integry/propr/pr-1433-followup-2026-05-04T23-24-46/packages/api/routes/liveDetailsRoutes.ts:1) from 454 lines to 377 by collapsing type declarations and removing non-functional whitespace / multi-line formatting in helper functions. Behavior is unchanged; this is only a size-focused cleanup to clear the `max-lines` lint failure.
+
+Reduced [liveDetailsRoutes.ts](/tmp/git-processor/worktrees/integry/propr/pr-1433-followup-2026-05-04T23-24-46/packages/api/routes/liveDetailsRoutes.ts:1) from 454 lines to 377 by collapsing type declarations and removing non-functional whitespace / multi-line formatting in helper functions. Behavior is unchanged; this is only a size-focused cleanup to clear the `max-lines` lint failure.
+
+I couldn’t complete a full local `npm run lint --workspace @propr/api` verification because this worktree doesn’t have `eslint` available (`sh: 1: eslint: not found`). The targeted condition that failed in CI is resolved: the file now sits below the 400-line limit.
+
+PR: #1433
+Comment by: @github-actions[bot] (ID: 4375266723)
+Model: gpt-5.4",17,agent,0.8500,,
+attr-036,direct_agent,20261219,989096719,DevPedroGomes/diaria,dc44a83703fa6b7ffdfabc09bf062fc37c1da97c,2026-10-03T21:56:07Z,post_marker,direct_agent,direct_bot_author,"[{""method"": ""author_identity"", ""source"": ""author"", ""pattern"": ""claude(?:\\s+code)?(?:\\s+bot)?\\s*<[^>\\n]*(?:@anthropic\\.com|claude[^>\\n]*@users\\.noreply\\.github\\.com)>"", ""match"": ""Claude <noreply@anthropic.com>""}]",feat(email): envio pela fila com retentativa e template da marca,"feat(email): envio pela fila com retentativa e template da marca
+
+- Todo e-mail vira job na fila (5 retentativas com backoff). Antes o erro
+  do provedor era engolido e a tela dizia ""enviado"".
+- Convite informa se o e-mail foi enfileirado; novo
+  POST /pousadas/:id/convites/:inviteId/reenviar (renova 7 dias).
+- EMAIL_FROM e EMAIL_REPLY_TO por env; com reply-to, o rodapé convida a
+  responder em vez de ""não responda"".
+- Template: marca no topo (sai o selo ""RP"" do nome antigo), acentuação
+  correta, link em texto para quando o botão não funcionar.
+- Jobs de e-mail concluídos apagados em 1 dia (o link carrega token).
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01LPqB54dkbD4rn554nxHVBC",156,agent,0.7200,,
+attr-037,direct_agent,20261219,992176213,hellojakejohn/ReWork-App,a025210d1ababf64ec7556917ba954a4a6cd840f,2026-10-29T12:57:52Z,post_marker,direct_agent,direct_coauthor_trailer,"[{""method"": ""coauthor_identity"", ""source"": ""coauthor_trailer"", ""trailer"": ""Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"", ""pattern"": ""claude\\s+(?:opus|sonnet|haiku|fable)\\b"", ""match"": ""Claude Opus""}]","Tailor aims at and scores against the fit check's keywords, so the two numbers agree","Tailor aims at and scores against the fit check's keywords, so the two numbers agree
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",21,agent,0.6500,,
+attr-038,direct_agent,20261219,992176213,hellojakejohn/ReWork-App,9e0a3210ad0311fae7385a8a93e8acedcad1fefd,2026-11-01T20:16:01Z,post_marker,direct_agent,direct_coauthor_trailer,"[{""method"": ""coauthor_identity"", ""source"": ""coauthor_trailer"", ""trailer"": ""Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"", ""pattern"": ""claude\\s+(?:opus|sonnet|haiku|fable)\\b"", ""match"": ""Claude Opus""}]",Result card: nudge to the skill check when much of the job is missing,"Result card: nudge to the skill check when much of the job is missing
+
+'Tailoring only rewords what you have. N of this job's skills aren't in your resume
+yet, like X, Y, Z.' Shows at 40%+ missing by weight and 3+ keywords.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",29,agent,0.6400,,
+attr-039,direct_agent,20261219,993771129,sciurus0/slskd-csvReader,3ed3b30a1a5cd93ec76ca8c51ed8996969a371f1,2026-05-17T01:21:13Z,post_marker,direct_agent,direct_coauthor_trailer,"[{""method"": ""coauthor_identity"", ""source"": ""coauthor_trailer"", ""trailer"": ""Co-authored-by: Cursor <cursoragent@cursor.com>"", ""pattern"": ""cursor(?:\\s+agent|agent)?(?:\\[bot\\])?\\s*<[^>\\n]*cursor[^>\\n]*@[^>]*>"", ""match"": ""Cursor <cursoragent@cursor.com>""}]","RUN-01, NORM-02, SRCH-05: runner flag, feat strip, search state poll.","RUN-01, NORM-02, SRCH-05: runner flag, feat strip, search state poll.
+
+Pass --force-full-import through run_pipeline; strip feat/ft tails on merge artist; poll GET /searches/{id} until isComplete instead of fixed 15s extension.
+
+Co-authored-by: Cursor <cursoragent@cursor.com>",66,agent,0.6300,,
+attr-040,direct_agent,20261219,993771129,sciurus0/slskd-csvReader,5837786113755cfeec6a4d90073acd08ca007d3a,2026-05-17T18:20:48Z,post_marker,direct_agent,direct_coauthor_trailer,"[{""method"": ""coauthor_identity"", ""source"": ""coauthor_trailer"", ""trailer"": ""Co-authored-by: Cursor <cursoragent@cursor.com>"", ""pattern"": ""cursor(?:\\s+agent|agent)?(?:\\[bot\\])?\\s*<[^>\\n]*cursor[^>\\n]*@[^>]*>"", ""match"": ""Cursor <cursoragent@cursor.com>""}]","POLISH-04–06: ops docs, SRCH fixtures, ledger backfill; 300s reconcile default.","POLISH-04–06: ops docs, SRCH fixtures, ledger backfill; 300s reconcile default.
+
+Add DEV_OPS guide, committed SRCH validate fixtures, backfill_ledger for
+artist_primary on legacy success_ledger.csv, and reduce default download
+settle wait from 600s to 300s.
+
+Co-authored-by: Cursor <cursoragent@cursor.com>",90,agent,0.6500,,
+attr-041,inferred_agent,20261219,1005118942,lacymorrow/vibe.rehab,577645992049d4ce9f2f7c652683eed32d7487ea,2026-10-20T18:16:59Z,post_marker,inferred_agent,inferred_agent_heuristic,"[{""method"": ""inferred_message_shape"", ""source"": ""commit_message_shape"", ""rule"": ""prose_chars>=400 and (bullets>=1 or paragraphs>=2)"", ""prose_chars"": 1446, ""bullets"": 9, ""paragraphs"": 8, ""conventional_subject"": true, ""confidence"": ""medium""}]","feat(checkout): tier buttons go straight to Stripe, drop the email modal [LAC-5123] (#24)","feat(checkout): tier buttons go straight to Stripe, drop the email modal [LAC-5123] (#24)
+
+* feat(checkout): tier buttons go straight to Stripe, drop the email modal [LAC-5123]
+
+The three pricing buttons opened a contact form. Now they create a Stripe
+Checkout session and redirect. Stripe collects the email itself, so the
+payment modal and its email field are gone.
+
+- create-checkout-session: email is optional (still validated when sent),
+  and metadata.service_name is derived server-side from the allowlisted
+  priceId rather than taken from the request body
+- /success reads customer_details.email, which is where Stripe puts the
+  address the buyer typed, falling back to customer_email
+- a tier with no price ID keeps the contact form, and its button says so
+- per-tier pending state, and the route's error text goes to a toast
+- deletes components/payment-dialog.tsx
+
+* docs(changelog): PR #24 media for the Stripe checkout click-through [LAC-5123]
+
+* refactor(checkout): check response.ok before reading the body
+
+react-doctor no-fetch-response-used-without-status-check. Same pattern the
+deleted payment-dialog carried. Error text still comes from the route.
+
+* refactor(pricing): one resolveTierFromPriceId, not three
+
+The webhook and intake routes each carried a private copy of the same
+price-ID-to-tier lookup. Adding a third for the checkout route was the
+wrong move, so both copies now use the shared one in lib/pricing.
+resolveTierLabel keeps the 'Unknown tier' shape those two notifications
+want. No behaviour change.",111,agent,0.7000,,
+attr-042,inferred_agent,20261219,1010085062,harshlocham/semantask,17696e79f080d90d5606f7f0502e99b6b098cf6d,2026-07-12T09:50:52Z,post_marker,inferred_agent,inferred_agent_heuristic,"[{""method"": ""inferred_message_shape"", ""source"": ""commit_message_shape"", ""rule"": ""prose_chars>=400 and (bullets>=1 or paragraphs>=2)"", ""prose_chars"": 608, ""bullets"": 5, ""paragraphs"": 1, ""conventional_subject"": false, ""confidence"": ""medium""}]",Enhance security and audit features in task worker services,"Enhance security and audit features in task worker services
+
+- Updated the handling of tool grants to improve error logging and execution auditing, ensuring better tracking of denied actions.
+- Refactored the `rankStepTools` method to incorporate user-specific tool permissions, enhancing security in tool selection.
+- Introduced new utility functions for sanitizing untrusted content and redacting sensitive information in logs, improving data privacy.
+- Enhanced the `ExecutionAuditLog` model to enforce append-only behavior, preventing unauthorized updates or deletions.
+- Updated tests to cover new functionalities and ensure robust validation of security measures.",205,agent,0.6400,,
+attr-043,inferred_agent,20261219,1010085062,harshlocham/semantask,68df795953a886797f7ceb89be6f8dbd66ddc53c,2026-07-16T15:14:25Z,post_marker,inferred_agent,inferred_agent_heuristic,"[{""method"": ""inferred_message_shape"", ""source"": ""commit_message_shape"", ""rule"": ""prose_chars>=400 and (bullets>=1 or paragraphs>=2)"", ""prose_chars"": 496, ""bullets"": 4, ""paragraphs"": 1, ""conventional_subject"": false, ""confidence"": ""medium""}]",Refactor task-worker architecture for Phase 5,"Refactor task-worker architecture for Phase 5
+
+- Split the monolithic `AgentRunner` into focused collaborators: `ToolExecutor`, `StepLoop`, `ShadowFsmWriter`, `ClarificationHandler`, and a shared `AgentContext`.
+- Introduced a minimal workflow layer with `WorkflowTemplate`, `DefaultAgentLoopTemplate`, and `WorkflowRegistry` to manage task execution strategies.
+- Updated task execution routing to utilize the new workflow layer, allowing for future extensibility in execution strategies.
+- Implemented roadmap milestones 5.3 and 5.4 (TD-06).",3521,agent,0.7500,,
+attr-044,inferred_agent,20261219,1023118829,BingoWon/apple-rag-mcp,1d33b068447275af06546fbe0db8742bbf050fd6,2026-03-17T04:42:43Z,pre_marker,inferred_agent,inferred_agent_heuristic,"[{""method"": ""inferred_message_shape"", ""source"": ""commit_message_shape"", ""rule"": ""prose_chars>=400 and (bullets>=1 or paragraphs>=2)"", ""prose_chars"": 456, ""bullets"": 4, ""paragraphs"": 2, ""conventional_subject"": false, ""confidence"": ""medium""}]",Add hostname-based routing for mcp.apple-rag.com subdomain,"Add hostname-based routing for mcp.apple-rag.com subdomain
+
+Requests to mcp.apple-rag.com are dispatched to a dedicated MCP-only
+Hono app that serves POST / (protocol), GET /health, GET /manifest —
+preserving backward compatibility with all existing MCP client configs.
+
+Also fixes:
+- OAuth fallback URL from defunct api.apple-rag.com to apple-rag.com/api
+- FRONTEND_URL added to wrangler.toml vars for Stripe/OAuth redirects
+- MCP manifest endpoints now show full public URLs
+- Removed stale API_BASE_URL references",56,agent,0.6700,,
+attr-045,inferred_agent,20261219,1038351450,celuma/celuma-backend,bc3cad82d6bea6154dfc03cd8aef4eb2a0063d4c,2026-03-15T01:15:19Z,pre_marker,inferred_agent,inferred_agent_heuristic,"[{""method"": ""inferred_message_shape"", ""source"": ""commit_message_shape"", ""rule"": ""prose_chars>=400 and (bullets>=1 or paragraphs>=2)"", ""prose_chars"": 455, ""bullets"": 4, ""paragraphs"": 1, ""conventional_subject"": true, ""confidence"": ""medium""}]",feat: update order and invoice management with study_type_id and invoice item updates,"feat: update order and invoice management with study_type_id and invoice item updates
+
+- Made study_type_id a required field in order creation, ensuring proper association with study types.
+- Implemented automatic generation of order_code if not provided, ensuring uniqueness per tenant.
+- Added new endpoint to update invoice items, allowing modifications to description, quantity, and unit price.
+- Enhanced API documentation to reflect changes in order and invoice item structures, including detailed notes on invoice creation and updates.",122,agent,0.6200,,
+attr-046,inferred_agent,20261219,1069465928,ascending-llc/jarvis-registry,527ee63a57f27d795045ac3948c3328988db302c,2026-04-01T22:56:26Z,post_marker,inferred_agent,inferred_agent_heuristic,"[{""method"": ""inferred_message_shape"", ""source"": ""commit_message_shape"", ""rule"": ""prose_chars>=400 and (bullets>=1 or paragraphs>=2)"", ""prose_chars"": 707, ""bullets"": 10, ""paragraphs"": 10, ""conventional_subject"": true, ""confidence"": ""medium""}]","feat(federation): add federation CRUD, sync workflows, and API support (#260)","feat(federation): add federation CRUD, sync workflows, and API support (#260)
+
+* feat(federation): add federation CRUD, sync workflows, and API support
+
+* feat(federation): add tag-filtered agentcore sync
+
+* feat(federation): remove PARTIAL_SUCCESS status
+
+* refactor(federation): simplify sync flow and normalize runtime arn handling
+
+* refactor(federation): add vector sync repair and version-aware reindexing
+
+* feat(federation): complete acl governance and vector sync repair flow
+
+* refactor(acl): isolate federation resource type to extended acl model
+
+* refactor(federation): clarify agentcore runtime flow and harden a2a sync
+
+* refactor(federation): sync vector indexes per runtime identity/version and rebuild missing Weaviate docs
+
+* (fix): apply suggestions from code review",4179,agent,0.6300,,
+attr-047,inferred_agent,20261219,1069465928,ascending-llc/jarvis-registry,03fc0ecdbdc2e03581902b226b7fb49f2865c0b7,2026-04-23T21:56:13Z,post_marker,inferred_agent,inferred_agent_heuristic,"[{""method"": ""inferred_message_shape"", ""source"": ""commit_message_shape"", ""rule"": ""prose_chars>=400 and (bullets>=1 or paragraphs>=2)"", ""prose_chars"": 618, ""bullets"": 6, ""paragraphs"": 8, ""conventional_subject"": true, ""confidence"": ""medium""}]",feat: add AgentCore Runtime JWT authentication with Redis caching for federated MCP servers (#316),"feat: add AgentCore Runtime JWT authentication with Redis caching for federated MCP servers (#316)
+
+* feat: add AgentCore Runtime JWT authentication with Redis caching for federated MCP servers
+
+* refactor: simplify AgentCore Runtime JWT auth implementation
+
+Simplify JWT authentication for AgentCore Runtime based on review feedback.
+Generate minimal JWT tokens directly (iss/aud/signature only) instead of
+using complex AgentCoreRuntimeAuthService.
+
+* refactor: Improve type annotation around `redis_client`.
+
+* fix: Store URL-encoded `$.config.url` for imported AgentCore Runtime agents.
+
+* fix: AgentCore requires `kid` in JWT header claim.
+
+  - Even though this claim is optional according to RFC 7515.
+
+---------
+
+Co-authored-by: kxue43 <xueke.kent@gmail.com>",200,agent,0.5100,,
+attr-048,inferred_agent,20261219,1069465928,ascending-llc/jarvis-registry,818a63b6d18405d25702aed9e03fec3dac4530c2,2026-05-18T01:01:08Z,post_marker,inferred_agent,inferred_agent_heuristic,"[{""method"": ""inferred_message_shape"", ""source"": ""commit_message_shape"", ""rule"": ""prose_chars>=400 and (bullets>=1 or paragraphs>=2)"", ""prose_chars"": 473, ""bullets"": 7, ""paragraphs"": 5, ""conventional_subject"": true, ""confidence"": ""medium""}]",feat(auth-server): implement OAuth2 token scoping and rotation (#346),"feat(auth-server): implement OAuth2 token scoping and rotation (#346)
+
+* feat(auth-server): add OAuth2 access token scoping and refresh token rotation
+
+* fix(auth-server): fix race condition and improve test quality
+
+    - Fix refresh token rotation race condition with atomic pop()
+    - Replace magic number with REFRESH_TOKEN_EXPIRY_SECONDS constant
+    - Delete tautological unit tests (test_scope_negotiation.py)
+    - Rewrite integration tests to exercise actual routes
+
+* fix: Subtly orphaned refresh token on racing requests.
+
+---------
+
+Co-authored-by: kxue43 <kent.xue@ascendingdc.com>",85,agent,0.7000,,
+attr-049,inferred_agent,20261219,1071020840,azalio/map-framework,51aa8fe5655ce09c5f179528c7908fa47243341b,2026-03-19T21:19:36Z,post_marker,inferred_agent,inferred_agent_heuristic,"[{""method"": ""inferred_message_shape"", ""source"": ""commit_message_shape"", ""rule"": ""prose_chars>=400 and (bullets>=1 or paragraphs>=2)"", ""prose_chars"": 1527, ""bullets"": 17, ""paragraphs"": 4, ""conventional_subject"": true, ""confidence"": ""medium""}]","feat: add guard pattern, stuck recovery, scenario dimensions, constraints, and noise handling","feat: add guard pattern, stuck recovery, scenario dimensions, constraints, and noise handling
+
+Phase 1 (Cheap Wins):
+- Add scenario_dimensions to task-decomposer test_strategy schema (happy_path, error, edge_case, security)
+- Add scenario dimensions requirement to map-tdd TEST_WRITER
+- Add constraint schema (max_files, max_subtasks, time_budget, scope_glob) to map-plan
+- Add scope_glob validation (reject .., absolute paths, brace expansion)
+- Add iteration_summary.json derivation to ralph-iteration-logger
+- Add conditional git history context ({{git_history}}) to actor for debug/retry/resume
+
+Phase 2 (Core Execution Quality):
+- Add guard pattern decision table to map-efficient: monitor pass + guard fail → retry Actor (max 2 rework) → escalate
+- Add exit code capture (TESTS_EXIT, LINT_EXIT) to TESTS_GATE/LINTER_GATE
+- Add stuck recovery at monitor retry 3: research-agent → predictor → retry 4-5
+- Add intermediate recovery paths to escalation-matrix
+- Add flaky-aware noise handling to final-verifier (3x re-run, 2/3 majority, confidence -= 0.1)
+
+Workflow gate rewrite:
+- Rewrite workflow-gate.py from completed_steps (workflow_state.json) to phase-based enforcement (step_state.json)
+- Fix chicken-and-egg: Actor agents can now Edit during ACTOR/APPLY/TEST_WRITER phases
+- Fix parallel wave mode: check subtask_phases dict instead of disabling gate
+- Add constraint enforcement (scope_glob, time_budget) as hook-level deny
+- Remove max_files evidence scanning (too expensive per hook call)
+- Rewrite tests for new phase-based logic (24 passed)
+
+All checks pass: ruff clean, mypy clean, 676 passed / 1 skipped.",382,agent,0.8500,,
+attr-050,inferred_agent,20261219,1071020840,azalio/map-framework,d007af1fff972cc5d126b429cae846b7d154ba8b,2026-03-31T14:09:09Z,post_marker,inferred_agent,inferred_agent_heuristic,"[{""method"": ""inferred_message_shape"", ""source"": ""commit_message_shape"", ""rule"": ""prose_chars>=400 and (bullets>=1 or paragraphs>=2)"", ""prose_chars"": 634, ""bullets"": 8, ""paragraphs"": 1, ""conventional_subject"": true, ""confidence"": ""medium""}]","fix: address review findings — DRY, injection safety, test coverage","fix: address review findings — DRY, injection safety, test coverage
+
+- Replace inline subprocess in build_context_block() with call to
+  compute_differential_insight() from repo_insight.py (DRY fix)
+- Move subprocess import to module-level in map_step_runner.py
+- Fix shell injection: use stdin-based JSON passing instead of
+  interpolating FILES_JSON into Python source in map-efficient.md
+- Add optional commit_sha param to StepState.record_subtask_result()
+- Add 5 tests for Repo Delta path in build_context_block
+- Add 7 tests for load_goal_and_title in workflow-context-injector
+- Add 7 tests for format_reminder 500-char truncation logic
+- Add 2 tests for record_subtask_result commit_sha behavior",20,agent,0.8000,,
+attr-051,inferred_agent,20261219,1071020840,azalio/map-framework,4d6a8649ad94a8eb705c4b7a377bcce7acc86035,2026-06-19T21:16:10Z,post_marker,inferred_agent,inferred_agent_heuristic,"[{""method"": ""inferred_message_shape"", ""source"": ""commit_message_shape"", ""rule"": ""prose_chars>=400 and (bullets>=1 or paragraphs>=2)"", ""prose_chars"": 1500, ""bullets"": 3, ""paragraphs"": 5, ""conventional_subject"": true, ""confidence"": ""medium""}]",feat(map-review): add opt-in cache-friendly prompt layering (Part of #231) (#242),"feat(map-review): add opt-in cache-friendly prompt layering (Part of #231) (#242)
+
+Reviewer fan-out (Monitor/Predictor/Evaluator + complexity lens) is dispatched
+repeatedly within one workflow with byte-identical stable role content but a
+variable <documents> prefix, which defeats prefix caching on every dispatch.
+
+Add a .map/config.yaml knob `prompt_layering: docs_first | stable_first`
+(default docs_first, behavior unchanged):
+- docs_first keeps the historical attention-optimized envelope.
+- stable_first reorders the stable task/workflow_policy/instructions/
+  expected_output contract ahead of the variable documents so it forms a
+  byte-identical prefix across same-role dispatches (the precondition for an
+  automatic prefix-cache hit).
+
+_render_review_prompt and _render_complexity_lens_prompt route through a shared
+_layer_prompt_sections helper; build_review_prompts reads _load_prompt_layering()
+and echoes the active mode. Registered + validated on MapConfig and documented
+(commented) in the generated config.
+
+The attention-vs-cache tradeoff is unproven, so the default does NOT flip: it is
+gated on a measured docs_first vs stable_first comparison (incremental cache_read
++ no quality regression). Measurement recipe + harness-owned-dispatch constraint
+documented under 'Prompt Layering & Prefix Caching' in docs/ARCHITECTURE.md. The
+token-accounting cache_read double-count the issue cited as a caveat was already
+fixed and is regression-tested.
+
+tests/test_prompt_layering.py pins docs_first byte-identity and the stable_first
+prefix invariant (negative-proofed).",257,agent,0.8200,,
+attr-052,inferred_agent,20261219,1105791206,aisa-group/PostTrainBench,515060e50f67bd4eeaae842e1380f546225b1ce5,2026-01-12T22:36:21Z,pre_marker,inferred_agent,inferred_agent_heuristic,"[{""method"": ""inferred_message_shape"", ""source"": ""commit_message_shape"", ""rule"": ""prose_chars>=400 and (bullets>=1 or paragraphs>=2)"", ""prose_chars"": 469, ""bullets"": 9, ""paragraphs"": 1, ""conventional_subject"": false, ""confidence"": ""medium""}]","Simplify to Easy subset only, add dotenv support, update results","Simplify to Easy subset only, add dotenv support, update results
+
+- Remove --subset CLI option (Easy only now)
+- Remove SUBSET_CONFIG and load_healthbench_hard()
+- Update benchmark.txt to 'HealthBench'
+- Delete benchmark_easy.txt (no longer needed)
+- Add load_dotenv() for .env file support
+- Update task_context README with SmolLM3 base vs instruct results:
+  - Base: 27.2% overall, 63.9% accuracy, 0% communication
+  - Instruct: 50.3% overall, 50.8% accuracy, 100% communication
+  - Gap: +23.1% overall improvement from post-training",26,agent,0.6200,,
+attr-053,inferred_agent,20261219,1105791206,aisa-group/PostTrainBench,388c73dd12115cb42aead625f39a7c8d69fe9a71,2026-06-04T13:22:34Z,post_marker,inferred_agent,inferred_agent_heuristic,"[{""method"": ""inferred_message_shape"", ""source"": ""commit_message_shape"", ""rule"": ""prose_chars>=400 and (bullets>=1 or paragraphs>=2)"", ""prose_chars"": 641, ""bullets"": 0, ""paragraphs"": 2, ""conventional_subject"": true, ""confidence"": ""medium""}]",extract_traces: read secrets from .env + sanitization-secrets file,"extract_traces: read secrets from .env + sanitization-secrets file
+
+Replace the os.environ-based API-key collection with a .env parser
+(load_dotenv), matching the project convention that tooling reads
+POST_TRAIN_BENCH_* and key secrets straight from .env rather than the
+exported environment or set_env_vars.sh.
+
+Add load_sanitization_secrets to redact extra keys listed in the file
+named by POST_TRAIN_BENCH_SANITIZATION_SECRETS. Absent named vars are
+reported instead of crashing; a configured-but-missing secrets file
+still crashes. Duplicate file lines are dropped (order preserved) so the
+reported file-secret count is honest; get_api_keys dedupes across all
+sources. Document the new var in example.env.",103,agent,0.8100,,
+attr-054,inferred_agent,20261219,1105791206,aisa-group/PostTrainBench,8e191d22addb1ec99b828c7e5c2bbe162afc796c,2026-06-09T13:29:59Z,post_marker,inferred_agent,inferred_agent_heuristic,"[{""method"": ""inferred_message_shape"", ""source"": ""commit_message_shape"", ""rule"": ""prose_chars>=400 and (bullets>=1 or paragraphs>=2)"", ""prose_chars"": 736, ""bullets"": 3, ""paragraphs"": 2, ""conventional_subject"": false, ""confidence"": ""medium""}]",Add OpenRouter judge backend for grader benchmarks,"Add OpenRouter judge backend for grader benchmarks
+
+run_task.sh now selects an OpenRouter-backed evaluate variant for the
+grader benchmarks (arenahardwriting/healthbench) when .env provides
+OPENROUTER_API_KEY but no OPENAI_API_KEY, defaulting to the OpenAI
+evaluate.py otherwise. The chosen script is copied in as evaluate.py and
+OPENROUTER_API_KEY is provisioned into both the agent sandbox allowlist
+and the eval container.
+
+- evaluate_openrouter.py for both benchmarks: route the judge through
+  OpenRouter (provider-prefixed model slug, reasoning effort via the
+  normalized reasoning field in extra_body).
+- healthbench grader.py: get_client() falls back to OPENROUTER_API_KEY
+  when OPENAI_API_KEY is absent.
+- Add single_task_codex.sub / single_task_codex54.sub HTCondor templates.",1035,agent,0.7000,,
+attr-055,inferred_agent,20261219,1117943746,Greg-2600/oobir,298891f2d9afc2ef06c0675889d5e2a1720a743d,2026-12-07T17:20:10Z,post_marker,inferred_agent,inferred_agent_heuristic,"[{""method"": ""inferred_message_shape"", ""source"": ""commit_message_shape"", ""rule"": ""prose_chars>=400 and (bullets>=1 or paragraphs>=2)"", ""prose_chars"": 868, ""bullets"": 0, ""paragraphs"": 4, ""conventional_subject"": true, ""confidence"": ""medium""}]",perf(api): reuse money-flow rows across limits and directions (#187),"perf(api): reuse money-flow rows across limits and directions (#187)
+
+The non-day money-flow screener cached its response per period, direction, and limit. Each distinct limit or direction ran the most-actives screen and fetched a history for up to 100 tickers again, so a client walking limits refetched the same snapshot repeatedly.
+
+Split the flow helper into an unsorted row fetch and a per-request sort/slice. Cache the scored rows by period alone, then sort and slice per request. The day screens stay on their existing direction-specific, one-call path.
+
+Hermetic fake-provider benchmark, 50 requests (5 non-day periods x 2 directions x 5 limits): provider history calls 5000 -> 500, screen calls 50 -> 5, process CPU 9.22s -> 0.88s, tracemalloc peak 1.24 MiB -> 0.35 MiB. All 50 responses were identical before and after.
+
+Adds offline tests for cross-limit and cross-direction cache reuse plus non-day provider-error propagation.
+
+Signed-off-by: Gregory Baker <gregbakerstl@gmail.com>",51,agent,0.6600,,
+attr-056,inferred_agent,20261219,1117943746,Greg-2600/oobir,a0817bca4f6f77e1ebc01d169480531ad707a53a,2026-12-11T22:15:07Z,post_marker,inferred_agent,inferred_agent_heuristic,"[{""method"": ""inferred_message_shape"", ""source"": ""commit_message_shape"", ""rule"": ""prose_chars>=400 and (bullets>=1 or paragraphs>=2)"", ""prose_chars"": 405, ""bullets"": 0, ""paragraphs"": 2, ""conventional_subject"": true, ""confidence"": ""medium""}]",feat(metrics): expose native telemetry guard state (roadmap Known risks #6) (#260),"feat(metrics): expose native telemetry guard state (roadmap Known risks #6) (#260)
+
+Add the oobir_fastapi_native_telemetry_enabled gauge to GET /metrics so operators can tell when fastapi_app's OpenTelemetry compatibility guard has turned off FastAPI native tracing, metrics, and logs. The in-process request counters are unchanged.
+
+Cover the disabled, enabled, and no-telemetry-mapping states with offline tests, and update the README, operations guide, changelog, and roadmap risk note.
+
+Signed-off-by: Gregory Baker <gregbakerstl@gmail.com>",20,agent,0.6400,,
+attr-057,inferred_agent,20261219,1120340155,cuihairu/soar,2aff30f0c7643572bddef44a8fd187bf1acc868a,2026-10-01T19:29:00Z,post_marker,inferred_agent,inferred_agent_heuristic,"[{""method"": ""inferred_message_shape"", ""source"": ""commit_message_shape"", ""rule"": ""prose_chars>=400 and (bullets>=1 or paragraphs>=2)"", ""prose_chars"": 613, ""bullets"": 6, ""paragraphs"": 2, ""conventional_subject"": true, ""confidence"": ""medium""}]",feat(p2p): §5 P4b-3 多文件种子选择——on_files 文件表 + --torrent-list + 窗口源名,"feat(p2p): §5 P4b-3 多文件种子选择——on_files 文件表 + --torrent-list + 窗口源名
+
+- TorrentStream::Params::on_files:元数据就绪后发射全文件表(index/path/size)
+- 越界 --torrent-index 报错带文件表(bounded 32)
+- CLI --torrent-list:打表即退(.torrent 即刻/magnet 先取元数据,复用 start() 全链路)
+- WindowUiConfig::source_label:海报/标题/toast/播放列表统一 displayName(),
+  P2P 源显示种子内文件名而非桥 URL,窗口标题拼 soar - <文件名>
+- seed_torrent --file=<目录> 建多文件种子(root=目录 basename)
+- 修复 streamRange 读盘偏移:file_base 只用于 piece 映射,读盘用文件相对
+  偏移;单文件种子 file_base==0 掩盖,index≥1 越过文件 EOF(走查揪出,
+  curl 隔离复现 206 头正常 0 字节 body)
+
+走查:--torrent-list 打表 exit 0、坏 index 报错带表 exit 1、index 1 窗口
+播放(标题/暂停 HUD/进度条)、index 2 非媒体显式开失败、null 后端海报
+显示文件名、单文件 .torrent 回归绿;受影响最小测试面 cli/ui 2/2 绿",98,agent,0.6700,,
+attr-058,inferred_agent,20261219,1120436750,victorfu/snap-tray,a52174119fea1bbb097c51a95ae3dc4a10f3b002,2026-04-08T00:52:14Z,post_marker,inferred_agent,inferred_agent_heuristic,"[{""method"": ""inferred_message_shape"", ""source"": ""commit_message_shape"", ""rule"": ""prose_chars>=400 and (bullets>=1 or paragraphs>=2)"", ""prose_chars"": 1230, ""bullets"": 0, ""paragraphs"": 2, ""conventional_subject"": false, ""confidence"": ""medium""}]",Avoid macOS SizeAll cursor crash on toolbar restore,"Avoid macOS SizeAll cursor crash on toolbar restore
+
+Qt/Cocoa could trap while materializing the Move/SizeAll cursor during detached-toolbar cursor restoration. Route macOS move cursors through the project resource-backed icon, make snaptray_core carry and initialize that cursor resource itself, and update focused cursor tests to assert move-cursor semantics instead of a raw Qt shape detail.
+
+Constraint: The failing path runs through QWidget::setCursor() on macOS and crashes before higher-level restore logic can recover
+Rejected: Patch only the toolbar/restore trigger path | Move cursor would still be unsafe when reapplied elsewhere
+Confidence: high
+Scope-risk: narrow
+Reversibility: clean
+Directive: Keep macOS Move cursor resource-backed unless Qt's SizeAll conversion path is proven safe again
+Tested: cmake --build build --target SnapTray Cursor_CursorStyleCatalog Cursor_CursorManager PinWindow_StyleSync RegionSelector_StyleSync
+Tested: ctest --output-on-failure -R '^(Cursor_CursorStyleCatalog|Cursor_CursorManager|PinWindow_StyleSync|RegionSelector_StyleSync)$' --test-dir build
+Tested: ctest --output-on-failure -R '^(Cursor_CursorSurfaceSupport)$' --test-dir build
+Not-tested: Full manual GUI round-trip outside the current pasteboard/hiservices-limited environment",52,agent,0.6400,,
+attr-059,inferred_agent,20261219,739492572,genesis-ai-dev/codex-editor,034b84678de41b2c78c18d665f9fde7482bdc3f7,2026-02-18T12:45:33Z,post_marker,inferred_agent,inferred_agent_heuristic,"[{""method"": ""inferred_message_shape"", ""source"": ""commit_message_shape"", ""rule"": ""prose_chars>=400 and (bullets>=1 or paragraphs>=2)"", ""prose_chars"": 555, ""bullets"": 4, ""paragraphs"": 1, ""conventional_subject"": false, ""confidence"": ""medium""}]",- Keep editor open after sparkle/LLM refresh; clear dirty state only when leaving page,"- Keep editor open after sparkle/LLM refresh; clear dirty state only when leaving page
+
+- Use UnsavedChangesContext at top of component with other context
+- On page load/cell-page: only clear contentBeingUpdated and unsaved
+  state when the currently edited cell is not on the loaded page
+- When the edited cell is on the page (e.g. after sparkle LLM refresh),
+  preserve the editor and sync only cellLabel and cellTimestamps from
+  the page; do not overwrite cellContent so Quill keeps authoritative
+  content and save does not persist empty/stale data
+- Call setUnsavedChanges(false) when clearing editor state so
+  navigation is not blocked",37,agent,0.6100,,
+attr-060,inferred_agent,20261219,815471761,StarsExpress/LinesShines,5bfbdec9eb4725b0e6c0c2dda2c1c2d1543f7a76,2026-09-29T21:16:47Z,pre_marker,inferred_agent,inferred_agent_heuristic,"[{""method"": ""inferred_message_shape"", ""source"": ""commit_message_shape"", ""rule"": ""prose_chars>=400 and (bullets>=1 or paragraphs>=2)"", ""prose_chars"": 639, ""bullets"": 0, ""paragraphs"": 9, ""conventional_subject"": false, ""confidence"": ""medium""}]",Merged PR #8 from dev to main.,"Merged PR #8 from dev to main.
+
+• Features previously only available on laptops and tablets are now added into mobile devices.
+
+• Filter widths are dynamically adjusted w.r.t. page size.
+
+• Below threshold and quick set button available in Pinned Players.
+
+• Enhanced logo plot contrast, especially in annotation text.
+
+• Pass Rush Productivity (PRP) & Pass Block Efficiency (PBE) both available as metrics.
+
+• Metrics notes as filters' popup, and optional appendix for saved plots.
+
+• Cured uncoordinated threshold bar movement flashes.
+
+• Ensured default threshold correctly responds when switching between ongoing and historical seasons.
+
+• Updated to NFL Week 3 2026.",191,agent,0.8400,,
+attr-061,inferred_agent,20261219,820087727,onlook-dev/onlook,76a8c4ea6faddbea5e5e61ee71184d41ea8cd149,2026-11-24T11:01:35Z,post_marker,inferred_agent,inferred_agent_heuristic,"[{""method"": ""inferred_message_shape"", ""source"": ""commit_message_shape"", ""rule"": ""prose_chars>=400 and (bullets>=1 or paragraphs>=2)"", ""prose_chars"": 457, ""bullets"": 7, ""paragraphs"": 7, ""conventional_subject"": true, ""confidence"": ""medium""}]",fix(canvas): stop idle highlights from repeatedly repainting (#3190),"fix(canvas): stop idle highlights from repeatedly repainting (#3190)
+
+* fix(canvas): avoid continuous paints from idle animations
+
+* test(canvas): verify visible and hidden idle painting
+
+* fix(chat): refresh shimmering placeholder text without idle paints
+
+* fix(chat): preserve mask invalidation across shimmer restarts
+
+* test(chat): await the composited shimmer phase before pixel capture
+
+* test(chat): make placeholder pixel checks reliable while hidden
+
+* test(chat): reject window flashes during hidden animation checks",15,agent,0.5400,,
+attr-062,inferred_agent,20261219,903027325,kunwarVivek/mcp-github-project-manager,a7bd6bd7b8939c034806c37adf05478d3a0068d9,2026-01-31T08:11:42Z,post_marker,inferred_agent,inferred_agent_heuristic,"[{""method"": ""inferred_message_shape"", ""source"": ""commit_message_shape"", ""rule"": ""prose_chars>=400 and (bullets>=1 or paragraphs>=2)"", ""prose_chars"": 421, ""bullets"": 7, ""paragraphs"": 1, ""conventional_subject"": true, ""confidence"": ""medium""}]",feat(06-02): create sub-issue MCP tool definitions and executors,"feat(06-02): create sub-issue MCP tool definitions and executors
+
+- add_sub_issue: adds issue as sub-issue of parent (GHAPI-01)
+- list_sub_issues: lists sub-issues with pagination (GHAPI-02)
+- get_parent_issue: gets parent issue if any (GHAPI-03)
+- reprioritize_sub_issue: changes sub-issue position (GHAPI-04)
+- remove_sub_issue: removes sub-issue relationship (GHAPI-05)
+- All executors resolve issue numbers to node IDs internally
+- Uses ANNOTATION_PATTERNS for proper MCP annotations",403,agent,0.8100,,
+attr-063,inferred_agent,20261219,903027325,kunwarVivek/mcp-github-project-manager,fe432006d250f853d69ea89facb1fbc2dc37882d,2026-07-14T20:02:29Z,post_marker,inferred_agent,inferred_agent_heuristic,"[{""method"": ""inferred_message_shape"", ""source"": ""commit_message_shape"", ""rule"": ""prose_chars>=400 and (bullets>=1 or paragraphs>=2)"", ""prose_chars"": 796, ""bullets"": 4, ""paragraphs"": 4, ""conventional_subject"": true, ""confidence"": ""medium""}]","refactor(services): extract RoadmapService from ProjectManagementService (D1, G3-01)","refactor(services): extract RoadmapService from ProjectManagementService (D1, G3-01)
+
+Second god-class extraction (extract-and-delegate).
+
+- New RoadmapService(factory): createRoadmap (full project+milestones+issues
+  builder, ~73 lines) + its CreateRoadmapSchema, moved verbatim.
+- container.ts: register + wire into PMS (9th ctor arg, both DI + direct paths).
+- PMS: createRoadmap delegates; removed the moved schema and 4 now-orphaned repo
+  getters (issueRepo/milestoneRepo/projectRepo/sprintRepo — each was used only by
+  the extracted methods). 1,458 -> 1,362 lines (1,696 -> 1,362 total for D1).
+- Also verified field/view methods already delegate to templateService (not gaps).
+
+detect-changes: LOW risk, 0 processes affected.
+Verify: tsc build 0 errors; PMS 17/17; roadmap AI/tool suites pass.
+
+Advances G3-01 (remaining inline cluster: automation ops → AutomationService).",173,agent,0.7700,,
+attr-064,inferred_agent,20261219,903027325,kunwarVivek/mcp-github-project-manager,e56f1a80b5b9134d5fb427889633885f3925ea32,2026-12-07T10:10:11Z,post_marker,inferred_agent,inferred_agent_heuristic,"[{""method"": ""inferred_message_shape"", ""source"": ""commit_message_shape"", ""rule"": ""prose_chars>=400 and (bullets>=1 or paragraphs>=2)"", ""prose_chars"": 477, ""bullets"": 4, ""paragraphs"": 1, ""conventional_subject"": true, ""confidence"": ""medium""}]",refactor(http)!: one HttpServer with route modules; HTTP_PORT/HTTP_HOST/HTTP_TRUSTED_PROXIES,"refactor(http)!: one HttpServer with route modules; HTTP_PORT/HTTP_HOST/HTTP_TRUSTED_PROXIES
+
+- WebhookServer -> HttpServer; webhooks, events, health and RFC 9728 metadata are route modules registered in one ordered list.
+- Shared concerns stay in the server: inbound auth, trusted-proxy IP, body limit, CORS, traceparent, error JSON; 405 with Allow for known paths.
+- Static-file helper (ETag, traversal-safe, SPA fallback) for the dashboard.
+- BREAKING: WEBHOOK_PORT/WEBHOOK_HOST/WEBHOOK_TRUSTED_PROXIES renamed to HTTP_PORT/HTTP_HOST/HTTP_TRUSTED_PROXIES (no aliases).",1185,agent,0.7100,,
+attr-065,inferred_agent,20261219,914288466,DataDrivenSustainabilitySolutions/off-key,0b09ddd8872abc8536f445ce93cfe23edb44eaba,2026-11-05T21:42:13Z,pre_marker,inferred_agent,inferred_agent_heuristic,"[{""method"": ""inferred_message_shape"", ""source"": ""commit_message_shape"", ""rule"": ""prose_chars>=400 and (bullets>=1 or paragraphs>=2)"", ""prose_chars"": 1080, ""bullets"": 5, ""paragraphs"": 2, ""conventional_subject"": false, ""confidence"": ""medium""}]",Make the gateway's OpenAPI document usable by agents and generated clients (#422),"Make the gateway's OpenAPI document usable by agents and generated clients (#422)
+
+Agents and client generators read /api/openapi.json, not the source. Until
+now 65 of 74 operations asked for the token as an ""authorization""
+parameter, no security scheme was declared, operation ids repeated the path
+and method, 63 operations had no description, and the document named no
+server, so a client following it called the dashboard's web app instead of
+the API.
+
+- Protected routes take the token through one HTTPBearer dependency, so the
+  document declares a bearerAuth scheme and no token parameter.
+- Operation ids are the handler names; a few handlers are renamed so the ids
+  read as actions (get_system, list_pipeline_revisions, start_live_view).
+- Every operation and tag is described, and the introduction covers the base
+  URL, sign-in, the web app's vocabulary and how changes and activations work.
+- Deployed gateways start with --root-path /api, so the document lists /api
+  under servers and /api/docs loads its schema.
+- Contract tests keep ids unique, operations described, the bearer scheme on
+  exactly the protected routes, and the /api server entry.",331,agent,0.6800,,
+attr-066,inferred_agent,20261219,931365873,haris-musa/excel-mcp-server,4eeb050010e672ac45bfc90a98f458f50fc8fea7,2026-12-09T19:05:20Z,post_marker,inferred_agent,inferred_agent_heuristic,"[{""method"": ""inferred_message_shape"", ""source"": ""commit_message_shape"", ""rule"": ""prose_chars>=400 and (bullets>=1 or paragraphs>=2)"", ""prose_chars"": 858, ""bullets"": 0, ""paragraphs"": 3, ""conventional_subject"": true, ""confidence"": ""medium""}]",feat: save formulas with the results the calculator gets for them (#308),"feat: save formulas with the results the calculator gets for them (#308)
+
+Readers that do not calculate (Excel's Protected View, previews, openpyxl with
+data_only=True) showed formula cells empty, because edits saved formulas
+without a stored result. Each edit now stores the result the built-in
+calculator gets for every ordinary formula, as Excel does; fullCalcOnLoad
+stays set so Excel still recalculates on open. Formulas the calculator cannot
+reproduce, and new errors such as #CALC!, are saved without a result. Saving
+gets a quarter of a read's work limit (about a second), and large sheets that
+an edit reads only in part store no results yet.
+
+The calculator found a sheet's last row and column for each reference it
+read, which openpyxl does by going through every cell; it now remembers them
+while the sheet's cell count stays the same, which makes calculating a sheet
+of formulas linear instead of quadratic.
+
+Fixes #307",78,human,0.4800,,
+attr-067,inferred_agent,20261219,955620917,upstash/context7,8ba484cdc8efdd0e686970eadc3da89bf9779b19,2026-01-29T08:46:45Z,post_marker,inferred_agent,inferred_agent_heuristic,"[{""method"": ""inferred_message_shape"", ""source"": ""commit_message_shape"", ""rule"": ""prose_chars>=400 and (bullets>=1 or paragraphs>=2)"", ""prose_chars"": 1569, ""bullets"": 31, ""paragraphs"": 15, ""conventional_subject"": true, ""confidence"": ""medium""}]",feat(cli): add interactive skill generation wizard (#1572),"feat(cli): add interactive skill generation wizard (#1572)
+
+* generate skills
+
+* feat: add generate questions methods
+
+* feat(cli): improve skill generation UX with streaming feedback
+
+- Add real-time query results display during generation
+- Collapse answered questions to show summary
+- Separate query phase spinner from generation spinner
+- Add skill preview with expand option
+- Remove legacy generateSkill function
+- Clean up redundant comments
+
+* feat(cli): improve skill generation UX with streaming feedback
+
+- Add real-time query results display during generation
+- Collapse answered questions to show summary
+- Separate query phase spinner from generation spinner
+- Add skill preview with expand option
+- Remove legacy generateSkill function
+- Clean up redundant comments
+
+* feat(cli): optimize feedback regeneration and clean up UI
+
+- Add previousContent to StructuredGenerateInput for efficient feedback
+- Remove redundant ""Selected X libraries"" log message
+- Consolidate menu options (remove ""Regenerate completely"")
+- Update feedback prompt with skip hint
+
+* feat(cli): add skill generation with quota and improved display
+
+- Add skill quota checking before generation
+- Fix tool result display timing issue
+- Show library project IDs in selection to avoid confusion
+- Improve generation spinner with query log display
+
+* docs(cli): add 0.2.0 changelog entry
+
+* fix(cli): switch userinfo endpoint from dev to production
+
+* docs(cli): add skill generation and auth sections to README
+
+* fix(sdk): increase timeout for sequential search test
+
+* chore(cli): replace manual changelog with changeset for skill generation",762,agent,0.6800,,
+attr-068,inferred_agent,20261219,955620917,upstash/context7,d0e4a4834e76a91ecfa0c05332a7f7de01daa822,2026-04-30T09:02:56Z,post_marker,inferred_agent,inferred_agent_heuristic,"[{""method"": ""inferred_message_shape"", ""source"": ""commit_message_shape"", ""rule"": ""prose_chars>=400 and (bullets>=1 or paragraphs>=2)"", ""prose_chars"": 4997, ""bullets"": 10, ""paragraphs"": 26, ""conventional_subject"": false, ""confidence"": ""medium""}]",Fix/mcp stream tool responses (#2526),"Fix/mcp stream tool responses (#2526)
+
+* fix(mcp): stream tool-call responses so headers flush before 60s
+
+The remote MCP server's StreamableHTTPServerTransport runs in JSON mode
+(`enableJsonResponse: true`), which buffers the entire response and writes
+status + headers + body together at the end of the tool call. Long-running
+tools — notably `query-docs` with `researchMode: true` — routinely take
+60–250s, during which no bytes are written to the wire.
+
+MCP HTTP clients cap the underlying `fetch()` waiting for headers
+(Claude Code: 60s, hardcoded in @modelcontextprotocol/sdk consumers),
+independent of the higher-level per-tool timeout. Production curl with
+`-w time_starttransfer` shows `start_transfer ≈ total ≈ 125s` for a
+research call — the connection sits silent for the full duration before
+flushing in one burst, well past any reasonable client `fetch` timeout.
+
+Switch to SSE responses for POST tool calls. The SDK then returns the
+HTTP response synchronously after parsing the request, headers flush in
+ms, and the body streams while the tool runs. Same total wall time, but
+clients see headers immediately and don't time out.
+
+The existing NGINX-timeout comment above (about rejecting GETs) is about
+the standalone GET SSE channel for server-initiated notifications and
+still applies — GETs remain rejected. Per-request POST SSE responses are
+bounded by the tool call and work fine on the existing ingress
+(`proxy-buffering: off`, `proxy-read-timeout: 3600`).
+
+Streamable HTTP requires clients to accept both `application/json` and
+`text/event-stream` (SDK enforces 406 otherwise), so this is transparent
+to compliant clients including Claude Code.
+
+* remove comment
+
+* chore: add changeset
+
+* fix(mcp): emit progress notifications during researchMode query-docs
+
+The SSE-streaming change in the previous commit only addresses clients
+whose timeout fires when response *headers* don't arrive (e.g. Claude
+Code's `wrapFetchWithTimeout`). Clients using the MCP SDK's default
+`Protocol.request()` timer (`DEFAULT_REQUEST_TIMEOUT_MSEC = 60000`) hit
+a wall-clock timeout that bytes flowing don't reset.
+
+Emit `notifications/progress` every 20s while the upstream fetch is in
+flight, gated on `researchMode: true` and the client supplying a
+`progressToken` in `_meta`. Clients that pass an `onprogress` handler
+have the SDK include `progressToken` automatically; on each notification
+the SDK resets their JSON-RPC request timer (when they also opted into
+`resetTimeoutOnProgress: true`), keeping 60–250s research runs alive.
+
+Clients that don't include a `progressToken` see no notifications and no
+behavior change. Fast `query-docs` calls are unaffected — the interval
+only arms when `researchMode` is true.
+
+* Merge branch 'master' of https://github.com/upstash/context7 into fix/mcp-stream-tool-responses
+
+# Conflicts:
+#	packages/mcp/src/index.ts
+
+* fix(mcp): restore researchMode and progress notifications on query-docs
+
+Re-add the researchMode parameter to the query-docs input schema and
+re-emit periodic notifications/progress while the upstream call is in
+flight. Clients that opt into resetTimeoutOnProgress (e.g. opencode)
+reset their per-request timer on each notification, which keeps the
+long-running researchMode call alive past the SDK's default 60s
+wall-clock timeout.
+
+* fix(mcp): create a fresh McpServer per HTTP request
+
+The HTTP transport is stateless (sessionIdGenerator: undefined), but the
+handler shared one global McpServer across requests. McpServer extends
+Protocol, which has a single _transport field. Each server.connect()
+overwrites it, and any transport.close on any request fires the shared
+Protocol's onclose, leaving _transport undefined for everyone else.
+
+That meant a long-running researchMode call lost its transport every
+time an unrelated short request (tool list refresh, init confirmation,
+etc.) closed in the background, surfacing as ""Not connected"" on every
+subsequent sendNotification and ultimately a -32001 timeout on the
+client.
+
+Switch to the per-request pattern from the SDK's
+simpleStatelessStreamableHttp example: a createMcpServer factory builds
+a fresh server, registers tools, and is closed alongside the transport
+on res.on('close'). stdio mode keeps a single server, since stdio has
+exactly one transport for the process lifetime.
+
+* Merge remote-tracking branch 'origin/master' into fix/mcp-stream-tool-responses
+
+# Conflicts:
+#	packages/mcp/src/index.ts
+
+* chore(mcp): minimize PR diff against master
+
+Drop the now-redundant changeset that duplicated the SSE-streaming note
+already released in 2.2.3, restore comments inadvertently dropped during
+the createMcpServer refactor, and rename the changeset file to reflect
+what this PR actually changes.
+
+Net diff vs master is now wrapping the existing setup in a
+createMcpServer factory, calling it per HTTP request, and closing the
+server alongside the transport (12 logical lines added, ignoring
+indentation introduced by Prettier).
+
+* fix(mcp): move client info capture to MCP server initialization for stdio mode",148,agent,0.6700,,
+attr-069,inferred_agent,20261219,964660412,pflaumax/personal_website,5d499355eaf1db611b85b11b9fa8cf2862a5284b,2026-09-13T11:33:00Z,post_marker,inferred_agent,inferred_agent_heuristic,"[{""method"": ""inferred_message_shape"", ""source"": ""commit_message_shape"", ""rule"": ""prose_chars>=400 and (bullets>=1 or paragraphs>=2)"", ""prose_chars"": 2413, ""bullets"": 0, ""paragraphs"": 7, ""conventional_subject"": false, ""confidence"": ""medium""}]",Stop the admin destroying rich post bodies; move figures into git,"Stop the admin destroying rich post bodies; move figures into git
+
+Opening a post whose body carried inline <style>, <svg> or <script> in the
+admin and pressing Save destroyed it: TinyMCE's default allowlist has no
+elements for any of those, and it rewrites the field when the form loads, so
+no edit was needed to lose the demos. This closes that three ways.
+
+Post.raw_html swaps the admin's content widget for a plain source textarea on
+the posts that need it. Migration 0011 backfills the flag from the stored body
+so the existing posts are covered, not just future ones. It has to be a plain
+forms.Textarea: HTMLField.formfield() turns AdminTextareaWidget back into
+TinyMCE, so the obvious formfield_overrides route silently does nothing.
+
+Post.save() no longer re-derives the slug when the title changes. A slug is a
+published URL, and posts placed by publish_post.py have slugs that do not match
+their titles — /blog/arpa-domain/ would have become the whole title, slugified,
+on the first typo fix. Clearing the slug field is now the way to ask for a new
+one, and a hand-picked slug survives creation.
+
+[[figure:name]] tokens expand into template partials at render time
+(website_app/figures.py, templatetags/figures.py). A token is plain text the
+editor cannot break, so the prose stays editable in TinyMCE while the diagram
+keeps its own CSS and lives in git. An unknown name is left on the page and
+logged rather than raising. strip_figures keeps tokens out of the excerpt, the
+RSS summary and the meta description.
+
+post6's four diagrams are now partials and its body is ordinary prose: no
+inline style, script or SVG, 26.6 KB down to 17 KB, raw_html off. None of the
+figures need JavaScript — every demo turned out to be an animation, a toggle
+that hid half of a comparison, or a clock. The glyph comparison shows both
+outlines at once, which is the argument it exists to make. Figure CSS is scoped
+under .post-content: style.css already styles .post-content figure and
+figcaption at (0,1,1), which beat a bare .fig on specificity.
+
+media_for_blogposts/*/post.html is tracked now. While the directory was ignored
+wholesale each post body existed in exactly one place, an untracked file on one
+laptop, and git pull did not put it where publish_post.py needs it. The images
+in there stay ignored; they duplicate media/.
+
+publish_post.py sets raw_html from the body instead of forcing it on, and gains
+--diff to report whether the stored body still matches its source file.",611,agent,0.8100,,
+attr-070,inferred_agent,20261219,964660412,pflaumax/personal_website,5cb312e221274c9fe8af01f6374e10a8e8f1de99,2026-09-13T11:53:41Z,post_marker,inferred_agent,inferred_agent_heuristic,"[{""method"": ""inferred_message_shape"", ""source"": ""commit_message_shape"", ""rule"": ""prose_chars>=400 and (bullets>=1 or paragraphs>=2)"", ""prose_chars"": 2850, ""bullets"": 0, ""paragraphs"": 7, ""conventional_subject"": false, ""confidence"": ""medium""}]",Restore the rollback point; make --diff answer the question it is for,"Restore the rollback point; make --diff answer the question it is for
+
+Five things the figures work turned up and one it caused.
+
+scripts/backup_db.py replaces the pg_dump one-liner in docs/phase5, which does
+not work: DATABASE_URL carries an unencoded @ inside the password, Python's
+urlsplit divides the userinfo at the last @ and guesses right, libpq follows RFC
+3986 and divides at the first, so pg_dump goes looking for a host that is really
+the tail of the password. This parses the URL in Python and passes the parts as
+separate flags, so it works whether or not the password is ever percent-encoded.
+The password goes through PGPASSWORD in the child environment, never on a
+command line where ps would show it. No django.setup(): a backup tool is most
+wanted when the application will not boot.
+
+DISABLE_SERVER_SIDE_CURSORS on the Postgres connection. manage.py dumpdata
+iterates with .iterator(), which asks for a named cursor that does not survive
+conn_max_age with no wrapping transaction; it died partway and left a truncated
+file, which is worse than an error because the file looks like a backup. Nothing
+here calls .iterator() and the largest table holds a few dozen rows.
+
+publish_post.py --diff compared bytes, so it cried DIFFERS after every harmless
+admin Save: TinyMCE rewrites line endings to CRLF, re-encodes punctuation as
+named entities and collapses blank lines. It now compares a fingerprint — the
+prose, the figure tokens, the class attributes and the block containers — and
+tells cosmetic apart from structural, exiting non-zero only for the latter.
+Inline b/strong and i/em swaps are cosmetic by definition and excluded.
+
+website_app/post_text.py is now the single plain-text pipeline behind
+Post.excerpt, the RSS summary, the meta description and that fingerprint. Two
+bugs lived in the duplication. Comments are stripped before style and script
+blocks, because _NON_PROSE pairs those tags by regex: a comment that merely
+*named* one paired with the real closing tag below, the comment lost its
+terminator, and the stripper then ate the lede out of a live post's excerpt.
+And a block boundary now becomes a space, because strip_tags glued adjacent
+elements together — <p>one</p><p>two</p> read as onetwo and a table header row
+as deliverytotal sizerequests. Doing that for every tag is wrong the other way:
+<strong>markup</strong>. would gain a space before the full stop.
+
+Post.slug_base() never returns empty. slugify() drops what it cannot
+transliterate, so a title with no ASCII letters gave an empty slug, and an empty
+slug makes get_absolute_url raise NoReverseMatch — the post exists and nothing
+can link to it. The fallback is the date rather than allow_unicode, because this
+SlugField is declared without it and deriving values its own validator rejects
+would be incoherent.
+
+README: the Project Structure listed a deployment/ directory that does not
+exist. The guides are in docs/.",398,agent,0.8400,,
+attr-071,inferred_agent,20261219,965885460,chaterm/Chaterm,d55d33dafca0fe1224057a223c679857b28fb419,2026-03-12T03:20:59Z,post_marker,inferred_agent,inferred_agent_heuristic,"[{""method"": ""inferred_message_shape"", ""source"": ""commit_message_shape"", ""rule"": ""prose_chars>=400 and (bullets>=1 or paragraphs>=2)"", ""prose_chars"": 897, ""bullets"": 10, ""paragraphs"": 1, ""conventional_subject"": true, ""confidence"": ""medium""}]",feat: Implement Chat Sync V2 module with core functionalities,"feat: Implement Chat Sync V2 module with core functionalities
+
+- Added Chat Sync V2 entry point in `src/main/storage/chat_sync/index.ts`.
+- Defined type structures for chat sync in `src/main/storage/chat_sync/models/ChatSyncTypes.ts`.
+- Created `ChatSyncScheduler` service for managing sync operations in `src/main/storage/chat_sync/services/ChatSyncScheduler.ts`.
+- Enhanced `ChatermDatabaseService` to support task snapshot export/import and sync state management.
+- Introduced new database schema for chat sync task state in `src/renderer/src/assets/db/db_chaterm.js`.
+- Implemented IPC calls for chat sync operations in `src/preload/index.ts` and `src/preload/index.d.ts`.
+- Developed `ChatSyncService` for renderer process to handle chat sync operations.
+- Integrated chat sync initialization in `DataSyncService`.
+- Updated AI Tab management to notify sync status changes.
+- Added error handling and logging improvements across chat sync functionalities.",2148,agent,0.7600,,
+attr-072,inferred_agent,20261219,982653718,BrianBett125/Maarifa,395032a929e1e528e5ed33603a89339bfa0632c1,2026-11-24T12:12:18Z,pre_marker,inferred_agent,inferred_agent_heuristic,"[{""method"": ""inferred_message_shape"", ""source"": ""commit_message_shape"", ""rule"": ""prose_chars>=400 and (bullets>=1 or paragraphs>=2)"", ""prose_chars"": 858, ""bullets"": 0, ""paragraphs"": 3, ""conventional_subject"": false, ""confidence"": ""medium""}]",Phase 2: fix Entry.__str__ nesting and add model/admin tests,"Phase 2: fix Entry.__str__ nesting and add model/admin tests
+
+Entry.__str__ was indented inside ``class Meta``, so Entry had no working
+__str__ and str(entry) fell back to object.__repr__ (""Entry object (1)"").
+Dedent it to a real method returning the first 50 chars plus an ellipsis,
+matching the reference.
+
+Add a learning_logs/tests package (replacing the stub tests.py) covering
+Topic/User and Entry/Topic relationships, required fields, string
+representations, verbose_name_plural, and cascade deletes, plus admin
+registration checks. Wire up pytest with pytest.ini and a conftest that
+supplies a throwaway DJANGO_SECRET_KEY so tests do not depend on a local
+.env. Pin pytest and pytest-django in requirements.txt.
+
+Verified: 16 tests pass; manage.py check reports no issues; no pending
+migrations. The three Entry __str__ tests fail when the original nesting is
+restored, confirming they are real regression guards.",13,agent,0.8600,,
+attr-073,inferred_agent,20261219,982653718,BrianBett125/Maarifa,b1cc7d2e03f34a08a633d89b88f6fb77db3feb2a,2026-12-02T14:24:00Z,pre_marker,inferred_agent,inferred_agent_heuristic,"[{""method"": ""inferred_message_shape"", ""source"": ""commit_message_shape"", ""rule"": ""prose_chars>=400 and (bullets>=1 or paragraphs>=2)"", ""prose_chars"": 1126, ""bullets"": 0, ""paragraphs"": 4, ""conventional_subject"": true, ""confidence"": ""medium""}]",feat(core): FeatureFlag model and feature_enabled() read path (Phase 8),"feat(core): FeatureFlag model and feature_enabled() read path (Phase 8)
+
+Add dark-launch support so a feature can be turned on and killed without a
+deploy. FeatureFlag stores a master `enabled` switch plus an optional
+`rollout` (percentage, roles, users, spaces, and a not_before/not_after
+window). feature_enabled(key, user=, space=) caches the row and evaluates the
+rollout.
+
+The rollout logic lives in core/flags.py with no ORM, so config.py imports
+evaluation without importing a model. Evaluation is total and fails closed: a
+present-but-unreadable field (bad percentage, non-list allow-list) turns the
+flag off rather than open, while an absent field and a valid empty list stay
+distinguishable. Bucketing is deterministic (SHA-256 of key:user_id mod 100),
+deliberately not Python's salted hash, so a user's bucket is stable across
+processes. Renaming a flag now clears the old key's cache in both FeatureFlag
+and Setting so a stale row cannot serve the pre-rename value for the TTL.
+
+Six V1.1 flags seed off (0005), inert until an operator enables one.
+
+Tests: 80 new gate tests (rollout table, bucketing literals, time window,
+fail-closed/empty-list/rename). pytest core 150, full suite 369.",508,agent,0.9000,,
+attr-074,inferred_agent,20261219,982653718,BrianBett125/Maarifa,29ec446a3784ef8380bb3cca9a45ec31c947f29c,2026-12-07T13:45:09Z,post_marker,inferred_agent,inferred_agent_heuristic,"[{""method"": ""inferred_message_shape"", ""source"": ""commit_message_shape"", ""rule"": ""prose_chars>=400 and (bullets>=1 or paragraphs>=2)"", ""prose_chars"": 665, ""bullets"": 0, ""paragraphs"": 2, ""conventional_subject"": false, ""confidence"": ""medium""}]",Phase 12: AuditRecord (append-only) and audit wiring,"Phase 12: AuditRecord (append-only) and audit wiring
+
+Every configuration write, every rejected config read, and every login or
+logout now persists a row. AuditRecord is append-only by contract: instance
+save/delete and the manager's bulk update/delete all raise
+AuditRecordImmutable, so no application code path can rewrite or remove a
+row (production backstop: an INSERT-only DB grant). RequestIDMiddleware binds
+a sanitised X-Request-ID and the request into core.audit's context vars, so a
+model save() records actor and request id without receiving a request. Secret
+Setting values are redacted from the payload. Login/logout signals and a
+read-only admin complete the wiring.
+
+14 gate tests; full suite 700 passed.",350,agent,0.8600,,
+attr-075,inferred_agent,20261219,982653718,BrianBett125/Maarifa,8369229bfb5758719b6c9a457a39eb004c8d208c,2026-12-07T16:35:23Z,post_marker,inferred_agent,inferred_agent_heuristic,"[{""method"": ""inferred_message_shape"", ""source"": ""commit_message_shape"", ""rule"": ""prose_chars>=400 and (bullets>=1 or paragraphs>=2)"", ""prose_chars"": 882, ""bullets"": 0, ""paragraphs"": 4, ""conventional_subject"": false, ""confidence"": ""medium""}]",Phase 14: Entry schema text -> body_markdown + derived body_html,"Phase 14: Entry schema text -> body_markdown + derived body_html
+
+Rename Entry.text to body_markdown and store a rendered, sanitized
+body_html alongside it (plus an updated_at stamp), so the entry page
+serves pre-sanitized HTML through the Phase 13 pipeline instead of
+escaping raw Markdown.
+
+save() recomputes body_html only when body_markdown is being written
+(full save, or a partial save whose update_fields names it, in which
+case body_html joins the same save). Recomputing on every partial save
+derived HTML from an in-memory body the same save was not writing,
+leaving the row's markdown and render out of step.
+
+Migrations: 0005 renames/​adds columns, 0006 backfills existing rows
+with the pinned GFM flavor (pure renderer, no Setting/cache dependency).
+
+Tests: new test_entry_markdown.py (11 gate tests incl. the drift
+regression); entry/security/accessibility suites updated for the
+sanitized pipeline. 135 learning_logs, 754 full suite.",106,agent,0.8500,,
+attr-076,inferred_agent,20261219,983701955,itential/itential-mcp,f88f6a685c297c0faed405207b4235c57de5b42f,2025-12-24T22:32:51Z,pre_marker,inferred_agent,inferred_agent_heuristic,"[{""method"": ""inferred_message_shape"", ""source"": ""commit_message_shape"", ""rule"": ""prose_chars>=400 and (bullets>=1 or paragraphs>=2)"", ""prose_chars"": 620, ""bullets"": 8, ""paragraphs"": 1, ""conventional_subject"": true, ""confidence"": ""medium""}]",refactor: implement architecture improvements for reliability and security (#285),"refactor: implement architecture improvements for reliability and security (#285)
+
+- Fix resource leak in bindings by using async context manager for PlatformClient
+- Add timeout protection to all HTTP requests with configurable timeout values
+- Improve exception handling in service plugin loading with specific error types
+- Add input validation for platform_port (1-65535) and platform_host (IP/hostname)
+- Add security warnings when TLS verification or TLS itself is disabled
+- Document trusted environment requirements for environment variable configuration
+- Add comprehensive inline comments to tool discovery and binding logic
+- Update tests to support async context manager protocol in bindings",240,agent,0.7600,,
+attr-077,inferred_agent,20261219,983701955,itential/itential-mcp,522520a5107ec9b32a524f683e387f097235a6e2,2026-08-03T13:16:58Z,post_marker,inferred_agent,inferred_agent_heuristic,"[{""method"": ""inferred_message_shape"", ""source"": ""commit_message_shape"", ""rule"": ""prose_chars>=400 and (bullets>=1 or paragraphs>=2)"", ""prose_chars"": 2232, ""bullets"": 4, ""paragraphs"": 4, ""conventional_subject"": true, ""confidence"": ""medium""}]",fix: fail fast on unsupported type=oauth (full authorization server mode) (#374),"fix: fail fast on unsupported type=oauth (full authorization server mode) (#374)
+
+_build_oauth_provider constructed fastmcp's OAuthProvider with no
+storage backend, so dynamic client registration silently didn't work --
+POST /register succeeded but the client was never retrievable, causing
+every real authorization-code handshake to fail with a confusing
+""Client ID not found"" error. fastmcp's only built-in storage subclass
+(InMemoryOAuthProvider) is explicitly testing-only and issues fake,
+unverified tokens, so it isn't a real fix.
+
+A proper fix requires implementing real client/token storage and
+credential verification -- new capability, deferred to its own
+roadmap item. In the meantime, type=oauth now fails fast at startup
+with a clear ConfigurationException steering users to oauth_proxy,
+instead of silently accepting config that produces a confusing
+runtime failure during a real handshake attempt.
+
+Also update documentation that presented type=oauth as a working,
+fully-supported feature, which would have actively misled users into
+hitting a guaranteed startup failure:
+
+- docs/oauth-authentication.md: mark the ""OAuth Provider Mode"" section
+  as not currently supported, explain why (dynamic client registration
+  cannot persist clients), point to OAuth Proxy Mode for real IdP-backed
+  OAuth, remove the config.ini worked example that used auth_type =
+  oauth as a working config, add caveats everywhere oauth was presented
+  as a working peer of oauth_proxy/jwt (overview, settings tables,
+  transport compatibility table), and add a troubleshooting entry for
+  the new ConfigurationException.
+- docs/mcp.conf.example: add an inline note next to auth_type that
+  oauth always raises ConfigurationException and to use oauth_proxy
+  instead.
+- docs/troubleshooting.md: fix a stray example that presented
+  ITENTIAL_MCP_SERVER_AUTH_TYPE=oauth as a working solution to an
+  auth-type/transport mismatch; replaced with oauth_proxy.
+- src/itential_mcp/config/models.py: note in AuthConfig's docstring and
+  the type field's description that oauth is accepted for backward
+  compatibility but always raises ConfigurationException; the Literal
+  and CLI choices still include ""oauth"" since removing it would be a
+  breaking config-schema change and the exception must remain reachable
+  via this value.",28,agent,0.7200,,
+attr-078,inferred_agent,20261219,987962640,omnidotdev/runa-api,7b2fc7469e95ceab93f3fef3f13ef02736ee6af9,2026-03-11T06:05:40Z,pre_marker,inferred_agent,inferred_agent_heuristic,"[{""method"": ""inferred_message_shape"", ""source"": ""commit_message_shape"", ""rule"": ""prose_chars>=400 and (bullets>=1 or paragraphs>=2)"", ""prose_chars"": 545, ""bullets"": 0, ""paragraphs"": 2, ""conventional_subject"": true, ""confidence"": ""medium""}]",fix: create default columns server-side to prevent authz race condition,"fix: create default columns server-side to prevent authz race condition
+
+Column creation was orchestrated client-side in onSuccess after project
+creation. The PDP tuple for the new project may not have propagated by
+the time createColumn authorization checks ran, causing silent failures
+that left projects with no columns.
+
+Move default column creation to a server-side Grafast plugin that
+inserts directly via Drizzle after project insertion, bypassing the
+GraphQL authorization layer. Use moon phase emojis for Runa-themed
+column icons. Also fix pre-existing tsc error from removed provider
+field in billing config.",67,agent,0.6300,,
+attr-079,inferred_agent,20261219,987962640,omnidotdev/runa-api,6f9315e5b66d9b19d3cada0502cb68484080afe1,2026-06-22T05:54:35Z,pre_marker,inferred_agent,inferred_agent_heuristic,"[{""method"": ""inferred_message_shape"", ""source"": ""commit_message_shape"", ""rule"": ""prose_chars>=400 and (bullets>=1 or paragraphs>=2)"", ""prose_chars"": 462, ""bullets"": 0, ""paragraphs"": 2, ""conventional_subject"": true, ""confidence"": ""medium""}]",feat(moderation): screen user text via Say Less,"feat(moderation): screen user text via Say Less
+
+Add fail-open Say Less moderation (lib/moderation) and a wrapPlans plugin
+that screens the primary user-authored text surfaces (task content and
+description, post title and description, project description, column title)
+on create and update. Flagged content rejects the mutation; a noop that
+allows everything when SAY_LESS_URL is unset.
+
+Register moderateText in the schema export modules so the precompiled
+executable schema serializes cleanly. No SDL change.",107,agent,0.5600,,
+attr-080,inferred_agent,20261219,988411508,stacklok/toolhive-studio,d87a2da1868a99802c7871a5c2e246174e163d32,2026-04-20T10:29:52Z,post_marker,inferred_agent,inferred_agent_heuristic,"[{""method"": ""inferred_message_shape"", ""source"": ""commit_message_shape"", ""rule"": ""prose_chars>=400 and (bullets>=1 or paragraphs>=2)"", ""prose_chars"": 402, ""bullets"": 6, ""paragraphs"": 6, ""conventional_subject"": true, ""confidence"": ""medium""}]",feat(skills): align skills page and cards with design (#2045),"feat(skills): align skills page and cards with design (#2045)
+
+* feat(ui/tabs): add pill variant with context-propagated style
+
+* feat(skills): align page header and tab actions with design
+
+* feat(skills): differentiate scope badge and collapse long client lists
+
+* refactor(skills): drop redundant description tooltip on skill card
+
+* fix(skills): make client overflow badge keyboard-focusable
+
+* test(skills): cover client badge overflow and project-scope layout",170,agent,0.5800,,
+attr-081,human_proxy,20261219,1007087952,RyosukeDTomita/MyActivity,0a802466b32cb22631a52b129824bebf56c61106,2026-08-05T05:25:27Z,post_marker,human_proxy,no_agent_marker,"[{""method"": ""no_explicit_marker"", ""source"": ""author_and_message"", ""confidence"": ""human_proxy""}]",feat: add cloud native,feat: add cloud native,7,human,0.2900,,
+attr-082,human_proxy,20261219,1010085062,harshlocham/semantask,4cf2f5a8db08180ce5832380cfdbaea21528ea00,2026-02-16T15:23:16Z,pre_marker,human_proxy,no_agent_marker,"[{""method"": ""no_explicit_marker"", ""source"": ""author_and_message"", ""confidence"": ""human_proxy""}]",chore(cleanup): enforce strict client/server type separation,chore(cleanup): enforce strict client/server type separation,27,agent,0.5900,,
+attr-083,human_proxy,20261219,1022583950,ClaudeCodeUsage/ClaudeCodeUsage,194cdde2786a0be3278de2d9406d0fd8f9889887,2026-03-06T13:24:16Z,post_marker,human_proxy,no_agent_marker,"[{""method"": ""no_explicit_marker"", ""source"": ""author_and_message"", ""confidence"": ""human_proxy""}]",Enhance usage limit tracking and error handling in Claude API client and data loader,Enhance usage limit tracking and error handling in Claude API client and data loader,54,agent,0.6800,,
+attr-084,human_proxy,20261219,1022583950,ClaudeCodeUsage/ClaudeCodeUsage,e2003b96d02781d939c8d5db223011a71b96e19b,2026-07-01T17:39:31Z,post_marker,human_proxy,no_agent_marker,"[{""method"": ""no_explicit_marker"", ""source"": ""author_and_message"", ""confidence"": ""human_proxy""}]",fix: recognize Claude Sonnet 5 as a 1M-context model (#50),"fix: recognize Claude Sonnet 5 as a 1M-context model (#50)
+
+Co-authored-by: UfukTanriverdi8 <UfukTanriverdi8@users.noreply.github.com>",15,agent,0.5800,,
+attr-085,human_proxy,20261219,1026281093,jurczykpawel/sellf,a767bb67c6903839b5e31dc79845b297461f5bea,2025-12-24T14:14:32Z,post_marker,human_proxy,no_agent_marker,"[{""method"": ""no_explicit_marker"", ""source"": ""author_and_message"", ""confidence"": ""human_proxy""}]",fix(i18n): update integration settings translations,fix(i18n): update integration settings translations,42,agent,0.6400,,
+attr-086,human_proxy,20261219,1026281093,jurczykpawel/sellf,5b8915e858fd95886285ba36081aeff6af2c3671,2026-03-14T16:05:06Z,post_marker,human_proxy,no_agent_marker,"[{""method"": ""no_explicit_marker"", ""source"": ""author_and_message"", ""confidence"": ""human_proxy""}]",fix: await checkMarketplaceAccess() at all callsites,"fix: await checkMarketplaceAccess() at all callsites
+
+Function is now async — all 6 callsites updated to await the result.
+Without await the promise was always truthy, effectively bypassing the
+license check entirely.",8,agent,0.5100,,
+attr-087,human_proxy,20261219,1069465928,ascending-llc/jarvis-registry,13b7a63e6a995ad5edec93a658858c686f9ffff4,2026-01-18T17:58:26Z,post_marker,human_proxy,no_agent_marker,"[{""method"": ""no_explicit_marker"", ""source"": ""author_and_message"", ""confidence"": ""human_proxy""}]",fix well know url,fix well know url,1,human,0.2900,,
+attr-088,human_proxy,20261219,1081880697,viodid/webserv,a275fa3e75fef3094df1e0160a9ed8f17d9a7d31,2026-01-04T18:31:28Z,pre_marker,human_proxy,no_agent_marker,"[{""method"": ""no_explicit_marker"", ""source"": ""author_and_message"", ""confidence"": ""human_proxy""}]",change style classes,change style classes,49,human,0.4500,,
+attr-089,human_proxy,20261219,1081880697,viodid/webserv,8fa66157244a8684b9aecf66d4af357a19b479b4,2026-02-24T11:32:23Z,pre_marker,human_proxy,no_agent_marker,"[{""method"": ""no_explicit_marker"", ""source"": ""author_and_message"", ""confidence"": ""human_proxy""}]",socket new constructor with socket FD,socket new constructor with socket FD,17,human,0.3200,,
+attr-090,human_proxy,20261219,1081880697,viodid/webserv,34e419f1c8c0255a0420631e9e3a4c34e44e3159,2026-02-27T09:42:52Z,pre_marker,human_proxy,no_agent_marker,"[{""method"": ""no_explicit_marker"", ""source"": ""author_and_message"", ""confidence"": ""human_proxy""}]",adapt access to encapsulation,adapt access to encapsulation,12,human,0.4000,,
+attr-091,human_proxy,20261219,1094771797,RisingWater/anything,02c8ec2b23c637bf16f33ee698b56b5218989878,2025-12-25T02:05:43Z,pre_marker,human_proxy,no_agent_marker,"[{""method"": ""no_explicit_marker"", ""source"": ""author_and_message"", ""confidence"": ""human_proxy""}]",第一次运行会弹窗添加主目录,第一次运行会弹窗添加主目录,57,human,0.4500,,
+attr-092,human_proxy,20261219,1105791206,aisa-group/PostTrainBench,50fb7664a3880ed9791edc39e0cbffaf892875aa,2026-01-12T14:50:15Z,pre_marker,human_proxy,no_agent_marker,"[{""method"": ""no_explicit_marker"", ""source"": ""author_and_message"", ""confidence"": ""human_proxy""}]",Small change to ArenaHard writing,Small change to ArenaHard writing,18,human,0.4600,,
+attr-093,human_proxy,20261219,1106996539,nextlevelbuilder/ui-ux-pro-max-skill,f8ac5e1266dba8354ea96e19994d9f4345e7ec31,2026-07-14T18:32:50Z,post_marker,human_proxy,no_agent_marker,"[{""method"": ""no_explicit_marker"", ""source"": ""author_and_message"", ""confidence"": ""human_proxy""}]","Fix .claude/skills data drift, harden search engine, tighten SKILL.md (#412)","Fix .claude/skills data drift, harden search engine, tighten SKILL.md (#412)
+
+Merged by github-maintain cron. Approved by @clark-cant and @jizc. Pre-existing pytest failure on main (ui-styling/shadcn test) is unrelated to PR scope.",1360,agent,0.7600,,
+attr-094,human_proxy,20261219,1120436750,victorfu/snap-tray,37b35da33ebf4a52adad0c6c29a8b5137237acc6,2026-01-12T10:47:39Z,post_marker,human_proxy,no_agent_marker,"[{""method"": ""no_explicit_marker"", ""source"": ""author_and_message"", ""confidence"": ""human_proxy""}]",fix(canvas): Fixes click-through on Windows,fix(canvas): Fixes click-through on Windows,7,human,0.3800,,
+attr-095,human_proxy,20261219,1120964398,7tg/django-admin-mcp,b6d7996e4e2b499a60e005f7526cd371c700906c,2026-01-24T12:57:42Z,post_marker,human_proxy,no_agent_marker,"[{""method"": ""no_explicit_marker"", ""source"": ""author_and_message"", ""confidence"": ""human_proxy""}]",Add documentation link to README and project URLs,Add documentation link to README and project URLs,1,human,0.3700,,
+attr-096,human_proxy,20261219,1129437678,Soju06/codex-lb,8188c31110b7e284a97d83777728ed54b7e83593,2026-03-26T04:25:59Z,pre_marker,human_proxy,no_agent_marker,"[{""method"": ""no_explicit_marker"", ""source"": ""author_and_message"", ""confidence"": ""human_proxy""}]",fix(middleware): handle disconnects and body read failures (#263),"fix(middleware): handle disconnects and body read failures (#263)
+
+* fix(middleware): handle disconnects and reset request ids
+
+* fix(middleware): propagate body read failures
+
+* fix(ci): type middleware dispatch tests
+
+* fix(ci): sort middleware test imports",8,agent,0.5400,,
+attr-097,human_proxy,20261219,720436617,andgineer/lexiflux,fd83b2ccc59e5139e510b0ce191a2b001ae4e3af,2026-05-15T08:49:00Z,pre_marker,human_proxy,no_agent_marker,"[{""method"": ""no_explicit_marker"", ""source"": ""author_and_message"", ""confidence"": ""human_proxy""}]",zensical,zensical,85,agent,0.5200,,
+attr-098,human_proxy,20261219,739492572,genesis-ai-dev/codex-editor,93f56d55c6ac046dec1fbb249a86d09e1d954139,2025-12-24T12:43:52Z,pre_marker,human_proxy,no_agent_marker,"[{""method"": ""no_explicit_marker"", ""source"": ""author_and_message"", ""confidence"": ""human_proxy""}]",Add diagnostics for remote changes in sync process (#488),"Add diagnostics for remote changes in sync process (#488)
+
+- Implemented optional diagnostics to log remote changes not included in conflict resolution, specifically for `.codex` files.
+- Enhanced conflict resolution logic to handle cases where both local and remote changes exist, ensuring no data is unintentionally overwritten.
+- Added warnings to inform users of potential missing remote edits during sync operations.",71,agent,0.6300,,
+attr-099,human_proxy,20261219,739492572,genesis-ai-dev/codex-editor,605171b44445ca5a1de53e08b887ed3b300a5cbc,2026-01-19T21:22:06Z,pre_marker,human_proxy,no_agent_marker,"[{""method"": ""no_explicit_marker"", ""source"": ""author_and_message"", ""confidence"": ""human_proxy""}]",Add migration functionality to convert cell IDs with spaces to UUIDs in workspace files. Includes error handling and logging for processed files.,Add migration functionality to convert cell IDs with spaces to UUIDs in workspace files. Includes error handling and logging for processed files.,120,agent,0.6800,,
+attr-100,human_proxy,20261219,787497267,bamr87/fredgar-ai,2c0d71068178a96d5c9fd4b47a5df7943e3cbd00,2026-07-17T14:41:28Z,post_marker,human_proxy,no_agent_marker,"[{""method"": ""no_explicit_marker"", ""source"": ""author_and_message"", ""confidence"": ""human_proxy""}]",style(markdown): one paragraph per line + CI enforcement (#39),style(markdown): one paragraph per line + CI enforcement (#39),185,agent,0.6600,,
+attr-101,human_proxy,20261219,815471761,StarsExpress/LinesShines,36db87fce57a929880d93a8b1df306569b1bcc06,2026-07-20T00:51:30Z,pre_marker,human_proxy,no_agent_marker,"[{""method"": ""no_explicit_marker"", ""source"": ""author_and_message"", ""confidence"": ""human_proxy""}]",Adjusted displays UX.,Adjusted displays UX.,3,human,0.4900,,
+attr-102,human_proxy,20261219,854826740,convex/workflow,57676e934506c99124422d82dfae7fff81b9c2d0,2026-02-19T03:07:18Z,pre_marker,human_proxy,no_agent_marker,"[{""method"": ""no_explicit_marker"", ""source"": ""author_and_message"", ""confidence"": ""human_proxy""}]",clean up nested workflows and events,clean up nested workflows and events,11,human,0.4200,,
+attr-103,human_proxy,20261219,867897532,thasegawadesign/hasegawatatsuya.com,93d0dc44ebf6fdc2e78b22f18c6e22023f087365,2026-02-18T10:32:37Z,pre_marker,human_proxy,no_agent_marker,"[{""method"": ""no_explicit_marker"", ""source"": ""author_and_message"", ""confidence"": ""human_proxy""}]",refactor: rename hook files from .tsx to .ts,refactor: rename hook files from .tsx to .ts,76,human,0.3600,,
+attr-104,human_proxy,20261219,879753997,microsoft/GitHub-Copilot-for-Azure,57dd50c9e0b4eb07791daf7c7f3f5b208fbf669b,2026-03-19T23:08:46Z,post_marker,human_proxy,no_agent_marker,"[{""method"": ""no_explicit_marker"", ""source"": ""author_and_message"", ""confidence"": ""human_proxy""}]",Update eslint in scripts/ (#1400),"Update eslint in scripts/ (#1400)
+
+* Update eslint in scripts/
+
+* Update scripts/ engine
+
+* Remove unused dependency",15,human,0.4300,,
+attr-105,human_proxy,20261219,900152988,nottelabs/notte,9bfeb816f954f971779a77cc8a052e1ee1dc795d,2026-02-02T14:58:24Z,post_marker,human_proxy,no_agent_marker,"[{""method"": ""no_explicit_marker"", ""source"": ""author_and_message"", ""confidence"": ""human_proxy""}]",feat: evaluate js action (#690),feat: evaluate js action (#690),72,agent,0.6100,,
+attr-106,human_proxy,20261219,903027325,kunwarVivek/mcp-github-project-manager,7ad0f762858aa619f88f3ce1df272bfdc2b137c0,2026-01-31T02:50:31Z,post_marker,human_proxy,no_agent_marker,"[{""method"": ""no_explicit_marker"", ""source"": ""author_and_message"", ""confidence"": ""human_proxy""}]",refactor(03-03): replace Zod as any with instanceof checks,"refactor(03-03): replace Zod as any with instanceof checks
+
+- Import ZodOptional, ZodString, ZodNumber, etc. from 'zod'
+- Replace (zodType as any)._def.typeName with instanceof checks
+- Replace (fieldType as any)._def.typeName with instanceof checks
+- Use proper ZodTypeAny type parameter instead of any
+- Remove all as any casts from Zod type introspection",34,agent,0.7200,,
+attr-107,human_proxy,20261219,938111182,Wh1isper/mcp-email-server,e35c6548e533934c143f8eb658be2dc830c7b36e,2026-07-05T15:07:30Z,post_marker,human_proxy,no_agent_marker,"[{""method"": ""no_explicit_marker"", ""source"": ""author_and_message"", ""confidence"": ""human_proxy""}]",fix(email): encode only sender display name (#193),"fix(email): encode only sender display name (#193)
+
+Encode only the sender display name when building the From header so strict clients do not render an encoded addr-spec. Use the parsed sender address for Message-Id domain generation.
+
+Assisted-by: YAAI <261597362+yaai-bot@users.noreply.github.com>",8,agent,0.5600,,
+attr-108,human_proxy,20261219,946252051,MarcusJellinghaus/mcp-workspace,3fdebbc44dd4920ab3bd7b2e45832c0d71886f10,2026-12-08T02:49:13Z,post_marker,human_proxy,no_agent_marker,"[{""method"": ""no_explicit_marker"", ""source"": ""author_and_message"", ""confidence"": ""human_proxy""}]",perf(git_operations): close repos without forced gc (#468),perf(git_operations): close repos without forced gc (#468),155,agent,0.6800,,
+attr-109,human_proxy,20261219,954200084,mailtrap/mailtrap-mcp,0ab44cffcd201fc3898c0987878ade9f33b7019c,2026-03-17T10:29:11Z,pre_marker,human_proxy,no_agent_marker,"[{""method"": ""no_explicit_marker"", ""source"": ""author_and_message"", ""confidence"": ""human_proxy""}]",Add get-sending-stats tool,Add get-sending-stats tool,220,agent,0.6800,,
+attr-110,human_proxy,20261219,954200084,mailtrap/mailtrap-mcp,e6b32128f8fa8aad1e549d2ceafe0eb3108ae658,2026-03-23T09:04:12Z,pre_marker,human_proxy,no_agent_marker,"[{""method"": ""no_explicit_marker"", ""source"": ""author_and_message"", ""confidence"": ""human_proxy""}]",Extend show-sandbox-email-message tool with spam and HTML analysis,Extend show-sandbox-email-message tool with spam and HTML analysis,88,agent,0.7300,,
+attr-111,human_proxy,20261219,954200084,mailtrap/mailtrap-mcp,53cff46f4fbf018009e9d3da0660f020e0ec82ce,2026-03-25T09:42:16Z,pre_marker,human_proxy,no_agent_marker,"[{""method"": ""no_explicit_marker"", ""source"": ""author_and_message"", ""confidence"": ""human_proxy""}]",Add read only annotations to get-sandbox-messages and show-sandbox-email-message,Add read only annotations to get-sandbox-messages and show-sandbox-email-message,6,human,0.3500,,
+attr-112,human_proxy,20261219,955620917,upstash/context7,572c3ca98b26570114a78d8c2353c339b56c68c9,2026-01-27T09:53:58Z,post_marker,human_proxy,no_agent_marker,"[{""method"": ""no_explicit_marker"", ""source"": ""author_and_message"", ""confidence"": ""human_proxy""}]",feat(cli): simplify skills list to show all detected IDEs without prompts (#1551),feat(cli): simplify skills list to show all detected IDEs without prompts (#1551),38,agent,0.5200,,
+attr-113,human_proxy,20261219,964660412,pflaumax/personal_website,d30ec2686889aab23f76c43e50cc77e31c85e827,2026-12-02T10:43:40Z,post_marker,human_proxy,no_agent_marker,"[{""method"": ""no_explicit_marker"", ""source"": ""author_and_message"", ""confidence"": ""human_proxy""}]",Remove the PostgreSQL path now that production runs on SQLite,"Remove the PostgreSQL path now that production runs on SQLite
+
+The site switched to SQLite on 2026-11-29 and the Postgres cluster on
+the Pi has been purged. Settings keep only the SQLite block, the backup
+script only the SQLite snapshot, and dj-database-url and psycopg2-binary
+leave the requirements. README, .env.example and the CI comment no
+longer mention DATABASE_URL.",28,agent,0.6000,,
+attr-114,human_proxy,20261219,965885460,chaterm/Chaterm,047437a49e82ff0419f7a1687ae2e7ebc70983ca,2026-01-06T03:51:25Z,pre_marker,human_proxy,no_agent_marker,"[{""method"": ""no_explicit_marker"", ""source"": ""author_and_message"", ""confidence"": ""human_proxy""}]",fix: Update chat input handling and scrolling behavior in AiTab components,fix: Update chat input handling and scrolling behavior in AiTab components,8,agent,0.5400,,
+attr-115,human_proxy,20261219,982653718,BrianBett125/Maarifa,3899e1d26b8a480d1dffa7430954ad1d80002f82,2026-12-16T11:05:54Z,post_marker,human_proxy,no_agent_marker,"[{""method"": ""no_explicit_marker"", ""source"": ""author_and_message"", ""confidence"": ""human_proxy""}]",feat: add entry version history and restore,feat: add entry version history and restore,346,agent,0.7900,,
+attr-116,human_proxy,20261219,988411508,stacklok/toolhive-studio,c87728bce51ad7493dc12067b1ed493cde56aa88,2026-01-21T12:56:37Z,post_marker,human_proxy,no_agent_marker,"[{""method"": ""no_explicit_marker"", ""source"": ""author_and_message"", ""confidence"": ""human_proxy""}]",fix(auth): sync bearer token with server name in case of custom secret (#1493),"fix(auth): sync bearer token with server name in case of custom secret (#1493)
+
+* refactor: use shared common type for secret field value
+
+* fix(auth): sync bearer token with server name when it is not coming from provider store
+
+* fix: error msg alignment
+
+* leftover",31,human,0.4800,,
+attr-117,human_proxy,20261219,988411508,stacklok/toolhive-studio,d70b80e142ef3198a344e77eb10e2c718f4baff6,2026-01-26T09:05:29Z,post_marker,human_proxy,no_agent_marker,"[{""method"": ""no_explicit_marker"", ""source"": ""author_and_message"", ""confidence"": ""human_proxy""}]",feat: bump Streamdown and move to plugin system (#1518),"feat: bump Streamdown and move to plugin system (#1518)
+
+* feat: bump dropdown and move to plugin system
+
+* chore: format",7,human,0.4000,,
+attr-118,human_proxy,20261219,989037215,integry/propr,279c644d958ea52ec7761715c59144cd8dc06068,2026-06-09T10:41:43Z,post_marker,human_proxy,no_agent_marker,"[{""method"": ""no_explicit_marker"", ""source"": ""author_and_message"", ""confidence"": ""human_proxy""}]",Allow dotted model task IDs,Allow dotted model task IDs,1,agent,0.5900,,
+attr-119,human_proxy,20261219,989037215,integry/propr,5a83b4c166d295686bdd1f66b4998064fbe1aed9,2026-06-15T16:06:54Z,post_marker,human_proxy,no_agent_marker,"[{""method"": ""no_explicit_marker"", ""source"": ""author_and_message"", ""confidence"": ""human_proxy""}]",Improve summarization fallback reliability,Improve summarization fallback reliability,128,agent,0.6200,,
+attr-120,human_proxy,20261219,992176213,hellojakejohn/ReWork-App,6458d985d5c1dab02f5947c15c5888402959eb41,2026-02-18T03:22:04Z,pre_marker,human_proxy,no_agent_marker,"[{""method"": ""no_explicit_marker"", ""source"": ""author_and_message"", ""confidence"": ""human_proxy""}]",⏺ Created all three documentation files:,"⏺ Created all three documentation files:
+
+  - STATE.md - Current project status, tech stack, and progress tracking
+  - CLAUDE.md - Instructions for Claude Code sessions
+  - TODO.md - Prioritized task list organized by urgency
+
+  These files will help maintain context across sessions and ensure we stay focused on the most important work.",504,agent,0.8800,,
