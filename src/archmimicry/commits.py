@@ -100,7 +100,8 @@ class RevFiles:
     """Lazy access to own-code files at arbitrary revisions in a partial clone."""
 
     def __init__(self, repo_dir, cfg: Config, full_name: str, lang_group: str,
-                 timeout: int, excluded_segments: list[str]):
+                 timeout: int, excluded_segments: list[str], *,
+                 lazy_fetch: bool = True):
         self.repo_dir = repo_dir
         self.cfg = cfg
         self.full_name = full_name
@@ -108,6 +109,7 @@ class RevFiles:
         self.timeout = timeout
         self.extensions = list(LANG_EXTENSIONS[lang_group])
         self.excluded_segments = excluded_segments
+        self.lazy_fetch = lazy_fetch
         self._tree_blobs_cache: dict[str, dict[str, str]] = {}
         self._own_blobs_cache: dict[str, dict[str, str]] = {}
         self._content_cache: dict[str, str | None] = {}
@@ -147,7 +149,9 @@ class RevFiles:
         missing = sorted({blob for blob in blobs if blob not in self._content_cache})
         if not missing:
             return
-        fetched = git_ops.show_blobs(self.repo_dir, missing, self.timeout, lazy_fetch=True)
+        fetched = git_ops.show_blobs(
+            self.repo_dir, missing, self.timeout, lazy_fetch=self.lazy_fetch,
+        )
         for blob in missing:
             data = fetched[blob]
             self._content_cache[blob] = (
