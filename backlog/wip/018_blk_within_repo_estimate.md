@@ -1,8 +1,8 @@
 # [RESEARCH][ANALYSIS] Оценка внутри репозитория и без правок на месте; затем один раз на отложенной выборке
 
 **Created:** 2026-12-20
-**Started:** —
-**Status:** new
+**Started:** 2026-12-20
+**Status:** wip
 **Module:** ANALYSIS / `scripts/mimicry_analysis.py`, `scripts/wave1_mimicry_report.py`
 **Priority:** blocker
 **Difficulty:** M
