@@ -290,7 +290,7 @@ def build_manifest_document(
         "sha256(seed:stratum:repo_id:sha) and take per_stratum rows"
     )
     sources = {
-        "canonical_export": "tmp/wave1_012/commit_samples_canonical.csv",
+        "canonical_export": "data/corpora/wave1/canonical_012/commit_samples_canonical.csv",
         "canonical_sha256": canonical_sha256,
         "canonical_rows_total": canonical_rows_total,
         "wave1_manifest": "data/samples/wave1_manifest.json",

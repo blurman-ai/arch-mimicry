@@ -1,3 +1,5 @@
+**Поправка 20.12.2026 (#019).** После исправления 4 ошибок фильтров своего кода (overrides) и пересчёта канонического экспорта main-выборки числа модели #018 изменились незначительно; отложенная выборка #013 не затронута (тот же sha256). Поправка с числами до/после и командами — [wave1_overrides_2026-12-20.md](wave1_overrides_2026-12-20.md). Таблицы ниже — замороженный прогон #018 на исходном каноническом экспорте `4a363bab…` (воспроизводится командами раздела «Команды повтора» с `configs/wave1_2026-12-19.yaml`).
+
 **Противоречия и ограничения.** (1) В плане #004 плацебо требовало неизменного эффекта репозитория, но GEE его не оценивал; это и есть датированное отступление #018 — план #004 и первичная оценка #012 остаются без изменений. (2) `edited_in_place` покрывает `swallowed_error` и `deep_if` по разбору #008; `dep_cycle` (49 событий основной выборки) в чувствительности не меняется. Правило механическое; разметка Claude 20.12.2026 лежит в `data/annotations/claude_review_2026-12-20.csv` (не менялась), `human_label` пуст. (3) Отложенная выборка уже открывалась в #013 для описательного сравнения под GEE; модель #018 зарегистрирована коммитом до прогона на основной выборке и применяется к отложенной один раз без изменений.
 
 # Оценка внутри репозитория и без правок на месте — 2026-12-20 (#018)
@@ -12,7 +14,7 @@
 
 ## Входные данные и edited_in_place
 
-- Канонический экспорт: `/home/localadm/projects/arch-mimicry/tmp/wave1_012/commit_samples_canonical.csv`; sha256 до/после прогона `4a363bab3efba8a59c3d6f74d6fdb8a598aa3f025bd518b99c8047cabc849013` / `4a363bab3efba8a59c3d6f74d6fdb8a598aa3f025bd518b99c8047cabc849013`.
+- Канонический экспорт: `/home/localadm/projects/arch-mimicry/data/corpora/wave1/canonical_012/commit_samples_canonical.csv`; sha256 до/после прогона `4a363bab3efba8a59c3d6f74d6fdb8a598aa3f025bd518b99c8047cabc849013` / `4a363bab3efba8a59c3d6f74d6fdb8a598aa3f025bd518b99c8047cabc849013`.
 - Строк в экспорте: 5315; в модели: 4994 в 441 репозиториях; исключено строк с `touched_loc=0`: 321.
 - Счётчики `edited_in_place`: `/home/localadm/projects/arch-mimicry/data/mimicry/wave1_main_edited_in_place.csv`, sha256 `ef357a3b8af5d424749114458c08584a3d981d7d44ddfdc3df8499b1101d01ac`.
 - Правило: вхождение `new_gross` вида `swallowed_error`/`deep_if` — правка на месте, если ближайший прецедент у родителя (код #008) лежит в том же файле и его диапазон строк, отображённый через diff-хунки, перекрывает диапазон нового вхождения. `dep_cycle` в #008 не имеет разбора по строкам и в чувствительности не меняется; сверка извлечённых `new_gross` с каноническим экспортом — расхождений 0 (иначе прогон остановлен).
@@ -144,7 +146,7 @@
 
 ## Отложенная выборка и сравнение
 
-Отложенная выборка #013: `/home/localadm/projects/arch-mimicry/tmp/wave1_013/commit_samples_holdout_canonical.csv`; sha256 до/после `16d7ac37108338cffbcfb2cf62b7db29288dfc9d49091fa2e08882a9601de6ce` / `16d7ac37108338cffbcfb2cf62b7db29288dfc9d49091fa2e08882a9601de6ce`; строк в модели 1224 в 116 репозиториях. Модель та же; для общей части использован зафиксированный по основной выборке размах `Q3−Q1 = 1.594` (собственный размах отложенной: 1.852). Один прогон без изменений модели.
+Отложенная выборка #013: `/home/localadm/projects/arch-mimicry/data/corpora/wave1/holdout_013/commit_samples_holdout_canonical.csv`; sha256 до/после `16d7ac37108338cffbcfb2cf62b7db29288dfc9d49091fa2e08882a9601de6ce` / `16d7ac37108338cffbcfb2cf62b7db29288dfc9d49091fa2e08882a9601de6ce`; строк в модели 1224 в 116 репозиториях. Модель та же; для общей части использован зафиксированный по основной выборке размах `Q3−Q1 = 1.594` (собственный размах отложенной: 1.852). Один прогон без изменений модели.
 
 | Оценка | Основная: RR [95% ДИ] (вердикт) | Отложенная: RR [95% ДИ] (вердикт) | Повтор |
 |---|---|---|---|
@@ -194,15 +196,15 @@
 ## Команды повтора
 
 ```bash
-W=/home/localadm/projects/arch-mimicry/tmp/wave2_006
-T=/home/localadm/projects/arch-mimicry/tmp/wave1_012
-H=/home/localadm/projects/arch-mimicry/tmp/wave1_013
+W=/home/localadm/projects/arch-mimicry/data/corpora/wave1
+T=/home/localadm/projects/arch-mimicry/data/corpora/wave1/canonical_012
+H=/home/localadm/projects/arch-mimicry/data/corpora/wave1/holdout_013
 PY=/home/localadm/projects/arch-mimicry/tmp/venv/bin/python
 PYTHONPATH=src $PY scripts/edited_in_place.py \
   --canonical $T/commit_samples_canonical.csv \
   --repos $W/data/catalog/exports_wave1/accepted_candidates.csv \
-  --cache $W/data/cache/repos --config configs/wave1.yaml \
-  --out-dir tmp/wave3_018/main_edited \
+  --cache $W/data/cache/repos --config configs/wave1_2026-12-19.yaml \
+  --out-dir data/corpora/wave1/edited_in_place_018/main_edited \
   --out-counts data/mimicry/wave1_main_edited_in_place.csv --workers 10
 PYTHONPATH=src $PY scripts/within_repo_report.py \
   --canonical $T/commit_samples_canonical.csv \
@@ -216,8 +218,8 @@ PYTHONPATH=src $PY scripts/within_repo_report.py \
 PYTHONPATH=src $PY scripts/edited_in_place.py \
   --canonical $H/commit_samples_holdout_canonical.csv \
   --repos $H/exports_holdout/accepted_candidates.csv \
-  --cache $H/data/cache/repos --config configs/wave1.yaml \
-  --out-dir tmp/wave3_018/holdout_edited \
+  --cache $H/data/cache/repos --config configs/wave1_2026-12-19.yaml \
+  --out-dir data/corpora/wave1/edited_in_place_018/holdout_edited \
   --out-counts data/mimicry/wave1_holdout_edited_in_place.csv --workers 10
 PYTHONPATH=src $PY scripts/within_repo_report.py --holdout \
   --main-summary data/mimicry/within_repo_2026-12-20_main_summary.json \
@@ -233,5 +235,5 @@ python3 scripts/verify_within_repo.py $T/commit_samples_canonical.csv 1000
 PYTHONPATH=src $PY -m pytest -q
 ```
 
-Входные sha256: основная выборка `4a363bab3efba8a59c3d6f74d6fdb8a598aa3f025bd518b99c8047cabc849013`; счётчики edited_in_place `ef357a3b8af5d424749114458c08584a3d981d7d44ddfdc3df8499b1101d01ac`; отложенная `16d7ac37108338cffbcfb2cf62b7db29288dfc9d49091fa2e08882a9601de6ce`, её счётчики `e75512e7ab8a9cffa77fd4e89f4f663ff009b4a137a487f22cff56c657f95e6b`. Большие временные файлы и полные вхождения — в `/home/localadm/projects/arch-mimicry/tmp/wave3_018/`; в Git — скрипты, отчёт, компактные счётчики и summary JSON.
+Входные sha256: основная выборка `4a363bab3efba8a59c3d6f74d6fdb8a598aa3f025bd518b99c8047cabc849013`; счётчики edited_in_place `ef357a3b8af5d424749114458c08584a3d981d7d44ddfdc3df8499b1101d01ac`; отложенная `16d7ac37108338cffbcfb2cf62b7db29288dfc9d49091fa2e08882a9601de6ce`, её счётчики `e75512e7ab8a9cffa77fd4e89f4f663ff009b4a137a487f22cff56c657f95e6b`. Большие временные файлы и полные вхождения — в `/home/localadm/projects/arch-mimicry/data/corpora/wave1/edited_in_place_018/`; в Git — скрипты, отчёт, компактные счётчики и summary JSON.
 

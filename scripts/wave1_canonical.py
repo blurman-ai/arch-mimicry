@@ -53,9 +53,10 @@ if str(SCRIPTS) not in sys.path:
     sys.path.insert(0, str(SCRIPTS))
 
 from archmimicry import git_ops  # noqa: E402
+from archmimicry.commits import RevFiles, _touched_existing  # noqa: E402
 from archmimicry.config import Config, load_config  # noqa: E402
 from archmimicry.owncode import (  # noqa: E402
-    LANG_EXTENSIONS, classify_file, non_code_segments_for_diff,
+    LANG_EXTENSIONS, Category, classify_file, non_code_segments_for_diff,
 )
 from archmimicry.parsing import (  # noqa: E402
     FUNCTION_SCOPE_KINDS, CLASS_SCOPE_KINDS, PARSER_KEYS, ParsedFile,
@@ -63,7 +64,7 @@ from archmimicry.parsing import (  # noqa: E402
 )
 from tree_sitter import Parser  # noqa: E402
 from archmimicry.signals import (  # noqa: E402
-    ModuleIndex, resolve_imports, scc_cycles,
+    ModuleIndex, cycle_outcomes, resolve_imports, scc_cycles,
 )
 
 import fit_mimicry as fm  # noqa: E402
@@ -490,6 +491,104 @@ def _density_or_zero(count: int, loc: int) -> float:
     return 1000.0 * count / loc if loc > 0 else 0.0
 
 
+def _diff_offline_changes(repo: Path, sha: str, lang_group: str,
+                          timeout: int) -> git_ops.DiffResult:
+    specs = git_ops._pathspecs(
+        list(LANG_EXTENSIONS[lang_group]), non_code_segments_for_diff(),
+    )
+    text = git_ops.run_git_text(
+        ["diff", "--no-color", "--no-renames", "--unified=0", f"{sha}^", sha,
+         "--", *specs],
+        repo, timeout, lazy_fetch=False,
+    )
+    return git_ops._parse_unified_zero(text)
+
+
+def recompute_commit_for_overrides(
+    revfiles: RevFiles, repo_dir: Path, sha: str, cfg: Config,
+    full_name: str, lang_group: str, timeout: int,
+) -> dict[str, Any] | None:
+    """Recompute outcomes and added own lines when classification overrides apply.
+
+    Mirrors commits._compute_commit with lazy fetch disabled; recording starts at
+    the first file classified own under cfg.  Returns None when no own lines remain.
+    """
+    parent = _first_parent(repo_dir, sha, timeout)
+    changes = _diff_offline_changes(repo_dir, sha, lang_group, timeout)
+    diff = changes.added
+    hunks_by_file = changes.hunks
+    if not diff:
+        return None
+    pre_analysis = revfiles.analysis(parent)
+    post_analysis = revfiles.analysis(sha)
+    touched_own: list[str] = []
+    added_by_file: dict[str, set[int]] = {}
+    for path, lines in sorted(diff.items()):
+        if not lines:
+            continue
+        content = revfiles.content(sha, path)
+        if content is None:
+            continue
+        cls = classify_file(cfg, full_name, path, content=content)
+        if cls.category != Category.OWN.value:
+            continue
+        touched_own.append(path)
+        added_by_file[path] = lines
+    if not touched_own:
+        return None
+    post_edges, _, post_cyclic, post_cycle_lines = revfiles.reachable_graph(sha, touched_own)
+    pre_edges, _, pre_cyclic, _pre_cycle_lines = revfiles.reachable_graph(parent, touched_own)
+    added_own_lines = 0
+    new_counts = {kind: 0 for kind in KINDS}
+    for path in touched_own:
+        content = revfiles.content(sha, path)
+        lines = content.splitlines() if content is not None else []
+        added = added_by_file[path]
+        for line_no in added:
+            if 1 <= line_no <= len(lines) and lines[line_no - 1].strip():
+                added_own_lines += 1
+        parsed = revfiles.parsed(sha, path)
+        if parsed is None:
+            continue
+        added_swallowed = sum(
+            1 for occ in parsed.swallowed
+            if any(occ.line <= n <= occ.end_line for n in added)
+        )
+        added_deep = sum(1 for occ in parsed.deep_if if occ.line in added)
+        cycle_lines = {line for p, line in post_cycle_lines if p == path}
+        added_cycle = sum(1 for line in cycle_lines if line in added)
+        new_counts["swallowed_error"] += added_swallowed
+        new_counts["deep_if"] += added_deep
+        new_counts["dep_cycle"] += added_cycle
+    gross_swallowed = sum((post_analysis.swallowed - pre_analysis.swallowed).values())
+    removed_swallowed = sum((pre_analysis.swallowed - post_analysis.swallowed).values())
+    gross_deep = sum((post_analysis.deep_if - pre_analysis.deep_if).values())
+    removed_deep = sum((pre_analysis.deep_if - post_analysis.deep_if).values())
+    touched_swallowed, touched_deep = _touched_existing(
+        revfiles, parent, touched_own, hunks_by_file,
+    )
+    cycle_counts = cycle_outcomes(
+        pre_analysis.edges, pre_analysis.cycles,
+        post_analysis.edges, post_analysis.cycles,
+    )
+    return {
+        "sha": sha,
+        "parent_sha": parent,
+        "touched_files": touched_own,
+        "added_own_lines": added_own_lines,
+        "new_counts": new_counts,
+        "new_gross_swallowed": gross_swallowed,
+        "removed_swallowed": removed_swallowed,
+        "touched_existing_swallowed": touched_swallowed,
+        "new_gross_deep_if": gross_deep,
+        "removed_deep_if": removed_deep,
+        "touched_existing_deep_if": touched_deep,
+        "scc_new": cycle_counts["scc_new"],
+        "scc_grown": cycle_counts["scc_grown"],
+        "edge_in_existing_scc": cycle_counts["edge_in_existing_scc"],
+    }
+
+
 def _repo_task(task: dict[str, Any]) -> dict[str, Any]:
     cfg: Config = _GLOBALS["cfg"]
     timeout: int = _GLOBALS["timeout"]
@@ -499,12 +598,41 @@ def _repo_task(task: dict[str, Any]) -> dict[str, Any]:
     spans_cache: dict[tuple[str, str], tuple[tuple[int, int], ...]] = {}
     tree_cache: dict[str, dict[str, str]] = {}
     rows: list[dict[str, Any]] = []
+    dropped = 0
     try:
         meta_by_sha = {row["sha"]: row for row in task["rows"]}
+        override_active = bool(cfg.overrides) and task["full_name"] in cfg.overrides
+        revfiles = None
+        if override_active:
+            revfiles = RevFiles(
+                repo, cfg, task["full_name"], task["lang_group"], timeout,
+                non_code_segments_for_diff(), lazy_fetch=False,
+            )
         for row in task["rows"]:
             sha = row["sha"]
-            parent = _first_parent(repo, sha, timeout)
-            touched = list(json.loads(row[TOUCHED_DIFF_META])["touched_files"])
+            meta = dict(meta_by_sha[sha])
+            if revfiles is not None:
+                recomputed = recompute_commit_for_overrides(
+                    revfiles, repo, sha, cfg, task["full_name"],
+                    task["lang_group"], timeout,
+                )
+                if recomputed is None or recomputed["added_own_lines"] <= 0:
+                    dropped += 1
+                    continue
+                parent = recomputed["parent_sha"]
+                touched = list(recomputed["touched_files"])
+                added_lines = int(recomputed["added_own_lines"])
+                for key in (
+                    "new_gross_swallowed", "removed_swallowed",
+                    "touched_existing_swallowed", "new_gross_deep_if",
+                    "removed_deep_if", "touched_existing_deep_if",
+                    "scc_new", "scc_grown", "edge_in_existing_scc",
+                ):
+                    meta[key] = recomputed[key]
+            else:
+                parent = _first_parent(repo, sha, timeout)
+                touched = list(json.loads(row[TOUCHED_DIFF_META])["touched_files"])
+                added_lines = int(row["added_own_lines"])
             touched_set = set(touched)
             touched_dirs = {posixpath.dirname(path) or "." for path in touched}
             view = _revision_view(
@@ -513,14 +641,15 @@ def _repo_task(task: dict[str, Any]) -> dict[str, Any]:
             )
             hunks = _diff_hunks(repo, sha, task["lang_group"], timeout)
             feature = _commit_features(
-                repo_id, task["lang_group"], sha, int(row["added_own_lines"]),
+                repo_id, task["lang_group"], sha, added_lines,
                 touched, hunks, view,
             )
-            rows.append(_row_from_feature(feature, meta_by_sha[sha]))
-        return {"repo_id": repo_id, "rows": rows, "error": None, "rows_total": len(task["rows"])}
+            rows.append(_row_from_feature(feature, meta))
+        return {"repo_id": repo_id, "rows": rows, "error": None,
+                "rows_total": len(task["rows"]), "rows_dropped": dropped}
     except Exception as exc:  # per-repo failure is explicit in summary
         return {"repo_id": repo_id, "rows": [], "error": f"{type(exc).__name__}: {exc}",
-                "rows_total": len(task["rows"])}
+                "rows_total": len(task["rows"]), "rows_dropped": dropped}
 
 
 def _load_inputs(export_path: Path, db_path: Path, manifest_path: Path,
@@ -604,6 +733,7 @@ def _write_csv(path: Path, rows: list[dict[str, Any]]) -> None:
 
 def build(args: argparse.Namespace) -> dict[str, Any]:
     export_path = Path(args.export)
+    cfg = load_config(Path(args.config))
     inputs, repos = _load_inputs(export_path, Path(args.db), Path(args.manifest), Path(args.repos))
     only_ids = set(args.repo_ids.split(",")) if args.repo_ids else None
     tasks = _group_tasks(inputs, repos, Path(args.cache), only_ids)
@@ -641,6 +771,8 @@ def build(args: argparse.Namespace) -> dict[str, Any]:
         "rows": len(rows),
         "rows_with_touched_loc_zero": sum(1 for row in rows if int(row["touched_loc"]) == 0),
         "rows_total_input": sum(task["rows_total"] if "rows_total" in task else len(task["rows"]) for task in tasks),
+        "rows_dropped_by_overrides": sum(int(result.get("rows_dropped", 0)) for result in results),
+        "overrides": sorted(cfg.overrides) if cfg.overrides else [],
         "errors": errors,
         "workers": workers,
     }

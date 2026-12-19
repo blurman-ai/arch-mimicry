@@ -80,7 +80,7 @@ PYTHONPATH=src $PY scripts/jev_prefilter.py eval \
 | `data/annotations/precedent_pairs_2026-12-19.csv` | `10ed76864a44ba03676a44d9f192c5046d00522ed80715928891a63502ef431e`; не изменялся, `human_label` пуст |
 | `data/annotations/jev_prefilter_2026-12-19.csv` | `91554927d2985f1f4ce37f70dde4b15dee7cc08c0378111f34faeee168bbb33f`; 6 строк, `human_label` пуст |
 | `reports/mimicry/precedent_ab_2026-12-19.jsonl` | `e068f19323d824b49759c017089e164873ce41b5fd7afb500abf92d82d82e7ab`; 20 ответов |
-| `/home/localadm/projects/arch-mimicry/tmp/wave1_012/commit_samples_canonical.csv` | `4a363bab3efba8a59c3d6f74d6fdb8a598aa3f025bd518b99c8047cabc849013`; вход v2 |
+| `/home/localadm/projects/arch-mimicry/data/corpora/wave1/canonical_012/commit_samples_canonical.csv` | `4a363bab3efba8a59c3d6f74d6fdb8a598aa3f025bd518b99c8047cabc849013`; вход v2 |
 
 ## Как воспроизвести
 
@@ -93,7 +93,7 @@ PYTHONPATH=src "$PY" scripts/jev_prefilter.py check-cards
 python3 scripts/jev_judge.py --selftest
 
 PYTHONPATH=src "$PY" scripts/jev_prefilter.py build-sheet \
-  --export "$MAIN/tmp/wave1_012/commit_samples_canonical.csv" \
+  --export "$MAIN/data/corpora/wave1/canonical_012/commit_samples_canonical.csv" \
   --manifest data/samples/pilot_manifest.csv \
   --cache "$MAIN/data/cache/repos" --config configs/pilot.yaml \
   --repo-ids 732798198,720436617,815471761,809629648 \

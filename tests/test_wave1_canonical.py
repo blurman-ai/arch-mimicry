@@ -123,3 +123,58 @@ def test_output_columns_cover_plan_contract():
     assert set(wc.fm.required_columns()) <= set(wc.OUTPUT_COLUMNS)
     assert "touched_loc_zero" in wc.OUTPUT_COLUMNS
     assert "sha" in wc.OUTPUT_COLUMNS
+
+
+def test_overrides_recompute_touches_only_own_files(tmp_path: Path):
+    import dataclasses
+
+    cfg = load_config(REPO_ROOT / "configs" / "wave1.yaml")
+    rules = [
+        {"glob": ".map/**", "category": "generated", "reason": "installed copy"},
+        {"glob": "*_unittest.*", "category": "test", "reason": "unit test"},
+    ]
+    cfg_override = dataclasses.replace(cfg, overrides={"acme/demo": rules})
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    _git(repo, ["init", "-q", "-b", "main"])
+    _git(repo, ["config", "user.name", "Fixture"])
+    _git(repo, ["config", "user.email", "fixture@example.com"])
+    base = "def run(x):\n    if x:\n        if x > 1:\n            if x > 2:\n                return x\n    return 0\n"
+    block = (
+        "\ndef new_fn(y):\n"
+        "    try:\n"
+        "        return int(y)\n"
+        "    except Exception:\n"
+        "        pass\n"
+    )
+    paths = [
+        "src/mapify_cli/templates/map/scripts/tool.py",
+        ".map/scripts/tool.py",
+        "mod/tool_unittest.py",
+    ]
+    for rel in paths:
+        path = repo / rel
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(base, encoding="utf-8")
+    _git(repo, ["add", "-A"])
+    _git(repo, ["commit", "-q", "-m", "initial"])
+    for rel in paths:
+        (repo / rel).write_text(base + block, encoding="utf-8")
+    _git(repo, ["add", "-A"])
+    _git(repo, ["commit", "-q", "-m", "add swallowed"])
+    sha = _git(repo, ["rev-parse", "HEAD"])
+    from archmimicry.commits import RevFiles
+    from archmimicry.owncode import non_code_segments_for_diff
+
+    def run(c):
+        rev = RevFiles(repo, c, "acme/demo", "python", 60,
+                       non_code_segments_for_diff(), lazy_fetch=False)
+        return wc.recompute_commit_for_overrides(rev, repo, sha, c, "acme/demo", "python", 60)
+
+    plain = run(cfg_override)
+    assert plain is not None
+    assert plain["touched_files"] == ["src/mapify_cli/templates/map/scripts/tool.py"]
+    assert plain["new_gross_swallowed"] == 1
+    assert plain["added_own_lines"] == sum(
+        1 for line in block.splitlines() if line.strip()
+    )

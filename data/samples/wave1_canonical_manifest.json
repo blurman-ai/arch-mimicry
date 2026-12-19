@@ -1,0 +1,62 @@
+{
+  "manifest": "wave1_canonical",
+  "task": "#019",
+  "created": "2026-12-20",
+  "source_corpus": "data/corpora/wave1/",
+  "frozen_2026_12_19": {
+    "config": "configs/wave1_2026-12-19.yaml",
+    "main": {
+      "path": "data/samples/wave1_commit_samples_canonical.csv",
+      "sha256": "4a363bab3efba8a59c3d6f74d6fdb8a598aa3f025bd518b99c8047cabc849013",
+      "bytes": 1780715,
+      "rows": 5315,
+      "rows_with_touched_loc_zero": 321,
+      "source_frozen": "data/corpora/wave1/canonical_012/commit_samples_canonical.csv"
+    },
+    "holdout": {
+      "path": "data/samples/wave1_commit_samples_holdout_canonical.csv",
+      "sha256": "16d7ac37108338cffbcfb2cf62b7db29288dfc9d49091fa2e08882a9601de6ce",
+      "bytes": 456888,
+      "rows": 1330,
+      "rows_with_touched_loc_zero": 106,
+      "source_frozen": "data/corpora/wave1/holdout_013/commit_samples_holdout_canonical.csv"
+    }
+  },
+  "overrides_2026_12_20": {
+    "config": "configs/wave1.yaml",
+    "main": {
+      "path": "data/samples/wave1_commit_samples_canonical_overrides_2026-12-20.csv",
+      "sha256": "798d968fb8edf2e3b8454b26a9ef5a82a4e59096cab4d71f59af9339bbde841e",
+      "bytes": 1780008,
+      "rows": 5313,
+      "rows_with_touched_loc_zero": 321,
+      "rows_dropped": 2,
+      "source_frozen": "data/corpora/wave1/canonical_overrides_2026-12-20/commit_samples_canonical.csv",
+      "summary": "reports/mimicry/wave1_overrides_2026-12-20.md"
+    },
+    "holdout": {
+      "note": "в отложенной выборке нет репозиториев с overrides; пересборка не меняет sha256",
+      "sha256": "16d7ac37108338cffbcfb2cf62b7db29288dfc9d49091fa2e08882a9601de6ce"
+    },
+    "edited_in_place": {
+      "path": "data/mimicry/wave1_main_edited_in_place_overrides_2026-12-20.csv",
+      "sha256": "fe72d204087f79b10f44074aea7a5d45d479c085a4459e91d658022c3dafdd46"
+    },
+    "recalc_summary": {
+      "path": "data/mimicry/wave1_overrides_2026-12-20_recalc.json",
+      "sha256": "6df2bb367327b31be4eba2ea4711861f93b7510fed1f7ae0958d816020920d6e"
+    },
+    "analysis_summary_012": {
+      "path": "data/mimicry/wave1_overrides_2026-12-20_analysis_summary.json",
+      "sha256": "9bed8729b1dee4b78ff849224765a389e0a63d5857794d877d0084dce694f14c"
+    },
+    "summary_018": {
+      "path": "data/mimicry/within_repo_2026-12-20_main_summary_overrides.json",
+      "sha256": "dfb7c46be0092c50ef6bfc24fcbdc42529c2129502f7926bd8a6c7d25c2cedf5"
+    },
+    "report": {
+      "path": "reports/mimicry/wave1_overrides_2026-12-20.md",
+      "sha256": "3314f3bc5e309cf5f738a00fcd45697f748c6b40eab30ec2b727507028c82a07"
+    }
+  }
+}

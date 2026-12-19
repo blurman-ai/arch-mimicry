@@ -193,7 +193,26 @@ background:
     - pushed
     - created
   history_refresh_interval_seconds: 21600
-overrides: {}
+overrides:
+  hostinger/mcp:
+    - glob: "src/**/*.js"
+      category: generated
+      reason: "compiled JS twin of same-name .ts (audit #005, tree ownt-004)"
+  genesis-ai-dev/codex-editor:
+    - glob: "src/utils/languageUtils.ts"
+      category: data
+      reason: "language table in code (audit #005, tree ownt-007)"
+    - glob: "src/utils/ebible/ebibleCorpusUtils.ts"
+      category: data
+      reason: "bible corpus metadata table in code (audit #005, tree ownt-007)"
+  azalio/map-framework:
+    - glob: ".map/**"
+      category: generated
+      reason: "installed copy of src/mapify_cli/templates/** (audit #005, tree ownt-008)"
+  alexsmn/scada-client:
+    - glob: "*_unittest.*"
+      category: test
+      reason: "unit tests named *_unittest.* (audit #005, tree ownt-010)"
 manifest:
   name: pilot
   seed: null

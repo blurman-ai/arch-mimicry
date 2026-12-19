@@ -267,11 +267,10 @@ def render_report(
         "не подтверждающее**. Подтверждающим будет только один прогон зафиксированной на "
         "основной выборке модели #018 на этом же каноническом экспорте отложенной выборки; "
         "до него результаты #013 не объявляются подтверждением независимого повтора. "
-        "Канонический экспорт `/home/localadm/projects/arch-mimicry/tmp/wave1_013/"
-        "commit_samples_holdout_canonical.csv` (sha256 "
-        f"`{sha256_file(Path(args.holdout_canonical).resolve())}`) сохранён без изменений для #018; "
-        "`tmp/wave2_006` не изменялся, сам канонический экспорт отложенной выборки после фиксации "
-        "не пересчитывался. "
+        f"Канонический экспорт `{inputs['holdout_canonical']}` (sha256 "
+        f"`{inputs['holdout_canonical_sha256']}`) сохранён без изменений для #018; "
+        "исходный корпус `data/corpora/wave1` не изменялся, сам канонический экспорт отложенной "
+        "выборки после фиксации не пересчитывался. "
         "Плацебо перечитано по `STATUS`: медианы перестановок внутри репозитория (1.57–2.18 в "
         "волне 1) — вклад межрепозиторной связи, а наблюдённые оценки лежат за пределами "
         "перестановочного распределения; GEE не оценивает эффект репозитория, хотя план "
@@ -321,7 +320,7 @@ def render_report(
         f"As-of сэмплирования: `{prov['as_of']}`, `sampling_version={prov['sampling_version']}`, "
         f"`sampling_fingerprint={prov['sampling_fingerprint']}`, "
         f"`analyzer_version={prov['analyzer_version']}`; конфиг копии отличается от "
-        "`configs/wave1.yaml` только `paths`, `limits`/`attribution`/`discovery`/`manifest` совпадают."
+        "`configs/wave1_2026-12-19.yaml` (без overrides #019) только `paths`; `limits`/`attribution`/`discovery`/`manifest` совпадают; overrides #019 добавлены в `configs/wave1.yaml`."
     )
     lines.append(
         f"- Замороженные входы только читались: `wave1_holdout.json` sha256 "
@@ -769,45 +768,17 @@ def render_report(
 
     lines += ["## Команды повтора", ""]
     lines.append("```bash")
-    lines.append("W=/home/localadm/projects/arch-mimicry/tmp/wave2_006")
-    lines.append("T=/home/localadm/projects/arch-mimicry/tmp/wave1_012")
-    lines.append("H=/home/localadm/projects/arch-mimicry/tmp/wave1_013")
+    lines.append("W=/home/localadm/projects/arch-mimicry/data/corpora/wave1")
+    lines.append("T=/home/localadm/projects/arch-mimicry/data/corpora/wave1/canonical_012")
+    lines.append("H=/home/localadm/projects/arch-mimicry/data/corpora/wave1/holdout_013")
     lines.append("C=/home/localadm/projects/cpparch/experiments/llm_mimicry_2026-12/data")
     lines.append("PY=/home/localadm/projects/arch-mimicry/tmp/venv/bin/python")
-    lines.append("# копия рабочей БД и клонов 126 отложенных (в tmp/wave1_013; исходные W/T только читаются)")
-    lines.append("mkdir -p $H/configs $H/provenance $H/exports_holdout $H/logs $H/data/catalog $H/data/cache/repos")
-    lines.append("$PY - <<'PY'")
-    lines.append("import sqlite3")
-    lines.append("src='$W/data/catalog/catalog.sqlite'; dst='$H/data/catalog/catalog.sqlite'")
-    lines.append("s=sqlite3.connect(f'file:{src}?mode=ro', uri=True); d=sqlite3.connect(dst)")
-    lines.append("with d: s.backup(d)")
-    lines.append("d.close(); s.close()")
-    lines.append("PY")
-    lines.append("$PY - <<'PY'")
-    lines.append("import json, os")
-    lines.append("h=json.load(open('data/samples/wave1_holdout.json'))")
-    lines.append("for r in h['repos']:")
-    lines.append("    i=str(r['id']); d=f'$H/data/cache/repos/{i}'")
-    lines.append("    if not os.path.exists(d): os.system(f\"cp -a --reflink=auto '$W/data/cache/repos/{i}' '{d}'\")")
-    lines.append("PY")
-    lines.append("$PY - <<'PY'")
-    lines.append("import yaml")
-    lines.append("d=yaml.safe_load(open('configs/wave1.yaml'))")
-    lines.append("d['paths'].update(catalog_db='data/catalog/catalog.sqlite', cache_dir='data/cache', exports_dir='exports_holdout', samples_dir='data/samples', reports_dir='reports')")
-    lines.append("open('$H/configs/wave1.yaml','w').write(yaml.safe_dump(d, allow_unicode=True, sort_keys=False))")
-    lines.append("PY")
-    lines.append("PYTHONPATH=src $PY scripts/wave1_holdout_open.py \\")
-    lines.append("  --config $H/configs/wave1.yaml \\")
-    lines.append("  --manifest data/samples/wave1_holdout.json \\")
-    lines.append("  --source-db $W/data/catalog/catalog.sqlite --source-cache $W/data/cache \\")
-    lines.append("  --frozen-report reports/mimicry/wave1_2026-12-19.md \\")
-    lines.append("  --as-of 2026-12-18T17:21:27Z --workers 12 --out-exports $H/exports_holdout \\")
-    lines.append("  --provenance $H/provenance/holdout_open.json --base-commit 00c6b94862f605ce78ef674741c6d29543f8c144")
+    lines.append("# отложенная выборка #013 уже открыта в постоянном $H (БД, 126 клонов, exports_holdout); $W/T только читаются")
     lines.append(f"# для #018 канонический экспорт отложенной выборки зафиксирован (sha256 {inputs['holdout_canonical_sha256']}) и не перезаписывается; повторная сборка идёт в $H/repeat/ для сверки sha256")
     lines.append("PYTHONPATH=src $PY scripts/wave1_canonical.py \\")
     lines.append("  --export $H/exports_holdout/commit_samples.csv --db $H/data/catalog/catalog.sqlite \\")
     lines.append("  --cache $H/data/cache/repos --manifest data/samples/wave1_holdout.json \\")
-    lines.append("  --repos $H/exports_holdout/accepted_candidates.csv --config configs/wave1.yaml --workers 10 \\")
+    lines.append("  --repos $H/exports_holdout/accepted_candidates.csv --config configs/wave1_2026-12-19.yaml --workers 10 \\")
     lines.append("  --out $H/repeat/commit_samples_holdout_canonical.csv --summary $H/repeat/canonical_holdout_build_summary.json")
     lines.append("sha256sum $H/commit_samples_holdout_canonical.csv $H/repeat/commit_samples_holdout_canonical.csv")
     lines.append("PYTHONPATH=src $PY scripts/confirmation_report.py \\")

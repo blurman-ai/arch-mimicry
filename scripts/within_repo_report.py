@@ -862,17 +862,23 @@ def _render_methods(summary: dict[str, Any]) -> list[str]:
 
 def _render_commands(summary: dict[str, Any], holdout_summary: dict[str, Any] | None) -> list[str]:
     settings = summary["settings"]
+    config_label = (
+        "configs/wave1_2026-12-19.yaml"
+        if summary["inputs"]["canonical_sha256"]
+        == "4a363bab3efba8a59c3d6f74d6fdb8a598aa3f025bd518b99c8047cabc849013"
+        else "configs/wave1.yaml"
+    )
     lines = ["## Команды повтора", ""]
     lines.append("```bash")
-    lines.append("W=/home/localadm/projects/arch-mimicry/tmp/wave2_006")
-    lines.append("T=/home/localadm/projects/arch-mimicry/tmp/wave1_012")
-    lines.append("H=/home/localadm/projects/arch-mimicry/tmp/wave1_013")
+    lines.append("W=/home/localadm/projects/arch-mimicry/data/corpora/wave1")
+    lines.append("T=/home/localadm/projects/arch-mimicry/data/corpora/wave1/canonical_012")
+    lines.append("H=/home/localadm/projects/arch-mimicry/data/corpora/wave1/holdout_013")
     lines.append("PY=/home/localadm/projects/arch-mimicry/tmp/venv/bin/python")
     lines.append("PYTHONPATH=src $PY scripts/edited_in_place.py \\")
     lines.append("  --canonical $T/commit_samples_canonical.csv \\")
     lines.append("  --repos $W/data/catalog/exports_wave1/accepted_candidates.csv \\")
-    lines.append("  --cache $W/data/cache/repos --config configs/wave1.yaml \\")
-    lines.append("  --out-dir tmp/wave3_018/main_edited \\")
+    lines.append(f"  --cache $W/data/cache/repos --config {config_label} \\")
+    lines.append("  --out-dir data/corpora/wave1/edited_in_place_018/main_edited \\")
     lines.append("  --out-counts data/mimicry/wave1_main_edited_in_place.csv --workers 10")
     lines.append("PYTHONPATH=src $PY scripts/within_repo_report.py \\")
     lines.append("  --canonical $T/commit_samples_canonical.csv \\")
@@ -888,8 +894,8 @@ def _render_commands(summary: dict[str, Any], holdout_summary: dict[str, Any] | 
         lines.append("PYTHONPATH=src $PY scripts/edited_in_place.py \\")
         lines.append("  --canonical $H/commit_samples_holdout_canonical.csv \\")
         lines.append("  --repos $H/exports_holdout/accepted_candidates.csv \\")
-        lines.append("  --cache $H/data/cache/repos --config configs/wave1.yaml \\")
-        lines.append("  --out-dir tmp/wave3_018/holdout_edited \\")
+        lines.append(f"  --cache $H/data/cache/repos --config {config_label} \\")
+        lines.append("  --out-dir data/corpora/wave1/edited_in_place_018/holdout_edited \\")
         lines.append("  --out-counts data/mimicry/wave1_holdout_edited_in_place.csv --workers 10")
         lines.append("PYTHONPATH=src $PY scripts/within_repo_report.py --holdout \\")
         lines.append("  --main-summary data/mimicry/within_repo_2026-12-20_main_summary.json \\")
@@ -911,7 +917,7 @@ def _render_commands(summary: dict[str, Any], holdout_summary: dict[str, Any] | 
         + (f"; отложенная `{holdout_summary['inputs']['canonical_sha256']}`, её счётчики "
            f"`{holdout_summary['inputs']['edited_counts_sha256']}`" if holdout_summary else "")
         + ". Большие временные файлы и полные вхождения — в "
-        "`/home/localadm/projects/arch-mimicry/tmp/wave3_018/`; в Git — скрипты, "
+        "`/home/localadm/projects/arch-mimicry/data/corpora/wave1/edited_in_place_018/`; в Git — скрипты, "
         "отчёт, компактные счётчики и summary JSON."
     )
     lines.append("")

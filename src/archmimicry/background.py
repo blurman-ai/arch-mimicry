@@ -562,12 +562,12 @@ def _claim_next(
 
 
 def _disk_headroom_error(conn: sqlite3.Connection, cfg: Config) -> tuple[FailureCode, str] | None:
-    used = budget.dir_size_bytes(budget.cache_dir(cfg))
+    used = budget.used_bytes(cfg)
     limit = cfg.limits.disk_budget_bytes
     if used < limit:
         return None
     budget.prune_cache(cfg, conn)
-    used = budget.dir_size_bytes(budget.cache_dir(cfg))
+    used = budget.used_bytes(cfg)
     if used < limit:
         return None
     return FailureCode.DISK_BUDGET_EXCEEDED, f"disk budget exhausted: used={used} limit={limit}"

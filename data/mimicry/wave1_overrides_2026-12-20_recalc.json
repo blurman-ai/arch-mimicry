@@ -1,0 +1,299 @@
+{
+  "config": "/home/localadm/projects/arch-mimicry/configs/wave1.yaml",
+  "config_sha256": "04b086fe7b7eaf487e0606e4297e20ee23cd586116b0942a73b27d61a2591fb9",
+  "date": "2026-12-20",
+  "export": "/home/localadm/projects/arch-mimicry/data/catalog/exports_wave1/commit_samples.csv",
+  "export_sha256": "5e5f431b7d510520e2eab74bc447c2cda8dfb53e011cdfc3e6d451d1bf8c73d3",
+  "frozen_canonical": "/home/localadm/projects/arch-mimicry/data/corpora/wave1/canonical_012/commit_samples_canonical.csv",
+  "frozen_canonical_sha256": "4a363bab3efba8a59c3d6f74d6fdb8a598aa3f025bd518b99c8047cabc849013",
+  "output": "/home/localadm/projects/arch-mimicry/data/corpora/wave1/canonical_overrides_2026-12-20/commit_samples_canonical.csv",
+  "output_sha256": "798d968fb8edf2e3b8454b26a9ef5a82a4e59096cab4d71f59af9339bbde841e",
+  "overrides": {
+    "alexsmn/scada-client": [
+      {
+        "category": "test",
+        "glob": "*_unittest.*",
+        "reason": "unit tests named *_unittest.* (audit #005, tree ownt-010)"
+      }
+    ],
+    "azalio/map-framework": [
+      {
+        "category": "generated",
+        "glob": ".map/**",
+        "reason": "installed copy of src/mapify_cli/templates/** (audit #005, tree ownt-008)"
+      }
+    ],
+    "genesis-ai-dev/codex-editor": [
+      {
+        "category": "data",
+        "glob": "src/utils/languageUtils.ts",
+        "reason": "language table in code (audit #005, tree ownt-007)"
+      },
+      {
+        "category": "data",
+        "glob": "src/utils/ebible/ebibleCorpusUtils.ts",
+        "reason": "bible corpus metadata table in code (audit #005, tree ownt-007)"
+      }
+    ],
+    "hostinger/mcp": [
+      {
+        "category": "generated",
+        "glob": "src/**/*.js",
+        "reason": "compiled JS twin of same-name .ts (audit #005, tree ownt-004)"
+      }
+    ]
+  },
+  "repos": [
+    {
+      "added_own_lines_after": 552,
+      "added_own_lines_before": 552,
+      "dropped_shas": [],
+      "fields_changed": {
+        "density_dir_deep_if": 1,
+        "density_dir_dep_cycle": 1,
+        "density_dir_swallowed_error": 1,
+        "density_invisible_deep_if": 1,
+        "density_invisible_dep_cycle": 1,
+        "density_invisible_swallowed_error": 1,
+        "density_repo_deep_if": 4,
+        "density_repo_dep_cycle": 4,
+        "density_repo_swallowed_error": 4
+      },
+      "full_name": "genesis-ai-dev/codex-editor",
+      "model_rows_after": 4,
+      "model_rows_before": 4,
+      "outcomes_after": {
+        "new_gross_deep_if": 2,
+        "new_gross_dep_cycle": 0,
+        "new_gross_swallowed_error": 1,
+        "removed_deep_if": 22,
+        "removed_dep_cycle": 0,
+        "removed_swallowed_error": 0,
+        "touched_existing_deep_if": 2,
+        "touched_existing_dep_cycle": 0,
+        "touched_existing_swallowed_error": 3
+      },
+      "outcomes_before": {
+        "new_gross_deep_if": 2,
+        "new_gross_dep_cycle": 0,
+        "new_gross_swallowed_error": 1,
+        "removed_deep_if": 22,
+        "removed_dep_cycle": 0,
+        "removed_swallowed_error": 0,
+        "touched_existing_deep_if": 2,
+        "touched_existing_dep_cycle": 0,
+        "touched_existing_swallowed_error": 3
+      },
+      "repo_id": "739492572",
+      "rows_after": 4,
+      "rows_before": 4,
+      "rows_changed": 4,
+      "rows_dropped": 0,
+      "touched_loc_zero_after": 0,
+      "touched_loc_zero_before": 0
+    },
+    {
+      "added_own_lines_after": 6172,
+      "added_own_lines_before": 11833,
+      "dropped_shas": [],
+      "fields_changed": {
+        "added_own_lines": 20,
+        "density_deep_if": 1,
+        "density_dir_swallowed_error": 3,
+        "density_file_deep_if": 1,
+        "density_file_swallowed_error": 1,
+        "density_func_swallowed_error": 1,
+        "density_invisible_swallowed_error": 3,
+        "density_repo_deep_if": 5,
+        "density_repo_swallowed_error": 17,
+        "density_swallowed_error": 2,
+        "files_touched": 20,
+        "touched_loc": 20
+      },
+      "full_name": "hostinger/mcp",
+      "model_rows_after": 20,
+      "model_rows_before": 20,
+      "outcomes_after": {
+        "new_gross_deep_if": 0,
+        "new_gross_dep_cycle": 0,
+        "new_gross_swallowed_error": 0,
+        "removed_deep_if": 0,
+        "removed_dep_cycle": 0,
+        "removed_swallowed_error": 0,
+        "touched_existing_deep_if": 0,
+        "touched_existing_dep_cycle": 0,
+        "touched_existing_swallowed_error": 0
+      },
+      "outcomes_before": {
+        "new_gross_deep_if": 0,
+        "new_gross_dep_cycle": 0,
+        "new_gross_swallowed_error": 0,
+        "removed_deep_if": 0,
+        "removed_dep_cycle": 0,
+        "removed_swallowed_error": 0,
+        "touched_existing_deep_if": 0,
+        "touched_existing_dep_cycle": 0,
+        "touched_existing_swallowed_error": 0
+      },
+      "repo_id": "964517869",
+      "rows_after": 20,
+      "rows_before": 20,
+      "rows_changed": 20,
+      "rows_dropped": 0,
+      "touched_loc_zero_after": 0,
+      "touched_loc_zero_before": 0
+    },
+    {
+      "added_own_lines_after": 2025,
+      "added_own_lines_before": 3049,
+      "dropped_shas": [
+        "a2d8b22d754d4f823c2bc992bc5433ce7fc89e27",
+        "38d622fca5a21bf5e52ce45a3dc8081d076a46cf"
+      ],
+      "fields_changed": {
+        "added_own_lines": 11,
+        "density_deep_if": 3,
+        "density_dir_deep_if": 8,
+        "density_dir_dep_cycle": 1,
+        "density_dir_swallowed_error": 11,
+        "density_file_deep_if": 3,
+        "density_file_swallowed_error": 3,
+        "density_invisible_deep_if": 8,
+        "density_invisible_dep_cycle": 1,
+        "density_invisible_swallowed_error": 11,
+        "density_repo_deep_if": 18,
+        "density_repo_dep_cycle": 18,
+        "density_repo_swallowed_error": 18,
+        "density_swallowed_error": 3,
+        "files_touched": 11,
+        "touched_loc": 8
+      },
+      "full_name": "alexsmn/scada-client",
+      "model_rows_after": 16,
+      "model_rows_before": 18,
+      "outcomes_after": {
+        "new_gross_deep_if": 0,
+        "new_gross_dep_cycle": 0,
+        "new_gross_swallowed_error": 0,
+        "removed_deep_if": 0,
+        "removed_dep_cycle": 0,
+        "removed_swallowed_error": 0,
+        "touched_existing_deep_if": 0,
+        "touched_existing_dep_cycle": 0,
+        "touched_existing_swallowed_error": 0
+      },
+      "outcomes_before": {
+        "new_gross_deep_if": 0,
+        "new_gross_dep_cycle": 0,
+        "new_gross_swallowed_error": 0,
+        "removed_deep_if": 0,
+        "removed_dep_cycle": 0,
+        "removed_swallowed_error": 0,
+        "touched_existing_deep_if": 0,
+        "touched_existing_dep_cycle": 0,
+        "touched_existing_swallowed_error": 0
+      },
+      "repo_id": "1047563934",
+      "rows_after": 18,
+      "rows_before": 20,
+      "rows_changed": 18,
+      "rows_dropped": 2,
+      "touched_loc_zero_after": 2,
+      "touched_loc_zero_before": 2
+    },
+    {
+      "added_own_lines_after": 2869,
+      "added_own_lines_before": 3416,
+      "dropped_shas": [],
+      "fields_changed": {
+        "added_own_lines": 5,
+        "density_deep_if": 1,
+        "density_dir_deep_if": 1,
+        "density_dir_swallowed_error": 1,
+        "density_file_deep_if": 1,
+        "density_file_swallowed_error": 1,
+        "density_invisible_deep_if": 1,
+        "density_invisible_swallowed_error": 1,
+        "density_repo_deep_if": 4,
+        "density_repo_dep_cycle": 3,
+        "density_repo_swallowed_error": 4,
+        "density_swallowed_error": 1,
+        "files_touched": 5,
+        "new_gross_deep_if": 2,
+        "new_gross_swallowed_error": 2,
+        "removed_deep_if": 1,
+        "removed_swallowed_error": 1,
+        "touched_existing_deep_if": 1,
+        "touched_existing_swallowed_error": 1,
+        "touched_loc": 4
+      },
+      "full_name": "azalio/map-framework",
+      "model_rows_after": 7,
+      "model_rows_before": 7,
+      "outcomes_after": {
+        "new_gross_deep_if": 13,
+        "new_gross_dep_cycle": 0,
+        "new_gross_swallowed_error": 7,
+        "removed_deep_if": 2,
+        "removed_dep_cycle": 0,
+        "removed_swallowed_error": 2,
+        "touched_existing_deep_if": 3,
+        "touched_existing_dep_cycle": 0,
+        "touched_existing_swallowed_error": 2
+      },
+      "outcomes_before": {
+        "new_gross_deep_if": 18,
+        "new_gross_dep_cycle": 0,
+        "new_gross_swallowed_error": 10,
+        "removed_deep_if": 3,
+        "removed_dep_cycle": 0,
+        "removed_swallowed_error": 4,
+        "touched_existing_deep_if": 5,
+        "touched_existing_dep_cycle": 0,
+        "touched_existing_swallowed_error": 4
+      },
+      "repo_id": "1071020840",
+      "rows_after": 9,
+      "rows_before": 9,
+      "rows_changed": 9,
+      "rows_dropped": 0,
+      "touched_loc_zero_after": 2,
+      "touched_loc_zero_before": 2
+    }
+  ],
+  "task": "#019",
+  "totals": {
+    "added_own_lines_after": 1268324,
+    "added_own_lines_before": 1275556,
+    "model_repos_after": 441,
+    "model_repos_before": 441,
+    "model_rows_after": 4992,
+    "model_rows_before": 4994,
+    "outcomes_after": {
+      "new_gross_deep_if": 2008,
+      "new_gross_dep_cycle": 54,
+      "new_gross_swallowed_error": 1428,
+      "removed_deep_if": 1040,
+      "removed_dep_cycle": 0,
+      "removed_swallowed_error": 830,
+      "touched_existing_deep_if": 731,
+      "touched_existing_dep_cycle": 0,
+      "touched_existing_swallowed_error": 447
+    },
+    "outcomes_before": {
+      "new_gross_deep_if": 2013,
+      "new_gross_dep_cycle": 54,
+      "new_gross_swallowed_error": 1431,
+      "removed_deep_if": 1041,
+      "removed_dep_cycle": 0,
+      "removed_swallowed_error": 832,
+      "touched_existing_deep_if": 733,
+      "touched_existing_dep_cycle": 0,
+      "touched_existing_swallowed_error": 449
+    },
+    "rows_after": 5313,
+    "rows_before": 5315,
+    "rows_changed": 51,
+    "rows_dropped": 2
+  }
+}

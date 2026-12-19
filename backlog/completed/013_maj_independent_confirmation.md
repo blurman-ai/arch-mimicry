@@ -15,9 +15,9 @@
 > отложенная» под GEE (#004) в этом отчёте — **описательное, не подтверждающее**.
 > Подтверждающим будет только один прогон зафиксированной на основной выборке модели
 > #018 на этом же каноническом экспорте отложенной выборки после фиксации #018.
-> Канонический экспорт `/home/localadm/projects/arch-mimicry/tmp/wave1_013/commit_samples_holdout_canonical.csv`
+> Канонический экспорт `/home/localadm/projects/arch-mimicry/data/corpora/wave1/holdout_013/commit_samples_holdout_canonical.csv`
 > (sha256 `16d7ac37108338cffbcfb2cf62b7db29288dfc9d49091fa2e08882a9601de6ce`) сохранён без
-> изменений для #018; `tmp/wave2_006` не изменялся. Чтение плацебо исправлено: медианы
+> изменений для #018; `data/corpora/wave1` не изменялся. Чтение плацебо исправлено: медианы
 > перестановок внутри репозитория (1,57–2,18 в волне 1) — вклад межрепозиторной связи,
 > наблюдённые оценки лежат за пределами перестановочного распределения, а GEE не оценивает
 > эффект репозитория (хотя план описывает плацебо при неизменном эффекте репозитория);
@@ -52,7 +52,7 @@
   (126 репозиториев, `outcomes_opened=false`) открыт **2026-12-19T19:03:59Z** после
   замороженного коммита **`00c6b94862f605ce78ef674741c6d29543f8c144`** (отчёт #012 добавлен в
   `137e309`; позже `main` ушёл на `82976ac` 20.12.2026). Работа шла на копии БД и клонах 126
-  отложенных в `/home/localadm/projects/arch-mimicry/tmp/wave1_013/`; `tmp/wave2_006` и
+  отложенных в `/home/localadm/projects/arch-mimicry/data/corpora/wave1/holdout_013/`; `data/corpora/wave1` и
   замороженные `wave1_*`, `reports/mimicry/wave1_2026-12-19.md` только читались. Sha256
   замороженных входов до и после совпали: `wave1_holdout.json`
   `0a7fed8fccb24bbe6ff573675c81b32ecf427ba5c7897439ec77d4beae55d87f`, отчёт #012
@@ -72,7 +72,7 @@
   119 репозиториях, 106 строк с `touched_loc=0` исключены, в модель входят **1224 строки /
   116 репозиториев** (cpp 33/4, python 500/49, ts_js 691/63); сверка восстановленных флагов
   с `local_*` — расхождений 0. Канонический экспорт:
-  `/home/localadm/projects/arch-mimicry/tmp/wave1_013/commit_samples_holdout_canonical.csv`,
+  `/home/localadm/projects/arch-mimicry/data/corpora/wave1/holdout_013/commit_samples_holdout_canonical.csv`,
   sha256 `16d7ac37108338cffbcfb2cf62b7db29288dfc9d49091fa2e08882a9601de6ce` (зафиксирован
   для #018, после фиксации не пересчитывался). Входной экспорт отложенной выборки
   `$H/exports_holdout/commit_samples.csv` sha256
@@ -144,9 +144,9 @@
   `b86c230ff91e899efef62a9723641892b3ff5a57859fc2a8dd8dc4c61b9d27e0`), генерируется
   `scripts/confirmation_report.py`; в первой строке — статус «описательное, не
   подтверждающее» и провенанс; сводный JSON
-  `/home/localadm/projects/arch-mimicry/tmp/wave1_013/confirmation_summary.json` (sha256
+  `/home/localadm/projects/arch-mimicry/data/corpora/wave1/holdout_013/confirmation_summary.json` (sha256
   `f5e6d3a578b2f201e1dee48389f07bf5e3341ebb65e1cea60ae406476ac17535`), отдельный JSON
-  cpparch `/home/localadm/projects/arch-mimicry/tmp/wave1_013/cpparch_semantic_summary.json`.
+  cpparch `/home/localadm/projects/arch-mimicry/data/corpora/wave1/holdout_013/cpparch_semantic_summary.json`.
   `PYTHONPATH=src /home/localadm/projects/arch-mimicry/tmp/venv/bin/python -m pytest -q` —
   **118 passed**; добавлены `tests/test_wave1_holdout_open.py`,
   `tests/test_cpparch_semantic.py`, `tests/test_confirmation_report.py`.
@@ -209,7 +209,7 @@
 
 | Решение | Почему |
 |---|---|
-| Открытие deferred только через явный `open_deferred=True` в отдельном скрипте на копии; `sample_accepted`/CLI по-прежнему отказывают deferred | Сохраняет запрет #006 для main и доказуемость провенанса; `tmp/wave2_006` не меняется |
+| Открытие deferred только через явный `open_deferred=True` в отдельном скрипте на копии; `sample_accepted`/CLI по-прежнему отказывают deferred | Сохраняет запрет #006 для main и доказуемость провенанса; `data/corpora/wave1` не меняется |
 | Для cpparch главная сопоставимая оценка — отношение severity без дублирования при базе ≥6 vs ≤4 с кластер-бутстрепом по репозиториям; судьи Sonnet и DeepSeek v2 считаются отдельно и не объединяются | В сырых данных нет локальной плотности #004; это ближайшая описательная шкала «грязная vs чистая база»; 85 общих коммитов — повторные оценки, не независимые наблюдения; выбор максимума из судей запрещён постановкой |
 | В отчёте сравнение #004 названо описательным, не подтверждающим; подтверждение — #018 | Поправка 20.12.2026 (`docs/STATUS.md`, `main` `82976ac`) |
 | Канонический экспорт отложенной выборки сохранён без изменений для #018 | Требование оркестратора; sha256 `16d7ac…1de6ce` зафиксирован, повторная сборка в командах идёт в `$H/repeat/` |
@@ -218,7 +218,7 @@
 
 1. **Подтверждающий прогон — #018:** зафиксировать модель внутри репозитория и без правок на
    месте на основной выборке, затем один раз прогнать на
-   `tmp/wave1_013/commit_samples_holdout_canonical.csv` (sha256 `16d7ac…1de6ce`), не меняя
+   `data/corpora/wave1/holdout_013/commit_samples_holdout_canonical.csv` (sha256 `16d7ac…1de6ce`), не меняя
    модель после просмотра отложенной. Только этот прогон будет подтверждающим.
 2. **cpparch и #004 — тот ли это эффект:** масштабы/конструкты разные (LLM-балл C++ и общий
    слепой балл базы против статической локальной плотности #004). Открыто, нужно ли
@@ -236,9 +236,9 @@
 - Тесты: `PYTHONPATH=src /home/localadm/projects/arch-mimicry/tmp/venv/bin/python -m pytest -q` — 118 passed.
 - Отчёт: полный повтор — команды в `reports/mimicry/confirmation_2026-12-19.md` §«Команды повтора»;
   перерисовка из сохранённого summary:
-  `PYTHONPATH=src $PY scripts/confirmation_report.py ... --from-summary /home/localadm/projects/arch-mimicry/tmp/wave1_013/confirmation_summary.json`
+  `PYTHONPATH=src $PY scripts/confirmation_report.py ... --from-summary /home/localadm/projects/arch-mimicry/data/corpora/wave1/holdout_013/confirmation_summary.json`
   (дает sha256 отчёта `b86c230f…d27e0`, canonical `16d7ac…1de6ce`).
-- Провенанс открытия: `/home/localadm/projects/arch-mimicry/tmp/wave1_013/provenance/holdout_open.json`;
+- Провенанс открытия: `/home/localadm/projects/arch-mimicry/data/corpora/wave1/holdout_013/provenance/holdout_open.json`;
   замороженные входы: `wave1_holdout.json` `0a7fed8f…55d87f`, отчёт #012 `05dfa6d1…5de38`,
   БД #006 `f9eeab4a…0e42a6`.
-- Размер `tmp/wave1_013`: ~2,3 ГБ (БД, клоны 126 отложенных, экспорты, summary).
+- Размер `data/corpora/wave1/holdout_013`: ~2,3 ГБ (БД, клоны 126 отложенных, экспорты, summary).

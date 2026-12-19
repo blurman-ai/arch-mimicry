@@ -1,0 +1,54 @@
+{
+  "manifest": "wave1_exports",
+  "task": "#019",
+  "created": "2026-12-20",
+  "source_corpus": "data/corpora/wave1/",
+  "note": "Файлы замороженного экспорта #006; accepted_candidates.csv и commit_samples.csv без сжатия (нужны командам повтора #012), крупные таблицы сжаты gzip -n; sha256_uncompressed сверены с отчётом reports/discovery/wave1_2026-12-19.md.",
+  "files": [
+    {
+      "path": "data/catalog/exports_wave1/accepted_candidates.csv",
+      "bytes": 199279,
+      "sha256": "978d90fe13edbba6a70b6cbfd21f30e5e5925031db26d3ff30532f313b913919",
+      "sha256_uncompressed": "978d90fe13edbba6a70b6cbfd21f30e5e5925031db26d3ff30532f313b913919",
+      "bytes_uncompressed": 199279,
+      "compression": "none",
+      "source_frozen": "data/corpora/wave1/data/catalog/exports_wave1/accepted_candidates.csv"
+    },
+    {
+      "path": "data/catalog/exports_wave1/commit_samples.csv",
+      "bytes": 5492300,
+      "sha256": "5e5f431b7d510520e2eab74bc447c2cda8dfb53e011cdfc3e6d451d1bf8c73d3",
+      "sha256_uncompressed": "5e5f431b7d510520e2eab74bc447c2cda8dfb53e011cdfc3e6d451d1bf8c73d3",
+      "bytes_uncompressed": 5492300,
+      "compression": "none",
+      "source_frozen": "data/corpora/wave1/data/catalog/exports_wave1/commit_samples.csv"
+    },
+    {
+      "path": "data/catalog/exports_wave1/repos.csv.gz",
+      "bytes": 866067,
+      "sha256": "f52d20ce2272585e16ad60b421ec8bfaeb526d523575e1e6d0125bd2e1ab0704",
+      "sha256_uncompressed": "d834077b8683464c82eacd6e9d891958e5c07edf5c13c612f9798014b90f8476",
+      "bytes_uncompressed": 5231476,
+      "compression": "gzip",
+      "source_frozen": "data/corpora/wave1/data/catalog/exports_wave1/repos.csv"
+    },
+    {
+      "path": "data/catalog/exports_wave1/measurements.jsonl.gz",
+      "bytes": 2224641,
+      "sha256": "90761bafd99ad93529ed1a4ad8bf6ed0fe7285134c2756b0084b33fd5fc4a33c",
+      "sha256_uncompressed": "56d06cc00a7cb76f6bdb1a429f2de175c3f2244d719109ba9922ebe30df61b72",
+      "bytes_uncompressed": 19200586,
+      "compression": "gzip",
+      "source_frozen": "data/corpora/wave1/data/catalog/exports_wave1/measurements.jsonl"
+    },
+    {
+      "path": "data/catalog/exports_wave1/file_classifications.csv.gz",
+      "bytes": 3423660,
+      "sha256": "8162d71429cb9c5703c1c1c919265e21fbb9e1837a4711f5690919353a2ce7b4",
+      "sha256_uncompressed": "53da4195fe1965497ee556ee746727537bb3cd651d18396335cae76c3493315a",
+      "bytes_uncompressed": 31727959,
+      "compression": "gzip",
+      "source_frozen": "data/corpora/wave1/data/catalog/exports_wave1/file_classifications.csv"
+    }
+  ]
+}

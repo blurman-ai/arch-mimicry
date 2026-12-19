@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import dataclasses
 
+from archmimicry.config import load_config
 from archmimicry.owncode import Category, classify_file
 
 
@@ -53,3 +54,38 @@ def test_project_override_has_reason(cfg):
     cls = classify_file(cfgo, "acme/app", "src/generated/api.py")
     assert cls.category == Category.GENERATED.value
     assert cls.reason == "override:protobuf output checked in"
+
+
+def test_wave1_overrides_fix_four_audit_trees():
+    root = __import__("pathlib").Path(__file__).resolve().parents[1]
+    for name in ("pilot.yaml", "wave1.yaml"):
+        cfg = load_config(root / "configs" / name)
+        cases = [
+            ("hostinger/mcp", "src/core/tools/all.js", Category.GENERATED),
+            ("genesis-ai-dev/codex-editor", "src/utils/languageUtils.ts", Category.DATA),
+            ("genesis-ai-dev/codex-editor",
+             "src/utils/ebible/ebibleCorpusUtils.ts", Category.DATA),
+            ("azalio/map-framework", ".map/scripts/map_step_runner.py",
+             Category.GENERATED),
+            ("alexsmn/scada-client",
+             "modules/events/event_table_model_unittest.cpp", Category.TEST),
+        ]
+        for full_name, path, expected in cases:
+            cls = classify_file(cfg, full_name, path)
+            assert cls.category == expected.value, (name, full_name, path, cls)
+            assert cls.override and cls.reason.startswith("override:")
+        # Outside the declared patterns the repository rules do not apply.
+        assert classify_file(cfg, "hostinger/mcp", "server.js").category == Category.OWN.value
+        assert classify_file(cfg, "acme/other", "src/core/tools/all.js").category == Category.OWN.value
+
+
+def test_sampling_fingerprint_changes_with_overrides():
+    from pathlib import Path
+    from archmimicry import commits
+    root = Path(__file__).resolve().parents[1]
+    frozen = load_config(root / "configs" / "wave1_2026-12-19.yaml")
+    active = load_config(root / "configs" / "wave1.yaml")
+    assert frozen.overrides == {}
+    assert active.overrides
+    assert commits.sampling_fingerprint(frozen) == "3f38f9a35f7d67c5"
+    assert commits.sampling_fingerprint(active) != commits.sampling_fingerprint(frozen)

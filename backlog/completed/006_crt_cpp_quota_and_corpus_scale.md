@@ -80,7 +80,7 @@
 
 ## Пересчёт мощности после #003 (19.12.2026)
 
-Повтор: `PYTHONPATH=src /home/localadm/projects/arch-mimicry/tmp/venv/bin/python scripts/power_sim.py --export /home/localadm/projects/arch-mimicry/tmp/wave2_006/data/catalog/exports/commit_samples.csv --repos /home/localadm/projects/arch-mimicry/tmp/wave2_006/data/catalog/exports/accepted_candidates.csv --measurements /home/localadm/projects/arch-mimicry/tmp/wave2_006/data/catalog/exports/measurements.jsonl --reps 200 --seed 20261219 --workers 8 --out /home/localadm/projects/arch-mimicry/tmp/wave2_006/logs/power_sim_v2.json`
+Повтор: `PYTHONPATH=src /home/localadm/projects/arch-mimicry/tmp/venv/bin/python scripts/power_sim.py --export /home/localadm/projects/arch-mimicry/data/corpora/wave1/data/catalog/exports/commit_samples.csv --repos /home/localadm/projects/arch-mimicry/data/corpora/wave1/data/catalog/exports/accepted_candidates.csv --measurements /home/localadm/projects/arch-mimicry/data/corpora/wave1/data/catalog/exports/measurements.jsonl --reps 200 --seed 20261219 --workers 8 --out /home/localadm/projects/arch-mimicry/data/corpora/wave1/logs/power_sim_v2.json`
 
 Ставки на чистых прямых агентских коммитах после #003: `swallowed_error` 0,3327,
 `deep_if` 0,4898, `dep_cycle` (`scc_new`) 0,0277 на 1000 строк. Узкое место —
@@ -144,11 +144,11 @@
   2026-12-18T17:21:27Z`, `max_agent_commits_per_repo: 20`, блок `deferred`) и отдельный
   `data/samples/wave1_holdout.{json,csv}` (126 отложенных, `outcomes_opened: false`).
   Экспорт волны 1 — в постоянной рабочей копии
-  `/home/localadm/projects/arch-mimicry/tmp/wave2_006/data/catalog/exports_wave1/` (60 МБ;
+  `/home/localadm/projects/arch-mimicry/data/corpora/wave1/data/catalog/exports_wave1/` (60 МБ;
   в Git не коммитился, как экспорт #003): `repos.csv`, `accepted_candidates.csv`,
   `commit_samples.csv`, `measurements.jsonl`, `file_classifications.csv`. Замороженные
   `data/samples/pilot_manifest.*` и `data/catalog/exports/` не изменены (sha256 совпали
-  с `main`). Рабочая копия целиком: `/home/localadm/projects/arch-mimicry/tmp/wave2_006/`
+  с `main`). Рабочая копия целиком: `/home/localadm/projects/arch-mimicry/data/corpora/wave1/`
   (`data/catalog/catalog.sqlite` 290 МБ, `data/cache` 7,4 ГБ по `du`, 594 клона,
   `configs/`, `logs/`).
 - **Идемпотентность:** повтор `discover`/`select`/`sample`/`export` на замороженной БД:
@@ -246,5 +246,5 @@
 ## Локальный повтор
 
 Локальный повтор: воспроизведён — тест: `PYTHONPATH=src /home/localadm/projects/arch-mimicry/tmp/venv/bin/python -m pytest -q` — 69 passed
-Локальный повтор: воспроизведён — контур: `/home/localadm/projects/arch-mimicry/tmp/wave2_006/configs/wave1.yaml` — `discover → screen → select → sample --as-of 2026-12-18T17:21:27Z → export`; повтор дал те же sha256 (см. отчёт)
+Локальный повтор: воспроизведён — контур: `/home/localadm/projects/arch-mimicry/data/corpora/wave1/configs/wave1.yaml` — `discover → screen → select → sample --as-of 2026-12-18T17:21:27Z → export`; повтор дал те же sha256 (см. отчёт)
 Локальный повтор: воспроизведён — экран: `reports/discovery/wave1_2026-12-19.md`, статус `archmimicry status`: 15 626 репозиториев, диск 6,394 GiB / 20 GiB, 594 клона

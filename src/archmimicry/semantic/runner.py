@@ -402,7 +402,7 @@ def render_report(
     )
     add("")
     add("Противоречий постановки и данных нет. Канонический экспорт волны 1 (#003/#006/#012) "
-        "лежит в основном `tmp/wave1_012/` вне Git; его sha256 зафиксирован в манифесте, "
+        "лежит в основном `data/corpora/wave1/canonical_012/` вне Git; его sha256 зафиксирован в манифесте, "
         "скрипт воспроизводит подвыборку и контексты из него. Файлы #001 не изменялись.")
     add("")
     add("## Контракт ответа")
@@ -656,8 +656,8 @@ def render_report(
     add("```bash")
     add("export MAIN=/home/localadm/projects/arch-mimicry")
     add('export PY="$MAIN/tmp/venv/bin/python"')
-    add("export CACHE=/home/localadm/projects/arch-mimicry/tmp/wave2_006/data/cache/repos")
-    add("export CANON=/home/localadm/projects/arch-mimicry/tmp/wave1_012/commit_samples_canonical.csv")
+    add("export CACHE=/home/localadm/projects/arch-mimicry/data/corpora/wave1/data/cache/repos")
+    add("export CANON=/home/localadm/projects/arch-mimicry/data/corpora/wave1/canonical_012/commit_samples_canonical.csv")
     add("PYTHONPATH=src \"$PY\" scripts/semantic_layer.py freeze \\")
     add("  --config configs/semantic.yaml --canonical-csv \"$CANON\" \\")
     add("  --wave1-manifest data/samples/wave1_manifest.json \\")

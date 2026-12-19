@@ -1,4 +1,4 @@
-**Статус сравнения (поправка 20.12.2026, `main` `82976ac`, `docs/STATUS.md`).** Сравнение «волна 1 / отложенная» под GEE (#004) в этом отчёте — **описательное, не подтверждающее**. Подтверждающим будет только один прогон зафиксированной на основной выборке модели #018 на этом же каноническом экспорте отложенной выборки; до него результаты #013 не объявляются подтверждением независимого повтора. Канонический экспорт `/home/localadm/projects/arch-mimicry/tmp/wave1_013/commit_samples_holdout_canonical.csv` (sha256 `16d7ac37108338cffbcfb2cf62b7db29288dfc9d49091fa2e08882a9601de6ce`) сохранён без изменений для #018; `tmp/wave2_006` не изменялся, сам канонический экспорт отложенной выборки после фиксации не пересчитывался. Плацебо перечитано по `STATUS`: медианы перестановок внутри репозитория (1.57–2.18 в волне 1) — вклад межрепозиторной связи, а наблюдённые оценки лежат за пределами перестановочного распределения; GEE не оценивает эффект репозитория, хотя план описывает плацебо при неизменном эффекте репозитория, поэтому доля локального эффекта сверх межрепозиторной части уточняется в #018. 
+**Статус сравнения (поправка 20.12.2026, `main` `82976ac`, `docs/STATUS.md`).** Сравнение «волна 1 / отложенная» под GEE (#004) в этом отчёте — **описательное, не подтверждающее**. Подтверждающим будет только один прогон зафиксированной на основной выборке модели #018 на этом же каноническом экспорте отложенной выборки; до него результаты #013 не объявляются подтверждением независимого повтора. Канонический экспорт `/home/localadm/projects/arch-mimicry/data/corpora/wave1/holdout_013/commit_samples_holdout_canonical.csv` (sha256 `16d7ac37108338cffbcfb2cf62b7db29288dfc9d49091fa2e08882a9601de6ce`) сохранён без изменений для #018; исходный корпус `data/corpora/wave1` не изменялся, сам канонический экспорт отложенной выборки после фиксации не пересчитывался. Плацебо перечитано по `STATUS`: медианы перестановок внутри репозитория (1.57–2.18 в волне 1) — вклад межрепозиторной связи, а наблюдённые оценки лежат за пределами перестановочного распределения; GEE не оценивает эффект репозитория, хотя план описывает плацебо при неизменном эффекте репозитория, поэтому доля локального эффекта сверх межрепозиторной части уточняется в #018.
 **Противоречия, ограничения и открытые вопросы.** (1) Отложенная часть #006 открыта 2026-12-19T19:03:59Z после замороженного коммита `00c6b94862f605ce78ef674741c6d29543f8c144` (отчёт #012 добавлен в `137e309`); замороженные `wave1_*`, `reports/mimicry/wave1_2026-12-19.md` и БД #006 не изменялись, поле `outcomes_opened` в `wave1_holdout.json` осталось `false`. (2) В отложенной выборке 126 репозиториев дали 1330 строк `direct_agent` в 119 репозиториях (7 репозиториев без direct-строк), в модель #004 после исключения 106 строк с `touched_loc=0` входят 1224 строк из 116 репозиториев; `dep_cycle` sparse (6 событий, 5 репоз.), поэтому его контраст по плану #004 не оценивается. (3) Данные cpparch доступны и импортированы (408 уникальных коммитов / 332 репозитория после стандартных фильтров; Sonnet 213/137 и DeepSeek v2 280/263 пересекаются на 85 коммитах/68 репозиториях — это повторные оценки одних коммитов, они не объединены). Но главная оценка cpparch — семантический LLM-балл долга на добавленную строку при грязной базе ≥6 против чистой ≤4 — не тот же конструкт, что `RR_общ` #004 (статический счётчик новых вхождений на локальную плотность в задетых файлах с поправками и GEE); сопоставление качественное, это помечено как открытый вопрос. (4) В опубликованной таблице cpparch по видам выбирается лучший из двух судей; здесь приведены полные результаты каждого судьи по всем семействам без выбора максимума.
 
 # Отложенная выборка и описательное сравнение (#013) — 2026-12-19
@@ -7,10 +7,10 @@
 
 ## Провенанс открытия отложенной части
 
-- Отложенная часть `data/samples/wave1_holdout.json` (126 репозиториев, `outcomes_opened=false`) открыта **2026-12-19T19:03:59Z** после замороженного коммита **`00c6b94862f605ce78ef674741c6d29543f8c144`** (отчёт #012 заморожен в `137e309`, в `main` на `00c6b94`). As-of сэмплирования: `2026-12-18T17:21:27Z`, `sampling_version=2026-12-19.1`, `sampling_fingerprint=3f38f9a35f7d67c5`, `analyzer_version=2026-12-18.2`; конфиг копии отличается от `configs/wave1.yaml` только `paths`, `limits`/`attribution`/`discovery`/`manifest` совпадают.
-- Замороженные входы только читались: `wave1_holdout.json` sha256 `0a7fed8fccb24bbe6ff573675c81b32ecf427ba5c7897439ec77d4beae55d87f` (до и после), `reports/mimicry/wave1_2026-12-19.md` sha256 `05dfa6d10e8340abdeb0cc67402374673bfe67ba2b70bc2664ad2e224c65de38`, исходная БД #006 sha256 `f9eeab4ab894fbcf8511cab6ba584eab30b986761482d5a5a98129a60f0e42a6` (до и после `совпал`). Работа шла на копии БД и клонах 126 отложенных репозиториев в `/home/localadm/projects/arch-mimicry/tmp/wave1_013`.
+- Отложенная часть `data/samples/wave1_holdout.json` (126 репозиториев, `outcomes_opened=false`) открыта **2026-12-19T19:03:59Z** после замороженного коммита **`00c6b94862f605ce78ef674741c6d29543f8c144`** (отчёт #012 заморожен в `137e309`, в `main` на `00c6b94`). As-of сэмплирования: `2026-12-18T17:21:27Z`, `sampling_version=2026-12-19.1`, `sampling_fingerprint=3f38f9a35f7d67c5`, `analyzer_version=2026-12-18.2`; конфиг копии отличается от `configs/wave1_2026-12-19.yaml` (без overrides #019) только `paths`; `limits`/`attribution`/`discovery`/`manifest` совпадают; overrides #019 добавлены в `configs/wave1.yaml`.
+- Замороженные входы только читались: `wave1_holdout.json` sha256 `0a7fed8fccb24bbe6ff573675c81b32ecf427ba5c7897439ec77d4beae55d87f` (до и после), `reports/mimicry/wave1_2026-12-19.md` sha256 `05dfa6d10e8340abdeb0cc67402374673bfe67ba2b70bc2664ad2e224c65de38`, исходная БД #006 sha256 `f9eeab4ab894fbcf8511cab6ba584eab30b986761482d5a5a98129a60f0e42a6` (до и после `совпал`). Работа шла на копии БД и клонах 126 отложенных репозиториев в `/home/localadm/projects/arch-mimicry/data/corpora/wave1/holdout_013`.
 - Сэмплирование `scripts/wave1_holdout_open.py`: 126/126 репозиториев, ошибок 0, cache_hits 0, строк всех ролей 3535, из них `direct_agent` 1330 (`cpp` 35, `python` 561, `ts_js` 734); репозиториев с direct-строками 119 из 126 (7 без direct-строк; в main 24/468 — тот же порядок, причина не разбиралась).
-- Канонический экспорт `scripts/wave1_canonical.py` без изменений: `/home/localadm/projects/arch-mimicry/tmp/wave1_013/commit_samples_holdout_canonical.csv` sha256 `16d7ac37108338cffbcfb2cf62b7db29288dfc9d49091fa2e08882a9601de6ce`; входной экспорт `/home/localadm/projects/arch-mimicry/tmp/wave1_013/exports_holdout/commit_samples.csv` sha256 `6030f88a61a0de1ae196e8fedc8de81b782fb95c1286f2346124fd100bd77a34`; сверка восстановленных флагов с `local_*`: расхождений 0, строк, отсутствующих в экспорте: 0.
+- Канонический экспорт `scripts/wave1_canonical.py` без изменений: `/home/localadm/projects/arch-mimicry/data/corpora/wave1/holdout_013/commit_samples_holdout_canonical.csv` sha256 `16d7ac37108338cffbcfb2cf62b7db29288dfc9d49091fa2e08882a9601de6ce`; входной экспорт `/home/localadm/projects/arch-mimicry/data/corpora/wave1/holdout_013/exports_holdout/commit_samples.csv` sha256 `6030f88a61a0de1ae196e8fedc8de81b782fb95c1286f2346124fd100bd77a34`; сверка восстановленных флагов с `local_*`: расхождений 0, строк, отсутствующих в экспорте: 0.
 
 ### Состав модельной выборки (`direct_agent`, после исключения `touched_loc=0`)
 
@@ -36,7 +36,7 @@
 
 Масштабы и конструкты строк не совпадают: у #004 — статический счётчик новых вхождений (`swallowed_error`, `deep_if`, `scc_new`) на локальную плотность в задетых файлах, поправки `log(files_touched)` и `log(touched_loc)`, квартили `D` и GEE по репозиториям; у cpparch — LLM-разметка severity семантического долга C/C++ коммитов, слепой балл грязной базы 0–10 (не локальная плотность) и только offset `log(added)` без поправок #004. Поэтому таблица сопоставляет направления и неопределённость, а не одну и ту же оценку.
 
-**Статус.** Строки волны 1 и отложенной — описательное сравнение под GEE; подтверждающим для отложенной выборки будет только прогон #018 (модель внутри репозитория и без правок на месте), один раз, на сохранённом экспорте `/home/localadm/projects/arch-mimicry/tmp/wave1_013/commit_samples_holdout_canonical.csv` (sha256 `16d7ac37108338cffbcfb2cf62b7db29288dfc9d49091fa2e08882a9601de6ce`).
+**Статус.** Строки волны 1 и отложенной — описательное сравнение под GEE; подтверждающим для отложенной выборки будет только прогон #018 (модель внутри репозитория и без правок на месте), один раз, на сохранённом экспорте `/home/localadm/projects/arch-mimicry/data/corpora/wave1/holdout_013/commit_samples_holdout_canonical.csv` (sha256 `16d7ac37108338cffbcfb2cf62b7db29288dfc9d49091fa2e08882a9601de6ce`).
 
 ## Часть по видам и языкам
 
@@ -269,45 +269,17 @@ B = 1000 перестановок, seed = 20261220; в каждом репози
 ## Команды повтора
 
 ```bash
-W=/home/localadm/projects/arch-mimicry/tmp/wave2_006
-T=/home/localadm/projects/arch-mimicry/tmp/wave1_012
-H=/home/localadm/projects/arch-mimicry/tmp/wave1_013
+W=/home/localadm/projects/arch-mimicry/data/corpora/wave1
+T=/home/localadm/projects/arch-mimicry/data/corpora/wave1/canonical_012
+H=/home/localadm/projects/arch-mimicry/data/corpora/wave1/holdout_013
 C=/home/localadm/projects/cpparch/experiments/llm_mimicry_2026-12/data
 PY=/home/localadm/projects/arch-mimicry/tmp/venv/bin/python
-# копия рабочей БД и клонов 126 отложенных (в tmp/wave1_013; исходные W/T только читаются)
-mkdir -p $H/configs $H/provenance $H/exports_holdout $H/logs $H/data/catalog $H/data/cache/repos
-$PY - <<'PY'
-import sqlite3
-src='$W/data/catalog/catalog.sqlite'; dst='$H/data/catalog/catalog.sqlite'
-s=sqlite3.connect(f'file:{src}?mode=ro', uri=True); d=sqlite3.connect(dst)
-with d: s.backup(d)
-d.close(); s.close()
-PY
-$PY - <<'PY'
-import json, os
-h=json.load(open('data/samples/wave1_holdout.json'))
-for r in h['repos']:
-    i=str(r['id']); d=f'$H/data/cache/repos/{i}'
-    if not os.path.exists(d): os.system(f"cp -a --reflink=auto '$W/data/cache/repos/{i}' '{d}'")
-PY
-$PY - <<'PY'
-import yaml
-d=yaml.safe_load(open('configs/wave1.yaml'))
-d['paths'].update(catalog_db='data/catalog/catalog.sqlite', cache_dir='data/cache', exports_dir='exports_holdout', samples_dir='data/samples', reports_dir='reports')
-open('$H/configs/wave1.yaml','w').write(yaml.safe_dump(d, allow_unicode=True, sort_keys=False))
-PY
-PYTHONPATH=src $PY scripts/wave1_holdout_open.py \
-  --config $H/configs/wave1.yaml \
-  --manifest data/samples/wave1_holdout.json \
-  --source-db $W/data/catalog/catalog.sqlite --source-cache $W/data/cache \
-  --frozen-report reports/mimicry/wave1_2026-12-19.md \
-  --as-of 2026-12-18T17:21:27Z --workers 12 --out-exports $H/exports_holdout \
-  --provenance $H/provenance/holdout_open.json --base-commit 00c6b94862f605ce78ef674741c6d29543f8c144
+# отложенная выборка #013 уже открыта в постоянном $H (БД, 126 клонов, exports_holdout); $W/T только читаются
 # для #018 канонический экспорт отложенной выборки зафиксирован (sha256 16d7ac37108338cffbcfb2cf62b7db29288dfc9d49091fa2e08882a9601de6ce) и не перезаписывается; повторная сборка идёт в $H/repeat/ для сверки sha256
 PYTHONPATH=src $PY scripts/wave1_canonical.py \
   --export $H/exports_holdout/commit_samples.csv --db $H/data/catalog/catalog.sqlite \
   --cache $H/data/cache/repos --manifest data/samples/wave1_holdout.json \
-  --repos $H/exports_holdout/accepted_candidates.csv --config configs/wave1.yaml --workers 10 \
+  --repos $H/exports_holdout/accepted_candidates.csv --config configs/wave1_2026-12-19.yaml --workers 10 \
   --out $H/repeat/commit_samples_holdout_canonical.csv --summary $H/repeat/canonical_holdout_build_summary.json
 sha256sum $H/commit_samples_holdout_canonical.csv $H/repeat/commit_samples_holdout_canonical.csv
 PYTHONPATH=src $PY scripts/confirmation_report.py \
@@ -325,6 +297,6 @@ PYTHONPATH=src $PY scripts/cpparch_semantic.py --data-dir $C --replicates 2000 -
 PYTHONPATH=src $PY -m pytest -q
 ```
 
-Входные sha256: frozen `wave1_holdout.json` `0a7fed8fccb24bbe6ff573675c81b32ecf427ba5c7897439ec77d4beae55d87f`; канонический экспорт волны 1 `4a363bab3efba8a59c3d6f74d6fdb8a598aa3f025bd518b99c8047cabc849013`; канонический экспорт отложенной `16d7ac37108338cffbcfb2cf62b7db29288dfc9d49091fa2e08882a9601de6ce`; экспорт отложенной `6030f88a61a0de1ae196e8fedc8de81b782fb95c1286f2346124fd100bd77a34`; summary волны 1 `250c4bb4eeb7c764bae4d4d28652e34770fc2c7557493034441112e68d72a86d`; summary подтверждения `f5e6d3a578b2f201e1dee48389f07bf5e3341ebb65e1cea60ae406476ac17535`.
+Входные sha256: frozen `wave1_holdout.json` `0a7fed8fccb24bbe6ff573675c81b32ecf427ba5c7897439ec77d4beae55d87f`; канонический экспорт волны 1 `4a363bab3efba8a59c3d6f74d6fdb8a598aa3f025bd518b99c8047cabc849013`; канонический экспорт отложенной `16d7ac37108338cffbcfb2cf62b7db29288dfc9d49091fa2e08882a9601de6ce`; экспорт отложенной `6030f88a61a0de1ae196e8fedc8de81b782fb95c1286f2346124fd100bd77a34`; summary волны 1 `250c4bb4eeb7c764bae4d4d28652e34770fc2c7557493034441112e68d72a86d`; summary подтверждения `a0dfd7561a8e30e46fd0e4eb78e249e0d81e3deb19f203f8229795099b1f82e0`.
 Сверка точечных оценок волны 1 из `commit_samples_canonical.csv` с замороженным summary #012: максимальное |ΔRR| = 0.0000000000 (n=4994, репоз.=441).
 
