@@ -1,10 +1,10 @@
 # [RESEARCH][LLM] Jev для проверки долга: адаптер и карточки clean-contour, порог по разметке
 
 **Created:** 2026-12-19
-**Started:** —
+**Started:** 2026-12-19
 **Deadline:** 2027-01-05
 **Milestone:** M1 — корпус и дешёвые проверки
-**Status:** new
+**Status:** wip
 **Module:** LLM / адаптер `clean-contour/tools/jev_judge.py`
 **Priority:** major
 **Difficulty:** S
@@ -39,7 +39,74 @@
 
 ## Done
 
-- (пусто)
+- **Блокер приёмки.** Метрики #017 п. 1–2 по разметке #005 не считаются: `human_label`
+  пуст во всех листах — 0/120 (`attribution.csv`), 0/20 (`owncode_files.csv`),
+  0/10 (`owncode_trees.csv`), 0/50 (`new_occurrences.csv` в `main` `056b4ab`; на базе
+  ветки `00c6b94` файл был пустым), 0/20 в парах `precedent_pairs_2026-12-19.csv`,
+  0/6 в листе #017. `model_label`/`agent_review_*`
+  не подменяют ручную разметку; вердикт «пускаем / не пускаем» не выдуман.
+- **Адаптер.** `scripts/jev_judge.py` — копия clean-contour `tools/jev_judge.py`
+  (`17b905d`) с добавленными провайдерами OpenCode Go `opencode-go-1.16`/`opencode-go-1.14`
+  (`JEV_GO_API_KEY`, `User-Agent: opencode-ai/1.0`, общий аргумент `questions`).
+  `--selftest` проходит все контрольные случаи без сети. Ключ берётся из
+  `~/.config/jev/jev.env` в память процесса и не пишется в вывод/кеш/отчёт/коммит.
+- **Карточки.** `docs/research/jev_kind_cards.md`: `K1` `swallowed_error`, `K2` `deep_if`,
+  `K3` `dep_cycle` в формате clean-contour (Search, Questions, Dirty if, Does not count,
+  Dirty, Clean; примеры Python/TypeScript/C++; `sha` `e393cbb6c429`). `check-cards`
+  проверяет секции, виды и языки примеров.
+- **Команды `scripts/jev_prefilter.py`.** `build-sheet` собирает материал из канонического
+  экспорта v2 и клона: сообщение коммита (без трейлеров и почт), свой дифф `-U2`
+  до 12 тыс. символов, фрагмент до/после вокруг вхождения (контекст 12 строк, до 80
+  строк), промпт с карточкой и `choice` `{dirty, clean, unclear}`. `label` вызывает
+  `jev-1.16` через OpenCode Go, кеширует ответы по `(model, questions, state)`, пишет
+  `stats.jsonl` с usage/стоимостью, останавливается на 429 и любой транспортной ошибке,
+  не трогает `human_label`. `eval` считает по каждому виду только по `human_label`
+  (`dirty`/`clean`/`unclear`): AUC (Mann-Whitney по p_dirty), `recall@T`, `false@T`,
+  `dropped@T`, `dirty_dropped`, `clean_dropped`, `judge_false` с числом размеченных;
+  при пустом `human_label` печатает `BLOCKED` и `n=0`. `accounting` сводит вызовы,
+  ошибки/429, токены, стоимость и billing по датам UTC.
+- **Лист кандидатов и смоук.** `data/annotations/jev_prefilter_2026-12-19.csv`: 6 строк
+  (по 2 на вид), seed `20261219`, 4 малых пилотных репозитория (`732798198`,
+  `720436617`, `815471761`, `809629648`), `human_label` пуст. Живой прогон `label`:
+  6 вызовов `jev-1.16`, ошибок/429 0, токены 33 312/242, cost 0, billing go 6;
+  вердикты: `swallowed_error` dirty 2/2, `deep_if` clean 2/2, `dep_cycle` unclear 2/2.
+  Повторный `eval` даёт `BLOCKED` (0 из 6 размечено, `n=0` по видам).
+- **#008 Jev A/B.** `reports/mimicry/jev_precedent_ab_2026-12-19.py` (+ ответы
+  `precedent_ab_2026-12-19.jsonl`, отчёт `precedent_ab_2026-12-19.md`): 20 пар,
+  `choice` A/B, порядок по seed `20261219`, `human_label`/`human_comment` не тронуты
+  (0/20). 20 вызовов `jev-1.16`, ошибок/429 0, токены 13 630/640, cost 0, billing go.
+  Локальный прецедент выбран 15/20 = 75.0% [53.1%; 88.8%]; по видам `deep_if` 11/15,
+  `swallowed_error` 4/5; по областям `file` 9/10, `dir` 2/3, `repo` 4/7. Согласие с
+  distance: из 15 пар, где ближе локальный, — 12/15 = 80.0%; из 4 пар, где ближе
+  подставной, — 2/4; одна ничья; по 19 без ничьих — 14/19 = 73.7% [51.2%; 88.2%].
+- **Учёт вызовов.** 26 живых вызовов за 2026-12-19 (20 + 6), все `answer`,
+  `billing_source=go`, 429/ошибок 0, токены 46 942/882, cost 0; кеш и `stats.jsonl` —
+  в `/home/localadm/projects/arch-mimicry/tmp/wave3_017/jev/` (вне git). Платный баланс
+  и `jev-1.13-free` не включались.
+- **Тесты.** `PYTHONPATH=src tmp/venv/bin/pytest -q` — **119 passed**; новые
+  `tests/test_jev_prefilter.py` (8 тестов: карточки, промпт, кеш, стоп на 429, `eval` на
+  пустом и заполненном `human_label`, печать таблицы, учёт) и `tests/test_jev_precedent_ab.py`
+  (3 теста: порядок по seed, неизменность файла пар, ответы, стоп на 429).
+- **Отчёт.** `reports/mimicry/jev_prefilter_2026-12-19.md`: первая строка — блокировка
+  приёмки ручной разметкой; команды повтора всех чисел; точная команда `eval` после
+  заполнения `human_label`; ограничения и открытые вопросы.
+
+## Next steps
+
+1. Человеку — заполнить `human_label` (`dirty`/`clean`/`unclear`) в
+   `data/annotations/jev_prefilter_2026-12-19.csv` или в отдельном листе #005 с колонками
+   #017 (`kind`, `model_label`, `model_score` = p_dirty, `model_p_clean`, `human_label`).
+   После заполнения: `PYTHONPATH=src tmp/venv/bin/python scripts/jev_prefilter.py eval
+   --sheet <лист> --threshold <выбранный порог>`; порог `0.85` — только база
+   clean-contour, не выбор на разметке. Только после этого — вердикт по видам
+   «пускаем / не пускаем как предфильтр».
+2. Если для приёмки нужна полная выборка кандидатов по видам, расширить `build-sheet`
+   на весь канонический экспорт/пилот (сейчас проверен смоук на 6 кандидатах и 4 малых
+   репозиториях); для `dep_cycle` решить, включать ли `scc_grown` и
+   `edge_in_existing_scc` отдельно от `scc_new`.
+3. Решить, достаточно ли материала «фрагмент одного файла» для карточки `dep_cycle`:
+   в смоуке оба кандидата получили `unclear` (0 из 2 `clean`/`dirty`); возможно,
+   нужен список импортов файлов компоненты в промпте.
 
 ## Key decisions
 
@@ -48,9 +115,57 @@
 | Свой адаптер и свой каталог примеров не пишем | Есть `jev_judge.py` и экзамен clean-contour, уже проверенные на Jev |
 | Jev — ранжир и предфильтр, а не судья на 0,5 | На пороге 0,5 много ложных (bug-finder) |
 | `jev-1.16` из Go, а не «платная» `jev-latest` | Повтор на одном корпусе: «платная» 24.11 = 1.14; 1.16 лучше обеих |
+| Копия `jev_judge.py` в `scripts/`, а не правка clean-contour | clean-contour для нас read-only; копия `17b905d` + Go-провайдеры и общий `questions` сохраняет адаптер и selftest |
+| `eval` читает только `human_label` и требует p_dirty/p_clean | `model_label`/`agent_review_*` — не ручная разметка; без p_clean доля отброшенного на пороге не выводится из одного argmax |
+| Смоук-лист #017 ограничен 4 малыми репозиториями и 6 кандидатами | Проверить адаптер, карточки и материал с лимитом вызовов; полная выборка до разметки #005 не нужна и не заменяет её |
 
 ## Changed files
 
 | File | Change |
 |---|---|
-| — | — |
+| `scripts/jev_judge.py` | Копия clean-contour `tools/jev_judge.py` (`17b905d`) + провайдеры `opencode-go-1.16`/`opencode-go-1.14`, `JEV_GO_API_KEY`, `questions` |
+| `docs/research/jev_kind_cards.md` | Карточки K1/K2/K3 трёх видов #003 в формате clean-contour с примерами Python/TypeScript/C++ |
+| `scripts/jev_prefilter.py` | `check-cards`, `build-sheet`, `label` (кеш, учёт, стоп на 429), `eval` (только `human_label`), `accounting` |
+| `tests/test_jev_prefilter.py` | 8 тестов: карточки, промпт, кеш, стоп на 429, `eval` пустой/заполненный/печать, учёт |
+| `reports/mimicry/jev_precedent_ab_2026-12-19.py` | Раннер #008 A/B: порядок по seed, вызов, ответы, отчёт |
+| `tests/test_jev_precedent_ab.py` | 3 теста: порядок/промпт, неизменность пар и ответы, стоп на 429 |
+| `reports/mimicry/precedent_ab_2026-12-19.jsonl` | 20 ответов Jev A/B (модель, вероятности, usage, порядок A/B) |
+| `reports/mimicry/precedent_ab_2026-12-19.md` | Отчёт #008: доли локального/подставного, по видам/областям, согласие с distance, ограничения |
+| `data/annotations/jev_prefilter_2026-12-19.csv` | 6 кандидатов трёх видов для будущей разметки #005, seed 20261219, `human_label` пуст, метки `jev-1.16` в `model_*` |
+| `reports/mimicry/jev_prefilter_2026-12-19.md` | Отчёт #017: первая строка — блокировка метрик #005, команды повтора, ограничения, открытые вопросы |
+| `backlog/wip/017_crt_free_llm_quick_checks.md` | Перенос из `new/` в `wip/`, `Started`, `Status: wip`, Done/Next steps/решения/Changed files |
+
+## Что опровергнуто
+
+- **«Jev сам по себе даёт приёмку #017»** — нет: без заполненного `human_label` все
+  метрики по видам не считаются; смоук 6 кандидатов и #008 A/B дают только ответы
+  модели и usage, но не AUC/полноту/ложные/отброшенное и не вердикт по видам.
+
+## Тупики
+
+- **Карточка `K3` `dep_cycle` на фрагменте одного изменённого файла** дала `unclear`
+  на обоих кандидатах смоука (`p_unclear` 0.69 и 0.56): без видимых импортов файлов
+  компоненты вопрос о цикле не решается по материалу. Расширение промпта списком
+  импортов компоненты — после разметки/решения по #005, не подменой сейчас.
+
+## Решения сверх задачи
+
+- `build-sheet` пишет лист только с пустым `human_label` и отказывается перезаписывать
+  заполненный без `--force`; `eval` требует колонки `model_score` (p_dirty) и
+  `model_p_clean`, иначе останавливается, а не выводит порог из argmax (владельцем не
+  подтверждено).
+- Порог по умолчанию в `eval` — `0.85` как база clean-contour, с явной пометкой, что
+  он не выбран на разметке пилота (владельцем не подтверждено).
+- В `#008` `choices` A/B заданы порядком `random.Random(f"{seed}:ab:{pair_id}")`; при
+  равенстве `local_distance == null_distance` пара исключена из знаменателя согласия
+  с distance (владельцем не подтверждено).
+
+## Открытые вопросы
+
+- Кто заполняет `human_label` в `data/annotations/jev_prefilter_2026-12-19.csv` (6 строк)
+  или в отдельном листе #005 с колонками #017, и какой порог считать выбранным после
+  разметки?
+- Нужна ли полная выборка кандидатов по видам для разметки #005 и нужно ли включать
+  `scc_grown`/`edge_in_existing_scc` в `dep_cycle` отдельно от `scc_new`?
+- Расширять ли материал `dep_cycle` импортами файлов компоненты (смоук дал `unclear`
+  2/2) или оставить как есть до ручной разметки?
