@@ -14,7 +14,7 @@
 
 - Канонический экспорт: `/home/localadm/projects/arch-mimicry/tmp/wave1_012/commit_samples_canonical.csv`; sha256 до/после прогона `4a363bab3efba8a59c3d6f74d6fdb8a598aa3f025bd518b99c8047cabc849013` / `4a363bab3efba8a59c3d6f74d6fdb8a598aa3f025bd518b99c8047cabc849013`.
 - Строк в экспорте: 5315; в модели: 4994 в 441 репозиториях; исключено строк с `touched_loc=0`: 321.
-- Счётчики `edited_in_place`: `/home/localadm/projects/arch-mimicry/tmp/worktrees/018/data/mimicry/wave1_main_edited_in_place.csv`, sha256 `ef357a3b8af5d424749114458c08584a3d981d7d44ddfdc3df8499b1101d01ac`.
+- Счётчики `edited_in_place`: `/home/localadm/projects/arch-mimicry/data/mimicry/wave1_main_edited_in_place.csv`, sha256 `ef357a3b8af5d424749114458c08584a3d981d7d44ddfdc3df8499b1101d01ac`.
 - Правило: вхождение `new_gross` вида `swallowed_error`/`deep_if` — правка на месте, если ближайший прецедент у родителя (код #008) лежит в том же файле и его диапазон строк, отображённый через diff-хунки, перекрывает диапазон нового вхождения. `dep_cycle` в #008 не имеет разбора по строкам и в чувствительности не меняется; сверка извлечённых `new_gross` с каноническим экспортом — расхождений 0 (иначе прогон остановлен).
 
 | Вид | Новых вхождений (модель) | edited_in_place | Доля | Репозиториев |

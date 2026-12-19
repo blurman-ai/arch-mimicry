@@ -35,7 +35,7 @@
     "canonical": "/home/localadm/projects/arch-mimicry/tmp/wave1_013/commit_samples_holdout_canonical.csv",
     "canonical_sha256": "16d7ac37108338cffbcfb2cf62b7db29288dfc9d49091fa2e08882a9601de6ce",
     "canonical_sha256_after": "16d7ac37108338cffbcfb2cf62b7db29288dfc9d49091fa2e08882a9601de6ce",
-    "edited_counts": "/home/localadm/projects/arch-mimicry/tmp/worktrees/018/data/mimicry/wave1_holdout_edited_in_place.csv",
+    "edited_counts": "/home/localadm/projects/arch-mimicry/data/mimicry/wave1_holdout_edited_in_place.csv",
     "edited_counts_sha256": "e75512e7ab8a9cffa77fd4e89f4f663ff009b4a137a487f22cff56c657f95e6b",
     "model_repos": 116,
     "model_rows": 1224,
