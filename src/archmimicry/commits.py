@@ -3,8 +3,10 @@ from __future__ import annotations
 
 import hashlib
 import json
+import multiprocessing
 import sqlite3
 from collections import Counter
+from concurrent.futures import ProcessPoolExecutor, as_completed
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from pathlib import PurePosixPath
@@ -427,6 +429,27 @@ def partition_for(conn: sqlite3.Connection, repo_id: int) -> str | None:
     return partition
 
 
+def _sample_one_process(cfg: Config, repo_id: int, as_of: datetime | None,
+                        ) -> tuple[int, dict[str, Any] | None, str | None]:
+    conn = db.connect(cfg)
+    try:
+        row = db.get_measurement(conn, repo_id, "commit_sampling")
+        head_row = conn.execute("SELECT head_sha FROM repos WHERE id = ?", (repo_id,)).fetchone()
+        if head_row is None:
+            return repo_id, None, f"repo {repo_id} is not in catalog"
+        key = _sampling_cache_key(head_row["head_sha"], cfg, as_of)
+        if row is not None and row["status"] == "ok":
+            cached = json.loads(row["value_json"])
+            if cached["cache_key"] == key:
+                return repo_id, {**cached, "cache_hit": True}, None
+        summary = sample_repo_commits(conn, cfg, repo_id, as_of=as_of)
+        return repo_id, summary, None
+    except Exception as exc:  # per-repo failure is recorded, run continues
+        return repo_id, None, f"{type(exc).__name__}: {exc}"
+    finally:
+        conn.close()
+
+
 def sample_accepted(conn: sqlite3.Connection, cfg: Config, *, limit: int | None = None,
                     workers: int | None = None,
                     as_of: datetime | None = None) -> dict[str, Any]:
@@ -457,35 +480,24 @@ def sample_accepted(conn: sqlite3.Connection, cfg: Config, *, limit: int | None 
     if not ids:
         db.finish_run(conn, run_id, stats)
         return stats
-
-    def one(repo_id: int) -> tuple[int, dict[str, Any] | None, str | None]:
-        c = db.connect(cfg)
-        try:
-            row = db.get_measurement(c, repo_id, "commit_sampling")
-            head_row = c.execute("SELECT head_sha FROM repos WHERE id = ?", (repo_id,)).fetchone()
-            key = _sampling_cache_key(head_row["head_sha"], cfg, as_of)
-            if row is not None and row["status"] == "ok":
-                cached = json.loads(row["value_json"])
-                if cached["cache_key"] == key:
-                    return repo_id, {**cached, "cache_hit": True}, None
-            summary = sample_repo_commits(c, cfg, repo_id, as_of=as_of)
-            return repo_id, summary, None
-        except Exception as exc:  # per-repo failure is recorded, run continues
-            return repo_id, None, f"{type(exc).__name__}: {exc}"
-        finally:
-            c.close()
-
-    from concurrent.futures import ThreadPoolExecutor, as_completed
     workers_n = workers if workers is not None else cfg.limits.workers
-    with ThreadPoolExecutor(max_workers=max(1, workers_n)) as pool:
-        futures = {pool.submit(one, rid): rid for rid in ids}
-        for future in as_completed(futures):
-            repo_id, summary, error = future.result()
-            if error is not None:
-                stats["errors"].append(f"{repo_id}: {error}")
-                continue
-            stats["sampled"] += 1
-            stats["cache_hits"] += 1 if summary.get("cache_hit") else 0
+
+    def record(result: tuple[int, dict[str, Any] | None, str | None]) -> None:
+        repo_id, summary, error = result
+        if error is not None:
+            stats["errors"].append(f"{repo_id}: {error}")
+            return
+        stats["sampled"] += 1
+        stats["cache_hits"] += 1 if summary["cache_hit"] else 0
+    if workers_n <= 1:
+        for rid in ids:
+            record(_sample_one_process(cfg, rid, as_of))
+    else:
+        context = multiprocessing.get_context("fork")
+        with ProcessPoolExecutor(max_workers=workers_n, mp_context=context) as pool:
+            futures = [pool.submit(_sample_one_process, cfg, rid, as_of) for rid in ids]
+            for future in as_completed(futures):
+                record(future.result())
     db.finish_run(conn, run_id, stats)
     return stats
 
