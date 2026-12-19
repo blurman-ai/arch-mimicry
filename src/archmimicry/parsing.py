@@ -67,10 +67,6 @@ def _treesitter_shape(node) -> str:
     return node.type
 
 
-def _treesitter_fingerprint(language: str, kind: str, node) -> str:
-    return _fingerprint(language, kind, _treesitter_shape(node))
-
-
 def _parent_map(tree: ast.AST) -> dict[ast.AST, ast.AST]:
     parents: dict[ast.AST, ast.AST] = {}
     stack = [tree]
@@ -90,6 +86,7 @@ class Occurrence:
     fingerprint: str
     block_line: int
     block_end_line: int
+    shape: str = ""
 
 
 @dataclass(frozen=True)
@@ -156,12 +153,14 @@ def _parse_python(path: str, text: str) -> ParsedFile:
                 block = parents[node]
                 while not isinstance(block, (ast.Try, ast.TryStar)):
                     block = parents[block]
+                shape = _ast_shape(block)
                 result.swallowed.append(Occurrence(
                     line=node.lineno, end_line=node.end_lineno or node.lineno,
                     detail="empty_except",
-                    fingerprint=_fingerprint("python", "swallowed_error", _ast_shape(block)),
+                    fingerprint=_fingerprint("python", "swallowed_error", shape),
                     block_line=block.lineno,
                     block_end_line=block.end_lineno or block.lineno,
+                    shape=shape,
                 ))
         elif isinstance(node, ast.Import):
             for alias in node.names:
@@ -199,11 +198,13 @@ def _parse_python(path: str, text: str) -> ParsedFile:
     def visit_if(node: ast.If, enclosing: int) -> None:
         own_depth = enclosing + 1
         if own_depth >= 3:
+            shape = _ast_shape(node)
             result.deep_if.append(Occurrence(
                 line=node.lineno, end_line=node.lineno, detail=f"depth={own_depth}",
-                fingerprint=_fingerprint("python", "deep_if", _ast_shape(node)),
+                fingerprint=_fingerprint("python", "deep_if", shape),
                 block_line=node.lineno,
                 block_end_line=node.end_lineno or node.lineno,
+                shape=shape,
             ))
         visit_body(node.body, own_depth)
         if len(node.orelse) == 1 and isinstance(node.orelse[0], ast.If):
@@ -283,25 +284,27 @@ def _parse_treesitter(path: str, text: str, parser_key: str) -> ParsedFile:
                         # DECISION 2026-12-19: error-recovered catch outside try
                         # still gets its own clause shape instead of failing parse.
                         block = node
+                    shape = _treesitter_shape(block)
                     result.swallowed.append(Occurrence(
                         line=node.start_point[0] + 1,
                         end_line=node.end_point[0] + 1,
                         detail="empty_catch",
-                        fingerprint=_treesitter_fingerprint(
-                            parser_key, "swallowed_error", block,
-                        ),
+                        fingerprint=_fingerprint(parser_key, "swallowed_error", shape),
                         block_line=block.start_point[0] + 1,
                         block_end_line=block.end_point[0] + 1,
+                        shape=shape,
                     ))
         if kind == "if_statement":
             own_depth = depth + 1
             if own_depth >= 3:
+                shape = _treesitter_shape(node)
                 result.deep_if.append(Occurrence(
                     line=node.start_point[0] + 1, end_line=node.start_point[0] + 1,
                     detail=f"depth={own_depth}",
-                    fingerprint=_treesitter_fingerprint(parser_key, "deep_if", node),
+                    fingerprint=_fingerprint(parser_key, "deep_if", shape),
                     block_line=node.start_point[0] + 1,
                     block_end_line=node.end_point[0] + 1,
+                    shape=shape,
                 ))
             for child in node.named_children:
                 if child.type == "comment":

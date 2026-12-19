@@ -1,0 +1,435 @@
+version,seed,pair_id,kind,language,attribution_role,repo_id,full_name,sha,parent_sha,committed_at,new_path,new_line,new_block_line,new_block_end_line,new_fingerprint,new_size,new_code,local_distance,local_scope,precedent_path,precedent_line,precedent_block_line,precedent_block_end_line,precedent_fingerprint,precedent_size,fingerprint_in_parent,precedent_code,null_repo_id,null_full_name,null_head_sha,null_path,null_line,null_block_line,null_block_end_line,null_fingerprint,null_size,null_distance,closer_than_null,null_code,human_label,human_comment,agent_review_label,agent_review_note
+precedent-pairs-v1,20261219,1,deep_if,tsx,direct_agent,610260322,chatboxai/chatbox,d1de756e3561a41d9ee87885ee4d7b0568a085b0,b18488962304afc7e95cc5693ebedd8314565b6a,2026-04-09T03:18:01Z,src/renderer/routes/settings/general.tsx,377,377,386,98ed706d789ff752b7436938b0868dfb0e50ebbdfdf233f4df41f000e8843fdb,228,"                      if (cleanedSettings.providers) {
+                        cleanedSettings.providers = mapValues(cleanedSettings.providers, (provider: ProviderInfo) => {
+                          const cleanedProvider = { ...provider }
+                          delete cleanedProvider.apiKey
+                          delete cleanedProvider.awsAccessKeyId
+                          delete cleanedProvider.awsSecretAccessKey
+                          delete cleanedProvider.awsSessionToken
+                          return cleanedProvider
+                        }) as unknown as { [key: string]: ProviderInfo }
+                      }",0.557018,repo,src/renderer/lib/format-chat.tsx,308,308,317,9885b264d348ac6c1bcde7bbbe0da65f11a4c3f3003ce2ae2d25de5feeeb6174,217,0,"            if (b64) {
+              let { type, data } = base64.parseImage(b64)
+              if (type === '') {
+                type = 'image/png'
+                data = b64
+              }
+              url = `data:${type};base64,${data}`
+            } else if ('url' in p) {
+              url = p.url as string
+            }",739492572,genesis-ai-dev/codex-editor,cbbda2471e5ecf5e2fd2026c0598ac8ef92e5a33,webviews/codex-webviews/src/StartupFlow/components/projects-list/ProjectCard.tsx,193,193,207,b60f5aea8684ffd76b0c34044a9c178ae603de30b6721ed95858b22380eeb8d4,183,0.565789,1,"                    if (msg.applying && isProjectLocal) {
+                        // Check if this was user-initiated (user changed dropdown) or auto-applied (mismatch detected)
+                        if (userInitiatedStrategyChangeRef.current) {
+                            // User-initiated: highlight dropdown by setting pendingStrategy
+                            if (!pendingStrategy) setPendingStrategy(mediaStrategy);
+                        } else {
+                            // Auto-applied during open/clone: don't highlight dropdown, just disable controls
+                            setIsApplyingStrategyDuringOtherOp(true);
+                        }
+                    } else {
+                        // Applying finished or not applying
+                        setPendingStrategy(null);
+                        setIsApplyingStrategyDuringOtherOp(false);
+                        userInitiatedStrategyChangeRef.current = false;
+                    }",,,not_copy,Новое — mapValues/delete apiKey; прецедент — base64.parseImage и data URL; общая только внешняя конструкция if.
+precedent-pairs-v1,20261219,2,deep_if,ts,direct_agent,732798198,github-copilot-resources/copilot-metrics-viewer,e4618767add0b11dcf0dad4d5b38c2b9bb2f3779,bb10acb408044a847805412e637f871bad8d4c33,2026-06-26T04:28:43Z,server/services/github-copilot-usage-api.ts,531,531,533,da4425e101bac51ae1812ba376f49f30b17d8cdf4ec14917f594f922019951de,97,"        if (!agg.cli.token_usage) {
+          agg.cli.token_usage = { output_tokens_sum: 0, prompt_tokens_sum: 0, avg_tokens_per_request: 0 };
+        }",0.381443,repo,server/api/seats.ts,246,246,251,d96a56a2e81e6264ae51ea8658da75baed86b8043536868ae7b4e1e56bc78f63,72,0,"      if (options.githubTeam) {
+        throw createError({
+          statusCode: 503,
+          statusMessage: 'Team-scoped seat data in historical mode requires authentication.',
+        });
+      }",964641511,fderuiter/wedding_website,ae1ee3cfa0a747387fd77782f3ac76eadfe28979,src/features/sub-events/admin.service.ts,712,712,717,7f56c805a552e348455c47571869b3abb09e6dcbf1078885c0381001df5dc3a9,87,0.391753,1,"                if (prunedDraft.mutated) {
+                  mutatedDraftUpdates.push({
+                    id: inv.id,
+                    nextExtraFields: prunedDraft.nextExtraFields,
+                  });
+                }",,,not_copy,Новое — инициализация token_usage; прецедент — throw createError для team-scoped seat data; разный смысл.
+precedent-pairs-v1,20261219,3,swallowed_error,ts,direct_agent,809629648,siraom15/mycharacter.ai,55af91b5388ff1a5a90d67d309bc3955b9feb94e,1291063f499164a150f6350437477662db96a1a0,2026-12-18T05:49:53Z,utils/supabase/server.ts,19,17,22,d473a934021f0f1d0cf1386ca632ea7aff3f6761289a393dbc21bcd40c1b126b,97,"                    try {
+                        cookiesToSet.forEach(({ name, value, options }) => cookieStore.set(name, value, options))
+                    } catch {
+                        // Called from a Server Component, where cookies are read-only. Route handlers,
+                        // server actions and the middleware refresh the session instead.
+                    }",0.474227,file,utils/supabase/server.ts,29,27,33,fffe42b4c452e8c5bf01e3dc843dfe446bd02103c2efa39f93f271cd18218eaa,75,0,"                    try {
+                        cookieStore.set({ name, value: '', ...options })
+                    } catch (error) {
+                        // The `delete` method was called from a Server Component.
+                        // This can be ignored if you have middleware refreshing
+                        // user sessions.
+                    }",1026281093,jurczykpawel/sellf,7f7231afb3598a4bbd6815008a1c0b69d0f22078,admin-panel/src/lib/system/upgrade-paths.ts,49,45,51,06a1d6bab3e8ad0e5792f3fa91d86b8d40e79251ba93a5c1821a8acd3a0f2f04,85,0.474227,0,"    try {
+      mkdirSync(PREFERRED_DIR, { recursive: true, mode: 0o700 });
+      cachedDir = PREFERRED_DIR;
+      return cachedDir;
+    } catch {
+      // Fall through to /tmp below.
+    }",,,self_edit,Та же функция createClient переписана: старый try/catch cookieStore в той же функции заменён новым setAll (видно в diff коммита).
+precedent-pairs-v1,20261219,4,deep_if,ts,direct_agent,820087727,onlook-dev/onlook,9a348282fd728bc28751df00ed3885b3eac29efc,b27ce61435b929694a1739ddc151197d0d8445d0,2026-11-23T22:44:09Z,apps/studio/src/main/agent-host/appserver/session.ts,1379,1379,1382,7537016491724b139391726844fa8569198a7e9634d0a62f7e9accb21035c4e8,221,"          if (summary !== undefined) {
+            this.log.push({ type: 'turn.ended', turnId: summary.turnId, stopReason: ending, isError: ending === 'error', filesChanged: summary.filesChanged });
+            this.opts.onTurnEnded?.({ ...summary, origin: this.turnOrigin, stopReason: ending });
+          }",0.113122,file,apps/studio/src/main/agent-host/appserver/session.ts,1379,1379,1382,ab27c368a37b99d88607a759473cf7aea22607c2d7f43ecc027d845dcd2e615f,196,0,"          if (summary !== undefined) {
+            this.log.push({ type: 'turn.ended', turnId: summary.turnId, stopReason: ending, filesChanged: summary.filesChanged });
+            this.opts.onTurnEnded?.({ ...summary, origin: this.turnOrigin, stopReason: ending });
+          }",964641511,fderuiter/wedding_website,ae1ee3cfa0a747387fd77782f3ac76eadfe28979,scripts/check-docker-build.ts,991,991,995,4f76b45c9d7d696ce0687f5e5ce82662d75f3bbd3f8735fa4335e01cfde29578,185,0.570136,1,"      if (graceMatch) {
+        const amount = Number(graceMatch[1]);
+        const unit = (graceMatch[2] ?? 's').toLowerCase();
+        graceMs = unit === 'ms' ? amount : unit === 'm' ? amount * 60_000 : amount * 1000;
+      }",,,self_edit,Тот же блок session.ts:1379-1382; в коммите добавлено поле isError в log.push — прежняя версия того же вхождения.
+precedent-pairs-v1,20261219,5,deep_if,ts,direct_agent,880536873,humanspeak/svelte-markdown,f1b2f57591a518922524ec585d1b21dffb4ca106,b540781d936426cb0d245fbdc7e0afaba0115b51,2026-05-13T23:07:26Z,src/lib/utils/incremental-parser.ts,247,247,247,63da991a2c28ff025c59418cb2e5e69a5fb72d8f9d86c5edce0e0ef8dca3558d,53,                    if ((prevKids === undefined) !== (nextKids === undefined)) break,0.537500,dir,src/lib/utils/token-cleanup.ts,591,591,595,24fff9ca84bf92fb7d81cc906eeee822e63d1fdb263b2baa1672a35d1266407e,80,0,"                if (!lastOpening || lastOpening.tag !== tagInfo.tag) {
+                    // If no matching opening tag, add closing tag as-is
+                    result.push(token)
+                    continue
+                }",739492572,genesis-ai-dev/codex-editor,cbbda2471e5ecf5e2fd2026c0598ac8ef92e5a33,webviews/codex-webviews/src/NewSourceUploader/importers/bibleSpredSheet/spreadsheetExporter.ts,203,203,206,edb8daee42aa6eaeade32d91fff4d723925563e7d0f8d3b1098cb604621616c6,53,0.490566,0,"                if (effectiveSourceColumnIndex < fields.length) {
+                    // Replace the source column with the translation
+                    fields[effectiveSourceColumnIndex] = translation;
+                }",,,not_copy,Новое — однострочный if (undefined) break; прецедент — if по тегу с push/continue; общая только форма ветвления.
+precedent-pairs-v1,20261219,6,deep_if,ts,direct_agent,945530209,bytebase/dbhub,c4e2b17ad196a7a3cb44e5a7088af5a6f943f43d,78e2cef0ba2dcc392374ee4bf9454c57eaf95d0c,2025-12-22T10:38:29Z,src/utils/ssh-config-parser.ts,252,252,256,4040b16270debc78c11889212e4db92c263781e748fa5fc4aeac4b9a46faf831,124,"      if (afterBracket.startsWith(':')) {
+        const parsedPort = parseInt(afterBracket.substring(1), 10);
+        validatePort(parsedPort, jumpHostStr);
+        port = parsedPort;
+      }",0.475806,repo,src/connectors/postgres/index.ts,403,403,408,b4dc04e907e256887303ae0c20189e00ebabdd7bedc8e581c3f74ea7f9b43035,119,0,"            if (defResult.rows.length > 0) {
+              definition = defResult.rows[0].pg_get_functiondef;
+            } else {
+              // Fall back to prosrc if pg_get_functiondef fails
+              definition = oidResult.rows[0].prosrc;
+            }",903027325,kunwarVivek/mcp-github-project-manager,5ef0155d68e74f5c2e714759c46d18fcd566cb70,src/services/agent/AgentRegistryCleanupService.ts,138,138,138,aa7e1dfd02aa95f1dc0ebed5a700a9e56b9e9113c104c01d35b994658e5eee9b,104,0.524194,1,"          if (n !== undefined && states.get(Number(n)) === ""closed"") closedCopilot.add(a.id);",,,not_copy,Новое — разбор порта ssh-config; прецедент — ветка результата запроса postgres; разный код.
+precedent-pairs-v1,20261219,7,swallowed_error,ts,direct_agent,989096719,DevPedroGomes/diaria,aa53de8538336b71d79b13495bd60f54e317b51c,cce4cb85a721c54cbe82c42c2cf5eff41ce3ef3f,2026-10-03T21:51:34Z,backend/lib/observabilidade.ts,59,57,61,272c64a04cf682fb522db7a44733eaba78cd0f5377b47822e350ddb64f5f6ab4,59,"  try {
+    sentry.captureException(erro, { extra: contexto });
+  } catch {
+    /* observabilidade nunca derruba a aplicação */
+  }",0.489362,repo,frontend/hooks/useReservations.ts,207,204,209,1499b1d086550d1aac9add8d3c70615fd548d712b7fbcce69b00e85659e4747a,94,0,"        try {
+          const corpo = await response.json()
+          if (corpo?.mensagem) mensagem = corpo.mensagem
+        } catch {
+          /* corpo não era JSON — mantém a mensagem genérica */
+        }",930653539,zereight/gitlab-mcp,20954877276aca69fbd7eb9147d3356aed6f3f86,utils/oauth-form-redirect.ts,33,31,35,6d17d6a161bb4987dbf1d86a6c31def460c4ee0edaec1fd7656375726fa3d82e,63,0.365079,0,"    try {
+      target = new URL(location, requestUrl).host || target;
+    } catch {
+      // An unparseable Location keeps the generic wording.
+    }",,,not_copy,"Оба try/catch с пустым catch и комментарием, но разные операции (sentry.captureException против response.json); нуль ближе."
+precedent-pairs-v1,20261219,8,deep_if,python,direct_agent,993771129,sciurus0/slskd-csvReader,b866fa1727891293ccef4826b5631b5444f1d267,fcb921f51f9ebd4e96a2eb38ad0cc588f137497e,2026-05-08T17:55:36Z,slskd_query.py,100,100,101,af08728a4fc5078db3761104c1c0b0fc8db52eedd0e9865672bd9dd4558ad24f,82,"                if _append(""primary_artist_track"", softened_primary, ""softened""):
+                    return candidates",0.477941,dir,slskd_worker.py,392,392,394,b49796a1dcf4a6bf09a089742ea99b66b65172fc8e374a9050cfd3956d61ca35,136,0,"            if not success:
+                logger.error(""Failed to process CSV with any encoding"")
+                sys.exit(1)",1129437678,Soju06/codex-lb,bae385d6cd3852b471b703ce7246b0c1291a9dde,app/core/usage/logs.py,143,143,144,1f01bce890bf78eaa52c9ac5da7ca46ee6a75d1ea46940c92f92a5a28877713b,96,0.458333,0,"                if raw_full_breakdown is not None:
+                    raw_total_usd = raw_full_breakdown.total_usd",,,not_copy,Новое — if по _append с return candidates; прецедент — обработка !success с logger.error и sys.exit; не связаны.
+precedent-pairs-v1,20261219,9,swallowed_error,ts,direct_agent,1022583950,ClaudeCodeUsage/ClaudeCodeUsage,0dc028bd9c7515f19ca11b6e29a5c878e04e03fd,8ece8948b6de5652cc1e57e09037dd084d016cef,2026-06-30T15:04:45Z,src/webview.ts,141,137,143,f581048fbbc7e2acc61b123497d2d20c193f9bafeb5ed4209b8c03eaca99028e,122,"            try {
+              if (!official.isActive) { await official.activate(); }
+              await vscode.commands.executeCommand('claude-vscode.editor.open', sessionId);
+              break;
+            } catch {
+              // Fall back to the terminal if the command shape changed.
+            }",0.467213,dir,src/dataLoader.ts,2008,2003,2010,27d742129ab228acbd31d4e1cda409e4dd19c147efb4616ae35522edaa94e61e,114,0,"          try {
+            const stat = await fs.promises.stat(file);
+            if (stat.mtimeMs > latest) {
+              latest = stat.mtimeMs;
+            }
+          } catch {
+            // Ignore unreadable files.
+          }",945530209,bytebase/dbhub,2e2831044edce2a9dd31dbcfc0dd5459217fa099,src/utils/cross-origin.ts,92,89,94,f9a0e66f4d7696a08691d53142831ec12dc8b97e3d1cab5f401965595ce595bd,100,0.459016,0,"  try {
+    const hostname = os.hostname().trim();
+    if (hostname) hosts.push(hostname);
+  } catch {
+    // hostname unavailable — skip
+  }",,,not_copy,"Оба try/catch вокруг вызова с комментарием, но разные действия (activate/executeCommand против fs.stat); не копия."
+precedent-pairs-v1,20261219,10,deep_if,ts,direct_agent,1022583950,ClaudeCodeUsage/ClaudeCodeUsage,1ddbf9aa2fdb6d5c7a852e5af2b8c2fa0047012b,598f36f32bc3ce6985b533f6eecd509f38d05041,2026-09-13T07:36:01Z,src/dataLoader.ts,375,375,411,69d8d909bae35bd3e160ecada683c7722c26f3f32b54adb154755cabfdc78d11,1153,"        if (block.type === 'text' && typeof block.text === 'string') {
+          addToBucket(acc.cat, 'assistantText', block.text);
+          totalTokens += estimateTokens(block.text);
+        } else if (block.type === 'thinking' && typeof block.thinking === 'string') {
+          addToBucket(acc.cat, 'assistantThinking', block.thinking);
+          const est = estimateTokens(block.thinking);
+          thinkingTokens += est;
+          totalTokens += est;
+          // Thinking happened but the raw text isn't exposed (Fable 5 / Opus 4.8
+          // omit it, leaving """" + an encrypted signature). Flag it so the UI can
+          // say ""hidden"" instead of an untrue 0%.
+          if (est === 0 && typeof (block as { signature?: unknown }).signature === 'string') {
+            hiddenThinking = true;
+          }
+        } else if (block.type === 'tool_use') {
+          if (typeof block.id === 'string' && typeof block.name === 'string') {
+            acc.toolIdToName[block.id] = block.name;
+            // Skill invocations: remember the tool_use_id so the matching
+            // tool result's size can be attributed to the skill.
+            const skillName = (block.input as { skill?: unknown } | undefined)?.skill;
+            if (block.name === 'Skill' && typeof skillName === 'string' && acc.skillUses.length < MAX_SKILL_USES) {
+              acc.skillByToolId[block.id] = acc.skillUses.length;
+              const skillTs = typeof parsed.timestamp === 'string' ? Date.parse(parsed.timestamp) : NaN;
+              acc.skillUses.push({
+                name: skillName,
+                sessionId,
+                day: localDayKey(parsed.timestamp),
+                ts: isNaN(skillTs) ? 0 : skillTs,
+                estTokens: 0,
+              });
+              acc.skillPreambleCounts.push(0);
+            }
+          }
+          const inputJson = JSON.stringify(block.input || {});
+          addToBucket(acc.cat, 'toolCalls', inputJson);
+          totalTokens += estimateTokens(inputJson);
+        }",0.027754,file,src/dataLoader.ts,368,368,403,22791e302fe0720edf0753da79b9723c641ee82af7374456c2cdd76bb72aa50c,1121,0,"        if (block.type === 'text' && typeof block.text === 'string') {
+          addToBucket(acc.cat, 'assistantText', block.text);
+          totalTokens += estimateTokens(block.text);
+        } else if (block.type === 'thinking' && typeof block.thinking === 'string') {
+          addToBucket(acc.cat, 'assistantThinking', block.thinking);
+          const est = estimateTokens(block.thinking);
+          thinkingTokens += est;
+          totalTokens += est;
+          // Thinking happened but the raw text isn't exposed (Fable 5 / Opus 4.8
+          // omit it, leaving """" + an encrypted signature). Flag it so the UI can
+          // say ""hidden"" instead of an untrue 0%.
+          if (est === 0 && typeof (block as { signature?: unknown }).signature === 'string') {
+            hiddenThinking = true;
+          }
+        } else if (block.type === 'tool_use') {
+          if (typeof block.id === 'string' && typeof block.name === 'string') {
+            acc.toolIdToName[block.id] = block.name;
+            // Skill invocations: remember the tool_use_id so the matching
+            // tool result's size can be attributed to the skill.
+            const skillName = (block.input as { skill?: unknown } | undefined)?.skill;
+            if (block.name === 'Skill' && typeof skillName === 'string' && acc.skillUses.length < MAX_SKILL_USES) {
+              acc.skillByToolId[block.id] = acc.skillUses.length;
+              const skillTs = typeof parsed.timestamp === 'string' ? Date.parse(parsed.timestamp) : NaN;
+              acc.skillUses.push({
+                name: skillName,
+                sessionId,
+                day: localDayKey(parsed.timestamp),
+                ts: isNaN(skillTs) ? 0 : skillTs,
+                estTokens: 0,
+              });
+            }
+          }
+          const inputJson = JSON.stringify(block.input || {});
+          addToBucket(acc.cat, 'toolCalls', inputJson);
+          totalTokens += estimateTokens(inputJson);
+        }",739492572,genesis-ai-dev/codex-editor,cbbda2471e5ecf5e2fd2026c0598ac8ef92e5a33,src/cellLabelImporter/matcher.ts,288,288,338,4e5bad758009c5faee0c98fcef5af69cc345846d158923cd50393354101ddf60,1175,0.571915,1,"                if (mappedValue !== undefined && mappedValue !== null && mappedValue !== """") {
+                    if (matchNumberValues.length > 0) {
+                        let numericValue: number | undefined;
+                        if (typeof mappedValue === ""number"") {
+                            numericValue = mappedValue;
+                        } else {
+                            const parsed = convertTimestampToSeconds(String(mappedValue), detectedFps);
+                            numericValue = parsed || undefined;
+                        }
+                        if (numericValue !== undefined) {
+                            const normalized = normalizeTimestampSeconds(numericValue) ?? numericValue;
+                            match = matchNumberMap.get(normalized);
+                            if (!match) {
+                                const hasMs =
+                                    String(mappedValue).match(/[.,]\d{1,3}$/) ||
+                                    String(numericValue).includes(""."");
+                                const threshold = hasMs ? 0.3 : 0.6; // seconds
+                                let lo = 0,
+                                    hi = matchNumberValues.length - 1;
+                                while (lo <= hi) {
+                                    const mid = (lo + hi) >> 1;
+                                    if (matchNumberValues[mid] < normalized) lo = mid + 1;
+                                    else hi = mid - 1;
+                                }
+                                const candidates: number[] = [];
+                                if (lo < matchNumberValues.length) candidates.push(matchNumberValues[lo]);
+                                if (lo - 1 >= 0) candidates.push(matchNumberValues[lo - 1]);
+
+                                let bestTime: number | null = null;
+                                let bestDiff = Number.POSITIVE_INFINITY;
+                                for (const t of candidates) {
+                                    const diff = Math.abs(t - normalized);
+                                    if (diff < bestDiff && diff <= threshold) {
+                                        bestDiff = diff;
+                                        bestTime = t;
+                                    }
+                                }
+                                if (bestTime !== null) {
+                                    match = matchNumberMap.get(bestTime);
+                                }
+                            }
+                        }
+                    }
+
+                    if (!match && matchStringMap.size > 0) {
+                        const asString = String(mappedValue).trim();
+                        if (asString) {
+                            match = matchStringMap.get(asString);
+                        }
+                    }
+                }",,,self_edit,"Тот же блок dataLoader.ts (прежние строки 368-403, новые 375-411); в коммите добавлена ветка signature/hiddenThinking — прежняя версия того же вхождения."
+precedent-pairs-v1,20261219,11,deep_if,tsx,direct_agent,1026281093,jurczykpawel/sellf,047067041b7af94429f26b23f416317b0c1f6274,53a62409427b7cacc81ff2dea4925e72a123e622,2026-03-03T19:03:39Z,admin-panel/src/app/[locale]/p/[slug]/payment-status/page.tsx,187,187,189,e5b9b3d94fccfc8cff02abaea7ec022ca0640c728447b474c7342fa6b5259bd9,60,"        if (freeAccessResult.otoInfo) {
+          otoInfo = freeAccessResult.otoInfo as unknown as OtoInfo;
+        }",0.283333,repo,admin-panel/src/app/[locale]/p/[slug]/components/ProductAccessView.tsx,109,109,111,1b4d685b4a90790a115e40c31b8372e014713026bdaeef1d3a21140d0e611c82,53,0,"        if (isRelative || isHttp) {
+          window.location.href = redirectUrl;
+        }",739492572,genesis-ai-dev/codex-editor,cbbda2471e5ecf5e2fd2026c0598ac8ef92e5a33,webviews/codex-webviews/src/CodexCellEditor/AudioValidationButton.tsx,236,236,239,d840598e0d032352d9c6a55231aafae5c371849ee73104a40809e7722686652c,53,0.516667,1,"                    if (!message.content.inProgress) {
+                        // If validation is complete, clear pending state as well
+                        setIsPendingValidation(false);
+                    }",,,not_copy,Новое — присвоение otoInfo из freeAccessResult; прецедент — редирект окна; разная логика.
+precedent-pairs-v1,20261219,12,swallowed_error,ts,direct_agent,1026281093,jurczykpawel/sellf,2ff6f06033d22b3cb316e03f6ea349b142428320,176f545a08b31e58f8b7968df487fc9bf1e1288b,2026-11-14T08:51:13Z,admin-panel/src/app/api/v1/system/update-check/route.ts,174,167,176,fbb82100d4317ed5be726a4216096a8e45cfcfc820472f6cf84b4453bb4d1062,190,"  try {
+    const json = await fetchReleaseJson(`https://api.github.com/repos/${SELLF_GITHUB_REPO}/releases/tags/${tag}`);
+    const parsed = json ? parseReleaseJson(json) : null;
+    if (parsed?.tag === tag) {
+      notes = parsed.notes;
+      publishedAt = parsed.publishedAt;
+    }
+  } catch {
+    // Release notes are optional; the version above does not depend on them.
+  }",0.452632,repo,admin-panel/src/lib/stripe/tax-rate-manager.ts,80,74,82,868a5cfa857c05307282d571bad01ff8ce24843a7122b3ff3b68e02033b06a1f,185,0,"    try {
+      const stripe = await getStripeServer();
+      const existing = await stripe.taxRates.retrieve(cache[cacheKey]);
+      if (existing.active && existing.percentage === percentage && existing.inclusive === inclusive) {
+        return cache[cacheKey];
+      }
+    } catch {
+      // Cache entry invalid (deleted, archived, or Stripe error) — create new
+    }",965885460,chaterm/Chaterm,ac8113ee626fb52022f5889a58ae8233843e19c7,src/main/agent/services/mcp/McpHub.ts,309,304,311,df1986661e419d4f912ab44bba5c36b68afa2524f85b3ea32ea3cb415920d1dc,200,0.525000,1,"    try {
+      const settingsPath = await this.getMcpSettingsFilePath()
+      const content = await fs.readFile(settingsPath, 'utf-8')
+      const settings = McpSettingsSchema.parse(JSON.parse(content))
+      autoApprove = settings.mcpServers[name]?.autoApprove || []
+    } catch (error) {
+      // Ignore errors reading autoApprove settings
+    }",,,not_copy,"Оба try/catch с двухшаговым await и комментарием, но разные домены (fetch release notes против stripe taxRates); общая конструкция."
+precedent-pairs-v1,20261219,13,deep_if,ts,direct_agent,1026281093,jurczykpawel/sellf,ed74b482ca8c3f6d72312c0c3c393ccf90b858f8,5904f57430d0d7998d3cbaff4d1303878c536a19,2026-11-17T07:39:22Z,admin-panel/src/app/api/create-payment-intent/route.ts,303,303,319,3de5d066819317bb44cd78f8609a4a0c3b70644d02636152c592124bef11f23e,352,"        if (!isExpired) {
+          hasActiveAccess = true;
+          const latestLicense = await findIssuedLicense(dataClient, productId, user, 'expires_at');
+          canRenewLicense = canRenewExpiredLicenseWithActiveAccess({
+            renewLicense: explicitRepurchase,
+            productIssuesLicense: product.issue_license_on_purchase === true && product.product_type !== 'subscription',
+            licenseExpiresAt: latestLicense?.expires_at,
+          });
+          canRepurchaseTipJar = explicitRepurchase && product.checkout_template === 'tip-jar';
+
+          if (!product.allow_repeat_purchase && !canRenewLicense && !canRepurchaseTipJar) {
+            return NextResponse.json(
+              { error: 'You already have access to this product' },
+              { status: 400 }
+            );
+          }
+        }",0.039773,file,admin-panel/src/app/api/create-payment-intent/route.ts,300,300,315,04d634357c3e7913e60d7c02bd61a7eb75575209c464af456cd27c3ec51a5f13,338,0,"        if (!isExpired) {
+          const latestLicense = await findIssuedLicense(dataClient, productId, user, 'expires_at');
+          canRenewLicense = canRenewExpiredLicenseWithActiveAccess({
+            renewLicense: explicitRepurchase,
+            productIssuesLicense: product.issue_license_on_purchase === true && product.product_type !== 'subscription',
+            licenseExpiresAt: latestLicense?.expires_at,
+          });
+          canRepurchaseTipJar = explicitRepurchase && product.checkout_template === 'tip-jar';
+
+          if (!product.allow_repeat_purchase && !canRenewLicense && !canRepurchaseTipJar) {
+            return NextResponse.json(
+              { error: 'You already have access to this product' },
+              { status: 400 }
+            );
+          }
+        }",739492572,genesis-ai-dev/codex-editor,cbbda2471e5ecf5e2fd2026c0598ac8ef92e5a33,src/providers/StartupFlow/StartupFlowProvider.ts,6296,6296,6314,05047cd3ff3d8705b3d7ec5934f0e62062aab32552dba9ca63c0b2642608e53e,409,0.562347,1,"                                    if (localNewProject) {
+                                        // New project exists locally - check its local metadata
+                                        debugLog(""Checking local new project for update (swap) activity:"", localNewProject.path);
+                                        try {
+                                            const metadataPath = vscode.Uri.file(path.join(localNewProject.path, ""metadata.json""));
+                                            const metadataBuffer = await vscode.workspace.fs.readFile(metadataPath);
+                                            const metadata = JSON.parse(Buffer.from(metadataBuffer).toString(""utf-8""));
+                                            const newSwapInfo = metadata?.meta?.projectSwap;
+                                            if (newSwapInfo?.swapEntries?.length) {
+                                                // New project has update (swap) entries - work continued there
+                                                workContinuedInNewProjects = true;
+                                                debugLog(""Local new project has update (swap) entries - work continued"");
+                                                break;
+                                            }
+                                        } catch {
+                                            // Failed to read local metadata, fall through to remote check
+                                            debugLog(""Failed to read local metadata, checking remote"");
+                                        }
+                                    }",,,self_edit,Тот же блок create-payment-intent (300-315 → 303-319); в коммите добавлено hasActiveAccess=true — прежняя версия того же места.
+precedent-pairs-v1,20261219,14,swallowed_error,python,direct_agent,1071020840,azalio/map-framework,5fe4cde69d267b1e2059dcd6d50e67e33103d040,9d52e2bf3b60941dbbd1c72e1a6b79609b0810fd,2026-06-11T15:20:00Z,.map/scripts/map_step_runner.py,7057,7045,7058,97a03599aeb7be2335914713b979245f547f0018efe86afb41410d6e566a5d53,834,"        try:
+            state_data = json.loads(state_file.read_text(encoding=""utf-8""))
+            last_sha = state_data.get(""last_subtask_commit_sha"")
+            if isinstance(last_sha, str) and last_sha:
+                base_ref = last_sha
+            results = state_data.get(""subtask_results"", {})
+            if isinstance(results, dict):
+                entry = results.get(subtask_id)
+                if isinstance(entry, dict):
+                    rc = entry.get(""commit_sha"")
+                    if isinstance(rc, str) and rc:
+                        recorded = rc
+        except (json.JSONDecodeError, OSError):
+            pass",0.213429,file,.map/scripts/map_step_runner.py,6098,6089,6099,f6781a1d0c88a568a553f7b4ea21c278964c3ed1963ffe3960322b855a06e781,739,0,"            try:
+                data = json.loads(bp_baseline.read_text(encoding=""utf-8""))
+                raw = data.get(""files"", [])
+                if isinstance(raw, list):
+                    baseline_files.update(str(p) for p in raw if isinstance(p, str))
+                if bp_baseline == subtask_baseline_path:
+                    bp_head = data.get(""head_sha"")
+                    if isinstance(bp_head, str) and bp_head:
+                        baseline_head_sha = bp_head
+            except (json.JSONDecodeError, OSError):
+                pass",1120133902,jbrunclik/moneypenny,5d79c7ad77ae3b1c997f1f6169fdb37de710acb5,src/api/helpers/chat_streaming.py,282,267,283,03e20ba44d10614d3d9e8712396fadd3ad2a99b183e425c239304ca2178f81e8,692,0.416067,1,"    try:
+        event_data: dict[str, object] = {
+            ""type"": ""user_message_saved"",
+            ""user_message_id"": context.user_msg.id,
+            ""expected_assistant_message_id"": context.expected_assistant_msg_id,
+        }
+        # What the message turned out to be, and the cards it answered: shown
+        # now, not after a run that may take minutes
+        if context.user_msg.action:
+            event_data[""action""] = context.user_msg.action
+        if context.turn.answered_proposals:
+            event_data[""answered_proposals""] = [
+                proposal_to_response(p) for p in context.turn.answered_proposals
+            ]
+        yield f""data: {json.dumps(event_data)}\n\n""
+    except BrokenPipeError, ConnectionError, OSError:
+        pass",,,not_copy,"Тот же файл и идиом чтения JSON с проверками isinstance, но другие ключи, переменные и вложенность; переиспользование шаблона, не посимвольная копия."
+precedent-pairs-v1,20261219,15,deep_if,python,direct_agent,1071020840,azalio/map-framework,cff96631213953185fe2543e7bed4a37c40c0dd7,d398136eb3b7f658f4f4368af7109dec1351ba04,2026-05-27T10:32:06Z,.map/scripts/map_step_runner.py,6723,6723,6724,0b55838c84a2d6ccdf2db3a6f97dbd82426a2851594f908d6f40b7ab67eae32e,122,"                if prior_id == subtask_id or not isinstance(result, dict):
+                    continue",0.319672,file,.map/scripts/map_step_runner.py,7213,7213,7214,439c4c0a5b8c8830fc586663b19f78f637236d7290aa25189902891f3ba01f5c,114,0,"        if ""--all"" in rest and not since_arg:
+            since_arg = ""1970-01-01T00:00:00Z""",1129437678,Soju06/codex-lb,bae385d6cd3852b471b703ce7246b0c1291a9dde,app/core/usage/quota.py,39,39,41,c9a968657e3c167631777becfcb1bb128064dd2d862f89c4f0be953ed4be43f8,143,0.468531,1,"                if status == AccountStatus.QUOTA_EXCEEDED:
+                    status = AccountStatus.ACTIVE
+                    reset_at = None",,,not_copy,Новое — условие prior_id/subtask_id с continue; прецедент — разбор '--all' и since_arg; не связаны.
+precedent-pairs-v1,20261219,16,deep_if,python,direct_agent,1071020840,azalio/map-framework,cff96631213953185fe2543e7bed4a37c40c0dd7,d398136eb3b7f658f4f4368af7109dec1351ba04,2026-05-27T10:32:06Z,.map/scripts/map_step_runner.py,6729,6729,6732,bc214d27da13a4911f3b7b9ebeb71fd221e3aee9a63e047fc06bd2953b8eedfd,323,"                    if isinstance(path, str) and path.strip():
+                        prior_owners.setdefault(path, [])
+                        if prior_id not in prior_owners[path]:
+                            prior_owners[path].append(prior_id)",0.366667,repo,src/mapify_cli/delivery/codex_copier.py,148,148,155,bb7835c43c854c086ed0fcb73d4f47df5af9a041c4e7d609b42e1287f0a973bc,330,0,"            if claude_md.exists() and not claude_md.is_symlink():
+                try:
+                    agents_md_dst.symlink_to(""CLAUDE.md"")
+                except OSError:
+                    # Symlinks unavailable (Windows/restricted fs) — copy instead
+                    shutil.copy2(claude_md, agents_md_dst)
+            else:
+                shutil.copy2(agents_md_src, agents_md_dst)",1129437678,Soju06/codex-lb,bae385d6cd3852b471b703ce7246b0c1291a9dde,app/modules/proxy/_service/http_bridge/streaming.py,6596,6596,6609,ae30a2feacee9e87ef53ded97c5deacc40ed80fc5e012d3885bc45d49b420dab,307,0.529412,1,"                                    if terminal_event is not None:
+                                        if await completed_delivery_suppresses_idle_timeout(
+                                            downstream_response_id=downstream_response_id,
+                                            revoke_queue_if_inactive=True,
+                                            allow_reader_settlement_suppression=False,
+                                        ):
+                                            keepalive_event = stream_idle_keepalive(
+                                                downstream_response_id=downstream_response_id,
+                                            )
+                                            if keepalive_event is not None:
+                                                yield keepalive_event
+                                            continue
+                                        yield terminal_event
+                                        break",,,not_copy,Новое — заполнение prior_owners по path; прецедент — создание симлинка CLAUDE.md; разная логика.
+precedent-pairs-v1,20261219,17,deep_if,python,direct_agent,1106996539,nextlevelbuilder/ui-ux-pro-max-skill,3da52ff1cab1be91848072ec1be5f493d730fd5f,12b486b22e67f5d887962ef8351c1ac863bfaeb9,2026-07-10T14:30:06Z,.claude/skills/ui-ux-pro-max/scripts/search.py,105,105,107,9e8ecd357091798f2edced9e8a2516e78058e2b129bd7ffa820028a4f79a8d3b,224,"            if args.page:
+                page_filename = safe_slug(args.page, 'page')
+                print(f""   📄 design-system/{project_slug}/pages/{page_filename}.md (Page Overrides)"")",0.176245,file,.claude/skills/ui-ux-pro-max/scripts/search.py,105,105,107,a6231abdd255afe5a6d6453b635c04d15f472e9ad40bbe9a347c7419747149be,261,0,"            if args.page:
+                page_filename = args.page.lower().replace(' ', '-')
+                print(f""   📄 design-system/{project_slug}/pages/{page_filename}.md (Page Overrides)"")",1071020840,azalio/map-framework,c66a4492bf049e6db188c0b1ec8d2eba14c41ad2,src/mapify_cli/templates/hooks/workflow-context-injector.py,819,819,820,058854ef735b7511cd111e878b4c63f6d958ae6ab040b2d3f59d6bf336e4582d,179,0.508929,1,"            if len(current_files) > 5:
+                files_hint += f"" +{len(current_files) - 5}""",,,self_edit,Та же строка search.py:105-107; заменено вычисление page_filename на safe_slug; прежняя версия того же вхождения.
+precedent-pairs-v1,20261219,18,deep_if,python,direct_agent,1106996539,nextlevelbuilder/ui-ux-pro-max-skill,3da52ff1cab1be91848072ec1be5f493d730fd5f,12b486b22e67f5d887962ef8351c1ac863bfaeb9,2026-07-10T14:30:06Z,cli/assets/scripts/search.py,105,105,107,9e8ecd357091798f2edced9e8a2516e78058e2b129bd7ffa820028a4f79a8d3b,224,"            if args.page:
+                page_filename = safe_slug(args.page, 'page')
+                print(f""   📄 design-system/{project_slug}/pages/{page_filename}.md (Page Overrides)"")",0.176245,file,cli/assets/scripts/search.py,105,105,107,a6231abdd255afe5a6d6453b635c04d15f472e9ad40bbe9a347c7419747149be,261,0,"            if args.page:
+                page_filename = args.page.lower().replace(' ', '-')
+                print(f""   📄 design-system/{project_slug}/pages/{page_filename}.md (Page Overrides)"")",1129437678,Soju06/codex-lb,bae385d6cd3852b471b703ce7246b0c1291a9dde,app/modules/proxy/_service/http_bridge/mixin.py,529,529,536,d2b2fc6e2689a58b962156164ef2866c6230d9c6da39c3f0d5571afe03edcbbf,258,0.449612,1,"                            if is_http_bridge_account_neutral_replay(
+                                kind=alias_key.affinity_kind,
+                                key=alias_key.affinity_key,
+                            ):
+                                if alias_session is None:
+                                    raise ProxyResponseError(502, _http_bridge_continuity_lost_error_envelope())
+                                bind_account_neutral_recovery_owner(alias_session)
+                                continue",,,self_edit,"То же изменение из пары 17 в cli/assets/scripts/search.py; та же строка 105-107, заменён page_filename на safe_slug; прежняя версия того же вхождения."
+precedent-pairs-v1,20261219,19,deep_if,cpp,direct_agent,1120436750,victorfu/snap-tray,3be273eeef7d63fc6dc3ed4b0a90d326d33337a2,53b0d52a715e42f57988fd438b157ed0aa7498c1,2026-11-04T15:12:06Z,src/recording/KeyProbe_win.cpp,211,211,211,954bcf19d0df67a30e11848eefa590d3e720fae3c9c66b6f44505e9d31d2e994,58,                if (secure || (focusMoved() && !mayContinueMoved())) continue;,0.137931,file,src/recording/KeyProbe_win.cpp,185,185,185,4d82f55bb76d5c1f095ec713cf4fb0c2fdb4dbe06689a8eab474737bf725bc4c,50,0,                if (secure || (focusMoved() && !keepIfMoved)) continue;,1120340155,cuihairu/soar,296d392712aa1989782e8d48f5b13fce2c1f9ce8,src/cast/transcode_server.cpp,511,511,512,6f46727affc8f0ccde23b931403e04a976f25a9f73030e8c59f0ea3b887ac40d,66,0.484848,1,"      if (avcodec_parameters_from_context(ost->codecpar, enc_v) < 0)
+        return fail(""cast: transcode cannot set the video stream format"");",,,self_edit,"Та же строка KeyProbe_win.cpp изменена в коммите: keepIfMoved заменён на mayContinueMoved(), строка сдвинулась 185→211 (видно в diff); прежняя версия того же места."
+precedent-pairs-v1,20261219,20,deep_if,cpp,direct_agent,1120436750,victorfu/snap-tray,ee55c79d811261162c0b854fba837cd17cf4cebf,a68db6c16e48f0d25dbe613a445823856fb5e801,2025-12-22T00:02:53Z,src/RegionSelector.cpp,1156,1156,1159,ba9b188759e7575623407a911cd05879ad3465560781fad6684527a024bbbbbd,92,"            if (m_colorAndWidthWidget->contains(event->pos())) {
+                setCursor(Qt::PointingHandCursor);
+                unifiedWidgetHovered = true;
+            }",0.000000,file,src/RegionSelector.cpp,1091,1091,1094,ba9b188759e7575623407a911cd05879ad3465560781fad6684527a024bbbbbd,92,2,"                if (m_colorPalette->contains(event->pos())) {
+                    setCursor(Qt::PointingHandCursor);
+                    colorPaletteHovered = true;
+                }",1120340155,cuihairu/soar,296d392712aa1989782e8d48f5b13fce2c1f9ce8,src/core/ffmpeg_backend_video.cpp,101,101,103,c7f137ee8afe22552fae87455a095b35a27f08348acf749314c7706303ff099b,79,0.510870,1,"        if (!close_ok || expected == 0 || written != expected) {
+          error = ""screenshot: write failed for "" + path;
+        }",,,copy,Новый обработчик m_colorAndWidthWidget повторяет соседний блок m_colorPalette (строки 1091-1094) с переименованными полями; старый блок остаётся в файле — локальная копия.
