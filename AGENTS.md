@@ -37,13 +37,16 @@ Cursor читают его нативно, Claude Code подхватывает 
 
 Локальные задачи исследования ведутся в [backlog/](backlog/) (формат как в
 cpparch/archcheck): один файл — одна задача, жизненный цикл `new` → `wip` →
-`completed` / `dropped`.
+`completed` / `dropped`. Что брать следующим — [backlog/QUEUE.md](backlog/QUEUE.md),
+этапы и сроки до подачи ECOOP 2027 (11.02.2027) — [docs/ROADMAP.md](docs/ROADMAP.md).
+У каждой задачи есть поле `**Deadline:**`.
 
 ## Куда смотреть под задачу
 
 | Задача | Начинать с |
 |---|---|
-| постановка исследования | [docs/incoming/RESEARCH_TASK.md](docs/incoming/RESEARCH_TASK.md), [backlog/](backlog/) |
+| постановка исследования | [docs/incoming/RESEARCH_TASK.md](docs/incoming/RESEARCH_TASK.md), [docs/ROADMAP.md](docs/ROADMAP.md), [backlog/QUEUE.md](backlog/QUEUE.md) |
+| как считать мимикрию, что не так с контрастом пилота | [docs/research/mimicry_measurement.md](docs/research/mimicry_measurement.md) |
 | предыдущая работа (C++) | локальный `~/projects/cpparch`, статья https://blurman-ai.github.io/architectural-mimicry/ |
 | что уже пробовали | [docs/journal/JOURNAL.md](docs/journal/JOURNAL.md), [docs/journal/INSIGHTS.md](docs/journal/INSIGHTS.md) |
 | что здесь настроено | `.agents/bin/doctor.sh` |
@@ -51,9 +54,9 @@ cpparch/archcheck): один файл — одна задача, жизненн�
 ## Команды
 
 ```bash
-# пилот ещё без фиксированного CI; после появления тестов — строки CI сюда
-python -m compileall -q src tests   # когда появится пакет
-pytest -q                           # когда появятся тесты
+PYTHONPATH=src tmp/venv/bin/pytest -q                # тесты пакета
+PYTHONPATH=src tmp/venv/bin/python -m archmimicry --config configs/pilot.yaml status
+python scripts/contrast_check.py                     # проверка контраста по экспорту, без сети
 ```
 
 ## Жёсткие бюджеты (18.12.2026)
@@ -64,8 +67,12 @@ pytest -q                           # когда появятся тесты
 
 ## Что стоит знать до того, как трогать код
 
-- (18.12.2026) Репозиторий только заведён: обвязка baseline + постановка в
-  `docs/incoming/` + первая задача в `backlog/new/`. Сборщика ещё нет.
+- (19.12.2026) Сборщик `src/archmimicry` и пилот на 85 репозиториях готовы (#001).
+  Контраст пилота мимикрию **не** доказывает: счётчик новых вхождений засчитывает
+  правки старых (#003). Пока #003 и план #004 не готовы, корпус не расширяем и
+  выводов из `reports/discovery/pilot_2026-12-18.md` не делаем.
+- Рабочая SQLite-БД каталога (`data/catalog/catalog.sqlite`) не в Git; в Git —
+  экспорт `data/catalog/exports/` и манифесты `data/samples/`.
 - Клоны и сырьё — в `data/cache/` и `tmp/`, в Git не входят.
 - Образец экономии диска — cpparch: `--filter=blob:none`, sparse-checkout по
   расширениям языка, `GIT_LFS_SKIP_SMUDGE=1`, shallow / bare по необходимости.
