@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import sqlite3
+from datetime import datetime, timedelta, timezone
 from typing import Any
 
 from . import budget, db
@@ -34,6 +35,8 @@ def collect_status(conn: sqlite3.Connection, cfg: Config) -> dict[str, Any]:
         cohorted_total[row["cohort"]] = int(row["c"])
 
     now = db.utc_now()
+    now_dt = datetime.strptime(now, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
+    cutoff = (now_dt - timedelta(hours=24)).strftime("%Y-%m-%dT%H:%M:%SZ")
     eligible = conn.execute(
         """
         SELECT COUNT(*) AS c FROM repos
@@ -119,6 +122,78 @@ def collect_status(conn: sqlite3.Connection, cfg: Config) -> dict[str, Any]:
             "SELECT COUNT(DISTINCT repo_id) AS c FROM commit_samples").fetchone()["c"],
         "measurements": conn.execute("SELECT COUNT(*) AS c FROM measurements").fetchone()["c"],
     }
+
+    arrived_by_status: dict[str, int] = {}
+    for row in conn.execute(
+        "SELECT status, COUNT(*) AS c FROM repos WHERE discovered_at >= ? "
+        "GROUP BY status ORDER BY status",
+        (cutoff,),
+    ):
+        arrived_by_status[row["status"]] = int(row["c"])
+    arrived_by_cohort: dict[str, int] = {}
+    for row in conn.execute(
+        "SELECT cohort, COUNT(*) AS c FROM repos WHERE discovered_at >= ? "
+        "GROUP BY cohort ORDER BY cohort",
+        (cutoff,),
+    ):
+        arrived_by_cohort[row["cohort"]] = int(row["c"])
+    arrived_repos = conn.execute(
+        "SELECT COUNT(*) AS c FROM repos WHERE discovered_at >= ?", (cutoff,)
+    ).fetchone()["c"]
+    api_24h = conn.execute(
+        "SELECT COUNT(*) AS c FROM api_usage WHERE ts >= ?", (cutoff,)
+    ).fetchone()["c"]
+    api_24h_errors = conn.execute(
+        "SELECT COUNT(*) AS c FROM api_usage WHERE ts >= ? "
+        "AND (status = 0 OR status >= 400)",
+        (cutoff,),
+    ).fetchone()["c"]
+    api_24h_rows = [
+        {"resource": row["resource"], "status": row["status"], "calls": int(row["c"])}
+        for row in conn.execute(
+            "SELECT resource, status, COUNT(*) AS c FROM api_usage WHERE ts >= ? "
+            "GROUP BY resource, status ORDER BY resource, status",
+            (cutoff,),
+        )
+    ]
+    step_24h: dict[str, int] = {}
+    for row in conn.execute(
+        "SELECT state, COUNT(*) AS c FROM background_steps WHERE started_at >= ? "
+        "GROUP BY state ORDER BY state",
+        (cutoff,),
+    ):
+        step_24h[row["state"]] = int(row["c"])
+    window_states: dict[str, int] = {}
+    for row in conn.execute(
+        "SELECT state, COUNT(*) AS c FROM search_windows GROUP BY state ORDER BY state"
+    ):
+        window_states[row["state"]] = int(row["c"])
+    step_states: dict[str, int] = {}
+    for row in conn.execute(
+        "SELECT state, COUNT(*) AS c FROM background_steps GROUP BY state ORDER BY state"
+    ):
+        step_states[row["state"]] = int(row["c"])
+    refresh_due = conn.execute(
+        """
+        SELECT COUNT(*) AS c FROM repos r
+          LEFT JOIN repo_history h ON h.repo_id = r.id
+         WHERE r.status = 'accepted'
+           AND (h.repo_id IS NULL OR h.next_refresh_at <= ?)
+        """,
+        (now,),
+    ).fetchone()["c"]
+    failed_steps = [
+        {
+            "id": row["id"], "step_key": row["step_key"], "kind": row["kind"],
+            "error_code": row["error_code"], "error": row["error"],
+            "started_at": row["started_at"], "finished_at": row["finished_at"],
+        }
+        for row in conn.execute(
+            "SELECT id, step_key, kind, error_code, error, started_at, finished_at "
+            "FROM background_steps WHERE state = 'failed' "
+            "ORDER BY id DESC LIMIT 10"
+        )
+    ]
     return {
         "repos_total": int(repos_total),
         "by_status": by_status,
@@ -139,6 +214,22 @@ def collect_status(conn: sqlite3.Connection, cfg: Config) -> dict[str, Any]:
         "samples": samples,
         "api": api,
         "disk": budget.disk_status(cfg, conn),
+        "last_24h": {
+            "since": cutoff,
+            "arrived_repos": int(arrived_repos),
+            "arrived_by_status": arrived_by_status,
+            "arrived_by_cohort": arrived_by_cohort,
+            "api_requests": int(api_24h),
+            "api_errors": int(api_24h_errors),
+            "api_by_resource_status": api_24h_rows,
+            "background_steps": step_24h,
+        },
+        "background": {
+            "windows": window_states,
+            "steps": step_states,
+            "refresh_due": int(refresh_due),
+            "failed_steps_recent": failed_steps,
+        },
         "last_run": {
             "command": last_run["command"],
             "started_at": last_run["started_at"],
@@ -151,8 +242,16 @@ def collect_status(conn: sqlite3.Connection, cfg: Config) -> dict[str, Any]:
 def print_status(status: dict[str, Any]) -> None:
     disk = status["disk"]
     disk_pct = (disk["used_bytes"] / disk["limit_bytes"] * 100) if disk["limit_bytes"] else 0
+    last_24h = status["last_24h"]
+    background = status["background"]
     print(f"repos: {status['repos_total']}  statuses: {status['by_status']}")
+    print(f"last_24h: arrived={last_24h['arrived_repos']} "
+          f"statuses={last_24h['arrived_by_status']} "
+          f"api_requests={last_24h['api_requests']} api_errors={last_24h['api_errors']} "
+          f"steps={last_24h['background_steps']}")
     print(f"queue: {status['queue']}")
+    print(f"background: windows={background['windows']} steps={background['steps']} "
+          f"refresh_due={background['refresh_due']}")
     print(f"by_language: {json.dumps(status['by_language'], ensure_ascii=False, sort_keys=True)}")
     print(f"by_cohort: {json.dumps(status['by_cohort'], ensure_ascii=False, sort_keys=True)}")
     print(f"rejections: {json.dumps(status['rejections'], ensure_ascii=False, sort_keys=True)}")
@@ -172,3 +271,8 @@ def print_status(status: dict[str, Any]) -> None:
         print("recent_errors:")
         for item in status["recent_errors"][:5]:
             print(f"  #{item['id']} {item['full_name']} {item['reason']}: {item['last_error']}")
+    if background["failed_steps_recent"]:
+        print("background_failed_steps:")
+        for item in background["failed_steps_recent"][:5]:
+            print(f"  {item['step_key']} {item['kind']} "
+                  f"{item['error_code']}: {item['error']}")

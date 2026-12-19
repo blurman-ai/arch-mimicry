@@ -3,10 +3,14 @@ from __future__ import annotations
 
 import argparse
 import json
+import signal
 import sys
+import threading
 from pathlib import Path
 
-from . import budget, commits, db, discovery, export, report, screening, selection, status
+from . import (
+    background, budget, commits, db, discovery, export, report, screening, selection, status,
+)
 from .config import ConfigError, load_config
 
 
@@ -57,7 +61,58 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--screen-limit", type=int, default=None)
     p.add_argument("--workers", type=int, default=None)
     p.add_argument("--date", required=True)
+
+    p = sub.add_parser("run", help="resumable background catalog refresh")
+    p.add_argument("--background", action="store_true",
+                   help="keep running until SIGINT/SIGTERM (safe stop between steps)")
+    p.add_argument("--once", action="store_true",
+                   help="exit when no runnable steps remain instead of sleeping")
+    p.add_argument("--max-steps", type=int, default=None,
+                   help="stop after this many processed steps")
+    p.add_argument("--interval-seconds", type=float, default=60.0,
+                   help="idle sleep between loops with --background")
+    p.add_argument("--deepen-history", type=int, default=None, metavar="COMMITS",
+                   help="deepen accepted clones to this many extra commits, blobless, no content")
     return parser
+
+
+def _log_step(entry: dict) -> None:
+    print(json.dumps(entry, ensure_ascii=False, sort_keys=True), file=sys.stderr, flush=True)
+
+
+def _run_background_command(conn, cfg, args) -> int:
+    if args.max_steps is not None and args.max_steps < 0:
+        print("run error: --max-steps must be non-negative", file=sys.stderr)
+        return 2
+    if args.deepen_history is not None and args.deepen_history <= 0:
+        print("run error: --deepen-history must be positive", file=sys.stderr)
+        return 2
+    stop_event = threading.Event()
+
+    def _request_stop(signum, frame):
+        stop_event.set()
+
+    previous = {}
+    for sig in (signal.SIGINT, signal.SIGTERM):
+        try:
+            previous[sig] = signal.signal(sig, _request_stop)
+        except (ValueError, OSError):
+            pass
+    try:
+        stats = background.run_background(
+            conn, cfg,
+            stop_event=stop_event,
+            max_steps=args.max_steps,
+            once=args.once or not args.background,
+            interval_seconds=args.interval_seconds,
+            deepen_history=args.deepen_history,
+            log=_log_step,
+        )
+    finally:
+        for sig, handler in previous.items():
+            signal.signal(sig, handler)
+    print(json.dumps(stats.__dict__, ensure_ascii=False, sort_keys=True))
+    return 0
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -136,6 +191,8 @@ def main(argv: list[str] | None = None) -> int:
             report_path = report.generate_report(conn, cfg, date_label=args.date)
             steps["report"] = str(report_path)
             print(json.dumps(steps, ensure_ascii=False, sort_keys=True))
+        elif args.command == "run":
+            return _run_background_command(conn, cfg, args)
         return 0
     finally:
         conn.close()

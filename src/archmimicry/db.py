@@ -45,6 +45,7 @@ CREATE TABLE IF NOT EXISTS repos (
     last_error TEXT,
     screened_at TEXT,
     catalog_updated_at TEXT NOT NULL,
+    discovered_at TEXT NOT NULL DEFAULT '',
     metadata_json TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_repos_status ON repos(status, queue_priority, id);
@@ -148,6 +149,80 @@ CREATE TABLE IF NOT EXISTS analysis_runs (
     params_json TEXT NOT NULL,
     stats_json TEXT NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS search_streams (
+    strategy_name TEXT NOT NULL,
+    date_field TEXT NOT NULL,
+    lang_group TEXT NOT NULL,
+    base_query TEXT NOT NULL,
+    cursor_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL,
+    PRIMARY KEY (strategy_name, date_field)
+);
+
+CREATE TABLE IF NOT EXISTS search_windows (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    strategy_name TEXT NOT NULL,
+    lang_group TEXT NOT NULL,
+    date_field TEXT NOT NULL,
+    window_start TEXT NOT NULL,
+    window_end TEXT NOT NULL,
+    query TEXT NOT NULL,
+    state TEXT NOT NULL,
+    next_page INTEGER NOT NULL DEFAULT 1,
+    pages_fetched INTEGER NOT NULL DEFAULT 0,
+    attempts INTEGER NOT NULL DEFAULT 0,
+    search_run_id INTEGER REFERENCES search_runs(id),
+    total_count INTEGER,
+    hits INTEGER NOT NULL DEFAULT 0,
+    new_repos INTEGER NOT NULL DEFAULT 0,
+    rejected_new INTEGER NOT NULL DEFAULT 0,
+    error_code TEXT,
+    error TEXT,
+    next_attempt_at TEXT,
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL,
+    UNIQUE(strategy_name, date_field, window_start, window_end)
+);
+CREATE INDEX IF NOT EXISTS idx_search_windows_state
+    ON search_windows(state, next_attempt_at, id);
+
+CREATE TABLE IF NOT EXISTS background_steps (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    step_key TEXT NOT NULL UNIQUE,
+    kind TEXT NOT NULL,
+    state TEXT NOT NULL,
+    payload_json TEXT NOT NULL,
+    started_at TEXT NOT NULL,
+    finished_at TEXT,
+    error_code TEXT,
+    error TEXT,
+    summary_json TEXT NOT NULL DEFAULT '{}'
+);
+CREATE INDEX IF NOT EXISTS idx_background_steps_state
+    ON background_steps(state, id);
+
+CREATE TABLE IF NOT EXISTS repo_history (
+    repo_id INTEGER PRIMARY KEY REFERENCES repos(id),
+    refresh_seq INTEGER NOT NULL DEFAULT 0,
+    next_refresh_at TEXT NOT NULL,
+    last_refresh_at TEXT,
+    refresh_failures INTEGER NOT NULL DEFAULT 0,
+    last_remote_sha TEXT,
+    last_local_sha TEXT,
+    last_new_commits INTEGER NOT NULL DEFAULT 0,
+    last_error_code TEXT,
+    last_error TEXT,
+    deepen_applied INTEGER NOT NULL DEFAULT 0,
+    deepen_seq INTEGER NOT NULL DEFAULT 0,
+    deepen_failures INTEGER NOT NULL DEFAULT 0,
+    deepen_next_at TEXT,
+    history_complete INTEGER NOT NULL DEFAULT 0,
+    last_deepen_at TEXT,
+    last_deepen_error_code TEXT,
+    last_deepen_error TEXT,
+    updated_at TEXT NOT NULL
+);
 """
 
 
@@ -177,6 +252,27 @@ def _migrate_commit_samples(conn: sqlite3.Connection) -> None:
         conn.commit()
 
 
+def _migrate_repos_discovered_at(conn: sqlite3.Connection) -> None:
+    existing = {row["name"] for row in conn.execute("PRAGMA table_info(repos)")}
+    if "discovered_at" in existing:
+        return
+    conn.execute("ALTER TABLE repos ADD COLUMN discovered_at TEXT NOT NULL DEFAULT ''")
+    # One-time backfill for catalogs created before the column existed: the
+    # discovery event was written once to repo_transitions at insert time.
+    conn.execute(
+        """
+        UPDATE repos SET discovered_at = COALESCE(
+            (SELECT MIN(rt.changed_at) FROM repo_transitions rt
+              WHERE rt.repo_id = repos.id AND rt.from_status = ''
+                AND rt.reason = 'discovered'),
+            (SELECT MIN(rt.changed_at) FROM repo_transitions rt WHERE rt.repo_id = repos.id),
+            status_changed_at)
+         WHERE discovered_at = ''
+        """
+    )
+    conn.commit()
+
+
 def utc_now() -> str:
     return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
@@ -198,6 +294,7 @@ def connect(cfg, readonly: bool = False) -> sqlite3.Connection:
         conn.execute("PRAGMA journal_mode = WAL")
         conn.executescript(SCHEMA)
         _migrate_commit_samples(conn)
+        _migrate_repos_discovered_at(conn)
     return conn
 
 
@@ -228,8 +325,8 @@ def insert_repo(
             is_template, mirror_url, license, size_kb, stars, forks, topics_json,
             cohort, cohort_evidence, inclusion_reason, queue_priority,
             status, status_reason, status_changed_at, attempts, catalog_updated_at,
-            metadata_json
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?)
+            discovered_at, metadata_json
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?, ?)
         """,
         (
             repo_id,
@@ -259,6 +356,7 @@ def insert_repo(
             queue_priority,
             INITIAL_STATE.value,
             Reason.DISCOVERED.value,
+            ts,
             ts,
             ts,
             json.dumps(metadata, ensure_ascii=False, sort_keys=True),

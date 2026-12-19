@@ -85,6 +85,14 @@ class Strategy:
 
 
 @dataclass(frozen=True)
+class Background:
+    window_hours: int
+    lookback_windows: int
+    window_fields: tuple[str, ...]
+    history_refresh_interval_seconds: int
+
+
+@dataclass(frozen=True)
 class Config:
     root: Path
     version: int
@@ -92,6 +100,7 @@ class Config:
     limits: Limits
     attribution: Attribution
     strategies: tuple[Strategy, ...]
+    background: Background
     overrides: dict[str, Any]
 
 
@@ -151,6 +160,33 @@ def _parse_strategy(raw: dict[str, Any], index: int) -> Strategy:
     return Strategy(name=str(_req(raw, "name", where)), lang_group=lang_group, query=query)
 
 
+def _parse_background(raw: dict[str, Any]) -> Background:
+    where = "background"
+    window_hours = int(_req(raw, "window_hours", where))
+    lookback_windows = int(_req(raw, "lookback_windows", where))
+    if window_hours <= 0:
+        raise ConfigError("background.window_hours must be positive")
+    if lookback_windows <= 0:
+        raise ConfigError("background.lookback_windows must be positive")
+    fields_raw = _req(raw, "window_fields", where)
+    if not isinstance(fields_raw, list) or not fields_raw:
+        raise ConfigError("background.window_fields must be a non-empty list")
+    fields = tuple(str(value) for value in fields_raw)
+    if any(value not in ("created", "pushed") for value in fields):
+        raise ConfigError("background.window_fields supports only created and pushed")
+    if len(set(fields)) != len(fields):
+        raise ConfigError("background.window_fields must be unique")
+    interval = int(_req(raw, "history_refresh_interval_seconds", where))
+    if interval <= 0:
+        raise ConfigError("background.history_refresh_interval_seconds must be positive")
+    return Background(
+        window_hours=window_hours,
+        lookback_windows=lookback_windows,
+        window_fields=fields,
+        history_refresh_interval_seconds=interval,
+    )
+
+
 def load_config(path: Path) -> Config:
     raw = yaml.safe_load(path.read_text(encoding="utf-8"))
     if not isinstance(raw, dict):
@@ -204,6 +240,8 @@ def load_config(path: Path) -> Config:
     if len(names) != len(set(names)):
         raise ConfigError("discovery.strategies names must be unique")
 
+    background = _parse_background(_req(raw, "background", "config"))
+
     overrides = _req(raw, "overrides", "config")
     if not isinstance(overrides, dict):
         raise ConfigError("overrides must be a mapping")
@@ -216,6 +254,7 @@ def load_config(path: Path) -> Config:
         limits=limits,
         attribution=attribution,
         strategies=strategies,
+        background=background,
         overrides=overrides,
     )
 

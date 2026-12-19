@@ -98,6 +98,57 @@ def head_sha(repo_dir: Path, timeout: int) -> str:
     return run_git_text(["rev-parse", "HEAD"], repo_dir, timeout).strip()
 
 
+def is_shallow_repository(repo_dir: Path, timeout: int) -> bool:
+    out = run_git_text(["rev-parse", "--is-shallow-repository"], repo_dir, timeout).strip()
+    if out not in ("true", "false"):
+        raise GitError("failed", f"unexpected shallow flag: {out!r}")
+    return out == "true"
+
+
+def _check_branch(repo_dir: Path, branch: str, timeout: int) -> str:
+    out = run_git_text(["check-ref-format", "--branch", branch], repo_dir, timeout).strip()
+    if not out:
+        raise GitError("failed", f"invalid branch name: {branch!r}")
+    return out
+
+
+def _fetch_branch(repo_dir: Path, branch: str, timeout: int, extra: list[str]) -> str:
+    branch = _check_branch(repo_dir, branch, timeout)
+    refspec = f"+refs/heads/{branch}:refs/remotes/origin/{branch}"
+    run_git(["fetch", "--filter=blob:none", "--no-tags", *extra, "origin", refspec],
+            repo_dir, timeout)
+    remote = run_git_text(
+        ["rev-parse", f"refs/remotes/origin/{branch}"], repo_dir, timeout
+    ).strip()
+    run_git(["update-ref", f"refs/heads/{branch}", remote], repo_dir, timeout)
+    return remote
+
+
+def fetch_branch_blobless(repo_dir: Path, branch: str, timeout: int) -> tuple[str, str]:
+    """Fetch new commits of a branch without blobs or checkout; returns (old, new) heads."""
+    old = head_sha(repo_dir, timeout)
+    new = _fetch_branch(repo_dir, branch, timeout, [])
+    return old, new
+
+
+def deepen_history_blobless(
+    repo_dir: Path, branch: str, commits: int, timeout: int,
+) -> tuple[str, str]:
+    """Deepen a shallow history by commits without pulling blobs or checking out."""
+    if commits <= 0:
+        raise GitError("failed", f"deepen commits must be positive: {commits}")
+    old = head_sha(repo_dir, timeout)
+    new = _fetch_branch(repo_dir, branch, timeout, [f"--deepen={commits}"])
+    return old, new
+
+
+def count_commits_between(repo_dir: Path, old: str, new: str, timeout: int) -> int:
+    if old == new:
+        return 0
+    out = run_git_text(["rev-list", "--count", f"{old}..{new}"], repo_dir, timeout).strip()
+    return int(out)
+
+
 def list_tree(repo_dir: Path, rev: str, timeout: int) -> list[str]:
     out = run_git_text(["ls-tree", "-r", "--name-only", rev], repo_dir, timeout)
     return [line for line in out.splitlines() if line]
