@@ -1,10 +1,10 @@
 # [RESEARCH][ANALYSIS] План анализа мимикрии и расчёт мощности, заморозка до перезапуска
 
 **Created:** 2026-12-19
-**Started:** —
+**Started:** 2026-12-19
 **Deadline:** 2026-12-24
 **Milestone:** M0 — честный оценщик
-**Status:** new
+**Status:** wip
 **Module:** ANALYSIS / docs, scripts
 **Priority:** blocker
 **Difficulty:** M
