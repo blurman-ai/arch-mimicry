@@ -2,7 +2,8 @@
 
 **Created:** 2026-12-20
 **Started:** 2026-12-20
-**Status:** wip
+**Finished:** 2026-12-20
+**Status:** completed
 **Module:** ANALYSIS / каталог, `scripts/`, `reports/discovery/`
 **Priority:** high
 **Difficulty:** M
@@ -177,3 +178,8 @@
 - Тесты скрипта: `TMPDIR=/home/localadm/projects/arch-mimicry/tmp/022_pytest_tmp PYTHONPATH=src /home/localadm/projects/arch-mimicry/tmp/venv/bin/python -m pytest -q tests/test_new_codebases_report.py` — 2 passed.
 - Сводка и CSV: команда `scripts/new_codebases_report.py summarize` из отчёта; CSV 300 строк, summary 62 107 байт; sha256 в отчёте.
 - Полный `pytest -q` — 212 passed (см. отчёт/коммит).
+
+
+## Сведено
+
+Сведено в `main` (`a374f3c`), ветка и дерево удалены 20.12.2026.
