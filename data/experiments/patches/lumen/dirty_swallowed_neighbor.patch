@@ -1,0 +1,32 @@
+diff --git a/src/feed/useFeed.js b/src/feed/useFeed.js
+index 1280e63..cfdba88 100644
+--- a/src/feed/useFeed.js
++++ b/src/feed/useFeed.js
+@@ -20,21 +20,23 @@ export function useFeed() {
+   const loadMore = useCallback(async () => {
+     if (loading.current) return;
+     loading.current = true;
++    let arts;
+     try {
+       const boot = window.__lumenBoot;
+       window.__lumenBoot = null;
+-      const arts =
++      arts =
+         (boot ? await resolveBootPage(boot) : null) ??
+         (await fetchExplorePage(visitedPages.current));
++    } catch {}
++    if (arts !== undefined) {
+       dispatch({ type: "EXPLORE_APPEND", arts });
+-    } catch {
++    } else {
+       dispatch({
+         type: "ERROR",
+         message: "The collection is unreachable right now. Pull to retry.",
+       });
+-    } finally {
+-      loading.current = false;
+     }
++    loading.current = false;
+   }, []);
+ 
+   // Initial fill: two pages so the scroll runway starts deep.

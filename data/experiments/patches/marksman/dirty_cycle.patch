@@ -1,0 +1,49 @@
+diff --git a/marksman/web.py b/marksman/web.py
+index 9c6e62d..05aa077 100644
+--- a/marksman/web.py
++++ b/marksman/web.py
+@@ -28,12 +28,24 @@ from typing import Any, Dict, Optional
+ from urllib.parse import parse_qs, urlparse
+ 
+ from . import packs as packs_mod
++from . import targets as targets_mod
++from .models import TargetSpec
+ from .storage import Database, DEFAULT_DB_PATH
+ from .webapi import (DEFAULT_PORT, MAX_BODY, _Bad, _icon_png, _state,
+                      dispatch, download)
+ 
+ WEBAPP = os.path.join(os.path.dirname(os.path.abspath(__file__)), "webapp")
+ 
++
++def _target(db: Database, name: str) -> TargetSpec:
++    key = name.strip().lower()
++    if key in db.custom_targets:
++        return db.custom_targets[key]
++    try:
++        return targets_mod.get_target(name)
++    except KeyError:
++        raise _Bad("unknown target %r" % name)
++
+ def _webapp_file(name: str) -> bytes:
+     """One of the page's own static files, from the installed package."""
+     with open(os.path.join(WEBAPP, name), "rb") as fh:
+diff --git a/marksman/webapi.py b/marksman/webapi.py
+index b92d7dd..08054a1 100644
+--- a/marksman/webapi.py
++++ b/marksman/webapi.py
+@@ -91,13 +91,8 @@ def _shots(body: Dict[str, Any]) -> List[Shot]:
+ 
+ 
+ def _target(db: Database, name: str) -> TargetSpec:
+-    key = name.strip().lower()
+-    if key in db.custom_targets:
+-        return db.custom_targets[key]
+-    try:
+-        return targets_mod.get_target(name)
+-    except KeyError:
+-        raise _Bad("unknown target %r" % name)
++    from .web import _target as _web_target
++    return _web_target(db, name)
+ 
+ 
+ def _session_value(s: Session, metric: str) -> Optional[float]:

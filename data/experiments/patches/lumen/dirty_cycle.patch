@@ -1,0 +1,138 @@
+diff --git a/functions/_utils.js b/functions/_utils.js
+index 8889570..6bcffed 100644
+--- a/functions/_utils.js
++++ b/functions/_utils.js
+@@ -1,3 +1,7 @@
++import { clientIp } from "./api/contact.js";
++
++export { clientIp };
++
+ export function json(body, status = 200, headers = {}) {
+   return new Response(JSON.stringify(body), {
+     status,
+@@ -5,9 +9,7 @@ export function json(body, status = 200, headers = {}) {
+   });
+ }
+ 
+-export function clientIp(request) {
+-  return request.headers.get("cf-connecting-ip") ?? "unknown";
+-}
++// clientIp now lives in ./api/contact.js and is imported above.
+ 
+ /**
+  * Best-effort fixed-window rate limiter on Workers KV.
+diff --git a/functions/api/contact.js b/functions/api/contact.js
+index 8153f5a..12e8e3a 100644
+--- a/functions/api/contact.js
++++ b/functions/api/contact.js
+@@ -1,4 +1,8 @@
+-import { json, isRateLimited, clientIp } from "../_utils.js";
++import { json, isRateLimited } from "../_utils.js";
++
++export function clientIp(request) {
++  return request.headers.get("cf-connecting-ip") ?? "unknown";
++}
+ 
+ /**
+  * POST /api/contact  { name, email?, message, turnstileToken? }
+diff --git a/src/components/ContactForm.jsx b/src/components/ContactForm.jsx
+index 341e151..a88c018 100644
+--- a/src/components/ContactForm.jsx
++++ b/src/components/ContactForm.jsx
+@@ -1,4 +1,7 @@
+ import { useState } from "react";
++import { connectionFailureMessage } from "./DocentNote.jsx";
++
++export const noteCache = new Map();
+ 
+ const inputCls =
+   "w-full bg-ink border-2 border-paper/25 px-4 py-3 text-paper placeholder:text-paper-dim/60 focus:border-blue focus:outline-none transition-colors";
+@@ -33,7 +36,7 @@ export default function ContactForm() {
+       }
+       setStatus("sent");
+     } catch {
+-      setErrorMsg("The note couldn't be delivered. Check your connection.");
++      setErrorMsg(connectionFailureMessage());
+       setStatus("error");
+     }
+   }
+diff --git a/src/components/DocentNote.jsx b/src/components/DocentNote.jsx
+index e1afbe4..6b05be1 100644
+--- a/src/components/DocentNote.jsx
++++ b/src/components/DocentNote.jsx
+@@ -1,7 +1,9 @@
+ import { useRef, useState } from "react";
++import { noteCache } from "./ContactForm.jsx";
+ 
+-// In-memory client cache: a note is only ever streamed once per session.
+-const noteCache = new Map();
++export function connectionFailureMessage() {
++  return "The note couldn't be delivered. Check your connection.";
++}
+ 
+ export default function DocentNote({ artId }) {
+   const [open, setOpen] = useState(false);
+diff --git a/src/feed/feedReducer.js b/src/feed/feedReducer.js
+index 0f9a4ff..f097dd5 100644
+--- a/src/feed/feedReducer.js
++++ b/src/feed/feedReducer.js
+@@ -13,6 +13,8 @@
+  * after the focused batch, so reverting is free.
+  */
+ 
++import { artIdOf } from "../lib/cma.js";
++
+ export const FOCUS_BATCH = 5;
+ 
+ export const initialFeedState = {
+@@ -24,7 +26,7 @@ export const initialFeedState = {
+ };
+ 
+ function indexOfArt(items, artId) {
+-  return items.findIndex((it) => it.kind === "art" && it.art.id === artId);
++  return items.findIndex((it) => it.kind === "art" && artIdOf(it.art) === artId);
+ }
+ 
+ export function feedReducer(state, action) {
+diff --git a/src/lib/cma.js b/src/lib/cma.js
+index 5a6fd22..1386e70 100644
+--- a/src/lib/cma.js
++++ b/src/lib/cma.js
+@@ -19,6 +19,8 @@
+  * Upstream: art-institute-of-chicago/data-aggregator#151 (closed, unfixed).
+  */
+ 
++import { FOCUS_BATCH } from "../feed/feedReducer.js";
++
+ const API = "https://openaccess-api.clevelandart.org/api/artworks";
+ 
+ // Only what the feed renders — the full record is ~18KB each, this is ~1.9KB.
+@@ -88,6 +90,10 @@ function pickType() {
+  * crop we used to request, but the alternatives are 10x and 250x larger.
+  * Long-scroll bytes go up; there is no lever to fix it here.
+  */
++export function artIdOf(art) {
++  return art?.id;
++}
++
+ export function imageUrl(art) {
+   return art.image;
+ }
+@@ -129,7 +135,7 @@ function normalize(records) {
+       const w = Number(web.width);
+       const h = Number(web.height);
+       return {
+-        id: a.id,
++        id: artIdOf(a),
+         title: a.title || "Untitled",
+         // creators[0].description reads "Paolo Veronese (Italian, 1528–1588)"
+         // — the same shape AIC's artist_display had. Some records (ancient,
+@@ -242,7 +248,7 @@ const genreTotals = new Map();
+  * "Turkey, Iznik, Ottoman period (1299–1922)". Do not "fix" this by demanding
+  * an exact string match — it would fragment genres that belong together.
+  */
+-export async function fetchGenreBatch(art, excludeIds, count, signal) {
++export async function fetchGenreBatch(art, excludeIds, count = FOCUS_BATCH, signal) {
+   const primary = genreFieldOf(art);
+   if (!primary) return [];
+ 

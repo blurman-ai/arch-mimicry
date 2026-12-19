@@ -1,0 +1,16 @@
+diff --git a/src/HttpResponse/HttpResponse.cpp b/src/HttpResponse/HttpResponse.cpp
+index 402929d..b6c7052 100644
+--- a/src/HttpResponse/HttpResponse.cpp
++++ b/src/HttpResponse/HttpResponse.cpp
+@@ -43,5 +43,10 @@ std::string HttpResponse::nextBodyChunk()
+ {
+     if (body_source_ == NULL)
+         return std::string();
+-    return body_source_->nextChunk();
++    std::string chunk;
++    try {
++        chunk = body_source_->nextChunk();
++    } catch (...) {
++    }
++    return chunk;
+ }

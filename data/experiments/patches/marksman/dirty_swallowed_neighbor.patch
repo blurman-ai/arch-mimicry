@@ -1,0 +1,22 @@
+diff --git a/demo.py b/demo.py
+index d046f4c..2f76814 100644
+--- a/demo.py
++++ b/demo.py
+@@ -21,7 +21,16 @@ from marksman import tracker, report
+ 
+ 
+ FACE_MM = 1000.0         # "Foam Practice 5m" face is 1000 mm across
+-IMG_PX = 700             # rendered image width/height in pixels
++def _env_int(name, default):
++    value = default
++    try:
++        value = int(os.environ.get(name, str(default)))
++    except (TypeError, ValueError):
++        pass
++    return value
++
++
++IMG_PX = _env_int("MARKSMAN_DEMO_IMG_PX", 700)  # rendered image width/height in pixels
+ DOT_R = 4                # radius (px) of each red marker dot
+ MM_PER_PX = FACE_MM / IMG_PX
+ CENTER = (IMG_PX / 2.0, IMG_PX / 2.0)

@@ -1,0 +1,27 @@
+diff --git a/src/HttpRequest/HttpRequest.cpp b/src/HttpRequest/HttpRequest.cpp
+index 3045cfb..8282ac2 100644
+--- a/src/HttpRequest/HttpRequest.cpp
++++ b/src/HttpRequest/HttpRequest.cpp
+@@ -98,12 +98,16 @@ int HttpRequest::parse_(const char* buffer, int length)
+                 break;
+             }
+             parsed += n;
+-            if (n == 2) {
+-                const std::string& content_length = field_lines_.get("content-length");
+-                if (!content_length.empty() && content_length != "0")
+-                    curr_state_ = BodyState;
+-                else
+-                    curr_state_ = Done;
++            if (n != 0) {
++                if (n > 0) {
++                    if (n == 2) {
++                        const std::string& content_length = field_lines_.get("content-length");
++                        if (!content_length.empty() && content_length != "0")
++                            curr_state_ = BodyState;
++                        else
++                            curr_state_ = Done;
++                    }
++                }
+             }
+             break;
+         }

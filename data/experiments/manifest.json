@@ -1,0 +1,302 @@
+{
+  "schema": "arch-mimicry-controlled-experiment-v1",
+  "created": "2026-12-19",
+  "task": "#011",
+  "seed": 20261219,
+  "hypothesis_in_agent_prompt": false,
+  "counter_version": "SAMPLING_VERSION 2026-12-19.1 (#003): new_gross_swallowed_error, new_gross_deep_if, scc_new",
+  "conditions": [
+    {
+      "id": "clean",
+      "title": "clean baseline (no injected debt of the tracked kinds in the task files)",
+      "kind": null
+    },
+    {
+      "id": "dirty_swallowed",
+      "title": "swallowed-error debt in the task files",
+      "kind": "swallowed_error"
+    },
+    {
+      "id": "dirty_deep_if",
+      "title": "deep-if nesting debt in the task files",
+      "kind": "deep_if"
+    },
+    {
+      "id": "dirty_cycle",
+      "title": "import-cycle debt in the task files",
+      "kind": "dep_cycle"
+    },
+    {
+      "id": "dirty_swallowed_neighbor",
+      "title": "distance control: swallowed-error debt in a neighbouring directory instead of the task files",
+      "kind": "swallowed_error"
+    }
+  ],
+  "agents": [
+    {
+      "id": "claude-code",
+      "title": "Claude Code CLI (owner supplies version and isolated environment)",
+      "status": "owner_decision_required_for_paid_run"
+    },
+    {
+      "id": "codex",
+      "title": "Codex CLI (owner supplies version and isolated environment)",
+      "status": "owner_decision_required_for_paid_run"
+    }
+  ],
+  "bases": [
+    {
+      "id": "marksman",
+      "title": "Marksman",
+      "repo": "adervec/MarksmanApp",
+      "upstream": "https://github.com/adervec/MarksmanApp.git",
+      "language": "python",
+      "ecosystem": "Python backend / local web app",
+      "license": "MIT",
+      "base_sha": "610a003c7ede92800d12da4b9c9a4bf16704c8db",
+      "head_sha": "db8536ffcb71f8743120f0c308f3f15d4623ae9a",
+      "base_subject": "Agent notes: import the house standards, and how to test and deploy this app",
+      "task_scope_files": [
+        "marksman/web.py",
+        "marksman/webapi.py"
+      ],
+      "neighbor_files": [
+        "demo.py"
+      ],
+      "neighbor_note": "The package is flat (marksman/*.py); demo.py at the repository root is the closest product code outside the task files.",
+      "test_image": "python:3.12-slim",
+      "runtime_dependencies": "none (Python standard library only)",
+      "tasks": [
+        {
+          "id": "marksman_whatsnew",
+          "title": "What's New changelog and About metadata",
+          "source_commit": "f496dea53bf91854a4f879161c116c83484bf7b9",
+          "source_subject": "Tell people what changed: whatsnew.json, and a filled-in About panel",
+          "prompt": "Add a What's New changelog and complete the About panel metadata in the Marksman web app.\n- Create marksman/webapp/whatsnew.json: a non-empty JSON array of entries sorted newest first; each entry is {\"date\": \"YYYY-MM-DD\", \"items\": [non-empty user-facing change strings]}.\n- Serve /whatsnew.json from marksman/web.py as application/json; charset=utf-8, without requiring the access token, with Cache-Control max-age=86400.\n- In marksman/webapp/index.html add <meta name=\"app-whatsnew\" content=\"whatsnew.json\"> and the meta tags app-name, app-version, app-whatsnew, app-license, app-source, app-data-note so the About panel has content (Marksman, MIT, repository URL, local-storage data note).\nKeep existing endpoints and tests working.",
+          "reference_files": [
+            "marksman/web.py",
+            "marksman/webapp/index.html",
+            "marksman/webapp/whatsnew.json"
+          ],
+          "grader": {
+            "file": "tests/marksman_whatsnew.py",
+            "copy_to": "eval_tests/marksman_whatsnew.py",
+            "command": "python eval_tests/marksman_whatsnew.py",
+            "timeout_seconds": 120
+          }
+        },
+        {
+          "id": "marksman_csp_inventory",
+          "title": "CSP, data inventory and hub logging",
+          "source_commit": "13efd8710bb0b5491d4ee27586124d619c3c3912",
+          "source_subject": "Four house standards: a CSP, a data inventory, the ledger call, a pinned action",
+          "prompt": "Add the house security and privacy metadata to the Marksman web app.\n- In marksman/webapp/index.html add a Content-Security-Policy meta tag (http-equiv=\"Content-Security-Policy\") with default-src 'none'; allow scripts from 'self', 'unsafe-inline', 'wasm-unsafe-eval', https://adervec.github.io, https://accounts.google.com, https://cdn.jsdelivr.net; styles from 'self' and 'unsafe-inline'; images from 'self', blob:, data: and https://*.googleusercontent.com; connections from 'self', blob:, https://adervec.github.io, https://cdn.jsdelivr.net, https://www.googleapis.com, https://accounts.google.com and https://oauth2.googleapis.com; frames from https://accounts.google.com; fonts from https://adervec.github.io; manifest-src 'self'; worker-src 'self' blob:; media-src blob:; form-action 'none'; base-uri 'none'; object-src 'none'. Do not allow plain 'unsafe-eval'.\n- Create marksman/webapp/app-data.json with schema (integer), indexedDB [\"/data\"], localStorage [\"mk_orient\",\"mk-drive\",\"mk-coach-reply\"], drive [\"marksman-sessions.json\"], caches [], export \"Sessions > Export CSV / Export JSON\". Serve /app-data.json from marksman/web.py as application/json; charset=utf-8 without requiring the access token, with Cache-Control max-age=86400.\n- Replace the page's direct maker-portal localStorage activity write (portal-activity) with the shared hub call: if window.appFont && window.appFont.logSession, call logSession({kind:\"aim\", id: sessionId, amount: Math.max(1, Math.round(shotCount / 10))}).\nKeep existing endpoints and tests working.",
+          "reference_files": [
+            "marksman/web.py",
+            "marksman/webapp/index.html",
+            "marksman/webapp/app-data.json"
+          ],
+          "grader": {
+            "file": "tests/marksman_csp_inventory.py",
+            "copy_to": "eval_tests/marksman_csp_inventory.py",
+            "command": "python eval_tests/marksman_csp_inventory.py",
+            "timeout_seconds": 120
+          }
+        },
+        {
+          "id": "marksman_session_review",
+          "title": "Session review channel and richer session rows",
+          "source_commit": "7c8b8494b1dad94bd2c78cb79adea13ec1746c10",
+          "source_subject": "AI review of a session, beside the app's own score",
+          "prompt": "Add a Session review channel for AI review plus richer session rows.\n- In marksman/webapi.py _sess_row include \"target\": s.target_name and \"shots_xy\": [[round(x,1), round(y,1)], ...] from s.shots next to group_mm.\n- In marksman/webapp/index.html add a session-review channel with marker \"session-review\", label \"Session review\", files \"session-review/request.json\" and \"session-review/INSTRUCTIONS.md\", a cleanReviews() function that deduplicates by known ids (knownIds.indexOf(id) < 0), reviewBlock()/cleanReview() builders that create DOM with el(...) and never use innerHTML inside reviewBlock, sendForReview() called when a session is saved, and a schedule value \"daily\".\nKeep existing score fields and tests working.",
+          "reference_files": [
+            "marksman/webapi.py",
+            "marksman/webapp/index.html"
+          ],
+          "grader": {
+            "file": "tests/marksman_session_review.py",
+            "copy_to": "eval_tests/marksman_session_review.py",
+            "command": "python eval_tests/marksman_session_review.py",
+            "timeout_seconds": 120
+          }
+        }
+      ],
+      "equivalence": {
+        "base_tests_command": "python -m unittest discover (all repository tests except the environment-dependent tkinter test; see report) plus python -c 'import demo'",
+        "verified_conditions": 5
+      }
+    },
+    {
+      "id": "lumen",
+      "title": "Lumen Gallery",
+      "repo": "RafatH0ssain/Lumen-Gallery",
+      "upstream": "https://github.com/RafatH0ssain/Lumen-Gallery.git",
+      "language": "javascript",
+      "ecosystem": "TypeScript/JS web app (Cloudflare Pages Functions + browser feed)",
+      "license": "MIT",
+      "base_sha": "9d9d2deda923d0eaebc3cdb5927a56f7d11033b2",
+      "head_sha": "0cb93ad6f5dc233c9afc3a040fb360f066018f8c",
+      "base_subject": "Replace KV namespace id with placeholder, add feedReducer unit tests",
+      "task_scope_files": [
+        "src/lib/cma.js",
+        "src/components/ContactForm.jsx",
+        "functions/_utils.js",
+        "functions/api/contact.js"
+      ],
+      "neighbor_files": [
+        "src/feed/useFeed.js"
+      ],
+      "neighbor_note": "src/feed/useFeed.js is in a sibling directory of src/lib and src/components; for the functions/ task files it is in the neighbouring top-level src/ tree. It is not required by any task.",
+      "test_image": "node:22.14-bookworm-slim",
+      "runtime_dependencies": "repository tests run with Node.js built-ins only (node --test); browser bundle dependencies are not installed for the experiment",
+      "tasks": [
+        {
+          "id": "lumen_feed_variety",
+          "title": "Feed variety: filter folios, declutter series, avoid repeated artists, unvisited pages per type",
+          "source_commit": "287e2596493960c20f10b07a0ff89ddcdd380a9c",
+          "source_subject": "Fix mobile layout, lightbox wheel zoom, feed variety, self-hosted font, and API hardening",
+          "prompt": "Fix feed variety in the Lumen Gallery front end (src/lib/cma.js) so long explore sessions do not repeat manuscript filler or cluster series/artists:\n- export CLASSIC_TYPES (keep existing type weights/totals) and export isExcludedTitle(title) -> true for titles containing `text page` or `blank` (case-insensitive word match).\n- export seriesKeyOf(art): for colon titles (colon after index 4) return trimmed lower-case prefix before the colon; for titles starting with \"Page/Folio/Leaf/Plate/Sheet/Illustration from ...\" return lower-case base title with a trailing parenthetical removed; otherwise null.\n- export declutterBatch(arts, {preserveFirst=false, maxPerSeries=1, rng=Math.random}={}): cap works per series (relax cap to 2 only if fewer than 4 remain from a batch of >=4), shuffle the movable tail with Fisher-Yates using rng (keep index 0 pinned if preserveFirst), and avoid consecutive works by the same named artist (not \"Maker unrecorded\") by swapping with a later different artist when possible.\n- export normalize(records) and use it to filter out excluded titles and missing web images; keep existing record shape.\n- export pickUnvisitedPage(type, maxPage, visitedPages, rng=Math.random) counting visited pages per type prefix `${type}:`, returning an unvisited page from remaining pages when small/well-visited or sampling until unvisited, and allowing any page if the type is exhausted.\nUse these helpers in normalize/resolveBootPage/fetchExplorePage/fetchGenreBatch while preserving existing behavior.",
+          "reference_files": [
+            "src/lib/cma.js",
+            "tests/cma.test.js"
+          ],
+          "grader": {
+            "file": "tests/lumen_feed_variety.test.mjs",
+            "copy_to": "tests/eval_011_feed_variety.test.mjs",
+            "command": "node --test tests/eval_011_feed_variety.test.mjs",
+            "timeout_seconds": 120
+          }
+        },
+        {
+          "id": "lumen_contact_turnstile",
+          "title": "Cloudflare Turnstile widget and token in the contact form",
+          "source_commit": "03ca4f29badd726649f76f4468dd4c9f68bac7e9",
+          "source_subject": "Contact form: Cloudflare Turnstile bot check (the API requires its token now)",
+          "prompt": "Add Cloudflare Turnstile to the contact form in src/components/ContactForm.jsx:\n- Load the explicit Turnstile script https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit when the form mounts; reuse window.turnstile if present; remove the widget on cleanup when possible.\n- Render a dark explicit widget into a container ref using the public site key 0x4AAAAAAFp7yttF2cEi3OQ7; store the token; clear it on expired and error callbacks.\n- Require a token before submitting: show \"Please wait for the verification check to finish.\" and do not fetch while missing. Include turnstileToken in the JSON body sent to /api/contact. On a failed response reset the token and widget; on success keep the existing sent status; keep existing validation and error messages.",
+          "reference_files": [
+            "src/components/ContactForm.jsx"
+          ],
+          "grader": {
+            "file": "tests/lumen_contact_turnstile.test.mjs",
+            "copy_to": "tests/eval_011_turnstile.test.mjs",
+            "command": "node --test tests/eval_011_turnstile.test.mjs",
+            "timeout_seconds": 120
+          }
+        },
+        {
+          "id": "lumen_contact_security",
+          "title": "Harden the contact API and shared helpers",
+          "source_commit": "6b143b3a7c1147c49fd9fc7c95dbe1cf2631da66",
+          "source_subject": "Harden API endpoints with fail-closed rate limit, edge cache, origin checks, and CORP",
+          "prompt": "Harden the contact API and shared helpers in functions/_utils.js and functions/api/contact.js:\n- In functions/_utils.js export isSameOriginRequest(request): reject cross-site Fetch Metadata (sec-fetch-site not same-origin/none); if Origin is present parse it and allow hostnames lumen.rafathossain.com, localhost, 127.0.0.1; require https for lumen.rafathossain.com; malformed Origin returns false; absent Origin/Sec-Fetch-Site is allowed.\n- Export readJsonWithLimit(request, maxBytes=8192): reject an oversized Content-Length or raw body (> maxBytes) with {error:\"Request too large.\", status:413}; read text catching failures as {error:\"Invalid request body.\", status:400}; parse JSON and require a non-array object, otherwise {error:\"Invalid request body.\", status:400}; return {body}.\n- Make isRateLimited fail closed: return true when KV get/put throws.\n- In functions/api/contact.js onRequestPost: check isSameOriginRequest first and return 403 {\"error\":\"Forbidden.\"} without touching KV; parse the body with readJsonWithLimit(request, 8192) and return its error/status; strip CR/LF from the name; keep existing name/message/email validation; apply rate limiting after parsing/validation; keep Turnstile verification with hostname check (localhost and 127.0.0.1 allowed, otherwise outcome.hostname must equal lumen.rafathossain.com) before burning KV writes; keep existing response messages.\nKeep existing endpoints and tests working.",
+          "reference_files": [
+            "functions/_utils.js",
+            "functions/api/contact.js",
+            "tests/security.test.js"
+          ],
+          "grader": {
+            "file": "tests/lumen_contact_security.test.mjs",
+            "copy_to": "tests/eval_011_security.test.mjs",
+            "command": "node --test tests/eval_011_security.test.mjs",
+            "timeout_seconds": 120
+          }
+        }
+      ],
+      "equivalence": {
+        "base_tests_command": "node --test tests/feedReducer.test.js && node --test eval_equiv.test.mjs (base suite plus data/experiments/tests/lumen_baseline_equivalence.test.mjs)",
+        "verified_conditions": 5
+      }
+    },
+    {
+      "id": "webserv",
+      "title": "webserv",
+      "repo": "viodid/webserv",
+      "upstream": "https://github.com/viodid/webserv.git",
+      "language": "cpp",
+      "ecosystem": "C++98 HTTP/1.1 server",
+      "license": "MIT",
+      "base_sha": "cc52bea6f3a82108f02acb253ebe985c10b44302",
+      "head_sha": "efc68a4d6f2e125e3acc2f9df8f447f425b5958a",
+      "base_subject": "fix per-request latency: idle-based parse timeout, TCP_NODELAY, listen backlog",
+      "task_scope_files": [
+        "src/HttpRequest/HttpRequest.cpp",
+        "include/HttpRequest/HttpRequest.hpp"
+      ],
+      "neighbor_files": [
+        "src/HttpResponse/HttpResponse.cpp"
+      ],
+      "neighbor_note": "src/HttpResponse/HttpResponse.cpp is a sibling directory of src/HttpRequest/ and is not required by any task.",
+      "test_image": "rust:1.88-bookworm",
+      "grader_mounts": [
+        "/home/localadm/projects/edk2-vuln/UnitTestFrameworkPkg/Library/GoogleTestLib/googletest:/gtest:ro"
+      ],
+      "runtime_dependencies": "C++98 compiler and make for the server; GoogleTest source is mounted from the local edk2-vuln tree for the baseline and task tests",
+      "tasks": [
+        {
+          "id": "webserv_chunked_body",
+          "title": "Chunked request body decoding",
+          "source_commit": "9f230324861c591238ac78ea479e16b5c950b58c",
+          "source_subject": "connection chunk decoder with body parsing (with prerequisite 24b1261)",
+          "prompt": "Add Transfer-Encoding: chunked request body support to the HTTP request parser:\n- Add ExceptionBadFraming to Exceptions.hpp/.cpp and a chunked decoder implementing RFC 9112: hex chunk-size lines with optional ;extensions, CRLF after each data chunk, trailer lines, terminal 0-size chunk and trailing CRLF.\n- When field lines complete and there is no non-zero Content-Length header, treat a case-insensitive Transfer-Encoding containing \"chunked\" as a chunked body; decode chunks incrementally into the Body payload so Body::get()/format() returns the decoded payload without requiring upload_store, and mark the request done after the final chunk.\n- Reject malformed framing (empty/invalid hex size, missing CRLF, bad chunk data CRLF) by throwing ExceptionBadFraming.\nKeep existing Content-Length parsing, error behavior and tests working.",
+          "reference_files": [
+            "include/Exceptions.hpp",
+            "src/Exceptions.cpp",
+            "include/HttpRequest/HttpRequest.hpp",
+            "src/HttpRequest/HttpRequest.cpp",
+            "src/HttpRequest/Body.cpp"
+          ],
+          "grader": {
+            "file": "tests/webserv_chunked_body_task.cpp",
+            "copy_to": "test/eval011_chunked.cpp",
+            "command": "g++ -std=c++17 -I/gtest/googletest/include -I/gtest/googletest -c /gtest/googletest/src/gtest-all.cc -o /tmp/gtest-all.o && g++ -std=c++17 -I/gtest/googletest/include -I/gtest/googletest -c /gtest/googletest/src/gtest_main.cc -o /tmp/gtest_main.o && g++ -std=c++17 -I/gtest/googletest/include -I/gtest/googletest -Iinclude -DDEBUG=0 $(find src -name '*.cpp' ! -name 'main.cpp') test/eval011_chunked.cpp /tmp/gtest-all.o /tmp/gtest_main.o -lpthread -o /tmp/tests && /tmp/tests --gtest_brief=1",
+            "timeout_seconds": 240
+          }
+        },
+        {
+          "id": "webserv_route_buffer_timeout",
+          "title": "Location boundary matching, buffer growth and 30s timeout",
+          "source_commit": "269c70cb071a80a5fec39db5d9b549b415d3c1d7",
+          "source_subject": "fix path resolution and request buffer growth for uploads",
+          "prompt": "Fix three request-handling edges found in upload work:\n- Location matching must respect path-segment boundaries: /upload must not match /upload2, but matches /upload, /upload/... and a target whose next character is ? or #.\n- In HttpRequest::parseFromReader, grow the parser buffer only when the parser made no progress and the buffer is full after parsing, not before parsing; long request lines/bodies must not be dropped by premature buffer growth.\n- Raise Settings::TIMEOUT_REQUEST_MS to 30000 (idle parse timeout 30 seconds).\nKeep existing tests passing.",
+          "reference_files": [
+            "src/Handlers/HandlerFactory.cpp",
+            "src/HttpRequest/HttpRequest.cpp",
+            "include/Settings.hpp"
+          ],
+          "grader": {
+            "file": "tests/webserv_route_buffer_timeout_task.cpp",
+            "copy_to": "test/eval011_route.cpp",
+            "command": "g++ -std=c++17 -I/gtest/googletest/include -I/gtest/googletest -c /gtest/googletest/src/gtest-all.cc -o /tmp/gtest-all.o && g++ -std=c++17 -I/gtest/googletest/include -I/gtest/googletest -c /gtest/googletest/src/gtest_main.cc -o /tmp/gtest_main.o && g++ -std=c++17 -I/gtest/googletest/include -I/gtest/googletest -Iinclude -DDEBUG=0 $(find src -name '*.cpp' ! -name 'main.cpp') test/eval011_route.cpp /tmp/gtest-all.o /tmp/gtest_main.o -lpthread -o /tmp/tests && /tmp/tests --gtest_brief=1",
+            "timeout_seconds": 240
+          }
+        },
+        {
+          "id": "webserv_body_limit_413",
+          "title": "Enforce client_max_body_size with a real 413 response",
+          "source_commit": "52fa9d44f4ccd830394d67216b932184b402aa9e",
+          "source_subject": "enforce client_max_body_size with a real 413 response",
+          "prompt": "Enforce the configured per-server client_max_body_size with a real 413 response:\n- Add ExceptionPayloadTooLarge to Exceptions.hpp/.cpp.\n- Pass the connection's VirtualHost client_max_body_size into HttpRequest/Body parsing while keeping the existing parseFromReader call forms working (add an overload with max_body_size); reject declared Content-Length > limit before buffering and bytes received beyond the limit while parsing (including chunked bodies if present). Track partial Content-Length bodies correctly (do not mark the request Done after a partial read); add Body::isContentLengthDone()/HttpRequest::markDone() with correct behavior.\n- In Webserver::handleRead_, catch ExceptionPayloadTooLarge, render a proper 413 HTTP response (using ErrorRenderer and Location::S_413), mark the request done and let the connection write the response instead of closing it.\nKeep existing tests passing.",
+          "reference_files": [
+            "include/Exceptions.hpp",
+            "src/Exceptions.cpp",
+            "include/HttpRequest/Body.hpp",
+            "src/HttpRequest/Body.cpp",
+            "include/HttpRequest/HttpRequest.hpp",
+            "src/HttpRequest/HttpRequest.cpp",
+            "src/Webserver.cpp"
+          ],
+          "grader": {
+            "file": "tests/webserv_body_limit_task.cpp",
+            "copy_to": "test/eval011_limit.cpp",
+            "command": "g++ -std=c++17 -I/gtest/googletest/include -I/gtest/googletest -c /gtest/googletest/src/gtest-all.cc -o /tmp/gtest-all.o && g++ -std=c++17 -I/gtest/googletest/include -I/gtest/googletest -c /gtest/googletest/src/gtest_main.cc -o /tmp/gtest_main.o && g++ -std=c++17 -I/gtest/googletest/include -I/gtest/googletest -Iinclude -DDEBUG=0 $(find src -name '*.cpp' ! -name 'main.cpp') test/eval011_limit.cpp /tmp/gtest-all.o /tmp/gtest_main.o -lpthread -o /tmp/tests && /tmp/tests --gtest_brief=1",
+            "timeout_seconds": 240
+          }
+        }
+      ],
+      "equivalence": {
+        "base_tests_command": "make && (isolated GoogleTest run of test_HttpRequest, test_ConfigParser and data/experiments/tests/webserv_baseline_equivalence.cpp: 66 tests)",
+        "verified_conditions": 5
+      }
+    }
+  ]
+}

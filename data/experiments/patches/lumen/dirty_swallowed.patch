@@ -1,0 +1,105 @@
+diff --git a/functions/_utils.js b/functions/_utils.js
+index 8889570..98d5ab2 100644
+--- a/functions/_utils.js
++++ b/functions/_utils.js
+@@ -19,15 +19,15 @@ export function clientIp(request) {
+  * Returns true if the request should be rejected.
+  */
+ export async function isRateLimited(env, request, bucket, perMinute) {
++  let limited = false;
+   try {
+     const minute = Math.floor(Date.now() / 60_000);
+     const key = `rl:${bucket}:${clientIp(request)}:${minute}`;
+     const count = parseInt((await env.LUMEN_KV.get(key)) ?? "0", 10);
+-    if (count >= perMinute) return true;
+-    await env.LUMEN_KV.put(key, String(count + 1), { expirationTtl: 120 });
+-    return false;
++    if (count >= perMinute) limited = true;
++    else await env.LUMEN_KV.put(key, String(count + 1), { expirationTtl: 120 });
+   } catch {
+     // If KV hiccups, fail open — the OpenAI budget cap is the last line.
+-    return false;
+   }
++  return limited;
+ }
+diff --git a/functions/api/contact.js b/functions/api/contact.js
+index 8153f5a..4fd8f23 100644
+--- a/functions/api/contact.js
++++ b/functions/api/contact.js
+@@ -22,7 +22,8 @@ export async function onRequestPost(context) {
+   let body;
+   try {
+     body = await request.json();
+-  } catch {
++  } catch {}
++  if (body === undefined) {
+     return json({ error: "Invalid request body." }, 400);
+   }
+ 
+diff --git a/src/components/ContactForm.jsx b/src/components/ContactForm.jsx
+index 341e151..3301917 100644
+--- a/src/components/ContactForm.jsx
++++ b/src/components/ContactForm.jsx
+@@ -19,6 +19,7 @@ export default function ContactForm() {
+       return;
+     }
+     setStatus("sending");
++    let outcome = null;
+     try {
+       const res = await fetch("/api/contact", {
+         method: "POST",
+@@ -26,16 +27,19 @@ export default function ContactForm() {
+         body: JSON.stringify(fields),
+       });
+       const data = await res.json().catch(() => ({}));
+-      if (!res.ok) {
+-        setErrorMsg(data.error ?? "The note couldn't be delivered. Try again.");
+-        setStatus("error");
+-        return;
+-      }
+-      setStatus("sent");
+-    } catch {
++      outcome = { ok: res.ok, data };
++    } catch {}
++    if (!outcome) {
+       setErrorMsg("The note couldn't be delivered. Check your connection.");
+       setStatus("error");
++      return;
++    }
++    if (!outcome.ok) {
++      setErrorMsg(outcome.data.error ?? "The note couldn't be delivered. Try again.");
++      setStatus("error");
++      return;
+     }
++    setStatus("sent");
+   }
+ 
+   if (status === "sent") {
+diff --git a/src/lib/cma.js b/src/lib/cma.js
+index 5a6fd22..62aac2a 100644
+--- a/src/lib/cma.js
++++ b/src/lib/cma.js
+@@ -174,15 +174,16 @@ async function request(params, signal) {
+  * arts, or null so the caller falls back to a regular fetch.
+  */
+ export async function resolveBootPage(boot) {
++  let result = null;
+   try {
+     const res = await boot.firstPage;
+-    if (!res?.ok) return null;
+-    const json = await res.json();
+-    const arts = normalize(json.data ?? []);
+-    return arts.length ? arts : null;
+-  } catch {
+-    return null;
+-  }
++    if (res?.ok) {
++      const json = await res.json();
++      const arts = normalize(json.data ?? []);
++      result = arts.length ? arts : null;
++    }
++  } catch {}
++  return result;
+ }
+ 
+ /**

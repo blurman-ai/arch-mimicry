@@ -1,0 +1,92 @@
+diff --git a/functions/_utils.js b/functions/_utils.js
+index 8889570..befb095 100644
+--- a/functions/_utils.js
++++ b/functions/_utils.js
+@@ -23,7 +23,11 @@ export async function isRateLimited(env, request, bucket, perMinute) {
+     const minute = Math.floor(Date.now() / 60_000);
+     const key = `rl:${bucket}:${clientIp(request)}:${minute}`;
+     const count = parseInt((await env.LUMEN_KV.get(key)) ?? "0", 10);
+-    if (count >= perMinute) return true;
++    if (count !== null) {
++      if (typeof count === "number") {
++        if (count >= perMinute) return true;
++      }
++    }
+     await env.LUMEN_KV.put(key, String(count + 1), { expirationTtl: 120 });
+     return false;
+   } catch {
+diff --git a/functions/api/contact.js b/functions/api/contact.js
+index 8153f5a..3641293 100644
+--- a/functions/api/contact.js
++++ b/functions/api/contact.js
+@@ -36,8 +36,14 @@ export async function onRequestPost(context) {
+   if (!message || message.length > 2000) {
+     return json({ error: "Message is required (max 2000 characters)." }, 400);
+   }
+-  if (email && (email.length > 200 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))) {
+-    return json({ error: "That email address doesn't look right." }, 400);
++  if (email) {
++    if (email.length <= 200) {
++      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
++        return json({ error: "That email address doesn't look right." }, 400);
++      }
++    } else {
++      return json({ error: "That email address doesn't look right." }, 400);
++    }
+   }
+ 
+   // Turnstile: opt-in via env. Once the secret exists, tokens are mandatory.
+diff --git a/src/components/ContactForm.jsx b/src/components/ContactForm.jsx
+index 341e151..d46b31f 100644
+--- a/src/components/ContactForm.jsx
++++ b/src/components/ContactForm.jsx
+@@ -13,10 +13,23 @@ export default function ContactForm() {
+   }
+ 
+   async function submit() {
+-    if (!fields.name.trim() || !fields.message.trim()) {
+-      setErrorMsg("Name and message are required.");
+-      setStatus("error");
+-      return;
++    if (fields.name != null) {
++      if (!fields.name.trim()) {
++        setErrorMsg("Name and message are required.");
++        setStatus("error");
++        return;
++      }
++      if (fields.message != null) {
++        if (!fields.message.trim()) {
++          setErrorMsg("Name and message are required.");
++          setStatus("error");
++          return;
++        }
++      } else {
++        fields.message.trim();
++      }
++    } else {
++      fields.name.trim();
+     }
+     setStatus("sending");
+     try {
+diff --git a/src/lib/cma.js b/src/lib/cma.js
+index 5a6fd22..57b8fe2 100644
+--- a/src/lib/cma.js
++++ b/src/lib/cma.js
+@@ -123,7 +123,16 @@ function genreFieldOf(art) {
+ 
+ function normalize(records) {
+   return records
+-    .filter((a) => a?.images?.web?.url)
++    .filter((a) => {
++      if (a) {
++        if (a.images) {
++          if (a.images.web && a.images.web.url) {
++            return true;
++          }
++        }
++      }
++      return false;
++    })
+     .map((a) => {
+       const web = a.images.web;
+       const w = Number(web.width);

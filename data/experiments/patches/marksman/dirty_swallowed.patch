@@ -1,0 +1,39 @@
+diff --git a/marksman/web.py b/marksman/web.py
+index 9c6e62d..b54f250 100644
+--- a/marksman/web.py
++++ b/marksman/web.py
+@@ -154,13 +154,15 @@ class Handler(BaseHTTPRequestHandler):
+ 
+ def _lan_ip() -> str:
+     s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
++    ip = "127.0.0.1"
+     try:            # UDP connect sends nothing; it just picks the outbound iface
+         s.connect(("192.0.2.1", 80))
+-        return s.getsockname()[0]
++        ip = s.getsockname()[0]
+     except OSError:
+-        return "127.0.0.1"
++        pass
+     finally:
+         s.close()
++    return ip
+ 
+ 
+ def make_server(db_path: str = DEFAULT_DB_PATH, host: str = "",
+diff --git a/marksman/webapi.py b/marksman/webapi.py
+index b92d7dd..20d7ad8 100644
+--- a/marksman/webapi.py
++++ b/marksman/webapi.py
+@@ -130,10 +130,11 @@ def _sess_row(db: Database, s: Session) -> Dict[str, Any]:
+     tool = db.get_tool(s.tool_id)
+     drill_name = ""
+     if s.drill_id:
++        drill_name = s.drill_id
+         try:
+             drill_name = drills_mod.get_drill(s.drill_id)["name"]
+         except KeyError:
+-            drill_name = s.drill_id
++            pass
+     score = None
+     if st and st.max_possible_score:
+         score = (st.total_score or 0.0) / st.max_possible_score * 100.0

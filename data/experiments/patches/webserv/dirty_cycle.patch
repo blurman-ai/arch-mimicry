@@ -1,0 +1,10 @@
+diff --git a/include/HttpRequest/Body.hpp b/include/HttpRequest/Body.hpp
+index 9941b60..6dd794b 100644
+--- a/include/HttpRequest/Body.hpp
++++ b/include/HttpRequest/Body.hpp
+@@ -22,3 +22,5 @@ private:
+     std::string body_;
+     size_t content_length_;
+ };
++
++#include "HttpRequest.hpp"

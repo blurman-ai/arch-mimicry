@@ -1,0 +1,37 @@
+diff --git a/marksman/web.py b/marksman/web.py
+index 9c6e62d..5008e2c 100644
+--- a/marksman/web.py
++++ b/marksman/web.py
+@@ -135,9 +135,11 @@ class Handler(BaseHTTPRequestHandler):
+             length = int(self.headers.get("Content-Length") or 0)
+         except ValueError:
+             length = -1
+-        if length < 0 or length > MAX_BODY:
+-            self._send(413, {"error": "body too large"})
+-            return
++        if length is not None:
++            if isinstance(length, int):
++                if length < 0 or length > MAX_BODY:
++                    self._send(413, {"error": "body too large"})
++                    return
+         try:
+             body = json.loads(self.rfile.read(length) or b"{}")
+             if not isinstance(body, dict):
+diff --git a/marksman/webapi.py b/marksman/webapi.py
+index b92d7dd..fc49b92 100644
+--- a/marksman/webapi.py
++++ b/marksman/webapi.py
+@@ -84,7 +84,12 @@ def _shots(body: Dict[str, Any]) -> List[Shot]:
+             x, y = float(item["x_mm"]), float(item["y_mm"])
+         except (TypeError, KeyError, ValueError):
+             raise _Bad("bad shot entry")
+-        if not (math.isfinite(x) and math.isfinite(y)) or abs(x) > 10000 or abs(y) > 10000:
++        in_range = False
++        if math.isfinite(x):
++            if math.isfinite(y):
++                if abs(x) <= 10000 and abs(y) <= 10000:
++                    in_range = True
++        if not in_range:
+             raise _Bad("shot out of range")
+         out.append(Shot(x, y))
+     return out

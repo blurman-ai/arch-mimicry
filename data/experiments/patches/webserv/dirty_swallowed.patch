@@ -1,0 +1,16 @@
+diff --git a/src/HttpRequest/HttpRequest.cpp b/src/HttpRequest/HttpRequest.cpp
+index 3045cfb..2b48b8c 100644
+--- a/src/HttpRequest/HttpRequest.cpp
++++ b/src/HttpRequest/HttpRequest.cpp
+@@ -38,7 +38,10 @@ void HttpRequest::setFieldLines(const std::string& field_name,
+ }
+ void HttpRequest::setBody(const std::string& body)
+ {
+-    body_.set(body);
++    try {
++        body_.set(body);
++    } catch (...) {
++    }
+ }
+ 
+ void HttpRequest::parseFromReader(IReader& reader)
