@@ -194,3 +194,9 @@ background:
     - created
   history_refresh_interval_seconds: 21600
 overrides: {}
+manifest:
+  name: pilot
+  seed: null
+  holdout_fraction: 0.0
+  target_agent_commits: null
+  pilot_manifest: null

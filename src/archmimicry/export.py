@@ -1,10 +1,9 @@
-"""Exports of catalog, measurements and frozen pilot manifest to CSV/JSONL."""
+"""Exports of catalog, measurements and frozen sample manifests to CSV/JSONL."""
 from __future__ import annotations
 
 import csv
 import json
 import sqlite3
-from pathlib import Path
 from typing import Any
 
 from . import db
@@ -12,7 +11,7 @@ from .attribution import attribution_fingerprint, role_for_kind
 from .commits import SAMPLING_VERSION
 from .config import Config, resolve
 from .screening import config_fingerprint
-from .selection import KINDS
+from .selection import KINDS, PARTITION_MEASUREMENT_KEY, load_pilot_ids
 
 REPO_COLUMNS = [
     "id", "full_name", "language", "lang_group", "cohort", "cohort_evidence",
@@ -66,6 +65,252 @@ def _repo_rows(conn: sqlite3.Connection, cfg: Config) -> list[dict[str, Any]]:
     return output
 
 
+def _is_wave_config(cfg: Config) -> bool:
+    return cfg.manifest.name != "pilot" or cfg.manifest.holdout_fraction > 0.0
+
+
+def _sampling_as_of(conn: sqlite3.Connection, accepted: list[dict[str, Any]]) -> Any:
+    values: set[str] = set()
+    for item in accepted:
+        m = db.get_measurement(conn, int(item["id"]), "commit_sampling")
+        if m is not None and m["status"] == "ok":
+            summary = json.loads(m["value_json"])
+            if "as_of" in summary:
+                values.add(str(summary["as_of"]))
+    if not values:
+        return None
+    if len(values) == 1:
+        return next(iter(values))
+    return sorted(values)
+
+
+def _split_accepted(
+    conn: sqlite3.Connection,
+    cfg: Config,
+    accepted: list[dict[str, Any]],
+) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    if not _is_wave_config(cfg):
+        return accepted, []
+    main: list[dict[str, Any]] = []
+    deferred: list[dict[str, Any]] = []
+    for item in accepted:
+        repo_id = int(item["id"])
+        m = db.get_measurement(conn, repo_id, PARTITION_MEASUREMENT_KEY)
+        if m is None or m["status"] != "ok":
+            raise ValueError(f"accepted repo {repo_id} has no selection_partition")
+        value = json.loads(m["value_json"])
+        if value["partition"] == "main":
+            main.append(item)
+        elif value["partition"] == "deferred":
+            deferred.append(item)
+        else:
+            raise ValueError(f"repo {repo_id} has unknown partition {value['partition']!r}")
+    deferred_ids = {int(item["id"]) for item in deferred}
+    for repo_id in sorted(deferred_ids):
+        sampling = db.get_measurement(conn, repo_id, "commit_sampling")
+        if sampling is not None and sampling["status"] == "ok":
+            raise ValueError(f"deferred repo {repo_id} has commit_sampling outcomes")
+        rows = conn.execute(
+            "SELECT COUNT(*) AS c FROM commit_samples WHERE repo_id = ?", (repo_id,)
+        ).fetchone()
+        if int(rows["c"]) > 0:
+            raise ValueError(f"deferred repo {repo_id} has commit_samples outcomes")
+    return main, deferred
+
+
+def _manifest_entry(
+    item: dict[str, Any],
+    *,
+    origin: str | None = None,
+    partition: str | None = None,
+) -> dict[str, Any]:
+    entry = {
+        "id": item["id"],
+        "full_name": item["full_name"],
+        "language": item["language"],
+        "lang_group": item["lang_group"],
+        "cohort": item["cohort"],
+        "head_sha": item["head_sha"],
+        "cells": {kind: bool(item[f"cell_{kind}"]) for kind in KINDS},
+        "checkers": {
+            "eslint": bool(item["checker_eslint"]),
+            "ruff": bool(item["checker_ruff"]),
+            "clang_tidy": bool(item["checker_clang_tidy"]),
+            "ci_workflow": bool(item["checker_ci_workflow"]),
+        },
+        "own_loc": item["own_loc"],
+        "direct_agent_commits": item["direct_agent_commits"],
+        "inferred_agent_commits": item["inferred_agent_commits"],
+        "non_ai_automation_commits": item["non_ai_automation_commits"],
+    }
+    if origin is not None:
+        entry["origin"] = origin
+    if partition is not None:
+        entry["partition"] = partition
+    return entry
+
+
+def _selection_stats(conn: sqlite3.Connection, wave: bool) -> dict[str, Any] | None:
+    select_row = conn.execute(
+        "SELECT stats_json FROM analysis_runs WHERE command = 'select' ORDER BY id DESC LIMIT 1"
+    ).fetchone()
+    if select_row is None:
+        return None
+    raw_select = json.loads(select_row["stats_json"])
+    if not wave:
+        return {
+            "selected": raw_select["selected"],
+            "lang_counts": raw_select["lang_counts"],
+            "cell_counts": raw_select["cell_counts"],
+            "gaps": raw_select["gaps"],
+        }
+    keys = (
+        "selected", "main_selected", "deferred", "lang_counts", "deferred_lang_counts",
+        "total_lang_counts", "cell_counts", "gaps",
+    )
+    return {key: raw_select[key] for key in keys if key in raw_select}
+
+
+def _write_manifest(
+    conn: sqlite3.Connection,
+    cfg: Config,
+    samples_dir,
+    main_accepted: list[dict[str, Any]],
+    deferred_accepted: list[dict[str, Any]],
+) -> list[str]:
+    wave = _is_wave_config(cfg)
+    manifest_name = cfg.manifest.name
+    rule = (
+        "deterministic greedy: repeatedly fill the scarcest under-quota cell with a "
+        "candidate covering the most under-quota cells (priority tie-break "
+        "queue_priority, lang_group, repo_id), then language caps"
+    )
+    holdout_rule = (
+        "new non-pilot selected repos are ordered by sha256(seed:repo_id) within each "
+        "language; the first floor(holdout_fraction * n_lang) are frozen as deferred for "
+        "#013 and their commit outcomes are not sampled or exported"
+    )
+    if wave:
+        rule = rule + "; " + holdout_rule
+    pilot_ids = load_pilot_ids(cfg) if wave else set()
+    entry_extra = {
+        int(item["id"]): (
+            "pilot" if int(item["id"]) in pilot_ids else "new",
+            "main",
+        )
+        for item in main_accepted
+    }
+    for item in deferred_accepted:
+        entry_extra[int(item["id"])] = ("new", "deferred")
+    main_repos = [
+        _manifest_entry(item, origin=entry_extra[int(item["id"])][0],
+                        partition=entry_extra[int(item["id"])][1])
+        for item in main_accepted
+    ]
+    deferred_repos = [
+        _manifest_entry(item, origin="new", partition="deferred")
+        for item in deferred_accepted
+    ]
+    select_stats = _selection_stats(conn, wave)
+    manifest: dict[str, Any] = {
+        "rule_version": cfg.limits.selection_version,
+        "rule": rule,
+        "seed": cfg.manifest.seed if wave else None,
+        "randomized": bool(wave and cfg.manifest.seed is not None
+                           and cfg.manifest.holdout_fraction > 0.0),
+        "analyzer_version": cfg.limits.analyzer_version,
+        "sampling_version": SAMPLING_VERSION,
+        "attribution_rules": attribution_fingerprint(cfg.attribution),
+        "target_repos": cfg.limits.target_repos,
+        "target_by_lang": cfg.limits.target_by_lang,
+        "min_cell_repos": cfg.limits.min_cell_repos,
+        "selected_count": len(main_accepted),
+        "selection_stats": select_stats,
+        "repos": main_repos,
+    }
+    if wave:
+        manifest.update({
+            "manifest": manifest_name,
+            "holdout_fraction": cfg.manifest.holdout_fraction,
+            "holdout_seed": cfg.manifest.seed,
+            "holdout_rule": holdout_rule,
+            "target_agent_commits": cfg.manifest.target_agent_commits,
+            "sampling": {
+                "sampling_version": SAMPLING_VERSION,
+                "max_agent_commits_per_repo": cfg.limits.max_agent_commits_sample,
+                "max_human_commits_per_repo": cfg.limits.max_human_commits_sample,
+                "human_size_band_factor": cfg.limits.human_size_band_factor,
+            },
+            "sampling_as_of": _sampling_as_of(conn, main_accepted),
+            "deferred_count": len(deferred_accepted),
+            "deferred": {
+                "fraction": cfg.manifest.holdout_fraction,
+                "seed": cfg.manifest.seed,
+                "rule": holdout_rule,
+                "count": len(deferred_accepted),
+                "manifest_json": f"{manifest_name}_holdout.json",
+                "manifest_csv": f"{manifest_name}_holdout.csv",
+                "repo_ids": [int(item["id"]) for item in deferred_accepted],
+            },
+        })
+    manifest_json = samples_dir / f"{manifest_name}_manifest.json"
+    manifest_json.write_text(
+        json.dumps(manifest, ensure_ascii=False, indent=2, sort_keys=True) + "\n",
+        encoding="utf-8",
+    )
+    manifest_csv = samples_dir / f"{manifest_name}_manifest.csv"
+    cols = ["id", "full_name", "language", "lang_group", "cohort", "own_loc",
+            "direct_agent_commits", "inferred_agent_commits", "non_ai_automation_commits"] + [
+                f"cell_{k}" for k in KINDS] + [
+                "checker_eslint", "checker_ruff", "checker_clang_tidy", "checker_ci_workflow"]
+    if wave:
+        cols += ["partition", "origin"]
+    with manifest_csv.open("w", newline="", encoding="utf-8") as fh:
+        writer = csv.DictWriter(fh, fieldnames=cols, extrasaction="ignore")
+        writer.writeheader()
+        for item in main_accepted:
+            row = dict(item)
+            row["partition"], row["origin"] = entry_extra[int(item["id"])][1], \
+                entry_extra[int(item["id"])][0]
+            writer.writerow(row)
+    files = [str(manifest_json), str(manifest_csv)]
+    if wave:
+        holdout = {
+            "manifest": f"{manifest_name}_holdout",
+            "parent_manifest": manifest_name,
+            "rule_version": cfg.limits.selection_version,
+            "rule": rule,
+            "seed": cfg.manifest.seed,
+            "randomized": bool(cfg.manifest.seed is not None),
+            "holdout_fraction": cfg.manifest.holdout_fraction,
+            "holdout_rule": holdout_rule,
+            "analyzer_version": cfg.limits.analyzer_version,
+            "sampling_version": SAMPLING_VERSION,
+            "attribution_rules": attribution_fingerprint(cfg.attribution),
+            "target_repos": cfg.limits.target_repos,
+            "target_by_lang": cfg.limits.target_by_lang,
+            "min_cell_repos": cfg.limits.min_cell_repos,
+            "selected_count": len(deferred_accepted),
+            "outcomes_opened": False,
+            "repos": deferred_repos,
+        }
+        holdout_json = samples_dir / f"{manifest_name}_holdout.json"
+        holdout_json.write_text(
+            json.dumps(holdout, ensure_ascii=False, indent=2, sort_keys=True) + "\n",
+            encoding="utf-8",
+        )
+        holdout_csv = samples_dir / f"{manifest_name}_holdout.csv"
+        with holdout_csv.open("w", newline="", encoding="utf-8") as fh:
+            writer = csv.DictWriter(fh, fieldnames=cols, extrasaction="ignore")
+            writer.writeheader()
+            for item in deferred_accepted:
+                row = dict(item)
+                row["partition"], row["origin"] = "deferred", "new"
+                writer.writerow(row)
+        files.extend([str(holdout_json), str(holdout_csv)])
+    return files
+
+
 def export_all(conn: sqlite3.Connection, cfg: Config) -> dict[str, Any]:
     exports_dir = resolve(cfg, cfg.paths.exports_dir)
     samples_dir = resolve(cfg, cfg.paths.samples_dir)
@@ -80,13 +325,15 @@ def export_all(conn: sqlite3.Connection, cfg: Config) -> dict[str, Any]:
         for item in repos:
             writer.writerow(item)
 
-    accepted = [item for item in repos if item["status"] == "accepted"]
+    all_accepted = [item for item in repos if item["status"] == "accepted"]
+    main_accepted, deferred_accepted = _split_accepted(conn, cfg, all_accepted)
     accepted_columns = REPO_COLUMNS + ["commit_sampling_agent_sampled", "commit_sampling_human_sampled"]
     candidates_csv = exports_dir / "accepted_candidates.csv"
     with candidates_csv.open("w", newline="", encoding="utf-8") as fh:
         writer = csv.DictWriter(fh, fieldnames=accepted_columns, extrasaction="ignore")
         writer.writeheader()
-        for item in accepted:
+        for item in main_accepted:
+            item = dict(item)
             m = db.get_measurement(conn, int(item["id"]), "commit_sampling")
             if m is not None and m["status"] == "ok":
                 summary = json.loads(m["value_json"])
@@ -155,6 +402,7 @@ def export_all(conn: sqlite3.Connection, cfg: Config) -> dict[str, Any]:
             }, ensure_ascii=False, sort_keys=True) + "\n")
 
     classifications_csv = exports_dir / "file_classifications.csv"
+    main_ids = {int(item["id"]) for item in main_accepted}
     with classifications_csv.open("w", newline="", encoding="utf-8") as fh:
         writer = csv.writer(fh)
         writer.writerow(["repo_id", "sha", "path", "category", "reason", "bytes", "loc"])
@@ -167,79 +415,18 @@ def export_all(conn: sqlite3.Connection, cfg: Config) -> dict[str, Any]:
             """
         ).fetchall()
         for row in rows:
+            if _is_wave_config(cfg) and int(row["repo_id"]) not in main_ids:
+                continue
             writer.writerow(list(row))
 
-    select_row = conn.execute(
-        "SELECT stats_json FROM analysis_runs WHERE command = 'select' ORDER BY id DESC LIMIT 1"
-    ).fetchone()
-    select_stats = None
-    if select_row is not None:
-        raw_select = json.loads(select_row["stats_json"])
-        # Transient per-run rejection count is not part of the frozen selection rule.
-        select_stats = {
-            "selected": raw_select["selected"],
-            "lang_counts": raw_select["lang_counts"],
-            "cell_counts": raw_select["cell_counts"],
-            "gaps": raw_select["gaps"],
-        }
-    manifest = {
-        "rule_version": cfg.limits.selection_version,
-        "rule": (
-            "deterministic greedy: repeatedly fill the scarcest under-quota cell with a "
-            "candidate covering the most under-quota cells (priority tie-break "
-            "queue_priority, lang_group, repo_id), then language caps"
-        ),
-        "seed": None,
-        "randomized": False,
-        "analyzer_version": cfg.limits.analyzer_version,
-        "sampling_version": SAMPLING_VERSION,
-        "attribution_rules": attribution_fingerprint(cfg.attribution),
-        "target_repos": cfg.limits.target_repos,
-        "target_by_lang": cfg.limits.target_by_lang,
-        "min_cell_repos": cfg.limits.min_cell_repos,
-        "selected_count": len(accepted),
-        "selection_stats": select_stats,
-        "repos": [
-            {
-                "id": item["id"],
-                "full_name": item["full_name"],
-                "language": item["language"],
-                "lang_group": item["lang_group"],
-                "cohort": item["cohort"],
-                "head_sha": item["head_sha"],
-                "cells": {kind: bool(item[f"cell_{kind}"]) for kind in KINDS},
-                "checkers": {
-                    "eslint": bool(item["checker_eslint"]),
-                    "ruff": bool(item["checker_ruff"]),
-                    "clang_tidy": bool(item["checker_clang_tidy"]),
-                    "ci_workflow": bool(item["checker_ci_workflow"]),
-                },
-                "own_loc": item["own_loc"],
-                "direct_agent_commits": item["direct_agent_commits"],
-                "inferred_agent_commits": item["inferred_agent_commits"],
-                "non_ai_automation_commits": item["non_ai_automation_commits"],
-            }
-            for item in accepted
-        ],
-    }
-    manifest_json = samples_dir / "pilot_manifest.json"
-    manifest_json.write_text(json.dumps(manifest, ensure_ascii=False, indent=2, sort_keys=True) + "\n",
-                             encoding="utf-8")
-    manifest_csv = samples_dir / "pilot_manifest.csv"
-    with manifest_csv.open("w", newline="", encoding="utf-8") as fh:
-        cols = ["id", "full_name", "language", "lang_group", "cohort", "own_loc",
-                "direct_agent_commits", "inferred_agent_commits", "non_ai_automation_commits"] + [
-                    f"cell_{k}" for k in KINDS] + [
-                    "checker_eslint", "checker_ruff", "checker_clang_tidy", "checker_ci_workflow"]
-        writer = csv.DictWriter(fh, fieldnames=cols, extrasaction="ignore")
-        writer.writeheader()
-        for item in accepted:
-            writer.writerow(item)
+    manifest_files = _write_manifest(
+        conn, cfg, samples_dir, main_accepted, deferred_accepted,
+    )
     return {
         "repos": len(repos),
-        "accepted": len(accepted),
+        "accepted": len(main_accepted),
+        "deferred": len(deferred_accepted),
         "commit_samples": len(sample_rows),
         "files": [str(repos_csv), str(candidates_csv), str(samples_csv),
-                  str(measurements_jsonl), str(classifications_csv),
-                  str(manifest_json), str(manifest_csv)],
+                  str(measurements_jsonl), str(classifications_csv), *manifest_files],
     }

@@ -124,7 +124,7 @@ def check_budget(cfg: Config, extra_bytes: int) -> None:
 
 
 def prune_cache(cfg: Config, conn, *, target_bytes: int | None = None) -> int:
-    """Delete caches of rejected/failed repos, oldest first. Returns freed bytes."""
+    """Delete rejected/failed caches first, then completed sampled accepted caches."""
     limit = cfg.limits.disk_budget_bytes if target_bytes is None else target_bytes
     used = dir_size_bytes(cache_dir(cfg))
     if used <= limit:
@@ -146,6 +146,25 @@ def prune_cache(cfg: Config, conn, *, target_bytes: int | None = None) -> int:
             shutil.rmtree(path, ignore_errors=True)
             freed += size
             used -= size
+    if used > limit:
+        sampled = conn.execute(
+            """
+            SELECT r.id FROM repos r
+              JOIN measurements m ON m.repo_id = r.id
+             WHERE r.status = 'accepted'
+               AND m.key = 'commit_sampling' AND m.status = 'ok'
+             ORDER BY r.id ASC
+            """
+        ).fetchall()
+        for row in sampled:
+            if used <= limit:
+                break
+            path = repo_dir(cfg, row["id"])
+            if path.exists():
+                size = dir_size_bytes(path)
+                shutil.rmtree(path, ignore_errors=True)
+                freed += size
+                used -= size
     return freed
 
 

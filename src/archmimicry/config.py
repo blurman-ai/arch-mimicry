@@ -93,6 +93,15 @@ class Background:
 
 
 @dataclass(frozen=True)
+class ManifestSettings:
+    name: str
+    seed: int | None
+    holdout_fraction: float
+    target_agent_commits: int | None
+    pilot_manifest: Path | None
+
+
+@dataclass(frozen=True)
 class Config:
     root: Path
     version: int
@@ -102,6 +111,7 @@ class Config:
     strategies: tuple[Strategy, ...]
     background: Background
     overrides: dict[str, Any]
+    manifest: ManifestSettings
 
 
 def _parse_limits(raw: dict[str, Any]) -> Limits:
@@ -187,6 +197,47 @@ def _parse_background(raw: dict[str, Any]) -> Background:
     )
 
 
+def _nullable(mapping: dict[str, Any], key: str, where: str) -> Any:
+    if key not in mapping:
+        raise ConfigError(f"{where}: missing required key '{key}'")
+    return mapping[key]
+
+
+def _parse_manifest(raw: dict[str, Any]) -> ManifestSettings:
+    where = "manifest"
+    name = _req(raw, "name", where)
+    if not isinstance(name, str) or not name or any(ch in name for ch in "/\\"):
+        raise ConfigError("manifest.name must be a non-empty file-safe string")
+    seed_raw = _nullable(raw, "seed", where)
+    if seed_raw is not None and (not isinstance(seed_raw, int) or isinstance(seed_raw, bool)):
+        raise ConfigError("manifest.seed must be an integer or null")
+    fraction_raw = _req(raw, "holdout_fraction", where)
+    if isinstance(fraction_raw, bool) or not isinstance(fraction_raw, (int, float)):
+        raise ConfigError("manifest.holdout_fraction must be a number")
+    fraction = float(fraction_raw)
+    if fraction < 0.0 or fraction >= 1.0:
+        raise ConfigError("manifest.holdout_fraction must be in [0, 1)")
+    target_raw = _nullable(raw, "target_agent_commits", where)
+    if target_raw is not None and (not isinstance(target_raw, int)
+                                   or isinstance(target_raw, bool) or target_raw <= 0):
+        raise ConfigError("manifest.target_agent_commits must be a positive integer or null")
+    pilot_raw = _nullable(raw, "pilot_manifest", where)
+    if pilot_raw is not None and (not isinstance(pilot_raw, str) or not pilot_raw.strip()):
+        raise ConfigError("manifest.pilot_manifest must be a non-empty path or null")
+    if fraction > 0.0:
+        if seed_raw is None:
+            raise ConfigError("manifest.seed is required when holdout_fraction > 0")
+        if pilot_raw is None:
+            raise ConfigError("manifest.pilot_manifest is required when holdout_fraction > 0")
+    return ManifestSettings(
+        name=name,
+        seed=seed_raw,
+        holdout_fraction=fraction,
+        target_agent_commits=target_raw,
+        pilot_manifest=Path(pilot_raw) if pilot_raw is not None else None,
+    )
+
+
 def load_config(path: Path) -> Config:
     raw = yaml.safe_load(path.read_text(encoding="utf-8"))
     if not isinstance(raw, dict):
@@ -245,6 +296,7 @@ def load_config(path: Path) -> Config:
     overrides = _req(raw, "overrides", "config")
     if not isinstance(overrides, dict):
         raise ConfigError("overrides must be a mapping")
+    manifest = _parse_manifest(_req(raw, "manifest", "config"))
 
     root = path.resolve().parent.parent
     return Config(
@@ -256,6 +308,7 @@ def load_config(path: Path) -> Config:
         strategies=strategies,
         background=background,
         overrides=overrides,
+        manifest=manifest,
     )
 
 

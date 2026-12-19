@@ -54,3 +54,18 @@ def test_derive_seed_distinguishes_replicas():
         ps.derive_seed(20261220, "common", 85, 0),
     }
     assert len(values) == 4
+
+
+def test_outcome_columns_detect_v2_and_legacy(tmp_path):
+    v2 = ["repo_id", "attribution_role", "added_own_lines",
+          "new_gross_swallowed", "new_gross_deep_if", "scc_new",
+          "local_swallowed_error", "local_deep_if", "local_dep_cycle"]
+    assert ps._outcome_columns(v2, tmp_path / "v2.csv") == (
+        ps.KIND_V2_OUTCOME, "v2_new_gross_scc_new",
+    )
+    legacy = ["repo_id", "attribution_role", "added_own_lines",
+              "new_swallowed", "new_deep_if", "new_cycle_imports",
+              "local_swallowed_error", "local_deep_if", "local_dep_cycle"]
+    assert ps._outcome_columns(legacy, tmp_path / "legacy.csv") == (
+        ps.KIND_LEGACY_OUTCOME, "legacy_pilot",
+    )

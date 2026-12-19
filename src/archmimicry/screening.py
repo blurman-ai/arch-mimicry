@@ -67,19 +67,27 @@ def iso(dt: datetime) -> str:
     return dt.strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
-def claim_next(conn: sqlite3.Connection, cfg: Config, in_flight: set[int]) -> int | None:
+def claim_next(conn: sqlite3.Connection, cfg: Config, in_flight: set[int],
+               cohorts: set[str] | None = None) -> int | None:
     """Atomically claim a candidate or resume an interrupted/rescreen row."""
     conn.execute("BEGIN IMMEDIATE")
     try:
         now = iso(now_utc())
+        cohort_clause = ""
+        cohort_params: list[Any] = []
+        if cohorts:
+            ordered = sorted(cohorts)
+            cohort_clause = f" AND cohort IN ({','.join('?' for _ in ordered)})"
+            cohort_params = ordered
         row = conn.execute(
-            """
+            f"""
             SELECT id FROM repos
              WHERE status = 'candidate'
                AND (next_attempt_at IS NULL OR next_attempt_at <= ?)
+               {cohort_clause}
              ORDER BY queue_priority ASC, id ASC LIMIT 1
             """,
-            (now,),
+            [now, *cohort_params],
         ).fetchone()
         if row is not None:
             repo_id = int(row["id"])
@@ -96,6 +104,9 @@ def claim_next(conn: sqlite3.Connection, cfg: Config, in_flight: set[int]) -> in
         if excluded:
             query += f" AND id NOT IN ({placeholders})"
             params.extend(excluded)
+        if cohorts:
+            query += cohort_clause
+            params.extend(cohort_params)
         query += " ORDER BY queue_priority ASC, id ASC LIMIT 1"
         row = conn.execute(query, params).fetchone()
         conn.commit()
@@ -606,9 +617,13 @@ def screen_pending(
     *,
     limit: int | None = None,
     workers: int | None = None,
+    cohorts: set[str] | None = None,
 ) -> ScreenStats:
     workers_n = workers if workers is not None else cfg.limits.workers
-    run_id = db.start_run(conn, "screen", {"limit": limit, "workers": workers_n})
+    params: dict[str, Any] = {"limit": limit, "workers": workers_n}
+    if cohorts:
+        params["cohorts"] = sorted(cohorts)
+    run_id = db.start_run(conn, "screen", params)
     stats = {"processed": 0, "screened": 0, "rejected": 0, "retried": 0,
              "failed": 0, "cache_hits": 0}
     errors: list[str] = []
@@ -616,7 +631,7 @@ def screen_pending(
     futures = {}
     with ThreadPoolExecutor(max_workers=max(1, workers_n)) as pool:
         while limit is None or stats["processed"] + len(in_flight) < limit:
-            repo_id = claim_next(conn, cfg, in_flight)
+            repo_id = claim_next(conn, cfg, in_flight, cohorts)
             if repo_id is None:
                 break
             in_flight.add(repo_id)

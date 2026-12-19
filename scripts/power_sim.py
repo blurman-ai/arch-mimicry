@@ -51,6 +51,11 @@ KIND_LEGACY_OUTCOME = {
     "deep_if": "new_deep_if",
     "dep_cycle": "new_cycle_imports",
 }
+KIND_V2_OUTCOME = {
+    "swallowed_error": "new_gross_swallowed",
+    "deep_if": "new_gross_deep_if",
+    "dep_cycle": "scc_new",
+}
 KIND_LEGACY_FLAG = {
     "swallowed_error": "local_swallowed_error",
     "deep_if": "local_deep_if",
@@ -131,13 +136,29 @@ def _read_accepted_repos(path: Path) -> dict[str, dict[str, Any]]:
     return repos
 
 
-def _read_direct_rows(path: Path, accepted: dict[str, dict[str, Any]]) -> list[dict[str, Any]]:
+def _outcome_columns(fieldnames: Sequence[str], path: Path) -> tuple[dict[str, str], str]:
+    if all(KIND_V2_OUTCOME[k] in fieldnames for k in fm.KINDS):
+        return KIND_V2_OUTCOME, "v2_new_gross_scc_new"
+    required = ["repo_id", "attribution_role", "added_own_lines"]
+    required += [KIND_LEGACY_OUTCOME[k] for k in fm.KINDS]
+    required += [KIND_LEGACY_FLAG[k] for k in fm.KINDS]
+    missing = [column for column in required if column not in fieldnames]
+    if missing:
+        raise fm.SchemaError("pilot export lacks columns: " + ", ".join(missing))
+    return KIND_LEGACY_OUTCOME, "legacy_pilot"
+
+
+def _read_direct_rows(path: Path, accepted: dict[str, dict[str, Any]],
+                      outcome_columns: dict[str, str] | None = None,
+                      ) -> list[dict[str, Any]]:
     with path.open(newline="", encoding="utf-8") as handle:
         reader = csv.DictReader(handle)
         if reader.fieldnames is None:
             raise fm.SchemaError(f"{path} has no header")
+        if outcome_columns is None:
+            outcome_columns, _ = _outcome_columns(reader.fieldnames, path)
         required = ["repo_id", "attribution_role", "added_own_lines"]
-        required += [KIND_LEGACY_OUTCOME[k] for k in fm.KINDS]
+        required += [outcome_columns[k] for k in fm.KINDS]
         required += [KIND_LEGACY_FLAG[k] for k in fm.KINDS]
         missing = [column for column in required if column not in reader.fieldnames]
         if missing:
@@ -154,7 +175,7 @@ def _read_direct_rows(path: Path, accepted: dict[str, dict[str, Any]]) -> list[d
                 raise fm.SchemaError("direct_agent row has non-positive added_own_lines")
             item: dict[str, Any] = {"repo_id": repo_id, "added_own_lines": int(lines)}
             for kind in fm.KINDS:
-                item[KIND_LEGACY_OUTCOME[kind]] = _number(raw, KIND_LEGACY_OUTCOME[kind])
+                item[KIND_LEGACY_OUTCOME[kind]] = _number(raw, outcome_columns[kind])
                 item[KIND_LEGACY_FLAG[kind]] = (
                     1.0 if _number(raw, KIND_LEGACY_FLAG[kind]) > 0 else 0.0
                 )
@@ -258,7 +279,12 @@ def load_pilot_empirics(export_path: str | Path = DEFAULT_EXPORT,
     repos_path = Path(repos_path)
     measurements_path = Path(measurements_path)
     accepted = _read_accepted_repos(repos_path)
-    rows = _read_direct_rows(export_path, accepted)
+    with export_path.open(newline="", encoding="utf-8") as handle:
+        header = next(csv.reader(handle), None)
+    if not header:
+        raise fm.SchemaError(f"{export_path} has no header")
+    outcome_columns, outcome_source = _outcome_columns(header, export_path)
+    rows = _read_direct_rows(export_path, accepted, outcome_columns)
     by_repo: dict[str, list[CommitProfile]] = {repo_id: [] for repo_id in accepted}
     for row in rows:
         flags = tuple(row[KIND_LEGACY_FLAG[kind]] > 0 for kind in fm.KINDS)
@@ -297,6 +323,8 @@ def load_pilot_empirics(export_path: str | Path = DEFAULT_EXPORT,
         "pilot_repo_sigma_moment": sigma_moment,
         "theta_source": "override" if theta_override is not None else "poisson_limit",
         "sigma_source": "override" if sigma_override is not None else "pilot_repo_moment",
+        "outcome_source": outcome_source,
+        "outcome_columns": {kind: outcome_columns[kind] for kind in fm.KINDS},
         "clean_rate_per_1000_lines": {kind: rates[kind] * 1000.0 for kind in fm.KINDS},
         "positive_density_median": {
             kind: positive[kind][len(positive[kind]) // 2] for kind in fm.KINDS

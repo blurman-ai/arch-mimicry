@@ -35,6 +35,8 @@ def build_parser() -> argparse.ArgumentParser:
     p = sub.add_parser("screen", help="screen queued candidates")
     p.add_argument("--limit", type=int, default=None)
     p.add_argument("--workers", type=int, default=None)
+    p.add_argument("--cohorts", default=None,
+                   help="comma-separated cohort filter, e.g. ai_native,ai_later")
 
     sub.add_parser("select", help="deterministic quota selection from screened pool")
 
@@ -130,16 +132,23 @@ def main(argv: list[str] | None = None) -> int:
             result = discovery.run_discovery(conn, cfg, strategy_names=names, force=args.force)
             print(json.dumps(result.__dict__, ensure_ascii=False, sort_keys=True))
         elif args.command == "screen":
+            cohorts = None
+            if args.cohorts:
+                cohorts = {part.strip() for part in args.cohorts.split(",") if part.strip()}
             result = screening.screen_pending(
-                conn, cfg, limit=args.limit, workers=args.workers,
+                conn, cfg, limit=args.limit, workers=args.workers, cohorts=cohorts,
             )
             print(json.dumps(result.__dict__, ensure_ascii=False, sort_keys=True))
         elif args.command == "select":
             result = selection.select_deterministic(conn, cfg)
             print(json.dumps({
                 "selected": len(result.selected),
+                "main_selected": len(result.selected) - len(result.deferred_ids),
+                "deferred": len(result.deferred_ids),
                 "rejected_count": result.rejected_count,
                 "lang_counts": result.lang_counts,
+                "deferred_lang_counts": result.deferred_lang_counts,
+                "total_lang_counts": result.total_lang_counts,
                 "cell_counts": result.cell_counts,
                 "gaps": result.gaps,
             }, ensure_ascii=False, sort_keys=True))

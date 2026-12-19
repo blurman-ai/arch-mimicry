@@ -18,6 +18,7 @@ from .owncode import (
     BUILD_SEGMENTS, LANG_EXTENSIONS, Category, classify_file, non_code_segments_for_diff,
 )
 from .parsing import ParsedFile, language_of, parse_file
+from .selection import PARTITION_MEASUREMENT_KEY
 from .signals import ModuleIndex, cycle_outcomes, resolve_imports, scc_cycles
 from .screening import bundle_cache_key
 
@@ -415,18 +416,44 @@ def _sample_worker(cfg: Config, repo_id: int) -> dict[str, Any]:
         conn.close()
 
 
+def partition_for(conn: sqlite3.Connection, repo_id: int) -> str | None:
+    row = db.get_measurement(conn, repo_id, PARTITION_MEASUREMENT_KEY)
+    if row is None or row["status"] != "ok":
+        return None
+    value = json.loads(row["value_json"])
+    partition = value.get("partition")
+    if partition not in ("main", "deferred"):
+        raise ValueError(f"repo {repo_id} has unknown partition {partition!r}")
+    return partition
+
+
 def sample_accepted(conn: sqlite3.Connection, cfg: Config, *, limit: int | None = None,
                     workers: int | None = None,
                     as_of: datetime | None = None) -> dict[str, Any]:
     ids = [int(row["id"]) for row in conn.execute(
         "SELECT id FROM repos WHERE status = 'accepted' ORDER BY id ASC"
     )]
+    deferred_skipped = 0
+    if cfg.manifest.holdout_fraction > 0.0:
+        main_ids: list[int] = []
+        for repo_id in ids:
+            partition = partition_for(conn, repo_id)
+            if partition is None:
+                raise ValueError(f"repo {repo_id} has no selection_partition")
+            if partition == "deferred":
+                deferred_skipped += 1
+                continue
+            main_ids.append(repo_id)
+        ids = main_ids
     if limit is not None:
         ids = ids[:limit]
     run_id = db.start_run(conn, "sample", {
         "limit": limit, "workers": workers, "as_of": _as_of_label(as_of),
     })
-    stats = {"repos": len(ids), "sampled": 0, "cache_hits": 0, "errors": []}
+    stats = {
+        "repos": len(ids), "sampled": 0, "cache_hits": 0,
+        "deferred_skipped": deferred_skipped, "errors": [],
+    }
     if not ids:
         db.finish_run(conn, run_id, stats)
         return stats
@@ -483,6 +510,12 @@ def sample_repo_commits(
         raise ValueError(f"repo {repo_id} is not in catalog")
     if row["status"] != "accepted":
         raise ValueError(f"repo {repo_id} is not accepted")
+    if cfg.manifest.holdout_fraction > 0.0:
+        partition = partition_for(conn, repo_id)
+        if partition is None:
+            raise ValueError(f"repo {repo_id} has no selection_partition")
+        if partition == "deferred":
+            raise ValueError(f"repo {repo_id} is deferred; outcomes stay closed until #013")
     repo_dir = budget.repo_dir(cfg, repo_id)
     if not repo_dir.exists():
         raise FileNotFoundError(f"clone cache is missing for accepted repo {repo_id}")
