@@ -103,6 +103,17 @@ def test_old_pilot_contrast_and_wave1_ratio(tmp_path: Path):
     assert result["matrix"]["swallowed_error"]["new_swallowed"]["ratio"] == pytest.approx(2.0)
 
 
+def test_bootstrap_is_reproducible_by_seed_and_workers():
+    rows = _synthetic_rows()
+    spec = {"mode": "common", "exposure": "density", "gap": 1.0}
+    serial = ma._run_bootstrap(rows, spec, replicates=2, seed=11, workers=1)
+    parallel = ma._run_bootstrap(rows, spec, replicates=2, seed=11, workers=2)
+    other = ma._run_bootstrap(rows, spec, replicates=2, seed=12, workers=2)
+    assert serial["ci"] == parallel["ci"]
+    assert serial["values"] == parallel["values"]
+    assert serial["ci"] != other["ci"]
+
+
 def test_strip_boot_values_and_report_format_helpers():
     stripped = report._strip_boot_values({"a": {"values": [1, 2], "ci": {"lo": 1}}})
     assert stripped == {"a": {"ci": {"lo": 1}}}

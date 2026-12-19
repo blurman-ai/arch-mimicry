@@ -72,6 +72,9 @@ def load_canonical(path: Path) -> tuple[list[dict[str, Any]], list[str]]:
 
 
 def model_sample(rows: Sequence[dict[str, Any]]) -> list[dict[str, Any]]:
+    # DECISION 2026-12-19: the frozen plan requires touched_loc > 0, so rows
+    # whose only touched files are new in the parent are excluded from the NB
+    # model and reported separately (owner not confirmed).
     selected = [row for row in rows if row["touched_loc"] > 0]
     if not selected:
         raise AnalysisError("no rows with touched_loc > 0")
@@ -388,6 +391,10 @@ def analyze_kinds(rows: Sequence[dict[str, Any]], *, boot: int, seed: int,
     return output
 
 
+# DECISION 2026-12-19: bootstrap p is directional (share of replicates on the
+# other side of zero from the observed sign), as the plan wording allows; the
+# three prespecified kind contrasts use Holm with m=3 and a missing p treated
+# as 1 (owner not confirmed).
 def holm_adjust(pvalues: dict[str, float | None], *, m: int | None = None) -> dict[str, float | None]:
     """Holm adjusted p-values; missing hypotheses count as p=1 (m=3 default)."""
     total = m if m is not None else len(pvalues)
@@ -426,6 +433,8 @@ def _fit_ring_model(rows: Sequence[dict[str, Any]], kind: str | None,
     makes density_file_dep_cycle identically zero.  A zero design column does
     not change estimates of the remaining coefficients; it is reported as
     unidentified instead of making the whole model fail with a singular matrix.
+    DECISION 2026-12-19: drop only all-zero ring columns for fitting (owner not
+    confirmed); no nonzero column is removed or replaced.
     """
     if kind is None:
         feature_names = [f"density_{ring}_total" for ring in RINGS]
@@ -583,6 +592,9 @@ def analyze_net(rows: Sequence[dict[str, Any]], *, boot: int, seed: int,
     return output
 
 
+# DECISION 2026-12-19: each placebo replicate derives its own RNG seed from the
+# base seed so parallel scheduling cannot change permutations; the frozen seed
+# 20261220 remains the base (owner not confirmed).
 def _placebo_seed(base_seed: int, replicate: int) -> int:
     payload = f"{base_seed}|placebo|{replicate}".encode("utf-8")
     return int.from_bytes(hashlib.sha256(payload).digest()[:8], "big")

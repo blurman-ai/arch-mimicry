@@ -12,9 +12,15 @@ Definitions (plan #004 plus decisions needed to make the missing columns):
   their non-empty lines in the parent revision.  Rows whose touched_loc is 0
   (commit only creates files absent in the parent) are emitted with
   touched_loc=0 and listed for exclusion from the NB model.
+  DECISION 2026-12-19: files_touched counts own touched files, matching
+  #003 touched_files; test/vendor touched paths are not included (owner not
+  confirmed).
 - density_k: 1000 * occurrences of kind k in touched parent files / touched_loc.
   Occurrences are parsed swallowed_error / deep_if nodes; for dep_cycle a file
   belongs to a cyclic SCC (one occurrence per cyclic file), matching power_sim.
+  DECISION 2026-12-19: dep_cycle occurrence is a cyclic file indicator and its
+  nearest ring is the touched files ("same file" in the plan), so the
+  dep_cycle file ring is structurally empty (owner not confirmed).
 - density_func/file/dir/repo: non-overlapping rings.  func is the union of
   innermost function/class spans containing changed parent lines (for dep_cycle
   the same file as nearest unit); file is the rest of touched files; dir is

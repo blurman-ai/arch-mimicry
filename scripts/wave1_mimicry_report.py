@@ -360,6 +360,18 @@ def _monotone(values: Sequence[float | None]) -> bool:
     return all(values[index] >= values[index + 1] for index in range(len(values) - 1))
 
 
+def _invalid_boot_note(entry: dict[str, Any]) -> str:
+    bootstrap = entry.get("bootstrap") or {}
+    ci = bootstrap.get("ci") or {}
+    if isinstance(ci, dict) and "invalid" in ci:
+        bad = ci["invalid"]
+        return (f"ДИ не публикуется: доля неудачных подгонок "
+                f"{bad.get('failures')}/{bad.get('replicates')} > 2,5% (повтор помечен).")
+    if bootstrap.get("failures"):
+        return f"Неудачных подгонок бутстрепа: {bootstrap.get('failures')}/{bootstrap.get('replicates')} (≤ 2,5%)."
+    return ""
+
+
 def _render_rings(rings: dict[str, Any]) -> list[str]:
     lines = ["## Локальность (кольца `func → file → dir → repo`)", ""]
     lines.append("Плотности видов в непересекающихся кольцах состояния родителя (`func` — функция/класс с изменёнными строками; для `dep_cycle`, привязанного к файлу, — тот же файл; `file` — остальная часть задетых файлов; `dir` — остальные свои файлы того же каталога; `repo` — остальной свой код). В модель входят все кольца; затухание подтверждается, если точечные оценки не возрастают от `func` к `repo` и 95% ДИ разности `β_func − β_repo` целиком выше 0. Структурно нулевая колонка `density_file_dep_cycle` (кольцо `file` для `dep_cycle` пусто по определению «тот же файл») исключена из матрицы как неидентифицируемая; её коэффициент не оценивается, остальные коэффициенты от этого не меняются.")
@@ -380,6 +392,10 @@ def _render_rings(rings: dict[str, Any]) -> list[str]:
         lines.append("|---:|---:|---:|---:|---|---|---|")
         lines.append(f"| {fnum(coef['func'], 3)} | {fnum(coef['file'], 3)} | {fnum(coef['dir'], 3)} | {fnum(coef['repo'], 3)} | "
                      f"{fnum(c.get('func_repo'), 3)} {fci(contrast, 3)} | {'да' if _monotone(values) else 'нет'} | {'подтверждено' if passed else 'не подтверждено'} |")
+        note = _invalid_boot_note(c)
+        if note:
+            lines.append("")
+            lines.append(note)
     else:
         lines.append(f"Общая часть: недоступно — {c.get('error', '—')}")
     lines.append("")
@@ -398,6 +414,10 @@ def _render_rings(rings: dict[str, Any]) -> list[str]:
         lines.append("")
         if entry.get("dropped_zero_columns"):
             lines.append("Исключённые нулевые колонки: " + ", ".join(entry["dropped_zero_columns"]) + ".")
+            lines.append("")
+        note = _invalid_boot_note(entry)
+        if note:
+            lines.append(note)
             lines.append("")
         lines.append("| Контекст B | β_func | β_file | β_dir | β_repo | β_func−β_repo [95% ДИ] | Монотонность | Затухание |")
         lines.append("|---|---:|---:|---:|---:|---|---|---|")
@@ -475,11 +495,11 @@ def _render_placebo(placebo: dict[str, Any]) -> list[str]:
 
 
 def _render_attribution(pilot_export: Path, wave1_export: Path,
-                        audit_dir: Path, pairs_path: Path) -> list[str]:
+                        primary: dict[str, Any] | None = None) -> list[str]:
     lines = ["## Сравнение со старым счётчиком пилота", ""]
     old = ma.old_pilot_contrast(pilot_export)
     new_old = ma.wave1_old_new_ratio(wave1_export)
-    lines.append("### Старый пилот (замороженный экспорт #001, только `direct_agent`, старые колонки)")
+    lines.append("### Старый пилот (замороженный экспорт #001, только `direct_agent`, старые колонки; разведочное сравнение)")
     lines.append("")
     lines.append(f"Строк `direct_agent`: {old['rows']}. Ставка — новых вхождений на 1000 добавленных своих строк; клетка — отношение «грязный / чистый» по флагу контекста `local_*`.")
     lines.append("")
@@ -499,7 +519,7 @@ def _render_attribution(pilot_export: Path, wave1_export: Path,
     lines.append("")
     lines.append("### Тот же корпус волны 1: старый счётчик → новый счётчик")
     lines.append("")
-    lines.append(f"Строк `direct_agent`: {new_old['rows']}. В клетке — отношение «грязный / чистый» по старому флагу `local_*`: старое → новое на новом счётчике (`new_gross_swallowed`, `new_gross_deep_if`, `scc_new`). Это описательное сравнение, не модель #004.")
+    lines.append(f"Строк `direct_agent`: {new_old['rows']}. В клетке — отношение «грязный / чистый» по старому флагу `local_*`: старое → новое на новом счётчике (`new_gross_swallowed`, `new_gross_deep_if`, `scc_new`). Это описательное разведочное сравнение, не модель #004.")
     lines.append("")
     lines.append("| Контекст | исход swallowed_error | исход deep_if | исход dep_cycle |")
     lines.append("|---|---:|---:|---:|")
@@ -511,13 +531,26 @@ def _render_attribution(pilot_export: Path, wave1_export: Path,
         lines.append(f"| `{ctx}` | " + " | ".join(cells) + " |")
     lines.append("")
     lines.append("Ответ старого пилота формулировался по этим отношениям (диагональ выше соседних клеток у `swallowed_error` и `deep_if`, `dep_cycle` раздут счётчиком). В волне 1 первичная модель #004, а не эта таблица, даёт ответ про общую и видовую части; таблица показывает, что старый счётчик и размер правки давали смещённые отношения (медианы строк в старом пилоте различаются).")
+    if primary is not None:
+        c = primary["common"]
+        if c.get("available"):
+            lines.append("")
+            lines.append(
+                f"Сопоставимый вывод волны 1: `RR_общ` = {fnum(c['rr'], 2)} {fci(c.get('ci'), 2)} ({verdict(c.get('verdict'))}); "
+                "видовые контрасты: " + "; ".join(
+                    f"`{kind}` " + (
+                        f"RR {fnum(primary['kinds'][kind]['rr'], 2)} {fci(primary['kinds'][kind].get('ci'), 2)} ({verdict(primary['kinds'][kind].get('verdict'))})"
+                        if primary["kinds"][kind].get("available") else "недоступно"
+                    ) for kind in ma.KINDS
+                ) + ". Шкалы старой таблицы (флаг ≥1, отношение грязный/чистый) и модели #004 (log1p дозы, квартили) не вычитаются друг из друга; "
+                     "сравнение качественное: старый пилот давал высокие диагональные отношения для `swallowed_error`/`deep_if` и раздутый `dep_cycle`, новая модель даёт оценки выше с учётом размера правки и репозитория.")
     lines.append("")
     return lines
 
 
 def _render_008_015_005_007(audit_dir: Path, pairs_path: Path,
                             debt_csv: Path) -> list[str]:
-    lines: list[str] = ["## Готовые результаты соседних задач (вне замороженного плана #004)", ""]
+    lines: list[str] = ["## Разведочно и вне замороженного плана #004: результаты соседних задач", ""]
     lines.append("### #008 — сходство нового вхождения с локальным прецедентом (пилот 85)")
     lines.append("")
     p8 = PILOT_008
@@ -604,8 +637,77 @@ def _render_008_015_005_007(audit_dir: Path, pairs_path: Path,
     return lines
 
 
+def _render_headline(primary: dict[str, Any], placebo: dict[str, Any],
+                     rings: dict[str, Any], invisible: dict[str, Any],
+                     secondary: dict[str, Any]) -> list[str]:
+    lines = ["### Коротко о результате", ""]
+    common = primary["common"]
+    if common.get("available"):
+        lines.append(
+            f"- Общая часть: `RR_общ` = {fnum(common['rr'], 2)} {fci(common.get('ci'), 2)} — {verdict(common.get('verdict'))} "
+            f"(n={common['n_obs']}, репозиториев {common['n_repos']}, событий {common['events']}).")
+    kinds_text = []
+    for kind in ma.KINDS:
+        entry = primary["kinds"][kind]
+        if entry.get("sparse_outcome"):
+            kinds_text.append(f"`{kind}` sparse")
+        elif entry.get("available"):
+            kinds_text.append(f"`{kind}` RR {fnum(entry['rr'], 2)} {fci(entry.get('ci'), 2)} — {verdict(entry.get('verdict'))}")
+        else:
+            kinds_text.append(f"`{kind}` недоступно")
+    lines.append("- Видовая часть: " + "; ".join(kinds_text) + ".")
+    labels = {"common_rr": "RR_общ"}
+    for kind in ma.KINDS:
+        labels[f"kind_{kind}_rr"] = f"RR_{kind}"
+    failed = [label for key, label in labels.items()
+              if placebo.get(key, {}).get("passed") is False]
+    medians = ", ".join(
+        f"{label} медиана {fnum(placebo[key].get('median'), 2)} против наблюдённой {fnum(placebo[key].get('observed'), 2)}"
+        for key, label in labels.items() if key in placebo
+    )
+    lines.append(
+        "- Плацебо по плану #004 " + ("**не прошло** для: " + ", ".join(failed) + f" ({medians})." if failed
+                                         else "прошло для всех оценок."))
+    rc = rings["common"]
+    if rc.get("available"):
+        values = [rc["coef"][ring] for ring in fm.RINGS]
+        lines.append(
+            f"- Кольца общей части: коэффициенты {', '.join(f'{ring}={fnum(rc['coef'][ring], 3)}' for ring in fm.RINGS)}; "
+            f"монотонность {'есть' if _monotone(values) else 'не выполняется'}, β_func−β_repo = {fnum(rc.get('func_repo'), 3)} {fci((rc.get('ci') or {}).get('func_repo'), 3)}.")
+    own_conditions = []
+    for kind in ma.KINDS:
+        entry = invisible[kind]
+        if entry.get("available"):
+            own_conditions.append(f"`{kind}` {'выполнено' if entry.get('local_condition_met') else 'не выполнено'}")
+        elif entry.get("sparse_outcome"):
+            own_conditions.append(f"`{kind}` sparse")
+        else:
+            own_conditions.append(f"`{kind}` недоступно")
+    lines.append("- Невидимый долг (своё B=A): " + "; ".join(own_conditions) + ".")
+    removed = secondary["removed"]
+    removed_notes = []
+    for kind in ma.KINDS:
+        entry = removed[kind]
+        if entry.get("available"):
+            note = f"`{kind}` RR {fnum(entry['rr'], 2)} {fci(entry.get('ci'), 2)}"
+            boot = entry.get("bootstrap") or {}
+            if entry.get("ci") is None and boot.get("failures"):
+                note += f" (ДИ недействителен: неудач {boot.get('failures')}/{boot.get('replicates')})"
+            removed_notes.append(note + (f" — {verdict(entry.get('verdict'))}" if entry.get("verdict") else ""))
+        elif entry.get("sparse_outcome"):
+            removed_notes.append(f"`{kind}` не определён в #003")
+        else:
+            removed_notes.append(f"`{kind}` недоступно ({entry.get('error', '—')})")
+    lines.append("- Вторичный исход `removed`: " + "; ".join(removed_notes) + ".")
+    lines.append("")
+    return lines
+
+
 def _render_decisions(primary: dict[str, Any], per_lang: dict[str, Any],
-                      descriptive: dict[str, Any], summary_stats: dict[str, Any]) -> list[str]:
+                      descriptive: dict[str, Any], summary_stats: dict[str, Any],
+                      placebo: dict[str, Any] | None = None,
+                      rings: dict[str, Any] | None = None,
+                      invisible: dict[str, Any] | None = None) -> list[str]:
     lines = ["## Коротко: что решить владельцу к воротам 10.01", ""]
     common = primary["common"]
     kinds = primary["kinds"]
@@ -639,6 +741,30 @@ def _render_decisions(primary: dict[str, Any], per_lang: dict[str, Any],
         "- **Обе части / ни одна**: если общая часть подтверждена, а видовая остаётся описательной или «не различается», "
         "главный тезис — общая часть + честный видовой отрицательный/неопределённый результат; если и общая часть не устоит после #005, "
         "тезис — отрицательный результат с исправленным оценщиком и разбором конфаундеров.")
+    if placebo is not None:
+        labels = {"common_rr": "RR_общ"}
+        for kind in ma.KINDS:
+            labels[f"kind_{kind}_rr"] = f"RR_{kind}"
+        failed = [label for key, label in labels.items()
+                  if placebo.get(key, {}).get("passed") is False]
+        if failed:
+            lines.append(
+                "- **Ограничение перед выбором тезиса:** плацебо #004 не прошло для " + ", ".join(failed) +
+                f" (медианы перестановок {', '.join(fnum(placebo[key].get('median'), 2) for key in labels)} при полосе [0,90; 1,10]); "
+                "по правилу плана контраст объясняется размером правки или репозиторием. Пока не добавлен/не проверен эффект репозитория "
+                "и не разобрана междурепозиторная связь плотности и исхода, варианты «общая часть / обе» — наблюдательная ассоциация, "
+                "а не доказанная причинность мимикрии; это первое решение для владельца и аналитика.")
+            if rings is not None and invisible is not None:
+                rc = rings["common"]
+                common_ci = (rc.get("ci") or {}).get("func_repo") if rc.get("available") else None
+                own_inv = [kind for kind in ma.KINDS if invisible[kind].get("available")
+                           and invisible[kind].get("local_condition_met")]
+                lines.append(
+                    "- **Локальность и невидимый долг:** общее затухание колец "
+                    + ("подтверждено" if (common_ci and common_ci.get("lo", -1) > 0 and rc.get("available")
+                                          and _monotone([rc["coef"][ring] for ring in fm.RINGS])) else "не подтверждено")
+                    + f" (β_func−β_repo = {fnum(rc.get('func_repo'), 3)} {fci(common_ci, 3)}); "
+                    + "условие «видимая > невидимая» выполнено для " + (", ".join(own_inv) if own_inv else "ни одного") + ".")
     lines.append("")
     lines.append("### Бюджет семантики и эксперимента (к 10.01, без автоматических платных запусков)")
     lines.append("")
@@ -664,7 +790,21 @@ def _render_decisions(primary: dict[str, Any], per_lang: dict[str, Any],
     lines.append("4. Корпус — не добирать до 2307/25 857 ради видовой мощности, если главный тезис ограничен общей частью; отложенные 126 остаются замороженными для #013 и не открываются до M3.")
     lines.append("5. Обязательный минимум к воротам: ручная разметка #005 (120+20+10 строк) и внешняя сверка π #015; без неё точность атрибуции остаётся неизвестной и ограничивает статью.")
     lines.append("")
+    lines.append("Требуется решение владельца к 10.01: выбрать вариант главного тезиса (общая часть / видовая / обе / отрицательный результат), утвердить или снять бюджет #002 и #011 и подтвердить состав обязательных работ из списка выше.")
+    lines.append("")
     return lines
+
+
+def _manifest_stats() -> dict[str, Any]:
+    manifest = _load_json(REPO_ROOT / "data/samples/wave1_manifest.json")
+    holdout = _load_json(REPO_ROOT / "data/samples/wave1_holdout.json")
+    main_lang = Counter(str(item.get("lang_group", "?")) for item in manifest.get("repos", []))
+    return {
+        "main": int(manifest.get("selected_count", len(manifest.get("repos", [])))),
+        "main_lang": dict(main_lang),
+        "holdout": int(holdout.get("selected_count", len(holdout.get("repos", [])))),
+        "outcomes_opened": bool(holdout.get("outcomes_opened", False)),
+    }
 
 
 def _render_data_section(rows: list[dict[str, Any]], model: list[dict[str, Any]],
@@ -677,11 +817,17 @@ def _render_data_section(rows: list[dict[str, Any]], model: list[dict[str, Any]]
         f"Вход: канонический экспорт `{args.canonical}` (sha256 `{build_summary.get('output_sha256', '—')}`), "
         f"собранный `scripts/wave1_canonical.py` из замороженного экспорта волны 1 "
         f"`{args.wave1_export}` (sha256 `{build_summary.get('input_export_sha256', '—')}`), БД `$W/data/catalog/catalog.sqlite` и read-only клонов `$W/data/cache/repos`.")
+    manifest = _manifest_stats()
     lines.append(
         f"Строк `direct_agent` в волне 1: **{len(rows)}** в **{len({r['repo_id'] for r in rows})}** репозиториях; "
         f"в модель после исключения **{len(zero)}** строк с `touched_loc=0` "
         f"(коммиты, где все задетые файлы новые в родителе; по языкам: cpp {zero_lang.get('cpp', 0)}, python {zero_lang.get('python', 0)}, ts_js {zero_lang.get('ts_js', 0)}; "
-        f"плотность контекста у них не определена, исходы в описательных счётчиках остаются) входят **{len(model)}** строк из **{len({r['repo_id'] for r in model})}** репозиториев.")
+        f"плотность контекста у них не определена, исходы в описательных счётчиках остаются) входят **{len(model)}** строк из **{len({r['repo_id'] for r in model})}** репозитория.")
+    lines.append(
+        f"Замороженный манифест `data/samples/wave1_manifest.json`: main **{manifest['main']}** репозиториев "
+        f"(cpp {manifest['main_lang'].get('cpp', 0)}, python {manifest['main_lang'].get('python', 0)}, ts_js {manifest['main_lang'].get('ts_js', 0)}); "
+        f"отложенная часть #013 — **{manifest['holdout']}** репозиториев (`data/samples/wave1_holdout.json`, `outcomes_opened={str(manifest['outcomes_opened']).lower()}`), "
+        "её исходы не открывались и в анализ не входят.")
     lines.append(
         f"Сверка восстановленных флагов с замороженным экспортом (`local_swallowed_error`, `local_deep_if`, `local_dep_cycle`): "
         f"расхождений {sum(validation['flag_mismatch'].values())}; строк канонического экспорта, отсутствующих в экспорте волны 1: {validation['rows_missing_in_export']}. "
@@ -716,6 +862,16 @@ def _render_data_section(rows: list[dict[str, Any]], model: list[dict[str, Any]]
             f"{k['touched_existing_swallowed_error']['events']} | {k['touched_existing_deep_if']['events']} | "
             f"{cy.get('scc_grown', 0)} | {cy.get('edge_in_existing_scc', 0)} |")
     lines.append("")
+    lines.append("### Корпус и мощность (#006)")
+    lines.append("")
+    lines.append(
+        f"- Цель #004 — 2159/24 205, пересчёт #003 — 2307/25 857 репозиториев/прямых коммитов. Факт main: {manifest['main']} репозиториев и {len(rows)} прямых коммитов "
+        f"(цель не достигнута); в модели {len(model)} коммитов / {len({r['repo_id'] for r in model})} репозиториев; {len(zero)} строк с `touched_loc=0` исключены.")
+    lines.append(f"- Мощность по #006 (seed 20261219, 200 реплик, RR=1,5): общая — {POWER_006['common']}; "
+                 f"`swallowed_error` — {POWER_006['swallowed_error']}; `deep_if` — {POWER_006['deep_if']}; `dep_cycle` — {POWER_006['dep_cycle']}.")
+    lines.append("- По числу репозиториев текущий корпус (441 в модели) выше цели общей части, но ниже целей `swallowed_error` (2307) и `deep_if` (865) и сетки `dep_cycle`; "
+                 "поэтому общая часть обеспечена мощностью лучше видовой. C++: 20 репозиториев / 208 прямых коммитов (в модели 18 / 184), видовые оценки C++ описательные.")
+    lines.append("")
     lines.append("### Правила малых клеток")
     lines.append("")
     lines.append(f"Исход sparse, если всего <{fm.SPARSE_OUTCOME_EVENTS} событий или событий из <{fm.SPARSE_OUTCOME_REPOS} репозиториев; клетка (контекст B, исход A) sparse, если при `d_iB>0` меньше {fm.SPARSE_CELL_EVENTS} событий A из менее чем {fm.SPARSE_CELL_REPOS} репозиториев. "
@@ -746,6 +902,14 @@ def _render_methods(args: argparse.Namespace, analyses: dict[str, Any]) -> list[
 
 def _render_commands(args: argparse.Namespace, build_summary: dict[str, Any]) -> list[str]:
     lines = ["## Команды повтора", ""]
+    try:
+        out_display = str(Path(args.out).resolve().relative_to(REPO_ROOT))
+    except ValueError:
+        out_display = args.out
+    try:
+        summary_display = str(Path(args.summary_json).resolve().relative_to(REPO_ROOT))
+    except ValueError:
+        summary_display = args.summary_json
     lines.append("```bash")
     lines.append("W=/home/localadm/projects/arch-mimicry/tmp/wave2_006")
     lines.append("T=/home/localadm/projects/arch-mimicry/tmp/wave1_012")
@@ -765,7 +929,7 @@ def _render_commands(args: argparse.Namespace, build_summary: dict[str, Any]) ->
     lines.append("  --build-summary $T/canonical_build_summary.json \\")
     lines.append(f"  --date {args.date} --boot {args.boot} --placebo-replicates {args.placebo_replicates} \\")
     lines.append(f"  --seed {args.seed} --placebo-seed {args.placebo_seed} --workers {args.workers} \\")
-    lines.append(f"  --out {args.out} --summary-json {args.summary_json}")
+    lines.append(f"  --out {out_display} --summary-json {summary_display}")
     lines.append("PYTHONPATH=src $PY -m pytest -q")
     lines.append("```")
     lines.append("")
@@ -938,9 +1102,9 @@ def main(argv: Sequence[str] | None = None) -> int:
         "**Противоречия и блокеры.** (1) В замороженном экспорте волны 1 нет колонок плана #004 "
         "(`files_touched`, `touched_loc`, `density_*`, `flag_*`, кольца, `invisible`) — они восстановлены воспроизводимо "
         "`scripts/wave1_canonical.py` из БД #006 и read-only клонов, с объявленными ниже определениями и исключением "
-        f"строк с `touched_loc=0` ({len([r for r in rows if r['touched_loc'] <= 0])} строк). "
-        f"(2) Корпус волны 1: {len({r['repo_id'] for r in rows})} репозиториев с `direct_agent` / {len(rows)} коммитов "
-        f"(в модели {len({r['repo_id'] for r in model})} / {len(model)}) против цели #003 2307/25 857 — цель не достигнута; "
+        f"строк с `touched_loc=0`: {len([r for r in rows if r['touched_loc'] <= 0])}. "
+        f"(2) Корпус волны 1: репозиториев с `direct_agent` {len({r['repo_id'] for r in rows})}, коммитов {len(rows)} "
+        f"(в модели репозиториев {len({r['repo_id'] for r in model})}, коммитов {len(model)}) против цели #003 2307/25 857 — цель не достигнута; "
         "видовая часть по мощности не закрыта. (3) `human_label` пуст во всех листах #005 (0 размеченных), точность атрибуции, "
         "классификации своих файлов и новизны вхождений не измерена; `model_label` — предварительные метки модели. "
         "(4) #015 дала итог «не различается» (полоса режимов ±0,15 не выполнена), поэтому срез `unmarked_after_event` не подтверждён "
@@ -951,6 +1115,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     lines.append("")
     lines.append("## Что реально посчитано и что недоступно")
     lines.append("")
+    lines += _render_headline(primary, placebo, rings, invisible, secondary)
     lines.append("Посчитано из канонического экспорта скриптом `scripts/wave1_mimicry_report.py`: "
                  "общая и видовая NB2 GEE-модели (общий срез и языковые описательные срезы) с бутстреп-ДИ; вторичные исходы `touched_existing`, `removed`, `net`; "
                  "чувствительность к флагу; кольца локальности; невидимый долг; плацебо-перестановка; сравнение со старым счётчиком; "
@@ -958,7 +1123,10 @@ def main(argv: Sequence[str] | None = None) -> int:
     lines.append("")
     lines.append("Недоступно по плану #004 и почему: срез `unmarked_after_event` — #015 не подтвердила примесь (итог «не различается»); "
                  "ручная точность #005 — `human_label` пуст (0); для `dep_cycle` в #003 нет вторичных `removed`/`touched_existing` и file-level кольцо `file` структурно равно 0; "
-                 "C++ `swallowed_error` и `dep_cycle` sparse по правилу малых клеток; `new_gross_dep_cycle` — это `scc_new`, `scc_grown`/`edge_in_existing_scc` в общую сумму не входят.")
+                 "C++ `swallowed_error` и `dep_cycle` sparse по правилу малых клеток, а языковая модель C++ `deep_if` неразрешима из-за нулевой колонки `density_dep_cycle`; "
+                 "`removed_swallowed_error` не сошлась (IRLS), `removed_deep_if` ДИ недействителен (>2,5% неудач бутстрепа); "
+                 "в кольцах ДИ общей части (112/1000 неудач) и вида `deep_if` (293/1000) не публикуются по правилу 2,5%; "
+                 "`new_gross_dep_cycle` — это `scc_new`, `scc_grown`/`edge_in_existing_scc` в общую сумму не входят.")
     lines.append("")
     lines += _render_data_section(rows, model, build_summary, validation, descriptive, args)
     lines += _render_primary(primary, per_lang, descriptive)
@@ -968,8 +1136,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     lines += _render_invisible(invisible)
     lines += _render_placebo(placebo)
     lines += _render_attribution(Path(args.pilot_export), Path(args.wave1_export),
-                                 REPO_ROOT / "data/annotations/audit_2026-12",
-                                 REPO_ROOT / "data/annotations/precedent_pairs_2026-12-19.csv")
+                                 primary=primary)
     lines += _render_008_015_005_007(
         REPO_ROOT / "data/annotations/audit_2026-12",
         REPO_ROOT / "data/annotations/precedent_pairs_2026-12-19.csv",
@@ -977,7 +1144,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     )
     stats = {"rows": len(rows), "repos": len({r["repo_id"] for r in rows}),
              "model_rows": len(model), "model_repos": len({r["repo_id"] for r in model})}
-    lines += _render_decisions(primary, per_lang, descriptive, stats)
+    lines += _render_decisions(primary, per_lang, descriptive, stats,
+                               placebo=placebo, rings=rings, invisible=invisible)
     lines += _render_methods(args, summary)
     lines += _render_commands(args, build_summary)
     out_path = Path(args.out)
