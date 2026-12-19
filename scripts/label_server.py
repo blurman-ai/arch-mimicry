@@ -6,8 +6,9 @@ Standard library only; listens on 127.0.0.1 (expose it with `bb connect expose <
 
     python3 scripts/label_server.py --port 8765
 
-No network: git runs with GIT_NO_LAZY_FETCH=1 on read-only clones; arguments come from the
-sheets and are validated (hex SHA, repo id digits).
+Git reads the local blobless clones; blobs missing for a shown commit are fetched once from
+the public origin (git only). Arguments come from the sheets and are validated (hex SHA,
+repo id digits). `--prefetch` renders every item once so the pages open fast.
 """
 from __future__ import annotations
 
@@ -130,14 +131,24 @@ def clone(repo_id):
     return None
 
 
+def _run_git(repo, args, lazy):
+    env = {"PATH": "/usr/bin:/bin", "GIT_TERMINAL_PROMPT": "0", "GIT_LFS_SKIP_SMUDGE": "1"}
+    if not lazy:
+        env["GIT_NO_LAZY_FETCH"] = "1"
+    return subprocess.run(["git", "-c", "core.hooksPath=/dev/null", *args], cwd=repo, capture_output=True,
+                          text=True, errors="replace", timeout=180 if lazy else 30, env=env)
+
+
 def git(repo, *args, limit=60000):
+    """Local first; if blobs of this commit are missing in the blobless clone, fetch them
+    from the public origin (git only, nothing from the repository is executed)."""
     try:
-        out = subprocess.run(["git", "-c", "core.hooksPath=/dev/null", *args], cwd=repo, capture_output=True,
-                             text=True, errors="replace", timeout=30,
-                             env={"PATH": "/usr/bin:/bin", "GIT_NO_LAZY_FETCH": "1"})
-        text = out.stdout or out.stderr
+        out = _run_git(repo, args, lazy=False)
+        if out.returncode != 0 and "promisor remote" in out.stderr:
+            out = _run_git(repo, args, lazy=True)
+        text = out.stdout if out.returncode == 0 else (out.stdout + out.stderr)
     except subprocess.TimeoutExpired:
-        text = "(git: таймаут)"
+        text = "(git: таймаут — попробуйте обновить страницу)"
     return text if len(text) <= limit else text[:limit] + "\n… (обрезано)"
 
 
@@ -270,7 +281,18 @@ class H(BaseHTTPRequestHandler):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--port", type=int, default=8765)
+    ap.add_argument("--prefetch", action="store_true", help="render all items once (fetches missing blobs) and exit")
     a = ap.parse_args()
+    if a.prefetch:
+        bad = 0
+        for name in SHEETS:
+            for r in items(name):
+                out = render_item(name, r)
+                if "fatal:" in out or "таймаут" in out:
+                    bad += 1
+                    print("still failing:", name, r.get("annotation_id") or r.get("pair_id"), r.get("full_name"))
+        print("prefetch done, failing items:", bad)
+        return
     ThreadingHTTPServer(("127.0.0.1", a.port), H).serve_forever()
 
 
