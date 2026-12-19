@@ -37,37 +37,29 @@ index 8153f5a..3641293 100644
  
    // Turnstile: opt-in via env. Once the secret exists, tokens are mandatory.
 diff --git a/src/components/ContactForm.jsx b/src/components/ContactForm.jsx
-index 341e151..d46b31f 100644
 --- a/src/components/ContactForm.jsx
 +++ b/src/components/ContactForm.jsx
-@@ -13,10 +13,23 @@ export default function ContactForm() {
+@@ -13,7 +13,19 @@
    }
  
    async function submit() {
 -    if (!fields.name.trim() || !fields.message.trim()) {
--      setErrorMsg("Name and message are required.");
--      setStatus("error");
--      return;
 +    if (fields.name != null) {
-+      if (!fields.name.trim()) {
-+        setErrorMsg("Name and message are required.");
-+        setStatus("error");
-+        return;
-+      }
 +      if (fields.message != null) {
-+        if (!fields.message.trim()) {
++        if (!fields.name.trim() || !fields.message.trim()) {
 +          setErrorMsg("Name and message are required.");
 +          setStatus("error");
 +          return;
 +        }
 +      } else {
-+        fields.message.trim();
++        setErrorMsg("Name and message are required.");
++        setStatus("error");
++        return;
 +      }
 +    } else {
-+      fields.name.trim();
-     }
-     setStatus("sending");
-     try {
+       setErrorMsg("Name and message are required.");
+       setStatus("error");
+       return;
 diff --git a/src/lib/cma.js b/src/lib/cma.js
 index 5a6fd22..57b8fe2 100644
 --- a/src/lib/cma.js
