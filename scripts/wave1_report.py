@@ -228,7 +228,7 @@ def _corpus_lines(
         f"{max_agent_repo}, максимум прямых строк на репозиторий = {max_direct_repo}."
     )
     lines.append("")
-    lines.append("| Язык | Цель (main) | Main | Отложено | Прямых коммитов | Цель коммитов |")
+    lines.append("| Язык | Цель (main) | Main | Отложено | Прямых коммитов | Цель коммитов (пропорц.) |")
     lines.append("|---|---:|---:|---:|---:|---:|")
     commit_share_target = cfg.manifest.target_agent_commits or 0
     total_target_repos = sum(targets.values()) or 1
@@ -462,7 +462,7 @@ def _commands_section(
     lines.append(f"PYTHONPATH=src python -m archmimicry --config {shown_config} status")
     lines.append("```")
     rows = conn.execute(
-        "SELECT command, params_json, stats_json FROM analysis_runs "
+        "SELECT command, params_json, stats_json, finished_at FROM analysis_runs "
         "WHERE started_at >= ? ORDER BY id ASC",
         (runs_since,),
     ).fetchall()
@@ -473,7 +473,8 @@ def _commands_section(
         for row in rows:
             if row["command"] not in ("discover", "screen", "select", "sample", "export"):
                 continue
-            lines.append(f"- `{_cli_command(shown_config, row)}`")
+            suffix = "" if row["finished_at"] is not None else " — прерван, незавершённые возвращены в очередь"
+            lines.append(f"- `{_cli_command(shown_config, row)}`{suffix}")
     if power_arg:
         lines.append("")
         lines.append("Пересчёт мощности на пилотном экспорте #003:")

@@ -153,6 +153,14 @@ def test_wave1_export_writes_main_manifest_and_separate_holdout(cfg, tmp_path):
     conn.commit()
     result = selection.select_deterministic(conn, wave)
     out = export.export_all(conn, wave)
+    before = {
+        name: (wave.paths.samples_dir / name).read_bytes()
+        for name in ("wave1_manifest.json", "wave1_manifest.csv",
+                     "wave1_holdout.json", "wave1_holdout.csv")
+    }
+    export.export_all(conn, wave)
+    for name, content in before.items():
+        assert (wave.paths.samples_dir / name).read_bytes() == content
     assert out["deferred"] == len(result.deferred_ids)
     manifest = json.loads((wave.paths.samples_dir / "wave1_manifest.json").read_text())
     holdout = json.loads((wave.paths.samples_dir / "wave1_holdout.json").read_text())
