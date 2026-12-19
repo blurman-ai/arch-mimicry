@@ -136,7 +136,7 @@ Issue/PR: получено 16/52 выбранных репозиториев, 36
 
 ## Воспроизведение
 
-Из корня рабочего дерева или основной копии (в рабочем дереве `data/cache/repos` и `data/catalog/catalog.sqlite` лежат в основной копии — переданы флагами):
+Скрипт читает историю по замороженному `head_sha` из `repos.csv`: фоновое обновление может сдвинуть HEAD клона, и `git log HEAD` без пина даёт уже другие числа. Из корня рабочего дерева или основной копии (в рабочем дереве `data/cache/repos` и `data/catalog/catalog.sqlite` лежат в основной копии — переданы флагами):
 
 ```bash
 AR="$HOME/projects/arch-mimicry/data"
@@ -153,3 +153,7 @@ PYTHONPATH=src tmp/venv/bin/python scripts/collapse_candidates.py \
 ```bash
 git -C "$AR/cache/repos/<id>" -c core.hooksPath=/dev/null log --name-status --no-renames -1 <sha>
 ```
+
+## Кейсы (волна 3, 2026-12-19)
+
+Отчёт: [cases_2026-12-19.md](cases_2026-12-19.md); скрипт `scripts/collapse_cases.py` (привязан к замороженному `head_sha` из `repos.csv`, как и `scripts/collapse_candidates.py` после этой волны). Проверены 5 временных шкал лучших кандидатов (`onlook-dev/onlook`, `nottelabs/notte`, `genesis-ai-dev/codex-editor`, `authenticfake/clike`, `jurczykpawel/sellf`) и ещё 3 репозитория (`Notipus/Notipus`, `Soju06/codex-lb`, keyword-триггер `haris-musa/excel-mcp-server`). Убедительных кейсов коллапса нет: 4 из 5 шкал отклонены явной альтернативой (плановая замена v1→desktop v2 в PR #3149; плановая реструктуризация PR #1202 из private staging; плановый hardening/релизы и рефакторинг с safety nets; непрерывная разработка зрелого продукта с 58 релизами), `codex-editor` — недостаточно данных (спад потока есть, но второй независимой группы деградации ≥3 мес нет, direct-коммиты 7.9%, релизы идут). `Notipus` (прерывистые сессии), `codex-lb` (провал 2 месяца и подъём в декабре) и `excel-mcp-server` (плановая миграция MCP SDK 2, direct 10/245) также не засчитаны.

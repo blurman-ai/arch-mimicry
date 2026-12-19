@@ -16,6 +16,9 @@ Usage:
 
 The script never writes to the cache; git runs read-only with hooks disabled and
 lazy fetching disabled. All commit dates are read from the shallow clones.
+History is pinned to the frozen ``head_sha`` from repos.csv: background refresh
+may fast-forward a clone after the catalog export, and an unpinned ``git log
+HEAD`` would silently change the measured window.
 """
 from __future__ import annotations
 
@@ -82,9 +85,9 @@ def git(repo_dir: Path, args: list[str]) -> subprocess.CompletedProcess:
     )
 
 
-def parse_log(repo_dir: Path) -> list[dict]:
+def parse_log(repo_dir: Path, rev: str) -> list[dict]:
     fmt = "%x1e%H%x1f%P%x1f%ct%x1f%cI%x1f%an%x1f%ae%x1f%cn%x1f%ce%x1f%B%x1d"
-    proc = git(repo_dir, ["log", f"--format={fmt}", "--name-status", "--no-renames"])
+    proc = git(repo_dir, ["log", rev, f"--format={fmt}", "--name-status", "--no-renames"])
     if proc.returncode != 0:
         raise RuntimeError(proc.stderr[-500:])
     commits: list[dict] = []
@@ -217,8 +220,7 @@ def snapshot_at(repo_dir: Path, sha: str, is_own) -> dict | None:
     }
 
 
-def concentration_metrics(repo_dir: Path, commits: list[dict], is_own) -> dict:
-    head_sha = git(repo_dir, ["rev-parse", "HEAD"]).stdout.strip()
+def concentration_metrics(repo_dir: Path, commits: list[dict], is_own, head_sha: str) -> dict:
     first_idx = 0
     first_snap = None
     for i, c in enumerate(commits):
@@ -335,7 +337,10 @@ def collect_repo(meta: dict, cfg) -> dict:
     full_name = meta["full_name"]
     lang = meta["lang_group"]
     is_own = make_own_filter(lang, full_name, cfg)
-    commits = parse_log(repo_dir)
+    frozen_head = meta.get("head_sha")
+    if not frozen_head:
+        raise RuntimeError(f"frozen head_sha missing in repos.csv for {full_name}")
+    commits = parse_log(repo_dir, frozen_head)
     boundaries = shallow_shas(repo_dir)
     nonmerge = [c for c in commits if len(c["parents"]) <= 1]
     roles, role_counts = classify_roles(nonmerge, cfg)
@@ -389,7 +394,7 @@ def collect_repo(meta: dict, cfg) -> dict:
     rework = rework_metrics(dev_events, code_commits)
     deletion = deletion_metrics(repo_dir, deletion_events, is_own)
     activity = activity_metrics(code_commits)
-    concentration = concentration_metrics(repo_dir, commits, is_own)
+    concentration = concentration_metrics(repo_dir, commits, is_own, frozen_head)
     subject_lines = [c["body"].splitlines()[0].strip() if c["body"].splitlines() else "" for c in dev]
     conv = Counter()
     for subject in subject_lines:
@@ -405,7 +410,7 @@ def collect_repo(meta: dict, cfg) -> dict:
         "inferred_agent_commits": int(meta["inferred_agent_commits"]),
         "non_ai_commits": int(meta["non_ai_automation_commits"]),
         "own_loc": int(meta["own_loc"]), "own_files_bundle": int(meta["own_files"]),
-        "head_sha": git(repo_dir, ["rev-parse", "HEAD"]).stdout.strip(),
+        "head_sha": frozen_head,
         "commits_log": len(commits), "nonmerge_log": len(nonmerge),
         "shallow_boundaries": len(boundaries),
         "first_commit": min(windows), "last_commit": max(windows),
