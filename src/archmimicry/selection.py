@@ -103,7 +103,7 @@ def _selection_caps(cfg: Config, pilot_lang_counts: dict[str, int]) -> dict[str,
     caps: dict[str, int] = {}
     fraction = cfg.manifest.holdout_fraction
     for lang, target in cfg.limits.target_by_lang.items():
-        known = pilot_lang_counts.get(lang, 0)
+        known = pilot_lang_counts[lang]
         required_new = max(0, target - known)
         caps[lang] = known + _new_total_for_main(required_new, fraction)
     return caps
@@ -191,9 +191,7 @@ def select_deterministic(conn: sqlite3.Connection, cfg: Config) -> SelectionResu
     pilot_candidates = [by_id[rid] for rid in sorted(pilot_ids)]
     pilot_lang_counts: dict[str, int] = {lang: 0 for lang in cfg.limits.target_by_lang}
     for candidate in pilot_candidates:
-        pilot_lang_counts[candidate.lang_group] = (
-            pilot_lang_counts.get(candidate.lang_group, 0) + 1
-        )
+        pilot_lang_counts[candidate.lang_group] += 1
     caps = _selection_caps(cfg, pilot_lang_counts)
     total_lang = {lang: 0 for lang in sorted(caps)}
     selected: list[int] = []
@@ -205,15 +203,15 @@ def select_deterministic(conn: sqlite3.Connection, cfg: Config) -> SelectionResu
     pool = sorted(candidates, key=priority_key)
 
     def can_take(candidate: Candidate) -> bool:
-        cap = caps.get(candidate.lang_group, 0)
-        return candidate.repo_id not in selected_set and total_lang.get(
-            candidate.lang_group, 0
-        ) < cap
+        return (
+            candidate.repo_id not in selected_set
+            and total_lang[candidate.lang_group] < caps[candidate.lang_group]
+        )
 
     def take(pick: Candidate) -> None:
         selected.append(pick.repo_id)
         selected_set.add(pick.repo_id)
-        total_lang[pick.lang_group] = total_lang.get(pick.lang_group, 0) + 1
+        total_lang[pick.lang_group] += 1
 
     for candidate in pilot_candidates:
         if can_take(candidate):
@@ -267,7 +265,7 @@ def select_deterministic(conn: sqlite3.Connection, cfg: Config) -> SelectionResu
             remaining_cells[kind][label] += 1
 
     for lang in sorted(caps):
-        while total_lang.get(lang, 0) < caps[lang]:
+        while total_lang[lang] < caps[lang]:
             pick = next(
                 (candidate for candidate in pool
                  if candidate.repo_id not in selected_set and candidate.lang_group == lang),
@@ -286,11 +284,11 @@ def select_deterministic(conn: sqlite3.Connection, cfg: Config) -> SelectionResu
     total_lang_counts = {lang: 0 for lang in sorted(cfg.limits.target_by_lang)}
     for rid in selected:
         lang = by_id[rid].lang_group
-        total_lang_counts[lang] = total_lang_counts.get(lang, 0) + 1
+        total_lang_counts[lang] += 1
         if partition[rid] == "main":
-            lang_counts[lang] = lang_counts.get(lang, 0) + 1
+            lang_counts[lang] += 1
         else:
-            deferred_lang_counts[lang] = deferred_lang_counts.get(lang, 0) + 1
+            deferred_lang_counts[lang] += 1
     cell_counts = _cell_counts(main_ids, by_id)
 
     gaps: list[str] = []

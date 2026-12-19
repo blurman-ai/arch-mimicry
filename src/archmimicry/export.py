@@ -75,8 +75,7 @@ def _sampling_as_of(conn: sqlite3.Connection, accepted: list[dict[str, Any]]) ->
         m = db.get_measurement(conn, int(item["id"]), "commit_sampling")
         if m is not None and m["status"] == "ok":
             summary = json.loads(m["value_json"])
-            if "as_of" in summary:
-                values.add(str(summary["as_of"]))
+            values.add(str(summary["as_of"]))
     if not values:
         return None
     if len(values) == 1:
