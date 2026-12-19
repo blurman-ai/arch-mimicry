@@ -87,9 +87,12 @@
 
 ## Next steps
 
-1. Оркестратору после слияния: включить таймер Legion командами из отчёта
-   (`arch-mimicry-background.timer`, `--once --max-steps 20` каждые 15 минут),
-   затем через сутки снять числа и закрыть п. 2 (команды в отчёте).
+1. Оркестратор 19.12.2026 проверил п. 1 и включил таймер Legion
+   (`arch-mimicry-background.timer`, `--once --max-steps 20` каждые 15 минут,
+   `systemctl --user is-enabled/is-active` — enabled/active, следующий запуск
+   20:00 MSK). Откат:
+   `systemctl --user disable --now arch-mimicry-background.timer && systemctl --user stop arch-mimicry-background.service && rm -f ~/.config/systemd/user/arch-mimicry-background.service ~/.config/systemd/user/arch-mimicry-background.timer && systemctl --user daemon-reload`.
+   Через сутки (20.12.2026) снять числа и закрыть п. 2 (команды в отчёте).
 2. По итогам суток решить, менять ли `limits.search_pages_per_strategy` (сейчас 2
    страницы = 200 попаданий на окно) или размер окна: первое окно
    `ts_nextjs_apps/pushed` имело `total_count=842` при 200 взятых.

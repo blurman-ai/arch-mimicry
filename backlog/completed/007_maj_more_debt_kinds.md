@@ -2,9 +2,10 @@
 
 **Created:** 2026-12-19
 **Started:** 2026-12-19
+**Finished:** 2026-12-19
 **Deadline:** 2027-01-05
 **Milestone:** M1 — корпус и дешёвые проверки
-**Status:** wip
+**Status:** completed
 **Module:** SIGNALS / экспорт clean-contour `tools/evidence_audit.py`
 **Priority:** major
 **Difficulty:** M
