@@ -696,7 +696,7 @@ def cmd_analyze(args) -> None:
         path.write_text(json.dumps(public, ensure_ascii=False, indent=1))
     else:
         public = json.loads(path.read_text())
-    p_map = load_p_map([CACHE_FILE, OLD_CACHE_FILE])
+    p_map = load_p_map([args.cache_file, args.read_cache])
     print(f"answers loaded for {len(p_map)} shas; selection rows {len(public['rows'])}")
     rows_by_repo: dict[str, list[dict]] = defaultdict(list)
     for row in public["rows"]:
