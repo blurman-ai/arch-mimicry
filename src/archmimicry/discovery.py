@@ -197,6 +197,10 @@ def _lang_group_for(metadata: dict[str, Any], fallback: str) -> str:
         return "python"
     if normalized in ("c++", "c"):
         return "cpp"
+    if normalized == "go":
+        return "go"
+    if normalized == "java":
+        return "java"
     raise ValueError(f"unsupported repository language: {language!r}")
 
 

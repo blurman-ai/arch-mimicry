@@ -1,0 +1,276 @@
+{
+  "api_requests": [
+    {
+      "c": 14,
+      "resource": "search",
+      "status": 200
+    }
+  ],
+  "by_attribution_kind": {
+    "direct_bot_author": {
+      "added_own_lines": 5420,
+      "new_gross_deep_if": 12,
+      "new_gross_swallowed": 11,
+      "rows": 34,
+      "scc_new": 0
+    },
+    "direct_coauthor_trailer": {
+      "added_own_lines": 28784,
+      "new_gross_deep_if": 59,
+      "new_gross_swallowed": 42,
+      "rows": 147,
+      "scc_new": 0
+    },
+    "direct_message_marker": {
+      "added_own_lines": 250,
+      "new_gross_deep_if": 1,
+      "new_gross_swallowed": 0,
+      "rows": 3,
+      "scc_new": 0
+    },
+    "inferred_agent_heuristic": {
+      "added_own_lines": 20995,
+      "new_gross_deep_if": 125,
+      "new_gross_swallowed": 48,
+      "rows": 122,
+      "scc_new": 1
+    },
+    "no_agent_marker": {
+      "added_own_lines": 37626,
+      "new_gross_deep_if": 174,
+      "new_gross_swallowed": 48,
+      "rows": 292,
+      "scc_new": 4
+    }
+  },
+  "by_lang": {
+    "go": {
+      "added_own_lines": 58530,
+      "by_role": {
+        "direct_agent": {
+          "added_own_lines": 26373,
+          "new_cycle_imports": 0,
+          "new_deep_if": 50,
+          "new_gross_deep_if": 52,
+          "new_gross_swallowed": 33,
+          "new_swallowed": 14,
+          "repos": 11,
+          "rows": 131,
+          "scc_new": 0
+        },
+        "human_proxy": {
+          "added_own_lines": 19641,
+          "new_cycle_imports": 0,
+          "new_deep_if": 95,
+          "new_gross_deep_if": 96,
+          "new_gross_swallowed": 22,
+          "new_swallowed": 12,
+          "repos": 10,
+          "rows": 166,
+          "scc_new": 0
+        },
+        "inferred_agent": {
+          "added_own_lines": 12516,
+          "new_cycle_imports": 0,
+          "new_deep_if": 48,
+          "new_gross_deep_if": 66,
+          "new_gross_swallowed": 39,
+          "new_swallowed": 33,
+          "repos": 10,
+          "rows": 64,
+          "scc_new": 0
+        }
+      },
+      "edge_in_existing_scc": 0,
+      "new_cycle_imports": 0,
+      "new_deep_if": 193,
+      "new_gross_deep_if": 214,
+      "new_gross_swallowed": 94,
+      "new_swallowed": 59,
+      "removed_deep_if": 88,
+      "removed_swallowed": 58,
+      "repos": 12,
+      "rows": 361,
+      "scc_grown": 0,
+      "scc_new": 0,
+      "touched_existing_deep_if": 78,
+      "touched_existing_swallowed": 51
+    },
+    "java": {
+      "added_own_lines": 34545,
+      "by_role": {
+        "direct_agent": {
+          "added_own_lines": 8081,
+          "new_cycle_imports": 0,
+          "new_deep_if": 22,
+          "new_gross_deep_if": 20,
+          "new_gross_swallowed": 20,
+          "new_swallowed": 17,
+          "repos": 7,
+          "rows": 53,
+          "scc_new": 0
+        },
+        "human_proxy": {
+          "added_own_lines": 17985,
+          "new_cycle_imports": 8,
+          "new_deep_if": 116,
+          "new_gross_deep_if": 78,
+          "new_gross_swallowed": 26,
+          "new_swallowed": 20,
+          "repos": 8,
+          "rows": 126,
+          "scc_new": 4
+        },
+        "inferred_agent": {
+          "added_own_lines": 8479,
+          "new_cycle_imports": 1,
+          "new_deep_if": 52,
+          "new_gross_deep_if": 59,
+          "new_gross_swallowed": 9,
+          "new_swallowed": 6,
+          "repos": 6,
+          "rows": 58,
+          "scc_new": 1
+        }
+      },
+      "edge_in_existing_scc": 0,
+      "new_cycle_imports": 9,
+      "new_deep_if": 190,
+      "new_gross_deep_if": 157,
+      "new_gross_swallowed": 55,
+      "new_swallowed": 43,
+      "removed_deep_if": 94,
+      "removed_swallowed": 75,
+      "repos": 9,
+      "rows": 237,
+      "scc_grown": 0,
+      "scc_new": 5,
+      "touched_existing_deep_if": 151,
+      "touched_existing_swallowed": 84
+    }
+  },
+  "discovered_total": 1202,
+  "sample_rows": 598,
+  "screen": {
+    "go": {
+      "analyzed": 18,
+      "ci_workflow_present": 17,
+      "clone_failed_retried": 2,
+      "deep_if_occurrences": 7652,
+      "deep_if_present": 16,
+      "dep_cycle_cycles": 0,
+      "dep_cycle_present": 0,
+      "external_imports": 0,
+      "own_files": 4390,
+      "own_loc": 1188697,
+      "parse_errors": 0,
+      "processed": 20,
+      "rejected_insufficient_agent_commits": 6,
+      "screened_accepted": 12,
+      "swallowed_occurrences": 1437,
+      "swallowed_present": 15,
+      "syntactic_errors": 5,
+      "unresolved_imports": 0
+    },
+    "java": {
+      "analyzed": 18,
+      "ci_workflow_present": 11,
+      "clone_failed_retried": 2,
+      "deep_if_occurrences": 1145,
+      "deep_if_present": 15,
+      "dep_cycle_cycles": 66,
+      "dep_cycle_present": 5,
+      "external_imports": 23753,
+      "own_files": 3284,
+      "own_loc": 670195,
+      "parse_errors": 0,
+      "processed": 20,
+      "rejected_insufficient_agent_commits": 9,
+      "screened_accepted": 9,
+      "swallowed_occurrences": 499,
+      "swallowed_present": 13,
+      "syntactic_errors": 24,
+      "unresolved_imports": 0
+    }
+  },
+  "status_counts": [
+    {
+      "c": 12,
+      "lang_group": "go",
+      "status": "accepted",
+      "status_reason": "selection_accepted"
+    },
+    {
+      "c": 2,
+      "lang_group": "go",
+      "status": "candidate",
+      "status_reason": "clone_failed"
+    },
+    {
+      "c": 528,
+      "lang_group": "go",
+      "status": "candidate",
+      "status_reason": "discovered"
+    },
+    {
+      "c": 82,
+      "lang_group": "go",
+      "status": "rejected",
+      "status_reason": "excluded_library_like"
+    },
+    {
+      "c": 1,
+      "lang_group": "go",
+      "status": "rejected",
+      "status_reason": "excluded_size"
+    },
+    {
+      "c": 5,
+      "lang_group": "go",
+      "status": "rejected",
+      "status_reason": "excluded_template"
+    },
+    {
+      "c": 6,
+      "lang_group": "go",
+      "status": "rejected",
+      "status_reason": "insufficient_agent_commits"
+    },
+    {
+      "c": 9,
+      "lang_group": "java",
+      "status": "accepted",
+      "status_reason": "selection_accepted"
+    },
+    {
+      "c": 2,
+      "lang_group": "java",
+      "status": "candidate",
+      "status_reason": "clone_failed"
+    },
+    {
+      "c": 419,
+      "lang_group": "java",
+      "status": "candidate",
+      "status_reason": "discovered"
+    },
+    {
+      "c": 126,
+      "lang_group": "java",
+      "status": "rejected",
+      "status_reason": "excluded_library_like"
+    },
+    {
+      "c": 1,
+      "lang_group": "java",
+      "status": "rejected",
+      "status_reason": "excluded_template"
+    },
+    {
+      "c": 9,
+      "lang_group": "java",
+      "status": "rejected",
+      "status_reason": "insufficient_agent_commits"
+    }
+  ]
+}

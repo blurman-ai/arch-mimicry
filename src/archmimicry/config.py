@@ -12,6 +12,9 @@ class ConfigError(Exception):
     pass
 
 
+SUPPORTED_LANG_GROUPS = ("ts_js", "python", "cpp", "go", "java")
+
+
 def _req(mapping: dict[str, Any], key: str, where: str) -> Any:
     if key not in mapping:
         raise ConfigError(f"{where}: missing required key '{key}'")
@@ -121,6 +124,8 @@ def _parse_limits(raw: dict[str, Any]) -> Limits:
         raise ConfigError("limits.target_by_lang must be a non-empty mapping")
     target_by_lang = {}
     for key, value in target_by_lang_raw.items():
+        if str(key) not in SUPPORTED_LANG_GROUPS:
+            raise ConfigError(f"limits.target_by_lang.{key} unknown language group")
         if not isinstance(value, int) or value <= 0:
             raise ConfigError(f"limits.target_by_lang.{key} must be a positive integer")
         target_by_lang[str(key)] = value
@@ -162,7 +167,7 @@ def _parse_limits(raw: dict[str, Any]) -> Limits:
 def _parse_strategy(raw: dict[str, Any], index: int) -> Strategy:
     where = f"discovery.strategies[{index}]"
     lang_group = str(_req(raw, "lang_group", where))
-    if lang_group not in ("ts_js", "python", "cpp"):
+    if lang_group not in SUPPORTED_LANG_GROUPS:
         raise ConfigError(f"{where}.lang_group unknown: {lang_group}")
     query = str(_req(raw, "query", where)).strip()
     if not query:
