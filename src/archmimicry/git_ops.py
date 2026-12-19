@@ -6,6 +6,7 @@ interactive prompts and LFS smudging.
 from __future__ import annotations
 
 import os
+import re
 import shutil
 import signal
 import subprocess
@@ -35,18 +36,19 @@ def _git_env(lazy_fetch: bool = False) -> dict[str, str]:
 
 
 def run_git(args: list[str], cwd: Path | None, timeout: int, *,
-            lazy_fetch: bool = False) -> bytes:
+            lazy_fetch: bool = False, input_data: bytes | None = None) -> bytes:
     cmd = ["git", "-c", "core.quotepath=false", *args]
     proc = subprocess.Popen(
         cmd,
         cwd=str(cwd) if cwd is not None else None,
+        stdin=subprocess.PIPE,
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
         env=_git_env(lazy_fetch),
         start_new_session=True,
     )
     try:
-        out, err = proc.communicate(timeout=timeout)
+        out, err = proc.communicate(input=input_data, timeout=timeout)
     except subprocess.TimeoutExpired:
         try:
             os.killpg(os.getpgid(proc.pid), signal.SIGKILL)
@@ -101,10 +103,56 @@ def list_tree(repo_dir: Path, rev: str, timeout: int) -> list[str]:
     return [line for line in out.splitlines() if line]
 
 
+def list_tree_blobs(repo_dir: Path, rev: str, timeout: int) -> list[tuple[str, str]]:
+    out = run_git_text(["ls-tree", "-r", rev], repo_dir, timeout)
+    entries: list[tuple[str, str]] = []
+    for line in out.splitlines():
+        if "\t" not in line:
+            continue
+        meta, path = line.split("\t", 1)
+        cols = meta.split()
+        if len(cols) >= 3 and cols[1] == "blob":
+            entries.append((path, cols[2]))
+    return entries
+
+
 def show_file(repo_dir: Path, rev: str, path: str, timeout: int, *,
               lazy_fetch: bool = False) -> str:
     data = run_git(["show", f"{rev}:{path}"], repo_dir, timeout, lazy_fetch=lazy_fetch)
     return data.decode("utf-8", errors="replace")
+
+
+def show_blobs(repo_dir: Path, object_ids: list[str], timeout: int, *,
+               lazy_fetch: bool = False) -> dict[str, bytes | None]:
+    if not object_ids:
+        return {}
+    payload = "".join(f"{oid}\n" for oid in object_ids).encode("utf-8")
+    out = run_git(["cat-file", "--batch"], repo_dir, timeout, lazy_fetch=lazy_fetch,
+                  input_data=payload)
+    result: dict[str, bytes | None] = {}
+    pos = 0
+    while pos < len(out):
+        nl = out.find(b"\n", pos)
+        if nl < 0:
+            raise GitError("failed", "cat-file --batch returned a truncated header")
+        header = out[pos:nl].decode("utf-8", errors="replace")
+        pos = nl + 1
+        parts = header.split()
+        if len(parts) >= 2 and parts[1] == "missing":
+            result[parts[0]] = None
+            continue
+        if len(parts) < 3 or parts[1] != "blob" or not parts[2].isdigit():
+            raise GitError("failed", f"unexpected cat-file header: {header[-200:]}")
+        size = int(parts[2])
+        end = pos + size
+        if end > len(out):
+            raise GitError("failed", f"cat-file blob is truncated: {parts[0]}")
+        result[parts[0]] = out[pos:end]
+        pos = end + 1
+    missing = [oid for oid in object_ids if oid not in result]
+    if missing:
+        raise GitError("failed", f"cat-file omitted {len(missing)} objects")
+    return result
 
 
 @dataclass(frozen=True)
@@ -146,8 +194,26 @@ def _pathspecs(extensions: list[str], excluded_segments: list[str]) -> list[str]
     return specs
 
 
-def _parse_unified_zero(diff_text: str) -> dict[str, set[int]]:
+@dataclass(frozen=True)
+class DiffHunk:
+    old_start: int
+    old_count: int
+    new_start: int
+    new_count: int
+
+
+@dataclass
+class DiffResult:
+    added: dict[str, set[int]]
+    hunks: dict[str, list[DiffHunk]]
+
+
+HUNK_HEADER = re.compile(r"^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@")
+
+
+def _parse_unified_zero(diff_text: str) -> DiffResult:
     added: dict[str, set[int]] = {}
+    hunks: dict[str, list[DiffHunk]] = {}
     current: str | None = None
     for line in diff_text.splitlines():
         if line.startswith("+++ "):
@@ -159,17 +225,34 @@ def _parse_unified_zero(diff_text: str) -> dict[str, set[int]]:
                 target = target[2:]
             current = target
             added.setdefault(current, set())
+            hunks.setdefault(current, [])
         elif line.startswith("@@ ") and current is not None:
-            # @@ -a,b +c,d @@
-            plus = line.split("+", 1)[1].split(" ", 1)[0]
-            if "," in plus:
-                start_s, count_s = plus.split(",", 1)
-                start, count = int(start_s), int(count_s)
-            else:
-                start, count = int(plus), 1
-            for n in range(start, start + count):
+            match = HUNK_HEADER.match(line)
+            if match is None:
+                raise GitError("failed", f"unparseable diff hunk header: {line[:200]}")
+            old_count = int(match.group(2)) if match.group(2) is not None else 1
+            new_count = int(match.group(4)) if match.group(4) is not None else 1
+            hunks[current].append(DiffHunk(
+                old_start=int(match.group(1)), old_count=old_count,
+                new_start=int(match.group(3)), new_count=new_count,
+            ))
+            start = int(match.group(3))
+            for n in range(start, start + new_count):
                 added[current].add(n)
-    return added
+    return DiffResult(added=added, hunks=hunks)
+
+
+def diff_changes(
+    repo_dir: Path,
+    sha: str,
+    extensions: list[str],
+    excluded_segments: list[str],
+    timeout: int,
+) -> DiffResult:
+    specs = _pathspecs(extensions, excluded_segments)
+    args = ["diff", "--no-color", "--no-renames", "--unified=0", f"{sha}^", sha, "--", *specs]
+    text = run_git_text(args, repo_dir, timeout, lazy_fetch=True)
+    return _parse_unified_zero(text)
 
 
 def diff_added_lines(
@@ -179,10 +262,7 @@ def diff_added_lines(
     excluded_segments: list[str],
     timeout: int,
 ) -> dict[str, set[int]]:
-    specs = _pathspecs(extensions, excluded_segments)
-    args = ["diff", "--no-color", "--no-renames", "--unified=0", f"{sha}^", sha, "--", *specs]
-    text = run_git_text(args, repo_dir, timeout, lazy_fetch=True)
-    return _parse_unified_zero(text)
+    return diff_changes(repo_dir, sha, extensions, excluded_segments, timeout).added
 
 
 def diff_numstat(

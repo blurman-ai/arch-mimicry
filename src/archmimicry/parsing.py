@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import ast
+import hashlib
 from dataclasses import dataclass, field
 from pathlib import PurePosixPath
 from typing import Iterable
@@ -32,11 +33,63 @@ def _parser_for(parser_key: str) -> Parser:
     return Parser(PARSER_KEYS[parser_key])
 
 
+FINGERPRINT_VERSION = "1"
+TS_COMMENT_TYPES = frozenset({"comment", "line_comment", "block_comment"})
+
+
+def _fingerprint(language: str, kind: str, shape: str) -> str:
+    payload = f"{FINGERPRINT_VERSION}\n{language}\n{kind}\n{shape}".encode("utf-8")
+    return hashlib.sha256(payload).hexdigest()
+
+
+def _ast_shape(value: object) -> str:
+    if isinstance(value, ast.AST):
+        parts = [type(value).__name__]
+        for field_name, child in ast.iter_fields(value):
+            parts.append(f"{field_name}={_ast_shape(child)}")
+        return "(" + " ".join(parts) + ")"
+    if isinstance(value, list):
+        return "[" + " ".join(_ast_shape(item) for item in value) + "]"
+    # Names, literals and scalar flags are erased; node classes preserve the form.
+    return "_"
+
+
+def _treesitter_shape(node) -> str:
+    if node.type in TS_COMMENT_TYPES:
+        return ""
+    if node.is_named:
+        parts = [node.type]
+        for child in node.children:
+            shaped = _treesitter_shape(child)
+            if shaped:
+                parts.append(shaped)
+        return "(" + " ".join(parts) + ")"
+    return node.type
+
+
+def _treesitter_fingerprint(language: str, kind: str, node) -> str:
+    return _fingerprint(language, kind, _treesitter_shape(node))
+
+
+def _parent_map(tree: ast.AST) -> dict[ast.AST, ast.AST]:
+    parents: dict[ast.AST, ast.AST] = {}
+    stack = [tree]
+    while stack:
+        node = stack.pop()
+        for child in ast.iter_child_nodes(node):
+            parents[child] = node
+            stack.append(child)
+    return parents
+
+
 @dataclass(frozen=True)
 class Occurrence:
     line: int
     end_line: int
-    detail: str = ""
+    detail: str
+    fingerprint: str
+    block_line: int
+    block_end_line: int
 
 
 @dataclass(frozen=True)
@@ -96,12 +149,19 @@ def _parse_python(path: str, text: str) -> ParsedFile:
         result.syntactic_error = True
         return result
 
+    parents = _parent_map(tree)
     for node in ast.walk(tree):
         if isinstance(node, ast.ExceptHandler):
             if _empty_python_body(node.body):
+                block = parents[node]
+                while not isinstance(block, (ast.Try, ast.TryStar)):
+                    block = parents[block]
                 result.swallowed.append(Occurrence(
                     line=node.lineno, end_line=node.end_lineno or node.lineno,
                     detail="empty_except",
+                    fingerprint=_fingerprint("python", "swallowed_error", _ast_shape(block)),
+                    block_line=block.lineno,
+                    block_end_line=block.end_lineno or block.lineno,
                 ))
         elif isinstance(node, ast.Import):
             for alias in node.names:
@@ -141,6 +201,9 @@ def _parse_python(path: str, text: str) -> ParsedFile:
         if own_depth >= 3:
             result.deep_if.append(Occurrence(
                 line=node.lineno, end_line=node.lineno, detail=f"depth={own_depth}",
+                fingerprint=_fingerprint("python", "deep_if", _ast_shape(node)),
+                block_line=node.lineno,
+                block_end_line=node.end_lineno or node.lineno,
             ))
         visit_body(node.body, own_depth)
         if len(node.orelse) == 1 and isinstance(node.orelse[0], ast.If):
@@ -213,10 +276,22 @@ def _parse_treesitter(path: str, text: str, parser_key: str) -> ParsedFile:
                     if ch.type not in ("comment", "empty_statement")
                 ]
                 if not substantive:
+                    block = node.parent
+                    while block is not None and block.type != "try_statement":
+                        block = block.parent
+                    if block is None:
+                        # DECISION 2026-12-19: error-recovered catch outside try
+                        # still gets its own clause shape instead of failing parse.
+                        block = node
                     result.swallowed.append(Occurrence(
                         line=node.start_point[0] + 1,
                         end_line=node.end_point[0] + 1,
                         detail="empty_catch",
+                        fingerprint=_treesitter_fingerprint(
+                            parser_key, "swallowed_error", block,
+                        ),
+                        block_line=block.start_point[0] + 1,
+                        block_end_line=block.end_point[0] + 1,
                     ))
         if kind == "if_statement":
             own_depth = depth + 1
@@ -224,6 +299,9 @@ def _parse_treesitter(path: str, text: str, parser_key: str) -> ParsedFile:
                 result.deep_if.append(Occurrence(
                     line=node.start_point[0] + 1, end_line=node.start_point[0] + 1,
                     detail=f"depth={own_depth}",
+                    fingerprint=_treesitter_fingerprint(parser_key, "deep_if", node),
+                    block_line=node.start_point[0] + 1,
+                    block_end_line=node.end_point[0] + 1,
                 ))
             for child in node.named_children:
                 if child.type == "comment":

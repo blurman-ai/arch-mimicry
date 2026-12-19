@@ -215,6 +215,43 @@ def scc_cycles(edges: dict[str, set[str]]) -> list[list[str]]:
     return cyclic
 
 
+def cycle_outcomes(
+    pre_edges: dict[str, set[str]],
+    pre_cycles: list[list[str]],
+    post_edges: dict[str, set[str]],
+    post_cycles: list[list[str]],
+) -> dict[str, int]:
+    """Compare cyclic SCCs of parent and commit graphs by component sets.
+
+    An unchanged component contributes only new internal edges. A post component
+    that contains a complete pre component grew; any other cyclic component is new.
+    DECISION 2026-12-19: merged old components count as one grown component;
+    edge_in_existing_scc counts new graph edges (source, target), not import lines.
+    """
+    pre_sets = [frozenset(component) for component in pre_cycles]
+    pre_lookup = set(pre_sets)
+    scc_new = scc_grown = edge_in_existing_scc = 0
+    for component in post_cycles:
+        members = frozenset(component)
+        if members in pre_lookup:
+            for source in component:
+                if source not in post_edges:
+                    continue
+                old_targets = pre_edges[source] if source in pre_edges else set()
+                for target in post_edges[source]:
+                    if target in members and target not in old_targets:
+                        edge_in_existing_scc += 1
+        elif any(pre_set <= members for pre_set in pre_sets):
+            scc_grown += 1
+        else:
+            scc_new += 1
+    return {
+        "scc_new": scc_new,
+        "scc_grown": scc_grown,
+        "edge_in_existing_scc": edge_in_existing_scc,
+    }
+
+
 @dataclass
 class RepoSignals:
     swallowed: list[tuple[str, Occurrence]] = field(default_factory=list)

@@ -37,6 +37,8 @@ def build_parser() -> argparse.ArgumentParser:
     p = sub.add_parser("sample", help="sample commit diffs for accepted repositories")
     p.add_argument("--limit", type=int, default=None)
     p.add_argument("--workers", type=int, default=None)
+    p.add_argument("--as-of", default=None,
+                   help="UTC ISO timestamp for the history cutoff (reproducible sampling)")
 
     p = sub.add_parser("rescreen", help="move repositories back to screening")
     p.add_argument("--ids", required=True)
@@ -87,8 +89,13 @@ def main(argv: list[str] | None = None) -> int:
                 "gaps": result.gaps,
             }, ensure_ascii=False, sort_keys=True))
         elif args.command == "sample":
+            try:
+                as_of = None if args.as_of is None else commits.parse_as_of(args.as_of)
+            except ValueError as exc:
+                print(f"as-of error: {exc}", file=sys.stderr)
+                return 2
             result = commits.sample_accepted(
-                conn, cfg, limit=args.limit, workers=args.workers,
+                conn, cfg, limit=args.limit, workers=args.workers, as_of=as_of,
             )
             print(json.dumps(result, ensure_ascii=False, sort_keys=True))
         elif args.command == "rescreen":

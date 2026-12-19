@@ -126,6 +126,17 @@ CREATE TABLE IF NOT EXISTS commit_samples (
     new_cycle_imports INTEGER NOT NULL,
     local_context_json TEXT NOT NULL,
     diff_meta_json TEXT NOT NULL,
+    new_gross_swallowed INTEGER NOT NULL DEFAULT 0,
+    removed_swallowed INTEGER NOT NULL DEFAULT 0,
+    net_swallowed INTEGER NOT NULL DEFAULT 0,
+    touched_existing_swallowed INTEGER NOT NULL DEFAULT 0,
+    new_gross_deep_if INTEGER NOT NULL DEFAULT 0,
+    removed_deep_if INTEGER NOT NULL DEFAULT 0,
+    net_deep_if INTEGER NOT NULL DEFAULT 0,
+    touched_existing_deep_if INTEGER NOT NULL DEFAULT 0,
+    scc_new INTEGER NOT NULL DEFAULT 0,
+    scc_grown INTEGER NOT NULL DEFAULT 0,
+    edge_in_existing_scc INTEGER NOT NULL DEFAULT 0,
     PRIMARY KEY (repo_id, sha)
 );
 
@@ -138,6 +149,32 @@ CREATE TABLE IF NOT EXISTS analysis_runs (
     stats_json TEXT NOT NULL
 );
 """
+
+
+COUNTER_COLUMNS = (
+    "new_gross_swallowed",
+    "removed_swallowed",
+    "net_swallowed",
+    "touched_existing_swallowed",
+    "new_gross_deep_if",
+    "removed_deep_if",
+    "net_deep_if",
+    "touched_existing_deep_if",
+    "scc_new",
+    "scc_grown",
+    "edge_in_existing_scc",
+)
+
+
+def _migrate_commit_samples(conn: sqlite3.Connection) -> None:
+    existing = {row["name"] for row in conn.execute("PRAGMA table_info(commit_samples)")}
+    missing = [column for column in COUNTER_COLUMNS if column not in existing]
+    for column in missing:
+        conn.execute(
+            f"ALTER TABLE commit_samples ADD COLUMN {column} INTEGER NOT NULL DEFAULT 0"
+        )
+    if missing:
+        conn.commit()
 
 
 def utc_now() -> str:
@@ -160,6 +197,7 @@ def connect(cfg, readonly: bool = False) -> sqlite3.Connection:
     if not readonly:
         conn.execute("PRAGMA journal_mode = WAL")
         conn.executescript(SCHEMA)
+        _migrate_commit_samples(conn)
     return conn
 
 

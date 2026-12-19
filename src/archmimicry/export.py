@@ -103,6 +103,7 @@ def export_all(conn: sqlite3.Connection, cfg: Config) -> dict[str, Any]:
         "attribution_role", "evidence_json", "added_own_lines",
         "new_swallowed", "new_deep_if", "new_cycle_imports",
         "local_swallowed_error", "local_deep_if", "local_dep_cycle",
+        *db.COUNTER_COLUMNS,
     ]
     sample_rows = conn.execute(
         """
@@ -116,7 +117,7 @@ def export_all(conn: sqlite3.Connection, cfg: Config) -> dict[str, Any]:
         writer.writeheader()
         for row in sample_rows:
             ctx = json.loads(row["local_context_json"])
-            writer.writerow({
+            record = {
                 "repo_id": row["repo_id"],
                 "full_name": row["full_name"],
                 "sha": row["sha"],
@@ -133,7 +134,10 @@ def export_all(conn: sqlite3.Connection, cfg: Config) -> dict[str, Any]:
                 "local_swallowed_error": int(ctx["swallowed_error"]),
                 "local_deep_if": int(ctx["deep_if"]),
                 "local_dep_cycle": int(ctx["dep_cycle"]),
-            })
+            }
+            for column in db.COUNTER_COLUMNS:
+                record[column] = row[column]
+            writer.writerow(record)
 
     measurements_jsonl = exports_dir / "measurements.jsonl"
     with measurements_jsonl.open("w", encoding="utf-8") as fh:
