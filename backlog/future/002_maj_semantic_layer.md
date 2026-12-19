@@ -2,9 +2,7 @@
 
 **Created:** 2026-12-18
 **Started:** 2026-12-19
-**Deadline:** 2027-01-05 (дизайн, сухой прогон, смета), 2027-01-20 (калибровка в утверждённом бюджете)
-**Milestone:** M1 → M2
-**Status:** wip
+**Status:** future
 **Module:** RESEARCH / SEMANTIC
 **Priority:** major
 **Difficulty:** L
@@ -280,3 +278,10 @@
 Локальный повтор: воспроизведён — тест: `PYTHONPATH=src /home/localadm/projects/arch-mimicry/tmp/venv/bin/pytest -q` — 133 passed
 Локальный повтор: воспроизведён — контур: `scripts/semantic_layer.py freeze` из канонического экспорта волны 1 и read-only кеша даёт те же sha256 `subsample_manifest.json`/`contexts.jsonl`/`calibration_sheet.csv` в `tmp/wave3_002/freeze_repeat`; `dry-run` на свежем кеше даёт 24 вызова в проходе 1 и 0 во втором (24 кеш-хита), `calibrate` — 0 размеченных, `agreement=null`
 Локальный повтор: воспроизведён — экран: `reports/mimicry/semantic_layer_2026-12-19.md` (первая строка — калибровка ждёт ручной разметки и подтверждения бюджета; отчёт пересобран из `dry_run_summary.json` и `calibration_summary.json`)
+
+## Отложено — 20.12.2026
+
+Платная сильная модель не нужна: главные оценки строятся на статике, атрибуция — на Jev 1.16,
+спорного после них для статьи не осталось. Готово и сохраняется: пакет
+`src/archmimicry/semantic/` (контракт, контекст, кеш, сухой прогон, смета) без платных вызовов.
+Вернуться только по отдельному решению владельца о бюджете.
