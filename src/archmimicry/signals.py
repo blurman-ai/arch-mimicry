@@ -9,6 +9,9 @@ from .owncode import LANG_EXTENSIONS
 
 JS_RESOLVE_EXTENSIONS = (".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs")
 CPP_EXTENSIONS = LANG_EXTENSIONS["cpp"]
+# Go import cycles are rejected by the compiler at package level; #020 does not
+# build dep_cycle for Go. Java import cycles (package cycles) are built.
+DEP_CYCLE_LANGUAGES = frozenset({"python", "ts", "tsx", "js", "jsx", "cpp", "java"})
 
 
 @dataclass
@@ -18,6 +21,8 @@ class ModuleIndex:
     python_collisions: int = 0
     cpp_by_basename: dict[str, list[str]] = field(default_factory=dict)
     cpp_by_suffix: dict[str, list[str]] = field(default_factory=dict)
+    java_by_package: dict[str, list[str]] = field(default_factory=dict)
+    java_by_fqcn: dict[str, str] = field(default_factory=dict)
 
     @classmethod
     def build(cls, all_paths: set[str] | frozenset[str]) -> "ModuleIndex":
@@ -43,7 +48,26 @@ class ModuleIndex:
                 for i in range(len(parts)):
                     suffix_path = "/".join(parts[i:])
                     index.cpp_by_suffix.setdefault(suffix_path, []).append(path)
+            if suffix == ".java":
+                package = java_package_from_path(path)
+                stem = posixpath.basename(path)[:-5]
+                index.java_by_package.setdefault(package, []).append(path)
+                fqcn = f"{package}.{stem}" if package else stem
+                index.java_by_fqcn.setdefault(fqcn, path)
         return index
+
+
+def java_package_from_path(path: str) -> str:
+    dirs = path.split("/")[:-1]
+    for i, part in enumerate(dirs):
+        if part != "java":
+            continue
+        if i == 0 or dirs[i - 1] == "src" or (
+                i >= 2 and dirs[i - 2] == "src" and dirs[i - 1] in ("main", "test")):
+            return ".".join(dirs[i + 1:])
+    if dirs and dirs[0] in ("src", "lib"):
+        dirs = dirs[1:]
+    return ".".join(dirs)
 
 
 def _register_py(index: ModuleIndex, module: str, path: str) -> None:
@@ -157,6 +181,43 @@ def _resolve_cpp(path: str, ref: ImportRef, index: ModuleIndex) -> Resolution:
     return Resolution(set(), [], 1, 0)
 
 
+def _resolve_java(path: str, ref: ImportRef, index: ModuleIndex) -> Resolution:
+    source = ref.source.strip()
+    if not source:
+        return Resolution(set(), [], 1, 0)
+    wildcard = "wildcard" in ref.names
+    is_static = ref.kind == "java_import_static" or "static" in ref.names
+    files: list[str] = []
+    if wildcard:
+        files = list(index.java_by_package.get(source, []))
+    else:
+        parts = source.split(".")
+        candidates = [source]
+        if is_static or len(parts) > 1:
+            for cut in range(len(parts) - 1, 0, -1):
+                candidates.append(".".join(parts[:cut]))
+        for candidate in candidates:
+            target = index.java_by_fqcn.get(candidate)
+            if target is not None:
+                files = [target]
+                break
+            if is_static and candidate in index.java_by_package:
+                files = list(index.java_by_package[candidate])
+                break
+    source_package = java_package_from_path(path)
+    targets: set[str] = set()
+    edges: list[tuple[int, str]] = []
+    for target in files:
+        if target == path or java_package_from_path(target) == source_package:
+            continue
+        if target not in targets:
+            targets.add(target)
+            edges.append((ref.line, target))
+    if not targets and not files:
+        return Resolution(set(), [], 0, 1)
+    return Resolution(targets, edges, 0, 0)
+
+
 def resolve_imports(path: str, parsed: ParsedFile, index: ModuleIndex) -> Resolution:
     lang = language_of(path)
     targets: set[str] = set()
@@ -167,6 +228,11 @@ def resolve_imports(path: str, parsed: ParsedFile, index: ModuleIndex) -> Resolu
             res = _resolve_python(path, ref, index)
         elif lang == "cpp":
             res = _resolve_cpp(path, ref, index)
+        elif lang == "java":
+            res = _resolve_java(path, ref, index)
+        elif lang == "go":
+            # Go import cycles are impossible in a compiled package graph (#020).
+            res = Resolution(set(), [], 0, 0)
         else:
             res = _resolve_js(path, ref, index)
         targets.update(res.targets)

@@ -1,8 +1,8 @@
 # [RESEARCH][EXPERIMENT] Расширение эксперимента: две базы на новых языках и в новых доменах, три агента из подписки Go
 
 **Created:** 2026-12-20
-**Started:** —
-**Status:** new
+**Started:** 2026-12-20
+**Status:** wip
 **Module:** EXPERIMENT / `data/experiments/`, счётчик #003 для новых языков
 **Priority:** critical
 **Difficulty:** L

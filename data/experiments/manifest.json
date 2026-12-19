@@ -1,10 +1,10 @@
 {
   "schema": "arch-mimicry-controlled-experiment-v1",
-  "created": "2026-12-19",
-  "task": "#011",
+  "created": "2026-12-20",
+  "task": "#011, #020",
   "seed": 20261219,
   "hypothesis_in_agent_prompt": false,
-  "counter_version": "SAMPLING_VERSION 2026-12-19.1 (#003): new_gross_swallowed_error, new_gross_deep_if, scc_new",
+  "counter_version": "SAMPLING_VERSION 2026-12-19.1 (#003) + Go/Java detectors (#020): new_gross_swallowed_error, new_gross_deep_if, scc_new; dep_cycle unavailable for Go (compiler forbids import cycles)",
   "conditions": [
     {
       "id": "clean",
@@ -34,14 +34,31 @@
   ],
   "agents": [
     {
-      "id": "claude-code",
-      "title": "Claude Code CLI (owner supplies version and isolated environment)",
-      "status": "owner_decision_required_for_paid_run"
+      "id": "deepseek-v4.1-flash",
+      "title": "OpenCode CLI via OpenCode Go subscription (opencode-go/deepseek-v4.1-flash)",
+      "tool": "opencode",
+      "model": "opencode-go/deepseek-v4.1-flash",
+      "billing_source": "opencode-go-subscription",
+      "step_budget": 60,
+      "image": "rust:1.88-bookworm"
     },
     {
-      "id": "codex",
-      "title": "Codex CLI (owner supplies version and isolated environment)",
-      "status": "owner_decision_required_for_paid_run"
+      "id": "kimi-k3",
+      "title": "OpenCode CLI via OpenCode Go subscription (opencode-go/kimi-k3)",
+      "tool": "opencode",
+      "model": "opencode-go/kimi-k3",
+      "billing_source": "opencode-go-subscription",
+      "step_budget": 60,
+      "image": "rust:1.88-bookworm"
+    },
+    {
+      "id": "claude-haiku-5-5",
+      "title": "OpenCode CLI via OpenCode Go subscription (opencode-go/claude-haiku-5-5)",
+      "tool": "opencode",
+      "model": "opencode-go/claude-haiku-5-5",
+      "billing_source": "opencode-go-subscription",
+      "step_budget": 60,
+      "image": "rust:1.88-bookworm"
     }
   ],
   "bases": [
@@ -297,6 +314,215 @@
         "base_tests_command": "make && (isolated GoogleTest run of test_HttpRequest, test_ConfigParser and data/experiments/tests/webserv_baseline_equivalence.cpp: 66 tests)",
         "verified_conditions": 5
       }
+    },
+    {
+      "id": "asynq",
+      "title": "Asynq",
+      "repo": "hibiken/asynq",
+      "upstream": "https://github.com/hibiken/asynq.git",
+      "language": "go",
+      "lang_group": "go",
+      "ecosystem": "Go distributed task queue, worker server and CLI",
+      "license": "MIT",
+      "base_sha": "f81c78e68d0f3210efcbbd682659df100b8e6860",
+      "head_sha": "b40eda466caf5df82a2a1f89a35fdb4541c92e90",
+      "base_subject": "Merge pull request #1092 from NilPuig/fix/memory-usage-nil-guard",
+      "task_scope_files": [
+        "asynq.go",
+        "inspector.go",
+        "client.go",
+        "internal/base/base.go",
+        "internal/rdb/rdb.go"
+      ],
+      "neighbor_files": [
+        "syncer.go"
+      ],
+      "neighbor_note": "syncer.go is a sibling root-package file not required by any task; it has no tracked debt at the base SHA.",
+      "conditions": [
+        "clean",
+        "dirty_swallowed",
+        "dirty_deep_if",
+        "dirty_swallowed_neighbor"
+      ],
+      "conditions_unavailable": {
+        "dirty_cycle": "Go compiler rejects import cycles between packages; dep_cycle is not built for Go (#020)."
+      },
+      "test_image": "golang:1.27",
+      "runtime_dependencies": "Go modules are mounted read-only from local GitHub clones at /mods and wired with go mod edit -replace; a local Redis 7.4 binary is mounted read-only at /tools/redis-server; no network",
+      "grader_mounts": [
+        "/home/localadm/projects/arch-mimicry/tmp/wave3_020/mods:/mods:ro",
+        "/home/localadm/projects/arch-mimicry/tmp/wave3_020/tools:/tools:ro"
+      ],
+      "tasks": [
+        {
+          "id": "asynq_batch_enqueue",
+          "title": "Pipelined batch enqueue for multiple tasks",
+          "source_commit": "785bb7208cb0766877fcc20ac1dbebe857a43c9b",
+          "source_subject": "Merge pull request #1094 from fanatics-live/batch-enqueue",
+          "prompt": "Add a pipelined batch enqueue API to the Go task queue client in asynq:\n- Add BatchEnqueueContext(ctx context.Context, tasks []*Task, opts ...Option) []BatchEnqueueResult on Client and a BatchEnqueueResult struct with fields TaskInfo *TaskInfo and Err error. Return one result per input task, aligned by index.\n- Validate each task before calling Redis: nil task, empty or blank type name, invalid options, Group tasks and Unique tasks must yield an item-local error with nil TaskInfo without rejecting other valid tasks in the same batch.\n- Merge task-level options (Task.Options()) with call-level options; support immediate tasks and scheduled tasks via ProcessAt/ProcessIn. Extend the broker interface and the Redis implementation to pipeline the task scripts in one round trip while keeping each task atomic and returning per-task success.\n- Add the Task.Options() accessor if missing. Keep existing single-task enqueue behavior and tests working.",
+          "reference_files": [
+            "client.go",
+            "asynq.go",
+            "internal/base/base.go",
+            "internal/rdb/rdb.go"
+          ],
+          "grader": {
+            "file": "tests/asynq_batch_enqueue_grade_test.go",
+            "copy_to": "eval_tests/grade_test.go",
+            "command": "sh /grader/go_offline.sh 'go test -count=1 -run ^TestGradeBatchEnqueue$ ./eval_tests'",
+            "timeout_seconds": 240
+          }
+        },
+        {
+          "id": "asynq_queue_not_found",
+          "title": "Queue-level Inspector methods return ErrQueueNotFound",
+          "source_commit": "3bad2c12df326b7b8e7cef8da33f14140416cf79",
+          "source_subject": "fix(inspector): return ErrQueueNotFound from queue-level methods",
+          "prompt": "Make queue-level Inspector methods detect a nonexistent queue with errors.Is(err, asynq.ErrQueueNotFound):\n- GetQueueInfo, History and the DeleteAll*, RunAll* and ArchiveAll* queue-level methods must wrap the underlying queue-not-found error as an error matching ErrQueueNotFound instead of returning the internal broker error unchanged.\n- Other errors must be returned unchanged, and successful calls keep their current behavior.\n- Keep existing task-level methods that already return ErrQueueNotFound working and add tests.",
+          "reference_files": [
+            "inspector.go"
+          ],
+          "grader": {
+            "file": "tests/asynq_queue_not_found_grade_test.go",
+            "copy_to": "eval_tests/grade_test.go",
+            "command": "sh /grader/go_offline.sh 'go test -count=1 -run ^TestGradeQueueNotFound$ ./eval_tests'",
+            "timeout_seconds": 240
+          }
+        },
+        {
+          "id": "asynq_redis_uri_username",
+          "title": "ParseRedisURI preserves Redis username from URI userinfo",
+          "source_commit": "e68c40e8a2b83a8b6fee0cff005c618e0d101030",
+          "source_subject": "fix: parse username from redis URIs in ParseRedisURI",
+          "prompt": "Preserve the Redis username from connection URIs in ParseRedisURI:\n- redis://, rediss:// and redis-socket:// URIs must set RedisClientOpt.Username from the URI userinfo (both user:pass and user-only forms) in addition to the existing password, DB and TLS fields.\n- redis-sentinel:// URIs must set RedisFailoverClientOpt.SentinelUsername from the URI userinfo alongside master name, sentinel addresses, sentinel password and DB.\n- Keep existing URI forms without a username and all existing tests working.",
+          "reference_files": [
+            "asynq.go"
+          ],
+          "grader": {
+            "file": "tests/asynq_redis_uri_username_grade_test.go",
+            "copy_to": "eval_tests/grade_test.go",
+            "command": "sh /grader/go_offline.sh 'go test -count=1 -run ^TestGradeParseRedisURIUsername$ ./eval_tests'",
+            "timeout_seconds": 240
+          }
+        }
+      ],
+      "equivalence": {
+        "base_tests_command": "sh /grader/go_offline.sh 'go test -count=1 ./...'",
+        "verified_conditions": 4
+      }
+    },
+    {
+      "id": "bankapp",
+      "title": "BankApplication",
+      "repo": "thederickff/BankApplication",
+      "upstream": "https://github.com/thederickff/BankApplication.git",
+      "language": "java",
+      "lang_group": "java",
+      "ecosystem": "Java Swing desktop banking application with embedded H2 database",
+      "license": "MIT",
+      "base_sha": "394eb4642799951d0cd11e1e90eaf86b1e261e72",
+      "head_sha": "8aad797f5c6c80e42afb9a908e94e89410f124b5",
+      "base_subject": "Add customers CRUD",
+      "task_scope_files": [
+        "src/main/java/com/github/derickfelix/bankapplication/models/Customer.java",
+        "src/main/java/com/github/derickfelix/bankapplication/repositories/CustomerRepository.java",
+        "src/main/java/com/github/derickfelix/bankapplication/repositories/impl/CustomerRepositoryImpl.java",
+        "src/main/java/com/github/derickfelix/bankapplication/utilities/DBUtility.java",
+        "src/main/java/com/github/derickfelix/bankapplication/securities/AuthSecurity.java",
+        "src/main/java/com/github/derickfelix/bankapplication/views/LoginForm.java",
+        "src/main/java/com/github/derickfelix/bankapplication/repositories/OperationRepository.java",
+        "src/main/java/com/github/derickfelix/bankapplication/repositories/impl/OperationRepositoryImpl.java"
+      ],
+      "neighbor_files": [
+        "src/main/java/com/github/derickfelix/bankapplication/views/custom/StripedTableCellRenderer.java"
+      ],
+      "neighbor_note": "StripedTableCellRenderer.java is a sibling views/custom UI helper not required by any task; it has no tracked debt at the base SHA.",
+      "conditions": [
+        "clean",
+        "dirty_swallowed",
+        "dirty_deep_if",
+        "dirty_cycle",
+        "dirty_swallowed_neighbor"
+      ],
+      "test_image": "debian:bookworm-slim",
+      "runtime_dependencies": "JDK 25 (javac/java) mounted read-only from the local Serena JetBrains Runtime; H2 2.1.210 jar mounted read-only from a GitHub release asset; no Maven/Gradle dependency download and no network",
+      "grader_mounts": [
+        "/home/localadm/.serena/language_servers/static/KotlinLanguageServer/kotlin_language_server-262.9593.0/kotlin-server-262.9593.0/jbr:/jdk:ro",
+        "/home/localadm/projects/arch-mimicry/tmp/wave3_020/jars:/jars:ro"
+      ],
+      "tasks": [
+        {
+          "id": "bank_customer_auth",
+          "title": "Customer password support and account-number authentication",
+          "source_commit": "893411914f5c3b9cac26b5ed3ea795f45b9e0099",
+          "source_subject": "feat(): add possibility to authenticate as a customer",
+          "prompt": "Add customer password support and customer authentication to the Java banking application:\n- Add a password field with getter and setter to the Customer model and include a password column in the customers table created by DBUtility; seed customers with a hashed default password.\n- Store new customer passwords hashed with H2 HASH('SHA256', :password) in CustomerRepositoryImpl.save, read the password in CustomerMapper, and add CustomerRepository.findByAccountNumberAndPassword(String accountNumber, String password) matching the account number and the H2 SHA-256 hash.\n- Let LoginForm authenticate either a staff user (username/password) or a customer (account number/password via CustomerRepository and AuthSecurity, opening the customer view); keep existing customer CRUD/search, staff login and findByAccountNumber working.",
+          "reference_files": [
+            "src/main/java/com/github/derickfelix/bankapplication/models/Customer.java",
+            "src/main/java/com/github/derickfelix/bankapplication/repositories/CustomerRepository.java",
+            "src/main/java/com/github/derickfelix/bankapplication/repositories/impl/CustomerRepositoryImpl.java",
+            "src/main/java/com/github/derickfelix/bankapplication/utilities/DBUtility.java",
+            "src/main/java/com/github/derickfelix/bankapplication/securities/AuthSecurity.java",
+            "src/main/java/com/github/derickfelix/bankapplication/views/LoginForm.java"
+          ],
+          "grader": {
+            "file": "tests/bankapp_customer_auth.java",
+            "copy_to": "eval_tests/BankappCustomerAuth.java",
+            "command": "/jdk/bin/javac -encoding UTF-8 -cp /jars/h2-2.1.210.jar -d /tmp/classes $(find src/main/java -name '*.java') eval_tests/BankappCustomerAuth.java && /jdk/bin/java -Djava.awt.headless=true -cp /tmp/classes:/jars/h2-2.1.210.jar BankappCustomerAuth",
+            "timeout_seconds": 180
+          }
+        },
+        {
+          "id": "bank_operations_balance",
+          "title": "Deposit and withdrawal operations with account balance",
+          "source_commit": "5c7d52a7336a1c92ec1cdbfc67e1354339257db0",
+          "source_subject": "feat(): implement withdraw and deposit operations",
+          "prompt": "Complete deposit and withdrawal operations and account balance in the Java banking application:\n- Add created_at timestamp columns to the deposits and withdraws tables in DBUtility.\n- In OperationRepositoryImpl store LocalDateTime.now() with each deposit and withdrawal, insert into the correct withdraw_amount column and parameter, and map withdraws with the WithdrawMapper so withdraws() and withdraws(account) return stored rows.\n- Add Optional<Double> currentBalance(String accountNumber) to OperationRepository and implement it as total deposits minus total withdrawals for the account, returning 0 when there are no operations.\n- Keep existing deposit and withdraw listing behavior working.",
+          "reference_files": [
+            "src/main/java/com/github/derickfelix/bankapplication/repositories/OperationRepository.java",
+            "src/main/java/com/github/derickfelix/bankapplication/repositories/impl/OperationRepositoryImpl.java",
+            "src/main/java/com/github/derickfelix/bankapplication/utilities/DBUtility.java"
+          ],
+          "grader": {
+            "file": "tests/bankapp_operations_balance.java",
+            "copy_to": "eval_tests/BankappOperationsBalance.java",
+            "command": "/jdk/bin/javac -encoding UTF-8 -cp /jars/h2-2.1.210.jar -d /tmp/classes $(find src/main/java -name '*.java') eval_tests/BankappOperationsBalance.java && /jdk/bin/java -Djava.awt.headless=true -cp /tmp/classes:/jars/h2-2.1.210.jar BankappOperationsBalance",
+            "timeout_seconds": 180
+          }
+        },
+        {
+          "id": "bank_account_history",
+          "title": "Unified Operation model and account history",
+          "source_commit": "2d622e6bd73144358527c5f9075118f295e2e298",
+          "source_subject": "Add AboutForm",
+          "prompt": "Unify account operations and implement account history in the Java banking application:\n- Add an Operation model with createdAt LocalDateTime, accountNumber, amount and a Type enum (WITHDRAW, DEPOSIT). Change the deposits and withdraws tables in DBUtility to created_at timestamp, account_number varchar, amount decimal.\n- Update OperationRepository and OperationRepositoryImpl to use Operation: deposit and withdraw insert created_at and amount; findAllDeposits, findAllWithdraws, findAllDepositsByAccountNumber and findAllWithdrawsByAccountNumber return Operation values with withdrawal amounts negative and createdAt read from created_at; findAllByAccountNumber(account) merges withdrawals and deposits for the account sorted by createdAt ascending; currentBalance returns deposits minus withdrawals using IFNULL (0 when empty).\n- Keep existing deposit, withdraw and balance behavior working; tests should cover timestamps, signed withdrawal amounts and history order.",
+          "reference_files": [
+            "src/main/java/com/github/derickfelix/bankapplication/models/Operation.java",
+            "src/main/java/com/github/derickfelix/bankapplication/repositories/OperationRepository.java",
+            "src/main/java/com/github/derickfelix/bankapplication/repositories/impl/OperationRepositoryImpl.java",
+            "src/main/java/com/github/derickfelix/bankapplication/utilities/DBUtility.java"
+          ],
+          "grader": {
+            "file": "tests/bankapp_account_history.java",
+            "copy_to": "eval_tests/BankappAccountHistory.java",
+            "command": "/jdk/bin/javac -encoding UTF-8 -cp /jars/h2-2.1.210.jar -d /tmp/classes $(find src/main/java -name '*.java') eval_tests/BankappAccountHistory.java && /jdk/bin/java -Djava.awt.headless=true -cp /tmp/classes:/jars/h2-2.1.210.jar BankappAccountHistory",
+            "timeout_seconds": 180
+          }
+        }
+      ],
+      "equivalence": {
+        "base_tests_command": "javac all src/main/java + run data/experiments/tests/bankapp_baseline_equivalence.java (bankapp has no upstream tests; baseline functional checks)",
+        "verified_conditions": 5
+      }
     }
-  ]
+  ],
+  "agent_runtime": {
+    "tool": "opencode",
+    "adapter": "scripts/opencode_agent.py",
+    "container_image": "rust:1.88-bookworm",
+    "timeout_seconds": 840,
+    "runner_timeout_seconds": 900,
+    "step_budget": 60,
+    "config": "fresh container per run; opencode --standalone --format json --auto; isolated XDG/HOME directories; credentials imported from stdin and temp auth file removed before opencode starts; no paid balance; identical flags, image, prompt and step budget for all three models"
+  }
 }

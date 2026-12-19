@@ -1,14 +1,17 @@
-"""Parse tree extraction for Python, TypeScript/JavaScript and C++ files."""
+"""Parse tree extraction for Python, TypeScript/JavaScript, C++, Go and Java files."""
 from __future__ import annotations
 
 import ast
 import hashlib
+import re
 from dataclasses import dataclass, field
 from pathlib import PurePosixPath
 from typing import Iterable
 
 from tree_sitter import Language, Parser
 import tree_sitter_cpp
+import tree_sitter_go
+import tree_sitter_java
 import tree_sitter_javascript
 import tree_sitter_python
 import tree_sitter_typescript
@@ -18,6 +21,8 @@ LANG_TS = Language(tree_sitter_typescript.language_typescript())
 LANG_TSX = Language(tree_sitter_typescript.language_tsx())
 LANG_JS = Language(tree_sitter_javascript.language())
 LANG_CPP = Language(tree_sitter_cpp.language())
+LANG_GO = Language(tree_sitter_go.language())
+LANG_JAVA = Language(tree_sitter_java.language())
 
 PARSER_KEYS = {
     "ts": LANG_TS,
@@ -25,6 +30,8 @@ PARSER_KEYS = {
     "js": LANG_JS,
     "jsx": LANG_JS,
     "cpp": LANG_CPP,
+    "go": LANG_GO,
+    "java": LANG_JAVA,
 }
 
 
@@ -123,6 +130,10 @@ def language_of(path: str) -> str:
         return "jsx"
     if suffix in (".c", ".cc", ".cpp", ".cxx", ".h", ".hh", ".hpp", ".hxx"):
         return "cpp"
+    if suffix == ".go":
+        return "go"
+    if suffix == ".java":
+        return "java"
     raise KeyError(f"unsupported source extension: {path}")
 
 
@@ -130,8 +141,6 @@ def parse_file(path: str, text: str) -> ParsedFile:
     language = language_of(path)
     if language == "python":
         return _parse_python(path, text)
-    if language == "cpp":
-        return _parse_treesitter(path, text, "cpp")
     return _parse_treesitter(path, text, language)
 
 
@@ -235,6 +244,7 @@ FUNCTION_SCOPE_KINDS = frozenset({
     "function_declaration", "function_expression", "arrow_function",
     "method_definition", "generator_function_declaration", "function_definition",
     "lambda_expression", "function", "method", "constructor",
+    "method_declaration", "constructor_declaration", "func_literal",
 })
 CLASS_SCOPE_KINDS = frozenset({"class_declaration", "class_definition", "class_specifier"})
 
@@ -253,12 +263,131 @@ def _string_content(node) -> str | None:
     return None
 
 
+_GO_ERROR_COND_RE = re.compile(
+    r"^\s*(?:(?P<left>[A-Za-z_][A-Za-z0-9_.]*)\s*!=\s*nil|nil\s*!=\s*(?P<right>[A-Za-z_][A-Za-z0-9_.]*))\s*$"
+)
+
+
+def _go_error_like_name(text: str) -> bool:
+    name = text.strip().split(".")[-1]
+    if not name:
+        return False
+    low = name.lower()
+    return (
+        low in ("err", "error")
+        or low.startswith("err")
+        or low.endswith("err")
+        or low.endswith("error")
+    )
+
+
+def _go_expr_mentions_error(text: str, error_funcs: set[str]) -> bool:
+    for word in re.findall(r"[A-Za-z_][A-Za-z0-9_]*", text):
+        if word in error_funcs or _go_error_like_name(word):
+            return True
+    return False
+
+
+def _go_is_empty_block(block) -> bool:
+    for child in block.named_children:
+        if child.type in ("comment", "line_comment", "block_comment"):
+            continue
+        return False
+    return True
+
+
+def _enclosing_function(node):
+    current = node.parent
+    while current is not None:
+        if current.type in FUNCTION_SCOPE_KINDS:
+            return current
+        current = current.parent
+    return node
+
+
+def _collect_go_error_funcs(root) -> set[str]:
+    names: set[str] = set()
+    stack = [root]
+    while stack:
+        node = stack.pop()
+        if node.type in ("function_declaration", "method_declaration"):
+            result_node = node.child_by_field_name("result")
+            name_node = node.child_by_field_name("name")
+            if result_node is not None and name_node is not None \
+                    and re.search(r"\berror\b", _text(result_node)):
+                names.add(_text(name_node))
+        stack.extend(node.named_children)
+    return names
+
+
+def _collect_go_swallowed(node, result: ParsedFile, error_funcs: set[str]) -> None:
+    kind = node.type
+    if kind == "if_statement":
+        condition = node.child_by_field_name("condition")
+        consequence = node.child_by_field_name("consequence")
+        if condition is not None and consequence is not None \
+                and consequence.type == "block" and _go_is_empty_block(consequence):
+            match = _GO_ERROR_COND_RE.match(_text(condition))
+            if match is not None:
+                ident = match.group("left") or match.group("right")
+                if _go_error_like_name(ident):
+                    shape = _treesitter_shape(node)
+                    result.swallowed.append(Occurrence(
+                        line=node.start_point[0] + 1,
+                        end_line=node.end_point[0] + 1,
+                        detail="empty_error_check",
+                        fingerprint=_fingerprint("go", "swallowed_error", shape),
+                        block_line=node.start_point[0] + 1,
+                        block_end_line=node.end_point[0] + 1,
+                        shape=shape,
+                    ))
+        return
+    if kind in ("assignment_statement", "short_var_declaration"):
+        left = node.child_by_field_name("left")
+        right = node.child_by_field_name("right")
+        if left is not None and right is not None:
+            left_text = _text(left)
+            if re.search(r"(?:^|[\s,(\[])_(?=$|[\s,)\]])", left_text) \
+                    and _go_expr_mentions_error(_text(right), error_funcs):
+                block = _enclosing_function(node)
+                shape = _treesitter_shape(block)
+                result.swallowed.append(Occurrence(
+                    line=node.start_point[0] + 1,
+                    end_line=node.end_point[0] + 1,
+                    detail="blank_error_assignment",
+                    fingerprint=_fingerprint("go", "swallowed_error", shape),
+                    block_line=block.start_point[0] + 1,
+                    block_end_line=block.end_point[0] + 1,
+                    shape=shape,
+                ))
+        return
+    if kind == "expression_statement" and node.named_children:
+        call = node.named_children[0]
+        if call.type == "call_expression":
+            fn = call.child_by_field_name("function")
+            if fn is not None:
+                callee = _text(fn).split(".")[-1]
+                if callee in error_funcs:
+                    block = _enclosing_function(node)
+                    shape = _treesitter_shape(block)
+                    result.swallowed.append(Occurrence(
+                        line=node.start_point[0] + 1,
+                        end_line=node.end_point[0] + 1,
+                        detail="ignored_returned_error",
+                        fingerprint=_fingerprint("go", "swallowed_error", shape),
+                        block_line=block.start_point[0] + 1,
+                        block_end_line=block.end_point[0] + 1,
+                        shape=shape,
+                    ))
+
+
 def _parse_treesitter(path: str, text: str, parser_key: str) -> ParsedFile:
     result = ParsedFile(path=path, language=parser_key)
     parser = _parser_for(parser_key)
     source = text.encode("utf-8", errors="replace")
     tree = parser.parse(source)
     result.syntactic_error = tree.root_node.has_error
+    go_error_funcs = _collect_go_error_funcs(tree.root_node) if parser_key == "go" else set()
 
     def visit(node, depth: int) -> None:
         kind = node.type
@@ -268,17 +397,19 @@ def _parse_treesitter(path: str, text: str, parser_key: str) -> ParsedFile:
             body = node.child_by_field_name("body")
             if body is None:
                 for child in node.named_children:
-                    if child.type in ("statement_block", "compound_statement"):
+                    if child.type in ("statement_block", "compound_statement", "block"):
                         body = child
                         break
             if body is not None:
                 substantive = [
                     ch for ch in body.named_children
-                    if ch.type not in ("comment", "empty_statement")
+                    if ch.type not in ("comment", "line_comment", "block_comment",
+                                       "empty_statement")
                 ]
                 if not substantive:
                     block = node.parent
-                    while block is not None and block.type != "try_statement":
+                    while block is not None and block.type not in (
+                            "try_statement", "try_with_resources_statement"):
                         block = block.parent
                     if block is None:
                         # DECISION 2026-12-19: error-recovered catch outside try
@@ -294,6 +425,8 @@ def _parse_treesitter(path: str, text: str, parser_key: str) -> ParsedFile:
                         block_end_line=block.end_point[0] + 1,
                         shape=shape,
                     ))
+        if parser_key == "go":
+            _collect_go_swallowed(node, result, go_error_funcs)
         if kind == "if_statement":
             own_depth = depth + 1
             if own_depth >= 3:
@@ -356,6 +489,42 @@ def _parse_treesitter(path: str, text: str, parser_key: str) -> ParsedFile:
                     result.imports.append(ImportRef(
                         source=raw[1:-1], line=node.start_point[0] + 1, kind="cpp_include",
                     ))
+        if parser_key == "java":
+            if kind == "import_declaration":
+                raw = _text(node).strip()
+                body = raw[len("import"):].strip() if raw.startswith("import") else raw
+                body = body.rstrip(";").strip()
+                is_static = body.startswith("static ")
+                if is_static:
+                    body = body[len("static"):].strip()
+                wildcard = body.endswith(".*")
+                if wildcard:
+                    body = body[:-2]
+                names: tuple[str, ...] = ()
+                if wildcard:
+                    names = ("wildcard",)
+                elif is_static:
+                    names = ("static",)
+                result.imports.append(ImportRef(
+                    source=body,
+                    line=node.start_point[0] + 1,
+                    kind="java_import_static" if is_static else "java_import",
+                    names=names,
+                ))
+        if parser_key == "go" and kind == "import_spec":
+            path_node = node.child_by_field_name("path")
+            if path_node is not None:
+                raw = _text(path_node)
+                if len(raw) >= 2 and raw[0] == '"' and raw[-1] == '"':
+                    raw = raw[1:-1]
+                name_node = node.child_by_field_name("name")
+                alias = _text(name_node) if name_node is not None else ""
+                result.imports.append(ImportRef(
+                    source=raw,
+                    line=node.start_point[0] + 1,
+                    kind="go_import",
+                    names=(alias,) if alias else (),
+                ))
         for child in node.named_children:
             visit(child, depth)
 

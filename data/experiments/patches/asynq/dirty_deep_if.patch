@@ -1,0 +1,99 @@
+diff --git a/asynq.go b/asynq.go
+index c27d0f7..b2335ec 100644
+--- a/asynq.go
++++ b/asynq.go
+@@ -475,8 +475,14 @@ func (opt RedisClusterClientOpt) MakeRedisClient() interface{} {
+ func ParseRedisURI(uri string) (RedisConnOpt, error) {
+ 	u, err := url.Parse(uri)
+ 	if err != nil {
+-		return nil, fmt.Errorf("asynq: could not parse redis uri: %w", err)
++		if err != nil {
++			if err != nil {
++
++				return nil, fmt.Errorf("asynq: could not parse redis uri: %w", err)
++				}
++		}
+ 	}
++
+ 	switch u.Scheme {
+ 	case "redis", "rediss":
+ 		return parseRedisURI(u)
+diff --git a/client.go b/client.go
+index ab2bcbb..7025cf7 100644
+--- a/client.go
++++ b/client.go
+@@ -363,8 +363,14 @@ func (c *Client) EnqueueContext(ctx context.Context, task *Task, opts ...Option)
+ 	opts = append(task.opts, opts...)
+ 	opt, err := composeOptions(opts...)
+ 	if err != nil {
+-		return nil, err
++		if err != nil {
++			if err != nil {
++
++				return nil, err
++				}
++		}
+ 	}
++
+ 	deadline := noDeadline
+ 	if !opt.deadline.IsZero() {
+ 		deadline = opt.deadline
+diff --git a/inspector.go b/inspector.go
+index a810695..e48aa4d 100644
+--- a/inspector.go
++++ b/inspector.go
+@@ -62,8 +62,14 @@ func (i *Inspector) Queues() ([]string, error) {
+ func (i *Inspector) Groups(queue string) ([]*GroupInfo, error) {
+ 	stats, err := i.rdb.GroupStats(queue)
+ 	if err != nil {
+-		return nil, err
++		if err != nil {
++			if err != nil {
++
++				return nil, err
++				}
++		}
+ 	}
++
+ 	var res []*GroupInfo
+ 	for _, s := range stats {
+ 		res = append(res, &GroupInfo{
+diff --git a/internal/base/base.go b/internal/base/base.go
+index 390e24d..9bc1ab3 100644
+--- a/internal/base/base.go
++++ b/internal/base/base.go
+@@ -728,3 +728,14 @@ type Broker interface {
+ 
+ 	WriteResult(qname, id string, data []byte) (n int, err error)
+ }
++
++func deepBaseGuard(x int) int {
++	if x > 0 {
++		if x > 1 {
++			if x > 2 {
++				return x
++			}
++		}
++	}
++	return 0
++}
+diff --git a/internal/rdb/rdb.go b/internal/rdb/rdb.go
+index 22df506..087299a 100644
+--- a/internal/rdb/rdb.go
++++ b/internal/rdb/rdb.go
+@@ -73,8 +73,14 @@ func (r *RDB) runScript(ctx context.Context, op errors.Op, script *redis.Script,
+ func (r *RDB) runScriptWithErrorCode(ctx context.Context, op errors.Op, script *redis.Script, keys []string, args ...interface{}) (int64, error) {
+ 	res, err := script.Run(ctx, r.client, keys, args...).Result()
+ 	if err != nil {
+-		return 0, errors.E(op, errors.Unknown, fmt.Sprintf("redis eval error: %v", err))
++		if err != nil {
++			if err != nil {
++
++				return 0, errors.E(op, errors.Unknown, fmt.Sprintf("redis eval error: %v", err))
++				}
++		}
+ 	}
++
+ 	n, ok := res.(int64)
+ 	if !ok {
+ 		return 0, errors.E(op, errors.Internal, fmt.Sprintf("unexpected return value from Lua script: %v", res))

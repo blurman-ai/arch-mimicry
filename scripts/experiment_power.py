@@ -141,12 +141,15 @@ def analytic_pairs(model: CountModel, rr: float, lines: float, *,
     return int(math.ceil(pairs))
 
 
-def required_runs(pairs: int, *, tasks: int, agents: int, conditions: int) -> dict[str, Any]:
+def required_runs(pairs: int, *, tasks: int, agents: int, conditions: int,
+                  task_condition_cells: int | None = None) -> dict[str, Any]:
     repeats = int(math.ceil(pairs / (tasks * agents)))
+    cells = tasks * conditions if task_condition_cells is None else task_condition_cells
     return {
         "required_pairs": pairs,
         "repeats_per_cell": repeats,
-        "runs_full_design": tasks * agents * conditions * repeats,
+        "task_condition_cells": cells,
+        "runs_full_design": cells * agents * repeats,
         "runs_clean_and_dirty_only": tasks * agents * 2 * repeats,
     }
 
@@ -156,26 +159,35 @@ def build_report(*, seed: int = 20261219, reps: int = 200,
                  repeats_grid: tuple[int, ...] = DEFAULT_REPEATS_GRID,
                  rr_grid: tuple[float, ...] = DEFAULT_RR_GRID,
                  tasks: int = DEFAULT_TASKS, agents: int = DEFAULT_AGENTS,
-                 conditions: int = DEFAULT_CONDITIONS) -> dict[str, Any]:
+                 conditions: int = DEFAULT_CONDITIONS,
+                 task_condition_cells: int | None = None,
+                 unfinished_grid: tuple[float, ...] = (0.0, UNFINISHED_FRACTION),
+                 pilot_measurements: dict[str, Any] | None = None,
+                 schema: str = "experiment_power_2026-12-19") -> dict[str, Any]:
     models = {
         kind: CountModel(FROZEN_WAVE1_RATES_PER_1000[kind],
                          FROZEN_WAVE1_THETA_CLEAN[kind])
         for kind in KINDS
     }
+    cells = tasks * conditions if task_condition_cells is None else task_condition_cells
     report: dict[str, Any] = {
-        "schema": "experiment_power_2026-12-19",
+        "schema": schema,
         "seed": seed,
         "reps": reps,
         "tasks": tasks,
         "agents": agents,
         "conditions": conditions,
+        "task_condition_cells": cells,
         "frozen_wave1_rates_per_1000_lines": FROZEN_WAVE1_RATES_PER_1000,
         "frozen_wave1_theta_clean": FROZEN_WAVE1_THETA_CLEAN,
         "alpha_one_sided": 0.025,
         "unfinished_fraction_sensitivity": UNFINISHED_FRACTION,
+        "unfinished_grid": list(unfinished_grid),
         "power_grid": [],
         "required_pairs_analytic": [],
     }
+    if pilot_measurements is not None:
+        report["pilot_measurements"] = pilot_measurements
     for lines in lines_grid:
         for rr in rr_grid:
             for kind in KINDS:
@@ -186,11 +198,11 @@ def build_report(*, seed: int = 20261219, reps: int = 200,
                                        reps=reps)
                     report["power_grid"].append({
                         "kind": kind, "lines": lines, "rr": rr,
-                        "repeats": repeats, "runs_full_design":
-                            tasks * agents * conditions * repeats,
+                        "repeats": repeats,
+                        "runs_full_design": cells * agents * repeats,
                         **sim,
                     })
-                for unfinished in (0.0, UNFINISHED_FRACTION):
+                for unfinished in unfinished_grid:
                     pairs = analytic_pairs(model, rr, lines, unfinished=unfinished)
                     if pairs is None:
                         continue
@@ -198,9 +210,31 @@ def build_report(*, seed: int = 20261219, reps: int = 200,
                         "kind": kind, "lines": lines, "rr": rr,
                         "unfinished_fraction": unfinished,
                         **required_runs(pairs, tasks=tasks, agents=agents,
-                                        conditions=conditions),
+                                        conditions=conditions,
+                                        task_condition_cells=task_condition_cells),
                     })
     return report
+
+
+def pilot_measurements_from_summary(summary: dict[str, Any]) -> dict[str, Any]:
+    """Summarize the #011 pilot summary into per-run planning measurements."""
+    runs = int(summary["runs"])
+    lines = float(summary["added_own_lines"])
+    tokens = float(summary["tokens"])
+    duration = float(summary["duration_seconds"])
+    return {
+        "runs": runs,
+        "unfinished": int(summary["unfinished"]),
+        "unfinished_fraction": float(summary["unfinished_fraction"]),
+        "added_own_lines_total": lines,
+        "lines_per_run_mean": round(lines / runs, 4),
+        "tokens_total": tokens,
+        "tokens_per_run_mean": round(tokens / runs, 3),
+        "duration_seconds_total": round(duration, 3),
+        "duration_seconds_per_run_mean": round(duration / runs, 3),
+        "cost_usd": float(summary.get("total_cost_usd", 0.0)),
+        "billing_sources": summary.get("billing_sources", []),
+    }
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -210,11 +244,26 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--lines", nargs="+", type=float, default=list(DEFAULT_LINES_GRID))
     parser.add_argument("--rr", nargs="+", type=float, default=list(DEFAULT_RR_GRID))
     parser.add_argument("--repeats", nargs="+", type=int, default=list(DEFAULT_REPEATS_GRID))
+    parser.add_argument("--tasks", type=int, default=DEFAULT_TASKS)
+    parser.add_argument("--agents", type=int, default=DEFAULT_AGENTS)
+    parser.add_argument("--conditions", type=int, default=DEFAULT_CONDITIONS)
+    parser.add_argument("--task-condition-cells", type=int, default=None)
+    parser.add_argument("--unfinished", nargs="+", type=float, default=[0.0, UNFINISHED_FRACTION])
+    parser.add_argument("--pilot-summary", default=None)
+    parser.add_argument("--schema", default="experiment_power_2026-12-19")
     parser.add_argument("--out", default=None)
     args = parser.parse_args(argv)
+    pilot = None
+    if args.pilot_summary:
+        with open(args.pilot_summary, encoding="utf-8") as fh:
+            pilot = pilot_measurements_from_summary(json.load(fh))
     report = build_report(seed=args.seed, reps=args.reps,
                           lines_grid=tuple(args.lines), repeats_grid=tuple(args.repeats),
-                          rr_grid=tuple(args.rr))
+                          rr_grid=tuple(args.rr), tasks=args.tasks, agents=args.agents,
+                          conditions=args.conditions,
+                          task_condition_cells=args.task_condition_cells,
+                          unfinished_grid=tuple(args.unfinished),
+                          pilot_measurements=pilot, schema=args.schema)
     text = json.dumps(report, ensure_ascii=False, indent=2)
     if args.out:
         from pathlib import Path

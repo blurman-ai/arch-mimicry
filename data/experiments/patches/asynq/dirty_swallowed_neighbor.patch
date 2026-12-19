@@ -1,0 +1,13 @@
+diff --git a/syncer.go b/syncer.go
+index f1be193..e439504 100644
+--- a/syncer.go
++++ b/syncer.go
+@@ -85,3 +85,8 @@ func (s *syncer) start(wg *sync.WaitGroup) {
+ 		}
+ 	}()
+ }
++
++func swallowSyncError(err error) {
++	if err != nil {
++	}
++}

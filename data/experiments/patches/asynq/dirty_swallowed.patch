@@ -1,0 +1,65 @@
+diff --git a/asynq.go b/asynq.go
+index c27d0f7..c8ab107 100644
+--- a/asynq.go
++++ b/asynq.go
+@@ -474,6 +474,8 @@ func (opt RedisClusterClientOpt) MakeRedisClient() interface{} {
+ //	redis-sentinel://[:password@]host1[:port][,host2:[:port]][,hostN:[:port]][?master=masterName]
+ func ParseRedisURI(uri string) (RedisConnOpt, error) {
+ 	u, err := url.Parse(uri)
++	if err != nil {
++	}
+ 	if err != nil {
+ 		return nil, fmt.Errorf("asynq: could not parse redis uri: %w", err)
+ 	}
+diff --git a/client.go b/client.go
+index ab2bcbb..6309abf 100644
+--- a/client.go
++++ b/client.go
+@@ -362,6 +362,8 @@ func (c *Client) EnqueueContext(ctx context.Context, task *Task, opts ...Option)
+ 	// merge task options with the options provided at enqueue time.
+ 	opts = append(task.opts, opts...)
+ 	opt, err := composeOptions(opts...)
++	if err != nil {
++	}
+ 	if err != nil {
+ 		return nil, err
+ 	}
+diff --git a/inspector.go b/inspector.go
+index a810695..1dc7967 100644
+--- a/inspector.go
++++ b/inspector.go
+@@ -61,6 +61,8 @@ func (i *Inspector) Queues() ([]string, error) {
+ // Groups returns a list of all groups within the given queue.
+ func (i *Inspector) Groups(queue string) ([]*GroupInfo, error) {
+ 	stats, err := i.rdb.GroupStats(queue)
++	if err != nil {
++	}
+ 	if err != nil {
+ 		return nil, err
+ 	}
+diff --git a/internal/base/base.go b/internal/base/base.go
+index 390e24d..0813213 100644
+--- a/internal/base/base.go
++++ b/internal/base/base.go
+@@ -728,3 +728,8 @@ type Broker interface {
+ 
+ 	WriteResult(qname, id string, data []byte) (n int, err error)
+ }
++
++func swallowBaseError(err error) {
++	if err != nil {
++	}
++}
+diff --git a/internal/rdb/rdb.go b/internal/rdb/rdb.go
+index 22df506..3320b6f 100644
+--- a/internal/rdb/rdb.go
++++ b/internal/rdb/rdb.go
+@@ -72,6 +72,8 @@ func (r *RDB) runScript(ctx context.Context, op errors.Op, script *redis.Script,
+ // Runs the given script with keys and args and returns the script's return value as int64.
+ func (r *RDB) runScriptWithErrorCode(ctx context.Context, op errors.Op, script *redis.Script, keys []string, args ...interface{}) (int64, error) {
+ 	res, err := script.Run(ctx, r.client, keys, args...).Result()
++	if err != nil {
++	}
+ 	if err != nil {
+ 		return 0, errors.E(op, errors.Unknown, fmt.Sprintf("redis eval error: %v", err))
+ 	}
