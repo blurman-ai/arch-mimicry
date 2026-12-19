@@ -1,0 +1,100 @@
+{
+  "claims": {
+    "created_debt": {
+      "agreement": null,
+      "allowed_values": [
+        "yes",
+        "no",
+        "uncertain"
+      ],
+      "both_decided": 0,
+      "confusion": {},
+      "human_decided": 0,
+      "human_empty": 24,
+      "human_labeled": 0,
+      "human_uncertain": 0,
+      "invalid_labels": 0,
+      "matches": 0,
+      "model_no_decision": 0,
+      "model_uncertain": 0,
+      "rows": 24,
+      "wilson_high": null,
+      "wilson_low": null
+    },
+    "precedent_present": {
+      "agreement": null,
+      "allowed_values": [
+        "yes",
+        "no",
+        "uncertain"
+      ],
+      "both_decided": 0,
+      "confusion": {},
+      "human_decided": 0,
+      "human_empty": 24,
+      "human_labeled": 0,
+      "human_uncertain": 0,
+      "invalid_labels": 0,
+      "matches": 0,
+      "model_no_decision": 0,
+      "model_uncertain": 0,
+      "rows": 24,
+      "wilson_high": null,
+      "wilson_low": null
+    },
+    "precedent_similarity": {
+      "agreement": null,
+      "allowed_values": [
+        "copy",
+        "pattern",
+        "unrelated",
+        "uncertain"
+      ],
+      "both_decided": 0,
+      "confusion": {},
+      "human_decided": 0,
+      "human_empty": 24,
+      "human_labeled": 0,
+      "human_uncertain": 0,
+      "invalid_labels": 0,
+      "matches": 0,
+      "model_no_decision": 0,
+      "model_uncertain": 0,
+      "rows": 24,
+      "wilson_high": null,
+      "wilson_low": null
+    },
+    "removed_debt": {
+      "agreement": null,
+      "allowed_values": [
+        "yes",
+        "no",
+        "uncertain"
+      ],
+      "both_decided": 0,
+      "confusion": {},
+      "human_decided": 0,
+      "human_empty": 24,
+      "human_labeled": 0,
+      "human_uncertain": 0,
+      "invalid_labels": 0,
+      "matches": 0,
+      "model_no_decision": 0,
+      "model_uncertain": 0,
+      "rows": 24,
+      "wilson_high": null,
+      "wilson_low": null
+    }
+  },
+  "rule": "compare human_label with model claim value only when human_label is filled and not 'uncertain' and the model state is success with a non-uncertain claim value; refused/timeout/failed/uncertain/missing are reported as model or human no-decision counts and never counted as agreement",
+  "totals": {
+    "agreement": null,
+    "both_decided": 0,
+    "human_empty": 96,
+    "human_labeled": 0,
+    "human_uncertain": 0,
+    "matches": 0,
+    "model_no_decision": 0,
+    "sheet_rows": 96
+  }
+}

@@ -1,0 +1,1351 @@
+{
+  "analyzer_version": "semantic-2026-12-19.1",
+  "client": "fake",
+  "client_kind": "fake",
+  "dry_run": true,
+  "estimate": {
+    "budget_max_calls": 72,
+    "calls_expected": 24,
+    "calls_max_by_retry": 72,
+    "cost_coefficient_input_per_million_input_tokens": 0.348282,
+    "cost_coefficient_output_per_million_output_tokens": 0.0576,
+    "cost_formula": "cost_usd = coefficient_input * P_in_per_mtok + coefficient_output * P_out_per_mtok; provider prices are set by the owner",
+    "cost_mark": "price_not_configured",
+    "input_tokens_est_total": 116094,
+    "input_tokens_est_worst_attempts": 348282,
+    "mark": "estimate",
+    "max_output_tokens_per_call": 800,
+    "note": "No provider price or real provider token usage is asserted; fake cost is zero.",
+    "output_tokens_cap_total": 19200,
+    "output_tokens_cap_worst_attempts": 57600,
+    "output_tokens_est_fake_total": 6968,
+    "price_input_micros_per_mtok": null,
+    "price_output_micros_per_mtok": null,
+    "rows": 24,
+    "token_estimate_method": "ceil(chars/4); fake token counts are synthetic"
+  },
+  "inputs": {
+    "context_chars_max": 20000,
+    "context_chars_median": 15989.0,
+    "context_chars_min": 3071,
+    "context_chars_total": 352072,
+    "context_estimated_tokens_total": 88026,
+    "prompt_chars_by_annotation": {
+      "S001": 21143,
+      "S002": 14904,
+      "S003": 17495,
+      "S004": 24656,
+      "S005": 24598,
+      "S006": 19262,
+      "S007": 24770,
+      "S008": 21964,
+      "S009": 18629,
+      "S010": 9947,
+      "S011": 20698,
+      "S012": 24595,
+      "S013": 18198,
+      "S014": 21159,
+      "S015": 9949,
+      "S016": 25898,
+      "S017": 15364,
+      "S018": 24486,
+      "S019": 25098,
+      "S020": 24171,
+      "S021": 6277,
+      "S022": 8392,
+      "S023": 17731,
+      "S024": 24959
+    },
+    "prompt_chars_max": 25898,
+    "prompt_chars_median": 20920.5,
+    "prompt_chars_min": 6277,
+    "prompt_chars_total": 464343,
+    "token_estimate_method": "ceil(chars/4)"
+  },
+  "manifest": {
+    "lang_counts": {
+      "cpp": 2,
+      "python": 10,
+      "ts_js": 12
+    },
+    "rows": 24,
+    "seed": 20261219,
+    "selection_version": "semantic-calibration-v1",
+    "strata_counts": {
+      "control": 3924,
+      "cycle": 32,
+      "new_deep_if": 365,
+      "new_swallowed": 523,
+      "removed": 106,
+      "touched_existing_only": 44
+    }
+  },
+  "model": "fake-semantic-v1",
+  "passes": [
+    {
+      "cache_hits": 0,
+      "client_calls": 24,
+      "cost": {
+        "known_total_micros": 0,
+        "sources": {
+          "fake_zero": 24
+        },
+        "unreported_records": 0
+      },
+      "pass": 1,
+      "response_counts": {
+        "claim_values": {
+          "created_debt": {
+            "no": 4,
+            "uncertain": 7,
+            "yes": 13
+          },
+          "precedent_present": {
+            "no": 9,
+            "uncertain": 11,
+            "yes": 4
+          },
+          "precedent_similarity": {
+            "copy": 4,
+            "pattern": 7,
+            "uncertain": 7,
+            "unrelated": 6
+          },
+          "removed_debt": {
+            "no": 8,
+            "uncertain": 8,
+            "yes": 8
+          }
+        },
+        "response_statuses": {
+          "ok": 24
+        }
+      },
+      "retry_attempts": 0,
+      "rows": [
+        {
+          "annotation_id": "S001",
+          "attempt": 1,
+          "cache_hit": false,
+          "client_calls": 1,
+          "cost": {
+            "amount_micros": 0,
+            "currency": "USD",
+            "source": "fake_zero"
+          },
+          "cycle": 0,
+          "error_code": null,
+          "next_action": "done",
+          "prompt_chars": 21143,
+          "refusal_reason": null,
+          "state": "success",
+          "stratum": "new_swallowed",
+          "usage": {
+            "cached_input_tokens": 0,
+            "input_tokens": 5286,
+            "output_tokens": 255,
+            "token_source": "chars_div_4_fake_estimate"
+          }
+        },
+        {
+          "annotation_id": "S002",
+          "attempt": 1,
+          "cache_hit": false,
+          "client_calls": 1,
+          "cost": {
+            "amount_micros": 0,
+            "currency": "USD",
+            "source": "fake_zero"
+          },
+          "cycle": 0,
+          "error_code": null,
+          "next_action": "done",
+          "prompt_chars": 14904,
+          "refusal_reason": null,
+          "state": "success",
+          "stratum": "new_swallowed",
+          "usage": {
+            "cached_input_tokens": 0,
+            "input_tokens": 3726,
+            "output_tokens": 302,
+            "token_source": "chars_div_4_fake_estimate"
+          }
+        },
+        {
+          "annotation_id": "S003",
+          "attempt": 1,
+          "cache_hit": false,
+          "client_calls": 1,
+          "cost": {
+            "amount_micros": 0,
+            "currency": "USD",
+            "source": "fake_zero"
+          },
+          "cycle": 0,
+          "error_code": null,
+          "next_action": "done",
+          "prompt_chars": 17495,
+          "refusal_reason": null,
+          "state": "success",
+          "stratum": "new_swallowed",
+          "usage": {
+            "cached_input_tokens": 0,
+            "input_tokens": 4374,
+            "output_tokens": 236,
+            "token_source": "chars_div_4_fake_estimate"
+          }
+        },
+        {
+          "annotation_id": "S004",
+          "attempt": 1,
+          "cache_hit": false,
+          "client_calls": 1,
+          "cost": {
+            "amount_micros": 0,
+            "currency": "USD",
+            "source": "fake_zero"
+          },
+          "cycle": 0,
+          "error_code": null,
+          "next_action": "done",
+          "prompt_chars": 24656,
+          "refusal_reason": null,
+          "state": "success",
+          "stratum": "new_swallowed",
+          "usage": {
+            "cached_input_tokens": 0,
+            "input_tokens": 6164,
+            "output_tokens": 241,
+            "token_source": "chars_div_4_fake_estimate"
+          }
+        },
+        {
+          "annotation_id": "S005",
+          "attempt": 1,
+          "cache_hit": false,
+          "client_calls": 1,
+          "cost": {
+            "amount_micros": 0,
+            "currency": "USD",
+            "source": "fake_zero"
+          },
+          "cycle": 0,
+          "error_code": null,
+          "next_action": "done",
+          "prompt_chars": 24598,
+          "refusal_reason": null,
+          "state": "success",
+          "stratum": "new_deep_if",
+          "usage": {
+            "cached_input_tokens": 0,
+            "input_tokens": 6150,
+            "output_tokens": 233,
+            "token_source": "chars_div_4_fake_estimate"
+          }
+        },
+        {
+          "annotation_id": "S006",
+          "attempt": 1,
+          "cache_hit": false,
+          "client_calls": 1,
+          "cost": {
+            "amount_micros": 0,
+            "currency": "USD",
+            "source": "fake_zero"
+          },
+          "cycle": 0,
+          "error_code": null,
+          "next_action": "done",
+          "prompt_chars": 19262,
+          "refusal_reason": null,
+          "state": "success",
+          "stratum": "new_deep_if",
+          "usage": {
+            "cached_input_tokens": 0,
+            "input_tokens": 4816,
+            "output_tokens": 266,
+            "token_source": "chars_div_4_fake_estimate"
+          }
+        },
+        {
+          "annotation_id": "S007",
+          "attempt": 1,
+          "cache_hit": false,
+          "client_calls": 1,
+          "cost": {
+            "amount_micros": 0,
+            "currency": "USD",
+            "source": "fake_zero"
+          },
+          "cycle": 0,
+          "error_code": null,
+          "next_action": "done",
+          "prompt_chars": 24770,
+          "refusal_reason": null,
+          "state": "success",
+          "stratum": "new_deep_if",
+          "usage": {
+            "cached_input_tokens": 0,
+            "input_tokens": 6193,
+            "output_tokens": 243,
+            "token_source": "chars_div_4_fake_estimate"
+          }
+        },
+        {
+          "annotation_id": "S008",
+          "attempt": 1,
+          "cache_hit": false,
+          "client_calls": 1,
+          "cost": {
+            "amount_micros": 0,
+            "currency": "USD",
+            "source": "fake_zero"
+          },
+          "cycle": 0,
+          "error_code": null,
+          "next_action": "done",
+          "prompt_chars": 21964,
+          "refusal_reason": null,
+          "state": "success",
+          "stratum": "new_deep_if",
+          "usage": {
+            "cached_input_tokens": 0,
+            "input_tokens": 5491,
+            "output_tokens": 296,
+            "token_source": "chars_div_4_fake_estimate"
+          }
+        },
+        {
+          "annotation_id": "S009",
+          "attempt": 1,
+          "cache_hit": false,
+          "client_calls": 1,
+          "cost": {
+            "amount_micros": 0,
+            "currency": "USD",
+            "source": "fake_zero"
+          },
+          "cycle": 0,
+          "error_code": null,
+          "next_action": "done",
+          "prompt_chars": 18629,
+          "refusal_reason": null,
+          "state": "success",
+          "stratum": "removed",
+          "usage": {
+            "cached_input_tokens": 0,
+            "input_tokens": 4658,
+            "output_tokens": 396,
+            "token_source": "chars_div_4_fake_estimate"
+          }
+        },
+        {
+          "annotation_id": "S010",
+          "attempt": 1,
+          "cache_hit": false,
+          "client_calls": 1,
+          "cost": {
+            "amount_micros": 0,
+            "currency": "USD",
+            "source": "fake_zero"
+          },
+          "cycle": 0,
+          "error_code": null,
+          "next_action": "done",
+          "prompt_chars": 9947,
+          "refusal_reason": null,
+          "state": "success",
+          "stratum": "removed",
+          "usage": {
+            "cached_input_tokens": 0,
+            "input_tokens": 2487,
+            "output_tokens": 360,
+            "token_source": "chars_div_4_fake_estimate"
+          }
+        },
+        {
+          "annotation_id": "S011",
+          "attempt": 1,
+          "cache_hit": false,
+          "client_calls": 1,
+          "cost": {
+            "amount_micros": 0,
+            "currency": "USD",
+            "source": "fake_zero"
+          },
+          "cycle": 0,
+          "error_code": null,
+          "next_action": "done",
+          "prompt_chars": 20698,
+          "refusal_reason": null,
+          "state": "success",
+          "stratum": "removed",
+          "usage": {
+            "cached_input_tokens": 0,
+            "input_tokens": 5175,
+            "output_tokens": 278,
+            "token_source": "chars_div_4_fake_estimate"
+          }
+        },
+        {
+          "annotation_id": "S012",
+          "attempt": 1,
+          "cache_hit": false,
+          "client_calls": 1,
+          "cost": {
+            "amount_micros": 0,
+            "currency": "USD",
+            "source": "fake_zero"
+          },
+          "cycle": 0,
+          "error_code": null,
+          "next_action": "done",
+          "prompt_chars": 24595,
+          "refusal_reason": null,
+          "state": "success",
+          "stratum": "removed",
+          "usage": {
+            "cached_input_tokens": 0,
+            "input_tokens": 6149,
+            "output_tokens": 325,
+            "token_source": "chars_div_4_fake_estimate"
+          }
+        },
+        {
+          "annotation_id": "S013",
+          "attempt": 1,
+          "cache_hit": false,
+          "client_calls": 1,
+          "cost": {
+            "amount_micros": 0,
+            "currency": "USD",
+            "source": "fake_zero"
+          },
+          "cycle": 0,
+          "error_code": null,
+          "next_action": "done",
+          "prompt_chars": 18198,
+          "refusal_reason": null,
+          "state": "success",
+          "stratum": "touched_existing_only",
+          "usage": {
+            "cached_input_tokens": 0,
+            "input_tokens": 4550,
+            "output_tokens": 256,
+            "token_source": "chars_div_4_fake_estimate"
+          }
+        },
+        {
+          "annotation_id": "S014",
+          "attempt": 1,
+          "cache_hit": false,
+          "client_calls": 1,
+          "cost": {
+            "amount_micros": 0,
+            "currency": "USD",
+            "source": "fake_zero"
+          },
+          "cycle": 0,
+          "error_code": null,
+          "next_action": "done",
+          "prompt_chars": 21159,
+          "refusal_reason": null,
+          "state": "success",
+          "stratum": "touched_existing_only",
+          "usage": {
+            "cached_input_tokens": 0,
+            "input_tokens": 5290,
+            "output_tokens": 261,
+            "token_source": "chars_div_4_fake_estimate"
+          }
+        },
+        {
+          "annotation_id": "S015",
+          "attempt": 1,
+          "cache_hit": false,
+          "client_calls": 1,
+          "cost": {
+            "amount_micros": 0,
+            "currency": "USD",
+            "source": "fake_zero"
+          },
+          "cycle": 0,
+          "error_code": null,
+          "next_action": "done",
+          "prompt_chars": 9949,
+          "refusal_reason": null,
+          "state": "success",
+          "stratum": "touched_existing_only",
+          "usage": {
+            "cached_input_tokens": 0,
+            "input_tokens": 2488,
+            "output_tokens": 422,
+            "token_source": "chars_div_4_fake_estimate"
+          }
+        },
+        {
+          "annotation_id": "S016",
+          "attempt": 1,
+          "cache_hit": false,
+          "client_calls": 1,
+          "cost": {
+            "amount_micros": 0,
+            "currency": "USD",
+            "source": "fake_zero"
+          },
+          "cycle": 0,
+          "error_code": null,
+          "next_action": "done",
+          "prompt_chars": 25898,
+          "refusal_reason": null,
+          "state": "success",
+          "stratum": "touched_existing_only",
+          "usage": {
+            "cached_input_tokens": 0,
+            "input_tokens": 6475,
+            "output_tokens": 397,
+            "token_source": "chars_div_4_fake_estimate"
+          }
+        },
+        {
+          "annotation_id": "S017",
+          "attempt": 1,
+          "cache_hit": false,
+          "client_calls": 1,
+          "cost": {
+            "amount_micros": 0,
+            "currency": "USD",
+            "source": "fake_zero"
+          },
+          "cycle": 0,
+          "error_code": null,
+          "next_action": "done",
+          "prompt_chars": 15364,
+          "refusal_reason": null,
+          "state": "success",
+          "stratum": "cycle",
+          "usage": {
+            "cached_input_tokens": 0,
+            "input_tokens": 3841,
+            "output_tokens": 256,
+            "token_source": "chars_div_4_fake_estimate"
+          }
+        },
+        {
+          "annotation_id": "S018",
+          "attempt": 1,
+          "cache_hit": false,
+          "client_calls": 1,
+          "cost": {
+            "amount_micros": 0,
+            "currency": "USD",
+            "source": "fake_zero"
+          },
+          "cycle": 0,
+          "error_code": null,
+          "next_action": "done",
+          "prompt_chars": 24486,
+          "refusal_reason": null,
+          "state": "success",
+          "stratum": "cycle",
+          "usage": {
+            "cached_input_tokens": 0,
+            "input_tokens": 6122,
+            "output_tokens": 243,
+            "token_source": "chars_div_4_fake_estimate"
+          }
+        },
+        {
+          "annotation_id": "S019",
+          "attempt": 1,
+          "cache_hit": false,
+          "client_calls": 1,
+          "cost": {
+            "amount_micros": 0,
+            "currency": "USD",
+            "source": "fake_zero"
+          },
+          "cycle": 0,
+          "error_code": null,
+          "next_action": "done",
+          "prompt_chars": 25098,
+          "refusal_reason": null,
+          "state": "success",
+          "stratum": "cycle",
+          "usage": {
+            "cached_input_tokens": 0,
+            "input_tokens": 6275,
+            "output_tokens": 219,
+            "token_source": "chars_div_4_fake_estimate"
+          }
+        },
+        {
+          "annotation_id": "S020",
+          "attempt": 1,
+          "cache_hit": false,
+          "client_calls": 1,
+          "cost": {
+            "amount_micros": 0,
+            "currency": "USD",
+            "source": "fake_zero"
+          },
+          "cycle": 0,
+          "error_code": null,
+          "next_action": "done",
+          "prompt_chars": 24171,
+          "refusal_reason": null,
+          "state": "success",
+          "stratum": "cycle",
+          "usage": {
+            "cached_input_tokens": 0,
+            "input_tokens": 6043,
+            "output_tokens": 249,
+            "token_source": "chars_div_4_fake_estimate"
+          }
+        },
+        {
+          "annotation_id": "S021",
+          "attempt": 1,
+          "cache_hit": false,
+          "client_calls": 1,
+          "cost": {
+            "amount_micros": 0,
+            "currency": "USD",
+            "source": "fake_zero"
+          },
+          "cycle": 0,
+          "error_code": null,
+          "next_action": "done",
+          "prompt_chars": 6277,
+          "refusal_reason": null,
+          "state": "success",
+          "stratum": "control",
+          "usage": {
+            "cached_input_tokens": 0,
+            "input_tokens": 1570,
+            "output_tokens": 280,
+            "token_source": "chars_div_4_fake_estimate"
+          }
+        },
+        {
+          "annotation_id": "S022",
+          "attempt": 1,
+          "cache_hit": false,
+          "client_calls": 1,
+          "cost": {
+            "amount_micros": 0,
+            "currency": "USD",
+            "source": "fake_zero"
+          },
+          "cycle": 0,
+          "error_code": null,
+          "next_action": "done",
+          "prompt_chars": 8392,
+          "refusal_reason": null,
+          "state": "success",
+          "stratum": "control",
+          "usage": {
+            "cached_input_tokens": 0,
+            "input_tokens": 2098,
+            "output_tokens": 301,
+            "token_source": "chars_div_4_fake_estimate"
+          }
+        },
+        {
+          "annotation_id": "S023",
+          "attempt": 1,
+          "cache_hit": false,
+          "client_calls": 1,
+          "cost": {
+            "amount_micros": 0,
+            "currency": "USD",
+            "source": "fake_zero"
+          },
+          "cycle": 0,
+          "error_code": null,
+          "next_action": "done",
+          "prompt_chars": 17731,
+          "refusal_reason": null,
+          "state": "success",
+          "stratum": "control",
+          "usage": {
+            "cached_input_tokens": 0,
+            "input_tokens": 4433,
+            "output_tokens": 341,
+            "token_source": "chars_div_4_fake_estimate"
+          }
+        },
+        {
+          "annotation_id": "S024",
+          "attempt": 1,
+          "cache_hit": false,
+          "client_calls": 1,
+          "cost": {
+            "amount_micros": 0,
+            "currency": "USD",
+            "source": "fake_zero"
+          },
+          "cycle": 0,
+          "error_code": null,
+          "next_action": "done",
+          "prompt_chars": 24959,
+          "refusal_reason": null,
+          "state": "success",
+          "stratum": "control",
+          "usage": {
+            "cached_input_tokens": 0,
+            "input_tokens": 6240,
+            "output_tokens": 312,
+            "token_source": "chars_div_4_fake_estimate"
+          }
+        }
+      ],
+      "rows_with_calls": 24,
+      "states": {
+        "success": 24
+      },
+      "usage": {
+        "cached_input_tokens": 0,
+        "input_tokens": 116094,
+        "output_tokens": 6968,
+        "token_sources": {
+          "chars_div_4_fake_estimate": 24
+        }
+      }
+    },
+    {
+      "cache_hits": 24,
+      "client_calls": 0,
+      "cost": {
+        "known_total_micros": 0,
+        "sources": {
+          "fake_zero": 24
+        },
+        "unreported_records": 0
+      },
+      "pass": 2,
+      "response_counts": {
+        "claim_values": {
+          "created_debt": {
+            "no": 4,
+            "uncertain": 7,
+            "yes": 13
+          },
+          "precedent_present": {
+            "no": 9,
+            "uncertain": 11,
+            "yes": 4
+          },
+          "precedent_similarity": {
+            "copy": 4,
+            "pattern": 7,
+            "uncertain": 7,
+            "unrelated": 6
+          },
+          "removed_debt": {
+            "no": 8,
+            "uncertain": 8,
+            "yes": 8
+          }
+        },
+        "response_statuses": {
+          "ok": 24
+        }
+      },
+      "retry_attempts": 0,
+      "rows": [
+        {
+          "annotation_id": "S001",
+          "attempt": 1,
+          "cache_hit": true,
+          "client_calls": 0,
+          "cost": {
+            "amount_micros": 0,
+            "currency": "USD",
+            "source": "fake_zero"
+          },
+          "cycle": 0,
+          "error_code": null,
+          "next_action": "done",
+          "prompt_chars": 21143,
+          "refusal_reason": null,
+          "state": "success",
+          "stratum": "new_swallowed",
+          "usage": {
+            "cached_input_tokens": 0,
+            "input_tokens": 5286,
+            "output_tokens": 255,
+            "token_source": "chars_div_4_fake_estimate"
+          }
+        },
+        {
+          "annotation_id": "S002",
+          "attempt": 1,
+          "cache_hit": true,
+          "client_calls": 0,
+          "cost": {
+            "amount_micros": 0,
+            "currency": "USD",
+            "source": "fake_zero"
+          },
+          "cycle": 0,
+          "error_code": null,
+          "next_action": "done",
+          "prompt_chars": 14904,
+          "refusal_reason": null,
+          "state": "success",
+          "stratum": "new_swallowed",
+          "usage": {
+            "cached_input_tokens": 0,
+            "input_tokens": 3726,
+            "output_tokens": 302,
+            "token_source": "chars_div_4_fake_estimate"
+          }
+        },
+        {
+          "annotation_id": "S003",
+          "attempt": 1,
+          "cache_hit": true,
+          "client_calls": 0,
+          "cost": {
+            "amount_micros": 0,
+            "currency": "USD",
+            "source": "fake_zero"
+          },
+          "cycle": 0,
+          "error_code": null,
+          "next_action": "done",
+          "prompt_chars": 17495,
+          "refusal_reason": null,
+          "state": "success",
+          "stratum": "new_swallowed",
+          "usage": {
+            "cached_input_tokens": 0,
+            "input_tokens": 4374,
+            "output_tokens": 236,
+            "token_source": "chars_div_4_fake_estimate"
+          }
+        },
+        {
+          "annotation_id": "S004",
+          "attempt": 1,
+          "cache_hit": true,
+          "client_calls": 0,
+          "cost": {
+            "amount_micros": 0,
+            "currency": "USD",
+            "source": "fake_zero"
+          },
+          "cycle": 0,
+          "error_code": null,
+          "next_action": "done",
+          "prompt_chars": 24656,
+          "refusal_reason": null,
+          "state": "success",
+          "stratum": "new_swallowed",
+          "usage": {
+            "cached_input_tokens": 0,
+            "input_tokens": 6164,
+            "output_tokens": 241,
+            "token_source": "chars_div_4_fake_estimate"
+          }
+        },
+        {
+          "annotation_id": "S005",
+          "attempt": 1,
+          "cache_hit": true,
+          "client_calls": 0,
+          "cost": {
+            "amount_micros": 0,
+            "currency": "USD",
+            "source": "fake_zero"
+          },
+          "cycle": 0,
+          "error_code": null,
+          "next_action": "done",
+          "prompt_chars": 24598,
+          "refusal_reason": null,
+          "state": "success",
+          "stratum": "new_deep_if",
+          "usage": {
+            "cached_input_tokens": 0,
+            "input_tokens": 6150,
+            "output_tokens": 233,
+            "token_source": "chars_div_4_fake_estimate"
+          }
+        },
+        {
+          "annotation_id": "S006",
+          "attempt": 1,
+          "cache_hit": true,
+          "client_calls": 0,
+          "cost": {
+            "amount_micros": 0,
+            "currency": "USD",
+            "source": "fake_zero"
+          },
+          "cycle": 0,
+          "error_code": null,
+          "next_action": "done",
+          "prompt_chars": 19262,
+          "refusal_reason": null,
+          "state": "success",
+          "stratum": "new_deep_if",
+          "usage": {
+            "cached_input_tokens": 0,
+            "input_tokens": 4816,
+            "output_tokens": 266,
+            "token_source": "chars_div_4_fake_estimate"
+          }
+        },
+        {
+          "annotation_id": "S007",
+          "attempt": 1,
+          "cache_hit": true,
+          "client_calls": 0,
+          "cost": {
+            "amount_micros": 0,
+            "currency": "USD",
+            "source": "fake_zero"
+          },
+          "cycle": 0,
+          "error_code": null,
+          "next_action": "done",
+          "prompt_chars": 24770,
+          "refusal_reason": null,
+          "state": "success",
+          "stratum": "new_deep_if",
+          "usage": {
+            "cached_input_tokens": 0,
+            "input_tokens": 6193,
+            "output_tokens": 243,
+            "token_source": "chars_div_4_fake_estimate"
+          }
+        },
+        {
+          "annotation_id": "S008",
+          "attempt": 1,
+          "cache_hit": true,
+          "client_calls": 0,
+          "cost": {
+            "amount_micros": 0,
+            "currency": "USD",
+            "source": "fake_zero"
+          },
+          "cycle": 0,
+          "error_code": null,
+          "next_action": "done",
+          "prompt_chars": 21964,
+          "refusal_reason": null,
+          "state": "success",
+          "stratum": "new_deep_if",
+          "usage": {
+            "cached_input_tokens": 0,
+            "input_tokens": 5491,
+            "output_tokens": 296,
+            "token_source": "chars_div_4_fake_estimate"
+          }
+        },
+        {
+          "annotation_id": "S009",
+          "attempt": 1,
+          "cache_hit": true,
+          "client_calls": 0,
+          "cost": {
+            "amount_micros": 0,
+            "currency": "USD",
+            "source": "fake_zero"
+          },
+          "cycle": 0,
+          "error_code": null,
+          "next_action": "done",
+          "prompt_chars": 18629,
+          "refusal_reason": null,
+          "state": "success",
+          "stratum": "removed",
+          "usage": {
+            "cached_input_tokens": 0,
+            "input_tokens": 4658,
+            "output_tokens": 396,
+            "token_source": "chars_div_4_fake_estimate"
+          }
+        },
+        {
+          "annotation_id": "S010",
+          "attempt": 1,
+          "cache_hit": true,
+          "client_calls": 0,
+          "cost": {
+            "amount_micros": 0,
+            "currency": "USD",
+            "source": "fake_zero"
+          },
+          "cycle": 0,
+          "error_code": null,
+          "next_action": "done",
+          "prompt_chars": 9947,
+          "refusal_reason": null,
+          "state": "success",
+          "stratum": "removed",
+          "usage": {
+            "cached_input_tokens": 0,
+            "input_tokens": 2487,
+            "output_tokens": 360,
+            "token_source": "chars_div_4_fake_estimate"
+          }
+        },
+        {
+          "annotation_id": "S011",
+          "attempt": 1,
+          "cache_hit": true,
+          "client_calls": 0,
+          "cost": {
+            "amount_micros": 0,
+            "currency": "USD",
+            "source": "fake_zero"
+          },
+          "cycle": 0,
+          "error_code": null,
+          "next_action": "done",
+          "prompt_chars": 20698,
+          "refusal_reason": null,
+          "state": "success",
+          "stratum": "removed",
+          "usage": {
+            "cached_input_tokens": 0,
+            "input_tokens": 5175,
+            "output_tokens": 278,
+            "token_source": "chars_div_4_fake_estimate"
+          }
+        },
+        {
+          "annotation_id": "S012",
+          "attempt": 1,
+          "cache_hit": true,
+          "client_calls": 0,
+          "cost": {
+            "amount_micros": 0,
+            "currency": "USD",
+            "source": "fake_zero"
+          },
+          "cycle": 0,
+          "error_code": null,
+          "next_action": "done",
+          "prompt_chars": 24595,
+          "refusal_reason": null,
+          "state": "success",
+          "stratum": "removed",
+          "usage": {
+            "cached_input_tokens": 0,
+            "input_tokens": 6149,
+            "output_tokens": 325,
+            "token_source": "chars_div_4_fake_estimate"
+          }
+        },
+        {
+          "annotation_id": "S013",
+          "attempt": 1,
+          "cache_hit": true,
+          "client_calls": 0,
+          "cost": {
+            "amount_micros": 0,
+            "currency": "USD",
+            "source": "fake_zero"
+          },
+          "cycle": 0,
+          "error_code": null,
+          "next_action": "done",
+          "prompt_chars": 18198,
+          "refusal_reason": null,
+          "state": "success",
+          "stratum": "touched_existing_only",
+          "usage": {
+            "cached_input_tokens": 0,
+            "input_tokens": 4550,
+            "output_tokens": 256,
+            "token_source": "chars_div_4_fake_estimate"
+          }
+        },
+        {
+          "annotation_id": "S014",
+          "attempt": 1,
+          "cache_hit": true,
+          "client_calls": 0,
+          "cost": {
+            "amount_micros": 0,
+            "currency": "USD",
+            "source": "fake_zero"
+          },
+          "cycle": 0,
+          "error_code": null,
+          "next_action": "done",
+          "prompt_chars": 21159,
+          "refusal_reason": null,
+          "state": "success",
+          "stratum": "touched_existing_only",
+          "usage": {
+            "cached_input_tokens": 0,
+            "input_tokens": 5290,
+            "output_tokens": 261,
+            "token_source": "chars_div_4_fake_estimate"
+          }
+        },
+        {
+          "annotation_id": "S015",
+          "attempt": 1,
+          "cache_hit": true,
+          "client_calls": 0,
+          "cost": {
+            "amount_micros": 0,
+            "currency": "USD",
+            "source": "fake_zero"
+          },
+          "cycle": 0,
+          "error_code": null,
+          "next_action": "done",
+          "prompt_chars": 9949,
+          "refusal_reason": null,
+          "state": "success",
+          "stratum": "touched_existing_only",
+          "usage": {
+            "cached_input_tokens": 0,
+            "input_tokens": 2488,
+            "output_tokens": 422,
+            "token_source": "chars_div_4_fake_estimate"
+          }
+        },
+        {
+          "annotation_id": "S016",
+          "attempt": 1,
+          "cache_hit": true,
+          "client_calls": 0,
+          "cost": {
+            "amount_micros": 0,
+            "currency": "USD",
+            "source": "fake_zero"
+          },
+          "cycle": 0,
+          "error_code": null,
+          "next_action": "done",
+          "prompt_chars": 25898,
+          "refusal_reason": null,
+          "state": "success",
+          "stratum": "touched_existing_only",
+          "usage": {
+            "cached_input_tokens": 0,
+            "input_tokens": 6475,
+            "output_tokens": 397,
+            "token_source": "chars_div_4_fake_estimate"
+          }
+        },
+        {
+          "annotation_id": "S017",
+          "attempt": 1,
+          "cache_hit": true,
+          "client_calls": 0,
+          "cost": {
+            "amount_micros": 0,
+            "currency": "USD",
+            "source": "fake_zero"
+          },
+          "cycle": 0,
+          "error_code": null,
+          "next_action": "done",
+          "prompt_chars": 15364,
+          "refusal_reason": null,
+          "state": "success",
+          "stratum": "cycle",
+          "usage": {
+            "cached_input_tokens": 0,
+            "input_tokens": 3841,
+            "output_tokens": 256,
+            "token_source": "chars_div_4_fake_estimate"
+          }
+        },
+        {
+          "annotation_id": "S018",
+          "attempt": 1,
+          "cache_hit": true,
+          "client_calls": 0,
+          "cost": {
+            "amount_micros": 0,
+            "currency": "USD",
+            "source": "fake_zero"
+          },
+          "cycle": 0,
+          "error_code": null,
+          "next_action": "done",
+          "prompt_chars": 24486,
+          "refusal_reason": null,
+          "state": "success",
+          "stratum": "cycle",
+          "usage": {
+            "cached_input_tokens": 0,
+            "input_tokens": 6122,
+            "output_tokens": 243,
+            "token_source": "chars_div_4_fake_estimate"
+          }
+        },
+        {
+          "annotation_id": "S019",
+          "attempt": 1,
+          "cache_hit": true,
+          "client_calls": 0,
+          "cost": {
+            "amount_micros": 0,
+            "currency": "USD",
+            "source": "fake_zero"
+          },
+          "cycle": 0,
+          "error_code": null,
+          "next_action": "done",
+          "prompt_chars": 25098,
+          "refusal_reason": null,
+          "state": "success",
+          "stratum": "cycle",
+          "usage": {
+            "cached_input_tokens": 0,
+            "input_tokens": 6275,
+            "output_tokens": 219,
+            "token_source": "chars_div_4_fake_estimate"
+          }
+        },
+        {
+          "annotation_id": "S020",
+          "attempt": 1,
+          "cache_hit": true,
+          "client_calls": 0,
+          "cost": {
+            "amount_micros": 0,
+            "currency": "USD",
+            "source": "fake_zero"
+          },
+          "cycle": 0,
+          "error_code": null,
+          "next_action": "done",
+          "prompt_chars": 24171,
+          "refusal_reason": null,
+          "state": "success",
+          "stratum": "cycle",
+          "usage": {
+            "cached_input_tokens": 0,
+            "input_tokens": 6043,
+            "output_tokens": 249,
+            "token_source": "chars_div_4_fake_estimate"
+          }
+        },
+        {
+          "annotation_id": "S021",
+          "attempt": 1,
+          "cache_hit": true,
+          "client_calls": 0,
+          "cost": {
+            "amount_micros": 0,
+            "currency": "USD",
+            "source": "fake_zero"
+          },
+          "cycle": 0,
+          "error_code": null,
+          "next_action": "done",
+          "prompt_chars": 6277,
+          "refusal_reason": null,
+          "state": "success",
+          "stratum": "control",
+          "usage": {
+            "cached_input_tokens": 0,
+            "input_tokens": 1570,
+            "output_tokens": 280,
+            "token_source": "chars_div_4_fake_estimate"
+          }
+        },
+        {
+          "annotation_id": "S022",
+          "attempt": 1,
+          "cache_hit": true,
+          "client_calls": 0,
+          "cost": {
+            "amount_micros": 0,
+            "currency": "USD",
+            "source": "fake_zero"
+          },
+          "cycle": 0,
+          "error_code": null,
+          "next_action": "done",
+          "prompt_chars": 8392,
+          "refusal_reason": null,
+          "state": "success",
+          "stratum": "control",
+          "usage": {
+            "cached_input_tokens": 0,
+            "input_tokens": 2098,
+            "output_tokens": 301,
+            "token_source": "chars_div_4_fake_estimate"
+          }
+        },
+        {
+          "annotation_id": "S023",
+          "attempt": 1,
+          "cache_hit": true,
+          "client_calls": 0,
+          "cost": {
+            "amount_micros": 0,
+            "currency": "USD",
+            "source": "fake_zero"
+          },
+          "cycle": 0,
+          "error_code": null,
+          "next_action": "done",
+          "prompt_chars": 17731,
+          "refusal_reason": null,
+          "state": "success",
+          "stratum": "control",
+          "usage": {
+            "cached_input_tokens": 0,
+            "input_tokens": 4433,
+            "output_tokens": 341,
+            "token_source": "chars_div_4_fake_estimate"
+          }
+        },
+        {
+          "annotation_id": "S024",
+          "attempt": 1,
+          "cache_hit": true,
+          "client_calls": 0,
+          "cost": {
+            "amount_micros": 0,
+            "currency": "USD",
+            "source": "fake_zero"
+          },
+          "cycle": 0,
+          "error_code": null,
+          "next_action": "done",
+          "prompt_chars": 24959,
+          "refusal_reason": null,
+          "state": "success",
+          "stratum": "control",
+          "usage": {
+            "cached_input_tokens": 0,
+            "input_tokens": 6240,
+            "output_tokens": 312,
+            "token_source": "chars_div_4_fake_estimate"
+          }
+        }
+      ],
+      "rows_with_calls": 0,
+      "states": {
+        "success": 24
+      },
+      "usage": {
+        "cached_input_tokens": 0,
+        "input_tokens": 116094,
+        "output_tokens": 6968,
+        "token_sources": {
+          "chars_div_4_fake_estimate": 24
+        }
+      }
+    }
+  ],
+  "prompt_sha256": "fe7deba395af5ba53898dcbb7082141d2654b50092e168538fc6821240449408",
+  "prompt_version": "semantic-prompt-v1",
+  "schema_version": "semantic-answer-v1"
+}

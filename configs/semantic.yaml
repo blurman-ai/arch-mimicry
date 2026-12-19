@@ -1,0 +1,62 @@
+version: 1
+paths:
+  pilot_config: configs/pilot.yaml
+  cache_db: tmp/semantic/cache.sqlite
+  log_file: tmp/semantic/calls.jsonl
+  annotations_dir: data/annotations/semantic_2026-12-19
+  reports_dir: reports/mimicry
+schema_version: semantic-answer-v1
+analyzer_version: semantic-2026-12-19.1
+prompt:
+  version: semantic-prompt-v1
+  path: configs/prompts/semantic_v1.txt
+provider:
+  # DECISION 2026-12-19: live calls stay off until the owner confirms provider,
+  # model and budget; fake mode is deterministic and network-free (owner not confirmed).
+  mode: fake
+  model: fake-semantic-v1
+  live_calls_enabled: false
+  owner_confirmation: null
+budget:
+  # DECISION 2026-12-19: hard call cap = 24 rows * 3 attempts; monetary cap is unset
+  # because the provider price is not chosen (owner not confirmed).
+  max_calls: 72
+  max_output_tokens_per_call: 800
+  max_cost_micros: null
+retry:
+  max_attempts: 3
+  backoff_seconds: 1.0
+  timeout_seconds: 30.0
+context:
+  max_chars: 20000
+  max_estimated_tokens: 5000
+  token_estimate_divisor: 4
+  max_files: 6
+  max_file_diff_chars: 3000
+  max_base_lines: 40
+  max_base_chars: 2500
+  max_neighbors: 2
+  max_neighbor_lines: 25
+  max_neighbor_chars: 1500
+  max_commit_message_chars: 1200
+  max_history_commits: 5
+  max_history_chars: 1200
+  git_timeout_seconds: 60
+answer:
+  max_quote_chars: 240
+  max_note_chars: 300
+  max_notes: 5
+  max_evidence_items: 6
+subsample:
+  # DECISION 2026-12-19: 4 commits per signal stratum from direct_agent rows of
+  # #003/#006/#012 canonical wave-1 export; seed matches #006/#012 (20261219).
+  version: semantic-calibration-v1
+  seed: 20261219
+  per_stratum: 4
+  strata:
+    - new_swallowed
+    - new_deep_if
+    - removed
+    - touched_existing_only
+    - cycle
+    - control
