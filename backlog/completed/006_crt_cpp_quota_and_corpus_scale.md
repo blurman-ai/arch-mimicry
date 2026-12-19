@@ -3,8 +3,6 @@
 **Created:** 2026-12-19
 **Started:** 2026-12-19
 **Finished:** 2026-12-19
-**Deadline:** 2027-01-08
-**Milestone:** M1 — корпус и дешёвые проверки
 **Status:** completed
 **Module:** DISCOVERY / SCREEN / SELECT / SAMPLE
 **Priority:** critical

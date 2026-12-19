@@ -2,7 +2,8 @@
 
 **Created:** 2026-12-20
 **Started:** 2026-12-20
-**Status:** wip
+**Finished:** 2026-12-20
+**Status:** completed
 **Module:** ANALYSIS / `scripts/mimicry_analysis.py`, `scripts/wave1_mimicry_report.py`
 **Priority:** blocker
 **Difficulty:** M
@@ -120,8 +121,7 @@
 
 ## Что осталось
 
-- Свести ветку `feat/018-within-repo` в `main` оркестратору (push/PR/merge не делались);
-  обновить `docs/STATUS.md` формулировкой главного тезиса.
+- Сведено в `main` (`a265c31`), путь удалённого worktree убран (`0cdae26`), `docs/STATUS.md` обновлён оркестратором; ветка и дерево удалены 20.12.2026.
 - #019: перенести корпус волны 1 и `data/corpora/wave1/canonical_012`/`data/corpora/wave1/holdout_013` из `tmp/` в постоянное
   место; `reports/mimicry/within_repo_2026-12-20.md` ссылается на `tmp/wave*` в командах
   повтора — пути переключить одним коммитом #019.

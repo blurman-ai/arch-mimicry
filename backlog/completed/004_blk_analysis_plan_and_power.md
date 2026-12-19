@@ -3,8 +3,6 @@
 **Created:** 2026-12-19
 **Started:** 2026-12-19
 **Finished:** 2026-12-19
-**Deadline:** 2026-12-24
-**Milestone:** M0 — честный оценщик
 **Status:** completed
 **Module:** ANALYSIS / docs, scripts
 **Priority:** blocker

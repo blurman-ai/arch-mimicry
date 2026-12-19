@@ -2,8 +2,6 @@
 
 **Created:** 2026-12-19
 **Started:** —
-**Deadline:** 2027-01-10
-**Milestone:** M1 — корпус и дешёвые проверки
 **Status:** dropped
 **Module:** MIMICRY / SAMPLE
 **Priority:** major
