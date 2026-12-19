@@ -9,7 +9,8 @@ What is sent: commit message without trailers, with agent/tool names masked; own
 (language extensions, agent config files dropped, names masked), truncated; counts and the gap
 since the same author's previous commit. No author names or emails.
 
-Network: OpenCode inference only. Key: JEV_API_KEY from tmp/jev.env (never printed).
+Network: OpenCode inference only. Keys: ~/.config/jev/jev.env (never printed); --model picks the
+endpoint and key (jev-1.13-free: free tier; jev-1.16 / jev-1.14: OpenCode Go).
 Resumable: responses cached in tmp/jev_attr/responses.jsonl by sha + prompt version.
 
 Usage:
@@ -38,10 +39,15 @@ from archmimicry.attribution import AttributionClassifier, role_for_kind
 from archmimicry.config import load_config
 from archmimicry.git_ops import log_commits
 
-URL = "https://opencode.ai/inference/systemone/v1/systemone"
-MODEL = "jev-1.13-free"
+MODELS = {  # model -> (endpoint, key variable in ~/.config/jev/jev.env)
+    "jev-1.13-free": ("https://opencode.ai/inference/systemone/v1/systemone", "JEV_FREE_API_KEY"),
+    "jev-1.16": ("https://opencode.ai/inference/go/systemone/v1/systemone", "JEV_GO_API_KEY"),
+    "jev-1.14": ("https://opencode.ai/inference/go/systemone/v1/systemone", "JEV_GO_API_KEY"),
+}
+KEY_FILE = Path.home() / ".config" / "jev" / "jev.env"
+MODEL = "jev-1.13-free"  # set from --model in main()
 PROMPT_VERSION = "attr-v1"
-OUT = Path("tmp/jev_attr")
+OUT = Path("tmp/jev_attr")  # responses file is per model: responses-<model>.jsonl (1.13 run: responses.jsonl)
 EXTS = {
     "ts_js": (".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs"),
     "python": (".py",),
@@ -232,16 +238,17 @@ def make_state(row: dict, limit: int) -> str | None:
 
 
 def load_key() -> str:
-    for line in Path("tmp/jev.env").read_text().splitlines():
-        if line.startswith("JEV_API_KEY="):
+    var = MODELS[MODEL][1]
+    for line in KEY_FILE.read_text().splitlines():
+        if line.startswith(var + "="):
             return line.split("=", 1)[1].strip().strip('"').strip("'")
-    raise SystemExit("JEV_API_KEY missing in tmp/jev.env")
+    raise SystemExit(f"{var} missing in {KEY_FILE}")
 
 
 def call(key: str, state: str) -> dict:
     body = json.dumps({"model": MODEL, "state": state, "questions": QUESTION}).encode()
     for attempt in range(4):
-        req = urllib.request.Request(URL, data=body, method="POST", headers={
+        req = urllib.request.Request(MODELS[MODEL][0], data=body, method="POST", headers={
             "Authorization": f"Bearer {key}", "Content-Type": "application/json",
             "User-Agent": "opencode-ai/1.0", "Accept": "application/json"})
         t = time.time()
@@ -269,7 +276,7 @@ def call(key: str, state: str) -> dict:
 
 def run(args) -> None:
     OUT.mkdir(parents=True, exist_ok=True)
-    resp_path = OUT / "responses.jsonl"
+    resp_path = OUT / RESP_NAME
     done = {}
     if resp_path.exists():
         for line in resp_path.open():
@@ -324,7 +331,7 @@ def auc(pos: list[float], neg: list[float]) -> float:
 
 
 def analyze(args) -> None:
-    rows = [json.loads(l) for l in (OUT / "responses.jsonl").open()]
+    rows = [json.loads(l) for l in (OUT / RESP_NAME).open()]
     ok = [r for r in rows if "p_agent" in r and r["rep"] == 0]
     errs = [r for r in rows if "error" in r]
     print(f"answers {len(ok)}, errors {len(errs)}, skipped {sum('skip' in r for r in rows)}")
@@ -391,9 +398,13 @@ def main() -> None:
     ap.add_argument("--workers", type=int, default=2)
     ap.add_argument("--diff-chars", type=int, default=12000)
     ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--model", default="jev-1.13-free", choices=sorted(MODELS))
     ap.add_argument("--human-era", type=int, default=0, help="commits per repo from the mature-repo era windows")
     ap.add_argument("--windows", default="H_2018_2020", help="comma list of ERA_WINDOWS keys")
     args = ap.parse_args()
+    global MODEL, RESP_NAME
+    MODEL = args.model
+    RESP_NAME = "responses.jsonl" if MODEL == "jev-1.13-free" else f"responses-{MODEL}.jsonl"
     run(args) if args.cmd == "run" else analyze(args)
 
 

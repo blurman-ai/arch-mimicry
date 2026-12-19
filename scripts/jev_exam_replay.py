@@ -11,7 +11,7 @@ included in OpenCode Go (added to the jev_judge copy in the replay worktree only
 Per-fragment answers are cached in tmp/jev_replay/answers-<provider>.jsonl; a fragment whose call failed
 (429, transport) is not cached and is retried in the next window. Calls stop at the first failure.
 
-Usage (from the arch-mimicry root, key in tmp/jev.env):
+Usage (from the arch-mimicry root; keys in ~/.config/jev/jev.env):
   python3 scripts/jev_exam_replay.py run   [--worktree tmp/worktrees/cc-jev-replay]
   python3 scripts/jev_exam_replay.py score
 """
@@ -48,9 +48,13 @@ def items_and_skill(exam, worktree: Path):
     return items, skill
 
 
+KEY_FILE = Path.home() / ".config" / "jev" / "jev.env"   # shared by all agents on the machine, see README there
+DEFAULT_KEY_VAR = {"opencode": "JEV_FREE_API_KEY", "opencode-go-1.14": "JEV_GO_API_KEY", "opencode-go-1.16": "JEV_GO_API_KEY"}
+
+
 def env_with_key() -> dict:
     env = dict(os.environ)
-    for line in Path("tmp/jev.env").read_text().splitlines():
+    for line in KEY_FILE.read_text().splitlines():
         if "=" in line and not line.startswith("#"):
             k, v = line.split("=", 1)
             env[k.strip()] = v.strip().strip('"').strip("'")
@@ -67,8 +71,8 @@ def run(args) -> None:
     todo = [it for it in items if it.id not in done]
     print(f"fragments {len(items)}, cached {len(done)}, to call {len(todo)}", flush=True)
     env = env_with_key()
-    if args.key_var:
-        env["JEV_API_KEY"] = env[args.key_var]  # jev_judge reads JEV_API_KEY first
+    key_var = args.key_var or DEFAULT_KEY_VAR[args.provider]
+    env["JEV_API_KEY"] = env[key_var]  # jev_judge reads JEV_API_KEY first
     judge = worktree / "tools" / "jev_judge.py"
     with cache.open("a") as f:
         for n, it in enumerate(todo, 1):
@@ -115,7 +119,7 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("cmd", choices=["run", "score"])
     ap.add_argument("--worktree", default="tmp/worktrees/cc-jev-replay")
-    ap.add_argument("--key-var", default=None, help="take the key from this variable in tmp/jev.env (e.g. OPENCODE_PAID_API_KEY)")
+    ap.add_argument("--key-var", default=None, help="variable in ~/.config/jev/jev.env; default by provider (JEV_FREE_API_KEY / JEV_GO_API_KEY)")
     ap.add_argument("--provider", default="opencode", help="opencode (jev-1.13-free) | opencode-go-1.14 | opencode-go-1.16")
     a = ap.parse_args()
     run(a) if a.cmd == "run" else score(a)
