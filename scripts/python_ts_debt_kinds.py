@@ -122,7 +122,8 @@ MODEL_COLUMNS = [
     "p_holm", "mundlak_rr_within", "mundlak_ci_within_lo", "mundlak_ci_within_hi",
     "mundlak_verdict_within", "mundlak_rr_between", "mundlak_ci_between_lo",
     "mundlak_ci_between_hi", "mundlak_verdict_between", "placebo_median",
-    "placebo_lo", "placebo_hi", "placebo_passed", "bootstrap_failures", "note",
+    "placebo_lo", "placebo_hi", "placebo_passed", "bootstrap_failures",
+    "design_kinds", "dropped_sparse_cells", "note",
 ]
 
 
@@ -867,45 +868,52 @@ def _placebo_worker(task: tuple[int, int]) -> dict[str, float | None]:
         rng.shuffle(order)
         for target, source in zip(repo_indices, order):
             permuted_density[target] = data["raw_density"][source]
-    feature_kinds = data["feature_kinds"]
     common_positions = data["common_positions"]
-    kind_positions = data["kind_positions"]
-    x_kind: list[list[float]] = []
+    raw_rows: list[tuple[float, ...]] = []
     x_common: list[list[float]] = []
     for index in range(n_rows):
         raw = permuted_density[index]
         if raw is None:
             raise DebtKindsError("placebo permutation left an empty row")
+        raw_rows.append(raw)
         covs = data["covariates"][index]
         x_common.append([
             math.log1p(sum(raw[pos] for pos in common_positions)),
             *covs,
         ])
-        x_kind.append([math.log1p(value) for value in raw] + covs)
     result: dict[str, float | None] = {}
     common_names = ("density_total", "log_files_touched", "log_touched_loc")
-    kind_names = tuple(f"density_{kind}" for kind in feature_kinds) + (
-        "log_files_touched", "log_touched_loc",
-    )
-    try:
-        fit = wra.fit_conditional_poisson_design(
-            data["y_common"], x_common, common_names, data["offset"], data["repos"],
-        )
-        result["common_rr"] = math.exp(fit.coefficient("density_total") * data["gap"])
-    except (fm.FitError, fm.SchemaError, ValueError, ZeroDivisionError,
-            OverflowError, KeyError, DebtKindsError):
+    if data["fit_common"]:
+        try:
+            fit = wra.fit_conditional_poisson_design(
+                data["y_common"], x_common, common_names, data["offset"], data["repos"],
+            )
+            result["common_rr"] = math.exp(fit.coefficient("density_total") * data["gap"])
+        except (fm.FitError, fm.SchemaError, ValueError, ZeroDivisionError,
+                OverflowError, KeyError, DebtKindsError):
+            result["common_rr"] = None
+    else:
         result["common_rr"] = None
-    for kind in data["new_kinds"]:
+    for kind in data["fit_kinds"]:
+        design_kinds = data["design_kinds"][kind]
+        positions = data["design_positions"][kind]
+        x_kind = [
+            [math.log1p(raw[pos]) for pos in positions] + data["covariates"][index]
+            for index, raw in enumerate(raw_rows)
+        ]
+        kind_names = tuple(f"density_{item}" for item in design_kinds) + (
+            "log_files_touched", "log_touched_loc",
+        )
         try:
             fit = wra.fit_conditional_poisson_design(
                 data["y_kind"][kind], x_kind, kind_names,
                 data["offset"], data["repos"],
             )
             own = fit.coefficient(f"density_{kind}")
-            share = 1.0 / (len(feature_kinds) - 1)
+            share = 1.0 / (len(design_kinds) - 1)
             delta = own - share * sum(
                 fit.coefficient(f"density_{other}")
-                for other in feature_kinds if other != kind
+                for other in design_kinds if other != kind
             )
             result[f"kind_{kind}_rr"] = math.exp(delta)
         except (fm.FitError, fm.SchemaError, ValueError, ZeroDivisionError,
@@ -918,7 +926,8 @@ def analyze_placebo(rows: Sequence[dict[str, Any]], *,
                     feature_kinds: Sequence[str], common_kinds: Sequence[str],
                     new_kinds: Sequence[str], gap: float,
                     observed: dict[str, float | None], replicates: int,
-                    seed: int, workers: int) -> dict[str, Any]:
+                    seed: int, workers: int,
+                    design_plan: dict[str, Any] | None = None) -> dict[str, Any]:
     global _PLACEBO_DATA
     if replicates <= 0:
         return {"replicates": 0, "seed": seed}
@@ -929,6 +938,23 @@ def analyze_placebo(rows: Sequence[dict[str, Any]], *,
     missing = [kind for kind in common_kinds if kind not in positions]
     if missing:
         raise DebtKindsError(f"common kinds absent from feature design: {missing}")
+    if design_plan is None:
+        design_plan = build_design_plan(
+            rows, new_kinds=new_kinds, feature_kinds=feature_kinds,
+        )
+    fit_kinds = [
+        kind for kind in new_kinds
+        if observed.get(f"kind_{kind}_rr") is not None
+        and design_plan[kind]["status"] == "ok"
+    ]
+    design_positions = {
+        kind: [positions[item] for item in design_plan[kind]["design_kinds"]]
+        for kind in fit_kinds
+    }
+    design_kind_names = {
+        kind: tuple(design_plan[kind]["design_kinds"])
+        for kind in fit_kinds
+    }
     repo_indices: dict[str, list[int]] = defaultdict(list)
     for index, row in enumerate(rows):
         repo_indices[str(row["repo_id"])].append(index)
@@ -937,6 +963,10 @@ def analyze_placebo(rows: Sequence[dict[str, Any]], *,
         "feature_kinds": feature_kinds,
         "common_positions": [positions[kind] for kind in common_kinds],
         "new_kinds": new_kinds,
+        "fit_kinds": fit_kinds,
+        "design_positions": design_positions,
+        "design_kinds": design_kind_names,
+        "fit_common": observed.get("common_rr") is not None,
         "repo_blocks": [repo_indices[repo] for repo in sorted(repo_indices)],
         "raw_density": [
             tuple(float(row[f"density_{kind}"]) for kind in feature_kinds)
@@ -1000,36 +1030,214 @@ def analyze_placebo(rows: Sequence[dict[str, Any]], *,
     return output
 
 
+def _checkpoint_fingerprint(rows: Sequence[dict[str, Any]], *,
+                            new_kinds: Sequence[str],
+                            feature_kinds: Sequence[str],
+                            common_kinds: Sequence[str], gap: float,
+                            boot: int, seed: int,
+                            placebo_replicates: int,
+                            placebo_seed: int) -> str:
+    payload = {
+        "version": 1, "design_rule": "cell-support-v1", "rows": len(rows),
+        "keys": sorted({(str(row["repo_id"]), str(row["sha"])) for row in rows}),
+        "row_values": sorted((
+            str(row["repo_id"]), str(row["sha"]),
+            tuple(float(row[f"new_gross_{kind}"]) for kind in feature_kinds),
+            tuple(float(row[f"density_{kind}"]) for kind in feature_kinds),
+        ) for row in rows),
+        "new_kinds": list(new_kinds), "feature_kinds": list(feature_kinds),
+        "common_kinds": list(common_kinds), "gap": gap,
+        "boot": boot, "seed": seed,
+        "placebo_replicates": placebo_replicates, "placebo_seed": placebo_seed,
+    }
+    raw = json.dumps(payload, ensure_ascii=False, sort_keys=True).encode("utf-8")
+    return hashlib.sha256(raw).hexdigest()
+
+
+def _read_model_checkpoint(path: Path | None, fingerprint: str) -> dict[str, Any]:
+    if path is None or not path.exists():
+        return {}
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (json.JSONDecodeError, OSError):
+        return {}
+    if data.get("fingerprint") != fingerprint:
+        return {}
+    results = data.get("results")
+    return results if isinstance(results, dict) else {}
+
+
+def _write_model_checkpoint(path: Path | None, fingerprint: str,
+                            results: dict[str, Any]) -> None:
+    if path is None:
+        return
+    path.parent.mkdir(parents=True, exist_ok=True)
+    payload = {"fingerprint": fingerprint, "results": results}
+    tmp = path.with_suffix(path.suffix + ".tmp")
+    tmp.write_text(
+        json.dumps(payload, ensure_ascii=False, sort_keys=True) + "\n",
+        encoding="utf-8",
+    )
+    tmp.replace(path)
+
+
+def build_design_plan(rows: Sequence[dict[str, Any]], *,
+                      new_kinds: Sequence[str],
+                      feature_kinds: Sequence[str]) -> dict[str, Any]:
+    """Outcome-specific diagonal designs under the frozen small-cell rule.
+
+    A context column enters one outcome model only when rows exposed to that
+    context contain at least 10 events of the outcome from at least 5
+    repositories.  This is the cell-support rule of the frozen analysis plan;
+    enforcing it at design time also prevents exact conditional-Poisson
+    separation caused by columns whose exposed rows cannot identify a finite
+    coefficient.
+    """
+    plan: dict[str, Any] = {}
+    for target in new_kinds:
+        outcome = f"new_gross_{target}"
+        support: dict[str, Any] = {}
+        retained: list[str] = []
+        for feature in feature_kinds:
+            selected = [
+                row for row in rows if float(row[f"density_{feature}"]) > 0
+            ]
+            events = sum(float(row[outcome]) for row in selected)
+            repos = {
+                str(row["repo_id"]) for row in selected
+                if float(row[outcome]) > 0
+            }
+            keep = (
+                events >= fm.SPARSE_CELL_EVENTS
+                and len(repos) >= fm.SPARSE_CELL_REPOS
+            )
+            support[feature] = {
+                "events_in_exposed": int(events),
+                "repos_in_exposed": len(repos),
+                "included": keep,
+            }
+            if keep:
+                retained.append(feature)
+        if target not in retained:
+            status = "target_cell_sparse"
+        elif len(retained) < 2:
+            status = "too_few_supported_contexts"
+        else:
+            status = "ok"
+        plan[target] = {
+            "design_kinds": retained,
+            "dropped_sparse_cells": [
+                feature for feature in feature_kinds if feature not in retained
+            ],
+            "support": support,
+            "status": status,
+        }
+    return plan
+
+
+def _design_unavailable(rows: Sequence[dict[str, Any]], kind: str,
+                        plan_entry: dict[str, Any]) -> dict[str, Any]:
+    design_kinds = tuple(plan_entry["design_kinds"])
+    sparse = ma.sparse_info(
+        rows, f"new_gross_{kind}", kinds=design_kinds,
+    ) if design_kinds else {
+        "total_events": int(sum(float(row[f"new_gross_{kind}"]) for row in rows)),
+        "event_repos": len({
+            str(row["repo_id"]) for row in rows
+            if float(row[f"new_gross_{kind}"]) > 0
+        }),
+        "sparse": True,
+        "cells": {},
+    }
+    return {
+        "sparse": sparse,
+        "sparse_outcome": sparse["sparse"],
+        "available": False,
+        "error": f"diagonal design unavailable: {plan_entry['status']}",
+        "design_kinds": list(design_kinds),
+        "dropped_sparse_cells": list(plan_entry["dropped_sparse_cells"]),
+        "design_status": plan_entry["status"],
+    }
+
+
 def _analyze_sensitivity(rows: Sequence[dict[str, Any]], *,
                          new_kinds: Sequence[str], feature_kinds: Sequence[str],
                          common_kinds: Sequence[str], gap: float,
                          boot: int, seed: int, workers: int,
-                         placebo_replicates: int, placebo_seed: int) -> dict[str, Any]:
-    common = wra.analyze_fe_common(
-        rows, gap=gap, boot=boot, seed=seed, workers=workers,
-        kinds=common_kinds,
+                         placebo_replicates: int, placebo_seed: int,
+                         checkpoint: Path | None = None,
+                         design_plan: dict[str, Any] | None = None) -> dict[str, Any]:
+    fingerprint = _checkpoint_fingerprint(
+        rows, new_kinds=new_kinds, feature_kinds=feature_kinds,
+        common_kinds=common_kinds, gap=gap, boot=boot, seed=seed,
+        placebo_replicates=placebo_replicates, placebo_seed=placebo_seed,
     )
-    kinds: dict[str, Any] = {}
-    for kind in new_kinds:
-        kinds[kind] = wra.analyze_fe_kind(
-            rows, kind, boot=boot, seed=seed, workers=workers,
-            kinds=feature_kinds, sparse_kinds=feature_kinds,
+    results = _read_model_checkpoint(checkpoint, fingerprint)
+    if design_plan is None:
+        design_plan = build_design_plan(
+            rows, new_kinds=new_kinds, feature_kinds=feature_kinds,
         )
+    if "common" not in results:
+        results["common"] = wra.analyze_fe_common(
+            rows, gap=gap, boot=boot, seed=seed, workers=workers,
+            kinds=common_kinds,
+        )
+        _write_model_checkpoint(checkpoint, fingerprint, results)
+    common = results["common"]
+    kinds: dict[str, Any] = dict(results.get("kinds", {}))
+    for kind in new_kinds:
+        if kind not in kinds:
+            plan_entry = design_plan[kind]
+            design_kinds = tuple(plan_entry["design_kinds"])
+            if plan_entry["status"] != "ok":
+                kinds[kind] = _design_unavailable(rows, kind, plan_entry)
+            else:
+                kinds[kind] = wra.analyze_fe_kind(
+                    rows, kind, boot=boot, seed=seed, workers=workers,
+                    kinds=design_kinds, sparse_kinds=design_kinds,
+                )
+                kinds[kind]["design_kinds"] = list(design_kinds)
+                kinds[kind]["dropped_sparse_cells"] = list(
+                    plan_entry["dropped_sparse_cells"]
+                )
+                kinds[kind]["design_status"] = plan_entry["status"]
+            results["kinds"] = kinds
+            _write_model_checkpoint(checkpoint, fingerprint, results)
     pvals = {kind: kinds[kind].get("bootstrap_p_direction") for kind in new_kinds}
     holm = ma.holm_adjust(pvals, m=len(new_kinds))
     for kind in new_kinds:
         kinds[kind]["p_holm"] = holm.get(kind)
-    mundlak_common = wra.analyze_mundlak_common(
-        rows, gap=gap, boot=boot, seed=seed, workers=workers,
-        kinds=common_kinds,
-    )
-    mundlak_kinds = {
-        kind: wra.analyze_mundlak_kind(
-            rows, kind, boot=boot, seed=seed, workers=workers,
-            kinds=feature_kinds, sparse_kinds=feature_kinds,
+    results["kinds"] = kinds
+    mundlak: dict[str, Any] = dict(results.get("mundlak", {}))
+    if "common" not in mundlak:
+        mundlak["common"] = wra.analyze_mundlak_common(
+            rows, gap=gap, boot=boot, seed=seed, workers=workers,
+            kinds=common_kinds,
         )
-        for kind in new_kinds
-    }
+        results["mundlak"] = mundlak
+        _write_model_checkpoint(checkpoint, fingerprint, results)
+    mundlak_kinds: dict[str, Any] = dict(mundlak.get("kinds", {}))
+    for kind in new_kinds:
+        if kind not in mundlak_kinds:
+            plan_entry = design_plan[kind]
+            design_kinds = tuple(plan_entry["design_kinds"])
+            if plan_entry["status"] != "ok":
+                mundlak_kinds[kind] = _design_unavailable(rows, kind, plan_entry)
+            else:
+                mundlak_kinds[kind] = wra.analyze_mundlak_kind(
+                    rows, kind, boot=boot, seed=seed, workers=workers,
+                    kinds=design_kinds, sparse_kinds=design_kinds,
+                )
+                mundlak_kinds[kind]["design_kinds"] = list(design_kinds)
+                mundlak_kinds[kind]["dropped_sparse_cells"] = list(
+                    plan_entry["dropped_sparse_cells"]
+                )
+                mundlak_kinds[kind]["design_status"] = plan_entry["status"]
+            mundlak["kinds"] = mundlak_kinds
+            results["mundlak"] = mundlak
+            _write_model_checkpoint(checkpoint, fingerprint, results)
+    mundlak["kinds"] = mundlak_kinds
+    results["mundlak"] = mundlak
     observed = {
         "common_rr": common.get("rr") if common.get("available") else None,
     }
@@ -1039,16 +1247,21 @@ def _analyze_sensitivity(rows: Sequence[dict[str, Any]], *,
             entry.get("rr") if entry.get("available")
             and not entry.get("sparse_outcome") else None
         )
-    placebo = analyze_placebo(
-        rows, feature_kinds=feature_kinds, common_kinds=common_kinds,
-        new_kinds=new_kinds, gap=gap, observed=observed,
-        replicates=placebo_replicates, seed=placebo_seed, workers=workers,
-    )
+    if "placebo" not in results:
+        results["placebo"] = analyze_placebo(
+            rows, feature_kinds=feature_kinds, common_kinds=common_kinds,
+            new_kinds=new_kinds, gap=gap, observed=observed,
+            replicates=placebo_replicates, seed=placebo_seed, workers=workers,
+            design_plan=design_plan,
+        )
+        _write_model_checkpoint(checkpoint, fingerprint, results)
+    _write_model_checkpoint(checkpoint, fingerprint, results)
     return {
         "common": common,
         "kinds": kinds,
-        "mundlak": {"common": mundlak_common, "kinds": mundlak_kinds},
-        "placebo": placebo,
+        "mundlak": {"common": mundlak["common"], "kinds": mundlak_kinds},
+        "placebo": results["placebo"],
+        "design_plan": design_plan,
     }
 
 
@@ -1086,6 +1299,7 @@ def _model_flat_rows(language: str, sensitivity: str,
         "placebo_hi": placebo_common.get("hi"),
         "placebo_passed": placebo_common.get("passed"),
         "bootstrap_failures": (common.get("bootstrap") or {}).get("failures"),
+        "design_kinds": "", "dropped_sparse_cells": "",
         "note": common.get("error", ""),
     })
     for kind in new_kinds:
@@ -1098,10 +1312,11 @@ def _model_flat_rows(language: str, sensitivity: str,
         note = entry.get("error", "")
         if entry.get("sparse_outcome"):
             sparse = entry.get("sparse", {})
-            note = (
+            sparse_note = (
                 f"sparse: {sparse.get('total_events')} events / "
                 f"{sparse.get('event_repos')} repos"
             )
+            note = f"{sparse_note}; {note}" if note else sparse_note
         output.append({
             "language": language, "sensitivity": sensitivity, "section": "kind",
             "kind": kind, "events": entry.get("events"),
@@ -1122,6 +1337,8 @@ def _model_flat_rows(language: str, sensitivity: str,
             "placebo_hi": placebo.get("hi"),
             "placebo_passed": placebo.get("passed"),
             "bootstrap_failures": (entry.get("bootstrap") or {}).get("failures"),
+            "design_kinds": ";".join(entry.get("design_kinds") or []),
+            "dropped_sparse_cells": ";".join(entry.get("dropped_sparse_cells") or []),
             "note": note,
         })
     return output
@@ -1168,6 +1385,9 @@ def cmd_models(args: argparse.Namespace) -> int:
         common_kinds = COMMON_KINDS_BY_LANG[lang]
         feature_kinds = FEATURE_KINDS_BY_LANG[lang]
         new_kinds = NEW_KINDS_BY_LANG[lang]
+        design_plan = build_design_plan(
+            subset, new_kinds=new_kinds, feature_kinds=feature_kinds,
+        )
         q1, q3 = fm.quartiles(fm.common_exposure(subset, kinds=common_kinds))
         gap = q3 - q1
         primary = _analyze_sensitivity(
@@ -1176,6 +1396,8 @@ def cmd_models(args: argparse.Namespace) -> int:
             seed=args.seed, workers=args.workers,
             placebo_replicates=args.placebo_replicates,
             placebo_seed=args.placebo_seed,
+            checkpoint=Path(args.model_work) / f"{lang}_primary.json",
+            design_plan=design_plan,
         )
         without = _analyze_sensitivity(
             subset_without, new_kinds=new_kinds, feature_kinds=feature_kinds,
@@ -1183,11 +1405,14 @@ def cmd_models(args: argparse.Namespace) -> int:
             seed=args.seed, workers=args.workers,
             placebo_replicates=args.placebo_replicates,
             placebo_seed=args.placebo_seed,
+            checkpoint=Path(args.model_work) / f"{lang}_without_edited.json",
+            design_plan=design_plan,
         )
         summary["languages"][lang] = {
             "rows": len(subset),
             "repos": len({row["repo_id"] for row in subset}),
             "gap": {"q1": q1, "q3": q3, "gap": gap},
+            "design_plan": design_plan,
             "primary": primary,
             "without_edited": without,
         }
@@ -1241,6 +1466,7 @@ def _parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     models.add_argument("--seed", type=int, default=20261219)
     models.add_argument("--placebo-seed", type=int, default=20261220)
     models.add_argument("--workers", type=int, default=12)
+    models.add_argument("--model-work", default="tmp/031_models")
     return parser.parse_args(argv)
 
 
