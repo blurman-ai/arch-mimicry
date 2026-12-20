@@ -116,6 +116,8 @@ class ParsedFile:
     broad_catch: list[Occurrence] = field(default_factory=list)
     # DECISION 2026-12-20 (#029): hidden catch, separate from #027 fields.
     caught_hidden: list[Occurrence] = field(default_factory=list)
+    # DECISION 2026-12-20 (#031): extra Python/TS kinds, separate from KINDS.
+    extra: dict[str, list[Occurrence]] = field(default_factory=dict)
     imports: list[ImportRef] = field(default_factory=list)
     parse_error: str | None = None
     syntactic_error: bool = False
@@ -145,8 +147,12 @@ def language_of(path: str) -> str:
 def parse_file(path: str, text: str) -> ParsedFile:
     language = language_of(path)
     if language == "python":
-        return _parse_python(path, text)
-    return _parse_treesitter(path, text, language)
+        result = _parse_python(path, text)
+    else:
+        result = _parse_treesitter(path, text, language)
+    from .debt_kinds_031 import attach_extra_kinds
+    attach_extra_kinds(result, text)
+    return result
 
 
 # ----------------------------------------------------------------- Python

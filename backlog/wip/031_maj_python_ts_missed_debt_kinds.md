@@ -187,3 +187,8 @@ TypeScript/JS из модели волны 1, порядок `sha256("031:" + re
   Список видов и пилот заморожены в
   `reports/mimicry/python_ts_debt_kinds_design_2026-12-20.md`. Детектор после
   этого коммита ещё не писался.
+- 20.12.2026 — детектор замороженных видов:
+  `src/archmimicry/debt_kinds_031.py`. Старые три вида и `KINDS` не менялись.
+  Пустой `except`/`catch` остаётся `swallowed_error`. Пустой TS/JS `catch`
+  также входит в `caught_hidden`. `untyped_public` пишется на файле; отбор
+  репозиториев с требованием типов — на пересчёте. `pytest -q`: 261 passed.

@@ -80,7 +80,8 @@ def test_http_handlers_are_not_caught_hidden():
         4, 10, 16, 19, 22, 25, 31, 36,
     ]
     js = parse_file("app.js", "try { run(); } catch (e) {}\n")
-    assert js.caught_hidden == []
+    # DECISION 2026-12-20 (#031): empty JS catch is TS/JS caught_hidden.
+    assert [occ.detail for occ in js.caught_hidden] == ["empty_catch"]
 
 
 def test_cards_load_k6_and_keep_old_cards():
