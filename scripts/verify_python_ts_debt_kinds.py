@@ -161,6 +161,12 @@ def check_language(rows: list[dict[str, str]], lang: str) -> None:
             for kind in kinds
         ])
         y = np.array([float(row[f"new_gross_{target}"]) for row in rows])
+        event_repos = len({
+            row["repo_id"] for row in rows if float(row[f"new_gross_{target}"]) > 0
+        })
+        if y.sum() < 20 or event_repos < 10:
+            print(f"{lang} {target} sparse {int(y.sum())}/{event_repos}")
+            continue
         beta = fit_fe_poisson(y, np.column_stack([densities, covariates]), groups, offset)
         own = kinds.index(target)
         delta = beta[own] - sum(
