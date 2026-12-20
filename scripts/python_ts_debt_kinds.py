@@ -1189,9 +1189,7 @@ def _analyze_sensitivity(rows: Sequence[dict[str, Any]], *,
         if kind not in kinds:
             plan_entry = design_plan[kind]
             design_kinds = tuple(plan_entry["design_kinds"])
-            if plan_entry["status"] != "ok":
-                kinds[kind] = _design_unavailable(rows, kind, plan_entry)
-            else:
+            if plan_entry["status"] == "ok":
                 kinds[kind] = wra.analyze_fe_kind(
                     rows, kind, boot=boot, seed=seed, workers=workers,
                     kinds=design_kinds, sparse_kinds=design_kinds,
@@ -1201,6 +1199,8 @@ def _analyze_sensitivity(rows: Sequence[dict[str, Any]], *,
                     plan_entry["dropped_sparse_cells"]
                 )
                 kinds[kind]["design_status"] = plan_entry["status"]
+            else:
+                kinds[kind] = _design_unavailable(rows, kind, plan_entry)
             results["kinds"] = kinds
             _write_model_checkpoint(checkpoint, fingerprint, results)
     pvals = {kind: kinds[kind].get("bootstrap_p_direction") for kind in new_kinds}
@@ -1221,9 +1221,7 @@ def _analyze_sensitivity(rows: Sequence[dict[str, Any]], *,
         if kind not in mundlak_kinds:
             plan_entry = design_plan[kind]
             design_kinds = tuple(plan_entry["design_kinds"])
-            if plan_entry["status"] != "ok":
-                mundlak_kinds[kind] = _design_unavailable(rows, kind, plan_entry)
-            else:
+            if plan_entry["status"] == "ok":
                 mundlak_kinds[kind] = wra.analyze_mundlak_kind(
                     rows, kind, boot=boot, seed=seed, workers=workers,
                     kinds=design_kinds, sparse_kinds=design_kinds,
@@ -1233,6 +1231,8 @@ def _analyze_sensitivity(rows: Sequence[dict[str, Any]], *,
                     plan_entry["dropped_sparse_cells"]
                 )
                 mundlak_kinds[kind]["design_status"] = plan_entry["status"]
+            else:
+                mundlak_kinds[kind] = _design_unavailable(rows, kind, plan_entry)
             mundlak["kinds"] = mundlak_kinds
             results["mundlak"] = mundlak
             _write_model_checkpoint(checkpoint, fingerprint, results)
