@@ -12,8 +12,8 @@
 
 ## Входные данные, канонический экспорт и проверки
 
-- Канонический экспорт: `/home/localadm/projects/arch-mimicry/tmp/worktrees/023/data/mimicry/go_java_2026-12-20_commit_samples_canonical.csv`, sha256 до/после `c9927b54c9508c4ddd7e10f3217516b2adfd9cb0cfb9e3ef50c6159d0fc954b3` / `c9927b54c9508c4ddd7e10f3217516b2adfd9cb0cfb9e3ef50c6159d0fc954b3`. Строк: 184 (`direct_agent`), репозиториев: 18; исключено `touched_loc=0`: 9; в модели: 175 строк в 18 репозиториях. Языки: Go 131 строка / 11 репоз. (124 / 11 в модели), Java 53 / 7 (51 / 7 в модели).
-- Счётчики `edited_in_place`: `/home/localadm/projects/arch-mimicry/tmp/worktrees/023/data/mimicry/go_java_2026-12-20_edited_in_place.csv`, sha256 `a5073bc2149e9eaa0b822afeb16e1ed90b34246d6ebb3fc568da3bfe6ee58e8b`. Правило #018 (ближайший прецедент #008 в том же файле + diff-сопоставление строк) применимо и к Go/Java: извлечённые `new_gross` совпали с каноническим экспортом по всем строкам (`new_occurrences` swallowed 53, deep_if 72); `dep_cycle` разбором по строкам не покрыт и в чувствительности не меняется.
+- Канонический экспорт: `/home/localadm/projects/arch-mimicry/data/mimicry/go_java_2026-12-20_commit_samples_canonical.csv`, sha256 до/после `c9927b54c9508c4ddd7e10f3217516b2adfd9cb0cfb9e3ef50c6159d0fc954b3` / `c9927b54c9508c4ddd7e10f3217516b2adfd9cb0cfb9e3ef50c6159d0fc954b3`. Строк: 184 (`direct_agent`), репозиториев: 18; исключено `touched_loc=0`: 9; в модели: 175 строк в 18 репозиториях. Языки: Go 131 строка / 11 репоз. (124 / 11 в модели), Java 53 / 7 (51 / 7 в модели).
+- Счётчики `edited_in_place`: `/home/localadm/projects/arch-mimicry/data/mimicry/go_java_2026-12-20_edited_in_place.csv`, sha256 `a5073bc2149e9eaa0b822afeb16e1ed90b34246d6ebb3fc568da3bfe6ee58e8b`. Правило #018 (ближайший прецедент #008 в том же файле + diff-сопоставление строк) применимо и к Go/Java: извлечённые `new_gross` совпали с каноническим экспортом по всем строкам (`new_occurrences` swallowed 53, deep_if 72); `dep_cycle` разбором по строкам не покрыт и в чувствительности не меняется.
 - Сверка с экспортом #021 `commit_samples.csv` (sha256 `532e01c35f70ae79460ccd0e6578241291c43ffe1ecc26dbb69613e552fec64b`, direct_agent строк 184): отсутствующих строк 0, расхождений исходов 0, расхождений флагов 0; сверка пройдена.
 - Детерминизм: повторная сборка `/home/localadm/projects/arch-mimicry/tmp/wave5_023/repeat_commit_samples_canonical.csv` дала sha256 `c9927b54c9508c4ddd7e10f3217516b2adfd9cb0cfb9e3ef50c6159d0fc954b3`, совпадает с каноническим экспортом: да.
 - Канонический экспорт повторяет определения #004/#018: offset `log(added_own_lines)`, ковариаты `log(files_touched)` и `log(touched_loc)`, дозы `log1p` плотностей (`density_*`, `flag_*`, кольца `density_func/file/dir/repo_*`, `density_invisible_*`), исходы `new_gross_*`, `removed_*`, `touched_existing_*`, `scc_new`; у Go `dep_cycle` структурно 0, у Java циклы пакетов считаются как в #020 (см. проверку парсера ниже).
@@ -176,7 +176,7 @@
 ## Команды повтора
 
 ```bash
-cd /home/localadm/projects/arch-mimicry/tmp/worktrees/023
+cd /home/localadm/projects/arch-mimicry
 PY=/home/localadm/projects/arch-mimicry/tmp/venv/bin/python
 export PYTHONPATH=src
 # 1. Канонический экспорт Go/Java direct_agent из данных #021 (компактно в data/mimicry, summary в tmp)

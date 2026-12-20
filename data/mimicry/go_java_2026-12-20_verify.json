@@ -1,6 +1,6 @@
 {
   "boot": 1000,
-  "canonical": "/home/localadm/projects/arch-mimicry/tmp/worktrees/023/data/mimicry/go_java_2026-12-20_commit_samples_canonical.csv",
+  "canonical": "/home/localadm/projects/arch-mimicry/data/mimicry/go_java_2026-12-20_commit_samples_canonical.csv",
   "models": {
     "primary": {
       "all": {
