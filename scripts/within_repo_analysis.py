@@ -33,7 +33,7 @@ import mimicry_analysis as ma  # noqa: E402
 KINDS = fm.KINDS
 BOOTSTRAP_SEED = fm.BOOTSTRAP_SEED
 PLACEBO_SEED = fm.PERMUTATION_SEED
-LANGUAGES = ("cpp", "python", "ts_js")
+LANGUAGES = ("cpp", "python", "ts_js", "go", "java")
 EDIT_COLUMNS = (
     "repo_id", "sha",
     "new_occurrences_swallowed_error", "new_occurrences_deep_if",
@@ -209,35 +209,42 @@ def fit_conditional_poisson_design(y: Sequence[float], x: Sequence[Sequence[floa
     )
 
 
-def _feature_specs(kind: str | None) -> list[tuple[str, tuple[str, ...]]]:
+def _feature_specs(kind: str | None,
+                   kinds: Sequence[str] = KINDS) -> list[tuple[str, tuple[str, ...]]]:
     if kind is None:
-        return [("density_total", tuple(f"density_{k}" for k in KINDS))]
-    return [(f"density_{k}", (f"density_{k}",)) for k in KINDS]
+        return [("density_total", tuple(f"density_{k}" for k in kinds))]
+    return [(f"density_{k}", (f"density_{k}",)) for k in kinds]
 
 
-def _outcome_cols(kind: str | None) -> list[str]:
+def _outcome_cols(kind: str | None,
+                  kinds: Sequence[str] = KINDS) -> list[str]:
     if kind is None:
-        return [f"new_gross_{k}" for k in KINDS]
+        return [f"new_gross_{k}" for k in kinds]
     return [f"new_gross_{kind}"]
 
 
-def _base_design(rows: Sequence[dict[str, Any]], kind: str | None):
+def _base_design(rows: Sequence[dict[str, Any]], kind: str | None,
+                 kinds: Sequence[str] = KINDS):
+    if kind is not None and kind not in kinds:
+        raise AnalysisError(f"outcome kind {kind!r} is not in kinds {tuple(kinds)!r}")
     return fm._build_design(
-        rows, _outcome_cols(kind), _feature_specs(kind),
+        rows, _outcome_cols(kind, kinds), _feature_specs(kind, kinds),
         include_covariates=True,
     )
 
 
-def build_fe_design(rows: Sequence[dict[str, Any]], kind: str | None):
-    y, x, names, offset, repos = _base_design(rows, kind)
+def build_fe_design(rows: Sequence[dict[str, Any]], kind: str | None,
+                    kinds: Sequence[str] = KINDS):
+    y, x, names, offset, repos = _base_design(rows, kind, kinds)
     if not names or names[0] != "intercept":
         raise AnalysisError("design builder did not produce an intercept")
     return y, [row[1:] for row in x], tuple(names[1:]), offset, repos
 
 
-def build_mundlak_design(rows: Sequence[dict[str, Any]], kind: str | None):
-    y, x, names, offset, repos = _base_design(rows, kind)
-    n_features = 1 if kind is None else len(KINDS)
+def build_mundlak_design(rows: Sequence[dict[str, Any]], kind: str | None,
+                         kinds: Sequence[str] = KINDS):
+    y, x, names, offset, repos = _base_design(rows, kind, kinds)
+    n_features = 1 if kind is None else len(kinds)
     grouped: dict[str, list[int]] = defaultdict(list)
     for index, repo in enumerate(repos):
         grouped[repo].append(index)
@@ -264,18 +271,22 @@ def build_mundlak_design(rows: Sequence[dict[str, Any]], kind: str | None):
     return y, transformed, tuple(new_names), offset, repos
 
 
-def _fe_stats(fit, kind: str | None, gap: float) -> dict[str, float]:
+def _fe_stats(fit, kind: str | None, gap: float,
+              kinds: Sequence[str] = KINDS) -> dict[str, float]:
     if kind is None:
         beta = fit.coefficient("density_total")
         return {"beta": beta, "rr": math.exp(beta * gap)}
-    betas = {ctx: fit.coefficient(f"density_{ctx}") for ctx in KINDS}
-    delta = betas[kind] - sum(betas[ctx] for ctx in KINDS if ctx != kind) / (len(KINDS) - 1)
-    stats = {f"beta_{ctx}": betas[ctx] for ctx in KINDS}
+    if len(kinds) < 2:
+        raise AnalysisError("kind contrast needs at least two kinds")
+    betas = {ctx: fit.coefficient(f"density_{ctx}") for ctx in kinds}
+    delta = betas[kind] - sum(betas[ctx] for ctx in kinds if ctx != kind) / (len(kinds) - 1)
+    stats = {f"beta_{ctx}": betas[ctx] for ctx in kinds}
     stats.update({"delta": delta, "rr": math.exp(delta)})
     return stats
 
 
-def _mundlak_stats(fit, kind: str | None, gap: float) -> dict[str, float]:
+def _mundlak_stats(fit, kind: str | None, gap: float,
+                   kinds: Sequence[str] = KINDS) -> dict[str, float]:
     if kind is None:
         within = fit.coefficient("density_total_within")
         between = fit.coefficient("density_total_between")
@@ -283,13 +294,15 @@ def _mundlak_stats(fit, kind: str | None, gap: float) -> dict[str, float]:
             "beta_within": within, "rr_within": math.exp(within * gap),
             "beta_between": between, "rr_between": math.exp(between * gap),
         }
-    within = {ctx: fit.coefficient(f"density_{ctx}_within") for ctx in KINDS}
-    between = {ctx: fit.coefficient(f"density_{ctx}_between") for ctx in KINDS}
-    share = len(KINDS) - 1
-    delta_within = within[kind] - sum(within[c] for c in KINDS if c != kind) / share
-    delta_between = between[kind] - sum(between[c] for c in KINDS if c != kind) / share
-    stats = {f"beta_within_{ctx}": within[ctx] for ctx in KINDS}
-    stats.update({f"beta_between_{ctx}": between[ctx] for ctx in KINDS})
+    if len(kinds) < 2:
+        raise AnalysisError("kind contrast needs at least two kinds")
+    within = {ctx: fit.coefficient(f"density_{ctx}_within") for ctx in kinds}
+    between = {ctx: fit.coefficient(f"density_{ctx}_between") for ctx in kinds}
+    share = len(kinds) - 1
+    delta_within = within[kind] - sum(within[c] for c in kinds if c != kind) / share
+    delta_between = between[kind] - sum(between[c] for c in kinds if c != kind) / share
+    stats = {f"beta_within_{ctx}": within[ctx] for ctx in kinds}
+    stats.update({f"beta_between_{ctx}": between[ctx] for ctx in kinds})
     stats.update({
         "delta_within": delta_within, "rr_within": math.exp(delta_within),
         "delta_between": delta_between, "rr_between": math.exp(delta_between),
@@ -361,10 +374,10 @@ def _boot_worker(task: tuple[int, Sequence[int]]):
         ys, xs, offs, reps = _resample_blocks(draw, chosen)
         if cfg["fit"] == "fe":
             fit = fit_conditional_poisson_design(ys, xs, cfg["names"], offs, reps)
-            return draw, _fe_stats(fit, cfg["kind"], cfg["gap"])
+            return draw, _fe_stats(fit, cfg["kind"], cfg["gap"], cfg["kinds"])
         if cfg["fit"] == "mundlak":
             fit = fm.fit_nb_mixed(ys, xs, cfg["names"], offs, reps)
-            return draw, _mundlak_stats(fit, cfg["kind"], cfg["gap"])
+            return draw, _mundlak_stats(fit, cfg["kind"], cfg["gap"], cfg["kinds"])
         raise AnalysisError(f"unknown bootstrap fit {cfg['fit']!r}")
     except (fm.FitError, fm.SchemaError, ValueError, ZeroDivisionError,
             OverflowError, AnalysisError, KeyError):
@@ -374,7 +387,8 @@ def _boot_worker(task: tuple[int, Sequence[int]]):
 
 
 def bootstrap_design(design, *, fit: str, kind: str | None, gap: float,
-                     replicates: int, seed: int, workers: int) -> dict[str, Any]:
+                     replicates: int, seed: int, workers: int,
+                     kinds: Sequence[str] = KINDS) -> dict[str, Any]:
     global _BOOT_BLOCKS, _BOOT_CONFIG
     if replicates <= 0:
         raise AnalysisError("bootstrap replicates must be positive")
@@ -389,7 +403,8 @@ def bootstrap_design(design, *, fit: str, kind: str | None, gap: float,
         for draw in range(replicates)
     ]
     _BOOT_BLOCKS = blocks
-    _BOOT_CONFIG = {"fit": fit, "kind": kind, "gap": gap, "names": names}
+    _BOOT_CONFIG = {"fit": fit, "kind": kind, "gap": gap, "names": names,
+                    "kinds": tuple(kinds)}
     try:
         if workers <= 1:
             results = [_boot_worker(task) for task in tasks]
@@ -430,12 +445,13 @@ def _attach_boot(result: dict[str, Any], boot: dict[str, Any],
             result.setdefault("ci_all", {})[key] = value
 
 
-def analyze_fe_common(rows, *, gap: float, boot: int, seed: int, workers: int) -> dict[str, Any]:
+def analyze_fe_common(rows, *, gap: float, boot: int, seed: int, workers: int,
+                      kinds: Sequence[str] = KINDS) -> dict[str, Any]:
     try:
-        design = build_fe_design(rows, None)
+        design = build_fe_design(rows, None, kinds)
         y, x, names, offset, repos = design
         fit = fit_conditional_poisson_design(y, x, names, offset, repos)
-        stats = _fe_stats(fit, None, gap)
+        stats = _fe_stats(fit, None, gap, kinds)
     except (fm.FitError, fm.SchemaError, ValueError, ZeroDivisionError, AnalysisError) as exc:
         return {"available": False, "error": f"{type(exc).__name__}: {exc}"}
     result = {
@@ -446,25 +462,29 @@ def analyze_fe_common(rows, *, gap: float, boot: int, seed: int, workers: int) -
     }
     boot_res = bootstrap_design(
         design, fit="fe", kind=None, gap=gap,
-        replicates=boot, seed=seed, workers=workers,
+        replicates=boot, seed=seed, workers=workers, kinds=kinds,
     )
     _attach_boot(result, boot_res, None, sparse=None)
     return result
 
 
-def analyze_fe_kind(rows, kind: str, *, boot: int, seed: int, workers: int) -> dict[str, Any]:
-    sparse = ma.sparse_info(rows, f"new_gross_{kind}")
+def analyze_fe_kind(rows, kind: str, *, boot: int, seed: int, workers: int,
+                    kinds: Sequence[str] = KINDS,
+                    sparse_kinds: Sequence[str] | None = None) -> dict[str, Any]:
+    kinds = tuple(kinds)
+    sparse = ma.sparse_info(rows, f"new_gross_{kind}",
+                            kinds=sparse_kinds if sparse_kinds is not None else kinds)
     if sparse["sparse"]:
         return {"sparse": sparse, "sparse_outcome": True}
     try:
-        design = build_fe_design(rows, kind)
+        design = build_fe_design(rows, kind, kinds)
         y, x, names, offset, repos = design
         fit = fit_conditional_poisson_design(y, x, names, offset, repos)
-        stats = _fe_stats(fit, kind, 1.0)
+        stats = _fe_stats(fit, kind, 1.0, kinds)
     except (fm.FitError, fm.SchemaError, ValueError, ZeroDivisionError, AnalysisError) as exc:
         return {"sparse": sparse, "available": False,
                 "error": f"{type(exc).__name__}: {exc}"}
-    betas = {ctx: stats[f"beta_{ctx}"] for ctx in KINDS}
+    betas = {ctx: stats[f"beta_{ctx}"] for ctx in kinds}
     result = {
         "sparse": sparse, "sparse_outcome": False, "available": True,
         "n_obs": fit.n_obs, "n_repos": len(set(repos)),
@@ -474,19 +494,19 @@ def analyze_fe_kind(rows, kind: str, *, boot: int, seed: int, workers: int) -> d
     }
     boot_res = bootstrap_design(
         design, fit="fe", kind=kind, gap=1.0,
-        replicates=boot, seed=seed, workers=workers,
+        replicates=boot, seed=seed, workers=workers, kinds=kinds,
     )
     _attach_boot(result, boot_res, result["delta"], sparse=sparse)
     return result
 
 
 def analyze_mundlak_common(rows, *, gap: float, boot: int, seed: int,
-                           workers: int) -> dict[str, Any]:
+                           workers: int, kinds: Sequence[str] = KINDS) -> dict[str, Any]:
     try:
-        design = build_mundlak_design(rows, None)
+        design = build_mundlak_design(rows, None, kinds)
         y, x, names, offset, repos = design
         fit = fm.fit_nb_mixed(y, x, names, offset, repos)
-        stats = _mundlak_stats(fit, None, gap)
+        stats = _mundlak_stats(fit, None, gap, kinds)
     except (fm.FitError, fm.SchemaError, ValueError, ZeroDivisionError, AnalysisError) as exc:
         return {"available": False, "error": f"{type(exc).__name__}: {exc}"}
     result = {
@@ -498,7 +518,7 @@ def analyze_mundlak_common(rows, *, gap: float, boot: int, seed: int,
     }
     boot_res = bootstrap_design(
         design, fit="mundlak", kind=None, gap=gap,
-        replicates=boot, seed=seed, workers=workers,
+        replicates=boot, seed=seed, workers=workers, kinds=kinds,
     )
     values = boot_res.pop("values", {})
     result["bootstrap"] = boot_res
@@ -520,15 +540,18 @@ def analyze_mundlak_common(rows, *, gap: float, boot: int, seed: int,
 
 
 def analyze_mundlak_kind(rows, kind: str, *, boot: int, seed: int,
-                         workers: int) -> dict[str, Any]:
-    sparse = ma.sparse_info(rows, f"new_gross_{kind}")
+                         workers: int, kinds: Sequence[str] = KINDS,
+                         sparse_kinds: Sequence[str] | None = None) -> dict[str, Any]:
+    kinds = tuple(kinds)
+    sparse = ma.sparse_info(rows, f"new_gross_{kind}",
+                            kinds=sparse_kinds if sparse_kinds is not None else kinds)
     if sparse["sparse"]:
         return {"sparse": sparse, "sparse_outcome": True}
     try:
-        design = build_mundlak_design(rows, kind)
+        design = build_mundlak_design(rows, kind, kinds)
         y, x, names, offset, repos = design
         fit = fm.fit_nb_mixed(y, x, names, offset, repos)
-        stats = _mundlak_stats(fit, kind, 1.0)
+        stats = _mundlak_stats(fit, kind, 1.0, kinds)
     except (fm.FitError, fm.SchemaError, ValueError, ZeroDivisionError, AnalysisError) as exc:
         return {"sparse": sparse, "available": False,
                 "error": f"{type(exc).__name__}: {exc}"}
@@ -536,14 +559,14 @@ def analyze_mundlak_kind(rows, kind: str, *, boot: int, seed: int,
         "sparse": sparse, "sparse_outcome": False, "available": True,
         "n_obs": fit.n_obs, "n_repos": fit.n_repos, "events": int(fit.events),
         "theta": fit.theta, "converged": fit.converged,
-        "beta_within": {ctx: stats[f"beta_within_{ctx}"] for ctx in KINDS},
-        "beta_between": {ctx: stats[f"beta_between_{ctx}"] for ctx in KINDS},
+        "beta_within": {ctx: stats[f"beta_within_{ctx}"] for ctx in kinds},
+        "beta_between": {ctx: stats[f"beta_between_{ctx}"] for ctx in kinds},
         "delta_within": stats["delta_within"], "rr_within": stats["rr_within"],
         "delta_between": stats["delta_between"], "rr_between": stats["rr_between"],
     }
     boot_res = bootstrap_design(
         design, fit="mundlak", kind=kind, gap=1.0,
-        replicates=boot, seed=seed, workers=workers,
+        replicates=boot, seed=seed, workers=workers, kinds=kinds,
     )
     values = boot_res.pop("values", {})
     result["bootstrap"] = boot_res
@@ -646,6 +669,7 @@ _PLACEBO_DATA: dict[str, Any] = {}
 def _placebo_worker(task: tuple[int, int]) -> dict[str, float | None]:
     replicate, base_seed = task
     data = _PLACEBO_DATA
+    kinds = tuple(data.get("kinds", KINDS))
     rng = random.Random(ma._placebo_seed(base_seed, replicate))
     n_rows = data["n_rows"]
     permuted_density = [None] * n_rows
@@ -654,17 +678,17 @@ def _placebo_worker(task: tuple[int, int]) -> dict[str, float | None]:
         rng.shuffle(order)
         for target, source in zip(repo_indices, order):
             permuted_density[target] = data["raw_density"][source]
-    k_names = list(KINDS)
+    kind_index = {kind: index for index, kind in enumerate(KINDS)}
     x_common = []
     x_kind = []
     for index in range(n_rows):
         raw = permuted_density[index]
         covs = data["covariates"][index]
         x_common.append([math.log1p(sum(raw))] + covs)
-        x_kind.append([math.log1p(value) for value in raw] + covs)
+        x_kind.append([math.log1p(raw[kind_index[kind]]) for kind in kinds] + covs)
     result: dict[str, float | None] = {}
     common_names = ("density_total", "log_files_touched", "log_touched_loc")
-    kind_names = tuple(f"density_{k}" for k in k_names) + (
+    kind_names = tuple(f"density_{k}" for k in kinds) + (
         "log_files_touched", "log_touched_loc",
     )
     try:
@@ -677,17 +701,17 @@ def _placebo_worker(task: tuple[int, int]) -> dict[str, float | None]:
     except (fm.FitError, fm.SchemaError, ValueError, ZeroDivisionError,
             OverflowError, KeyError):
         result["common_rr"] = None
-    for kind in KINDS:
+    for kind in kinds:
         try:
             fit = fit_conditional_poisson_design(
                 data["y_kind"][kind], x_kind, kind_names,
                 data["offset"], data["repos"],
             )
             own = fit.coefficient(f"density_{kind}")
-            share = 1.0 / (len(KINDS) - 1)
+            share = 1.0 / (len(kinds) - 1)
             delta = own - share * sum(
                 fit.coefficient(f"density_{other}")
-                for other in KINDS if other != kind
+                for other in kinds if other != kind
             )
             result[f"kind_{kind}_rr"] = math.exp(delta)
         except (fm.FitError, fm.SchemaError, ValueError, ZeroDivisionError,
@@ -697,13 +721,16 @@ def _placebo_worker(task: tuple[int, int]) -> dict[str, float | None]:
 
 
 def analyze_placebo(rows: Sequence[dict[str, Any]], *, gap: float, observed: dict[str, float | None],
-                    replicates: int, seed: int, workers: int) -> dict[str, Any]:
+                    replicates: int, seed: int, workers: int,
+                    kinds: Sequence[str] = KINDS) -> dict[str, Any]:
     global _PLACEBO_DATA
+    kinds = tuple(kinds)
     repo_indices: dict[str, list[int]] = defaultdict(list)
     for index, row in enumerate(rows):
         repo_indices[str(row["repo_id"])].append(index)
     data = {
         "n_rows": len(rows),
+        "kinds": kinds,
         "repo_blocks": [repo_indices[repo] for repo in sorted(repo_indices)],
         "raw_density": [
             tuple(float(row[f"density_{kind}"]) for kind in KINDS)
@@ -737,7 +764,7 @@ def analyze_placebo(rows: Sequence[dict[str, Any]], *, gap: float, observed: dic
     finally:
         _PLACEBO_DATA = {}
     output: dict[str, Any] = {"replicates": replicates, "seed": seed}
-    keys = ["common_rr"] + [f"kind_{kind}_rr" for kind in KINDS]
+    keys = ["common_rr"] + [f"kind_{kind}_rr" for kind in kinds]
     for key in keys:
         values = [float(item[key]) for item in results if item.get(key) is not None]
         failures = replicates - len(values)
