@@ -3,13 +3,14 @@ from __future__ import annotations
 
 import hashlib
 import json
+import multiprocessing
 import os
 import posixpath
 import re
 import shutil
 import sqlite3
 import time
-from concurrent.futures import ThreadPoolExecutor, as_completed
+from concurrent.futures import ProcessPoolExecutor, as_completed
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -680,7 +681,11 @@ def screen_pending(
     errors: list[str] = []
     in_flight: set[int] = set()
     futures = {}
-    with ThreadPoolExecutor(max_workers=max(1, workers_n)) as pool:
+    # DECISION 2026-12-20 (#025): workers are processes, not threads, because
+    # own-code analysis is Python CPU-bound and the GIL caps one screening run
+    # at ~1.5 cores; each worker still opens its own SQLite connection.
+    context = multiprocessing.get_context("fork")
+    with ProcessPoolExecutor(max_workers=max(1, workers_n), mp_context=context) as pool:
         while limit is None or stats["processed"] + len(in_flight) < limit:
             repo_id = claim_next(conn, cfg, in_flight, cohorts, langs, plan)
             if repo_id is None:

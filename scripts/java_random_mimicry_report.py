@@ -92,24 +92,23 @@ def _analyze_java(rows: Sequence[dict[str, Any]], *, gap: float, boot: int,
 
 
 def _edited_java(rows: Sequence[dict[str, Any]],
-                 counts: dict[tuple[str, str], dict[str, int]]) -> dict[str, Any]:
+                 counts: dict[tuple[str, str], dict[str, int]]) -> list[dict[str, Any]]:
     output = []
-    for scope, subset in (("all_rows", list(rows)), ("model_rows", list(rows))):
-        for kind in ("swallowed_error", "deep_if"):
-            new_total = sum(counts[(str(row["repo_id"]), str(row["sha"]))][f"new_{kind}"]
-                            for row in subset)
-            edited = sum(counts[(str(row["repo_id"]), str(row["sha"]))][f"edited_{kind}"]
-                         for row in subset)
-            repos = len({
-                row["repo_id"] for row in subset
-                if counts[(str(row["repo_id"]), str(row["sha"]))][f"edited_{kind}"] > 0
-            })
-            output.append({
-                "scope": scope, "lang": "java", "kind": kind,
-                "new_occurrences": new_total, "edited_in_place": edited,
-                "share": (edited / new_total) if new_total else None,
-                "repos": repos,
-            })
+    for kind in ("swallowed_error", "deep_if"):
+        new_total = sum(counts[(str(row["repo_id"]), str(row["sha"]))][f"new_{kind}"]
+                        for row in rows)
+        edited = sum(counts[(str(row["repo_id"]), str(row["sha"]))][f"edited_{kind}"]
+                     for row in rows)
+        repos = len({
+            row["repo_id"] for row in rows
+            if counts[(str(row["repo_id"]), str(row["sha"]))][f"edited_{kind}"] > 0
+        })
+        output.append({
+            "lang": "java", "kind": kind,
+            "new_occurrences": new_total, "edited_in_place": edited,
+            "share": (edited / new_total) if new_total else None,
+            "repos": repos,
+        })
     return output
 
 
@@ -278,10 +277,20 @@ def _comparison_block(args: argparse.Namespace) -> dict[str, Any] | None:
         metrics = {}
         for sensitivity in ("primary", "without_edited"):
             block = payload["models"][sensitivity]["java"]
+            kinds = dict(block["kinds"])
+            if "dep_cycle" not in kinds:
+                sparse_dep = (
+                    (payload.get("sparse") or {}).get("java", {}).get("dep_cycle")
+                )
+                if sparse_dep is not None:
+                    kinds["dep_cycle"] = {
+                        "sparse_outcome": bool(sparse_dep.get("sparse")),
+                        "sparse": sparse_dep,
+                    }
             metrics[sensitivity] = {
                 "common": block["common"],
                 "mundlak_common": block["mundlak_common"],
-                "kinds": block["kinds"],
+                "kinds": kinds,
                 "placebo": block["placebo"],
             }
         base = {
@@ -420,6 +429,14 @@ def compute_summary(args: argparse.Namespace) -> dict[str, Any]:
         raise wra.AnalysisError(
             f"canonical export changed during run: {sha_before} -> {sha_after}"
         )
+    sample_block = gj._sample_block(rows)
+    common_nonzero = sum(
+        1 for row in model_primary
+        if any(float(row[f"density_{kind}"]) > 0 for kind in KINDS)
+    )
+    sample_block["java"]["common_density_nonzero_rows"] = common_nonzero
+    sample_block["java"]["common_rows"] = len(model_primary)
+    sample_block["java"]["common_density_zero_rows"] = len(model_primary) - common_nonzero
     return {
         "date": args.date,
         "meta": {
@@ -490,7 +507,7 @@ def compute_summary(args: argparse.Namespace) -> dict[str, Any]:
             "q1": q1s,
             "q3": q3s,
         },
-        "sample": gj._sample_block(rows),
+        "sample": sample_block,
         "edited_in_place": {
             "rows": _edited_java(rows, counts),
             "model_rows": _edited_java(model_primary, {
@@ -584,6 +601,37 @@ def _render_sparse_table(summary: dict[str, Any]) -> list[str]:
     return lines
 
 
+def _common_brief_java(entry: dict[str, Any]) -> str:
+    if not entry.get("available"):
+        return f"недоступно: {entry.get('error', '—')}"
+    stats = (
+        f"n={entry.get('n_obs')}, репозиториев {entry.get('n_repos')}, "
+        f"событий {entry.get('events')}"
+    )
+    if entry.get("gap") == 0:
+        return (
+            f"не оценивается: Q3−Q1=0, доза `log1p(D)` не варьирует между квартилями "
+            f"(β_D={gj._fnum(entry.get('beta'), 3)}, RR 1.00 [1.00; 1.00] вырожден; {stats})"
+        )
+    ci = entry.get("ci")
+    if ci and "lo" in ci and "hi" in ci:
+        return (
+            f"RR {gj._fnum(entry.get('rr'))} {gj._ci_text(ci)} "
+            f"({gj._verdict(entry.get('verdict'))}; {stats})"
+        )
+    failures = (entry.get("bootstrap") or {}).get("failures")
+    replicates = (entry.get("bootstrap") or {}).get("replicates")
+    return (
+        f"RR {gj._fnum(entry.get('rr'))}, ДИ недействителен "
+        f"(неудач {failures}/{replicates} > 2,5 %), вердикт — ({stats})"
+    )
+
+
+def _gap_zero(summary: dict[str, Any], sensitivity: str) -> bool:
+    block = summary["models"][sensitivity]["java"]
+    return block.get("gap") == 0 or summary["settings"]["gaps"].get("java") == 0
+
+
 def _render_common_models(summary: dict[str, Any]) -> list[str]:
     lines = [
         "| Срез | n | Репоз. | Эффективных репоз. | Событий | Q1(D) | Q3(D) | Q3−Q1 | "
@@ -601,12 +649,17 @@ def _render_common_models(summary: dict[str, Any]) -> list[str]:
             )
             continue
         placebo = (block.get("placebo") or {}).get("common_rr", {})
+        verdict_text = (
+            "не оценивается (Q3−Q1=0)"
+            if _gap_zero(summary, sensitivity)
+            else gj._verdict(c.get("verdict"))
+        )
         lines.append(
             f"| {label} | {c['n_obs']} | {c['n_repos']} | {c.get('effective_repos')} | "
             f"{c['events']} | {gj._fnum(q1, 3)} | {gj._fnum(q3, 3)} | "
             f"{gj._fnum(block['gap'], 3)} | {gj._fnum(c.get('beta'), 3)} | "
             f"{gj._fnum(c.get('rr'))} {gj._ci_text(c.get('ci'))} | "
-            f"{gj._verdict(c.get('verdict'))} | "
+            f"{verdict_text} | "
             f"{(c.get('bootstrap') or {}).get('failures', '—')} | "
             f"{gj._placebo_text(placebo)} |"
         )
@@ -814,6 +867,11 @@ def _render_verification(summary: dict[str, Any]) -> list[str]:
         f"репозиториев, seed бутстрепа 20261220) совпали с основным расчётом: {matched} из {total}. "
         "ДИ отличаются из-за другого seed и генератора ресэмплинга."
     )
+    if summary["settings"]["gaps"].get("java") == 0:
+        lines.append(
+            "Для общей части совпадение точек 1.00 относится к вырожденному gap=0 "
+            "(Q3−Q1=0), а не к оценке эффекта; виды совпали по точкам."
+        )
     return lines
 
 
@@ -879,14 +937,150 @@ def _render_comparison(summary: dict[str, Any]) -> list[str]:
     for sensitivity, label in (("primary", "основная"), ("without_edited", "без правок на месте")):
         block = summary["models"][sensitivity]["java"]
         common = block["common"]
+        common_text = fmt(common)
+        common_verdict = verdict(common)
+        if block.get("gap") == 0:
+            common_text = fmt(common) + " (вырожден)"
+            common_verdict = "не оценивается (Q3−Q1=0)"
         lines.append(
             f"| **#025 Java** (n={common.get('n_obs')}, репоз. {common.get('n_repos')}, соб. {common.get('events')}) "
-            f"| {label} | {fmt(common)} | {verdict(common)} | "
+            f"| {label} | {common_text} | {common_verdict} | "
             f"{kind_fmt(block, 'swallowed_error')} | {kind_fmt(block, 'deep_if')} | "
             f"{kind_fmt(block, 'dep_cycle')} |"
         )
     lines.append("")
     return lines
+
+
+def _comparison_notes(summary: dict[str, Any]) -> list[str]:
+    comp = summary.get("comparison")
+    if not comp:
+        return []
+    base = comp.get("base_024")
+    wave1 = comp.get("wave1_main")
+    primary = summary["models"]["primary"]["java"]
+    without = summary["models"]["without_edited"]["java"]
+    notes: list[str] = []
+
+    def entry_text(entry: Any) -> str:
+        if not entry or not entry.get("available"):
+            return "недоступно"
+        return (
+            f"RR {gj._fnum(entry.get('rr'))} {gj._ci_text(entry.get('ci'))} "
+            f"({gj._verdict(entry.get('verdict'))}, p={gj._fnum(entry.get('bootstrap_p_direction'), 3)})"
+        )
+
+    for label, sensitivity, new_block in (
+        ("основная", "primary", primary),
+        ("без правок на месте", "without_edited", without),
+    ):
+        new_common = new_block["common"]
+        base_common = base["metrics"][sensitivity]["common"] if base else None
+        if base_common:
+            new_common_text = (
+                "RR 1.00 [1.00; 1.00] (не оценивается: Q3−Q1=0)"
+                if new_block.get("gap") == 0 else entry_text(new_common)
+            )
+            verdict = new_common.get("verdict")
+            if new_block.get("gap") == 0:
+                conclusion = (
+                    "общая часть в #025 не оценивается: Q3(D)−Q1(D)=0, доза log1p(D) не "
+                    "варьирует, RR 1.00 вырожден; сравнение с #024 по общей части невозможно"
+                )
+            elif verdict == "growth":
+                conclusion = "в #025 внутрирепозиторная связь положительная и отличается от 1"
+            elif verdict == "negative":
+                conclusion = "в #025 внутрирепозиторная связь отрицательная"
+            else:
+                conclusion = "в #025 связь внутри репозитория не различается — эффект не подтверждается"
+            placebo_new = (new_block.get("placebo") or {}).get("common_rr", {})
+            passed = placebo_new.get("passed")
+            passed_text = (
+                "не интерпретируется (Q3−Q1=0)" if new_block.get("gap") == 0
+                else "проходит" if passed is True else "не проходит" if passed is False else "—"
+            )
+            notes.append(
+                f"- Общая часть ({label}): #024 Java {entry_text(base_common)}; "
+                f"#025 Java {new_common_text}; {conclusion}; плацебо #025 {passed_text}."
+            )
+    if base:
+        new_m = primary["mundlak_common"]
+        base_m = base["metrics"]["primary"]["mundlak_common"]
+        notes.append(
+            f"- Мундлак по общей части (основная): #024 Java внутри {entry_text({'available': base_m.get('available'), 'rr': base_m.get('rr_within'), 'ci': base_m.get('ci_within'), 'verdict': base_m.get('verdict_within'), 'bootstrap_p_direction': None})}, "
+            f"между {entry_text({'available': base_m.get('available'), 'rr': base_m.get('rr_between'), 'ci': base_m.get('ci_between'), 'verdict': base_m.get('verdict_between'), 'bootstrap_p_direction': None})}; "
+            f"#025 Java внутри {entry_text({'available': new_m.get('available'), 'rr': new_m.get('rr_within'), 'ci': new_m.get('ci_within'), 'verdict': new_m.get('verdict_within'), 'bootstrap_p_direction': None})}, "
+            f"между {entry_text({'available': new_m.get('available'), 'rr': new_m.get('rr_between'), 'ci': new_m.get('ci_between'), 'verdict': new_m.get('verdict_between'), 'bootstrap_p_direction': None})}; "
+            f"Q3−Q1={gj._fnum(primary.get('gap'), 3)}, поэтому RR 1.00 вырождены, а ДИ недействительны "
+            f"({(new_m.get('bootstrap') or {}).get('failures', '—')} неудач бутстрепа)."
+        )
+    for kind in KIND_MODEL:
+        base_entry = base["metrics"]["primary"]["kinds"].get(kind) if base else None
+        new_entry = primary["kinds"].get(kind, {})
+        new_wo = without["kinds"].get(kind, {})
+        base_text = entry_text(base_entry) if base_entry and not base_entry.get("sparse_outcome") else (
+            "sparse" if base_entry and base_entry.get("sparse_outcome") else "нет данных"
+        )
+        wave_text = "—"
+        if wave1:
+            w = (wave1["metrics"]["primary"].get("kinds") or {}).get(kind)
+            if w and w.get("available"):
+                wave_text = entry_text(w)
+            elif w and w.get("sparse_outcome"):
+                wave_text = "sparse"
+        notes.append(
+            f"- `{kind}`: #024 Java {base_text}; #025 Java основная {entry_text(new_entry)}, "
+            f"без правок {entry_text(new_wo)}; волна 1 (все языки) {wave_text}."
+        )
+    dep = (summary.get("sparse") or {}).get("java", {}).get("dep_cycle")
+    if dep:
+        notes.append(
+            f"- `dep_cycle`: #025 Java {dep['total_events']} событий / {dep['event_repos']} репоз. "
+            f"в модели ({'sparse' if dep['sparse'] else 'не sparse'}; порог "
+            f">={fm.SPARSE_OUTCOME_EVENTS} событий и >={fm.SPARSE_OUTCOME_REPOS} репозиториев); "
+            "у Go не строится (#020); модель исхода не оценивается."
+        )
+    if wave1:
+        w_common = wave1["metrics"]["primary"]["common"]
+        new_common = primary["common"]
+        if primary.get("gap") == 0:
+            wave_note = (
+                "сравнить общую часть нельзя: в #025 Java Q3−Q1=0, доза не варьирует, "
+                "RR 1.00 вырожден"
+            )
+        elif new_common.get("verdict") == "growth":
+            wave_note = "направление общей части волны 1 на Java #025 согласуется (оба вердикта — рост)"
+        else:
+            wave_note = "положительный эффект общей части волны 1 (все языки) на Java #025 не воспроизводится"
+        new_wave_text = (
+            "RR 1.00 [1.00; 1.00] (не оценивается: Q3−Q1=0)"
+            if primary.get("gap") == 0 else entry_text(new_common)
+        )
+        notes.append(
+            f"- Волна 1 (все языки, main) {entry_text(w_common)} против #025 Java "
+            f"{new_wave_text}: {wave_note}."
+        )
+    inp = summary["inputs"]
+    plan = summary.get("plan") or {}
+    target = plan.get("target_accepted")
+    model_repos = inp.get("model_repos", 0)
+    if target:
+        if model_repos < 88:
+            notes.append(
+                f"- Цель объёма 88–150 модельных репозиториев не достигнута: в модели "
+                f"{model_repos} репозиториев при цели плана {target} прошедших скрининг "
+                "репозиториев; доля отсева и фактические причины — в разделе рамки/ограничений; "
+                "ручного добора не было."
+            )
+        elif model_repos <= 150:
+            notes.append(
+                f"- Цель объёма 88–150 модельных репозиториев достигнута: в модели {model_repos}."
+            )
+        else:
+            notes.append(
+                f"- В модели {model_repos} репозиториев — выше ориентира 88–150."
+            )
+    return notes
 
 
 def _render_commands(summary: dict[str, Any]) -> list[str]:
@@ -914,10 +1108,14 @@ def _render_commands(summary: dict[str, Any]) -> list[str]:
         "  --compact-dir data/discovery/java_random_2026-12-20",
         "# 2. Скрининг батчами по 100 в порядке плана (остановка после батча с accepted >= 130):",
     ]
-    screen_count = len((summary.get("screening") or {}).get("screen_runs", [])) or 5
-    for _index in range(screen_count):
+    screen_runs = (summary.get("screening") or {}).get("screen_runs") or []
+    if not screen_runs:
+        screen_runs = [{"params": {"limit": 100, "workers": 10}} for _ in range(5)]
+    for run in screen_runs:
+        params = run.get("params") or {}
         lines.append(
-            f"$PY -m archmimicry --config {cfg} screen --limit 100 --workers 10 --plan java_random_025"
+            f"$PY -m archmimicry --config {cfg} screen --limit {params.get('limit', 100)} "
+            f"--workers {params.get('workers', 10)} --plan java_random_025"
         )
     lines += [
         "$PY -m archmimicry --config configs/java_random_025.yaml select",
@@ -1023,6 +1221,45 @@ def _render_limits(summary: dict[str, Any]) -> list[str]:
         f"{sample['outcomes']['new_gross_swallowed_error']['model_events'] + sample['outcomes']['new_gross_deep_if']['model_events'] + sample['outcomes']['new_gross_dep_cycle']['model_events']} событий."
         + accepted_text + screening_text
     )
+    plan = summary.get("plan") or {}
+    if screening and plan:
+        attempts = screening["attempted_total"]
+        accepted_total = screening["accepted_total"]
+        target = plan.get("target_accepted")
+        share = (accepted_total / attempts) if attempts else None
+        cohort_parts = []
+        for item in screening.get("by_cohort", []):
+            c_attempts = int(item.get("attempted", 0))
+            c_accepted = int(item.get("accepted", 0))
+            c_share = 100 * c_accepted / c_attempts if c_attempts else None
+            cohort_parts.append(
+                f"{item['cohort']} {c_accepted}/{c_attempts} "
+                f"({gj._fnum(c_share, 1) if c_share is not None else '—'}%)"
+            )
+        target_text = (
+            f"- Цель плана {target} прошедших скрининг репозиториев "
+            + ("достигнута" if target is not None and accepted_total >= target else "не достигнута")
+            + f": прошли скрининг {accepted_total} из {attempts} попыток "
+            f"({gj._fnum(100 * share, 1) if share is not None else '—'}% принятия), "
+            "ранний остановленный отбор не применялся; ручного добора не было. "
+            "Принятие по когортам: " + "; ".join(cohort_parts) + "."
+        )
+        if inp["model_repos"] < 88:
+            target_text += (
+                f" В модели {inp['model_repos']} репозиториев — ниже ориентира 88–150; "
+                "вывод об эффекте на Java остаётся ограниченным объёмом рамки и долей отсева."
+            )
+        lines.append(target_text)
+    if summary["settings"]["gaps"].get("java") == 0:
+        sample_j = summary["sample"]["java"]
+        lines.append(
+            f"- Общая часть: Q1(D)=Q3(D)=0; плотность долга >0 у "
+            f"{sample_j.get('common_density_nonzero_rows', '—')} из {inp['model_rows']} строк модели "
+            f"(D=0 у {sample_j.get('common_density_zero_rows', '—')} строк), поэтому квартильная "
+            "доза не варьирует и все RR общей части (1.00) вырождены. Оценки видов не зависят от "
+            "этого вырождения (доза по видам `density_<вид>` с log1p в модели вида); их вердикты "
+            "не присваиваются из-за sparse-клетки `dep_cycle` и не прошедшего плацебо."
+        )
     lines.append(
         f"- Видовая часть: `dep_cycle` — {dep['total_events']} событий / {dep['event_repos']} репоз. "
         f"({ 'sparse' if dep['sparse'] else 'не sparse' }); двухвидовая модель сравнивает "
@@ -1080,20 +1317,39 @@ def _first_paragraph(summary: dict[str, Any]) -> str:
     zero_text = ""
     if only_zero:
         zero_text = (
-            f" Ещё {len(only_zero)} репозиторий с direct_agent-строками целиком выпадает из модели "
+            f" Ещё {len(only_zero)} репозитория с direct_agent-строками целиком выпадают из модели "
             f"(`{only_zero[0]['full_name']}`, {only_zero[0]['rows']} строк): все строки с `touched_loc=0`."
         )
+    sample = summary["sample"]["java"]
+    gap_zero_text = ""
+    if summary["settings"]["gaps"].get("java") == 0:
+        gap_zero_text = (
+            f" Общая часть: Q1(D)=Q3(D)=0 (плотность долга >0 у "
+            f"{sample.get('common_density_nonzero_rows', '—')} из {inp['model_rows']} строк модели), "
+            "поэтому доза log1p(D) между квартилями не варьирует и RR 1.00 [1.00; 1.00] "
+            "вырожден — это не оценка эффекта; плацебо также вырождено."
+        )
+    target_text = ""
+    plan = summary.get("plan") or {}
+    if plan.get("target_accepted"):
+        model_repos = inp["model_repos"]
+        if model_repos < 88:
+            target_text = (
+                f" Цель 88–150 модельных репозиториев не достигнута: в модели {model_repos} "
+                f"при цели плана {plan.get('target_accepted')} принятых."
+            )
     return (
         "**Противоречие постановки и данных.** "
         f"В каноническом экспорте {inp['rows_total']} строк `direct_agent` в {inp['repos_total']} "
         f"репозиториях; после исключения {inp['rows_touched_loc_zero']} строк с `touched_loc=0` "
         f"в модели {inp['model_rows']} строк в {inp['model_repos']} репозиториях."
-        + missing_text + zero_text
+        + missing_text + zero_text + gap_zero_text
         + f" `swallowed_error` {'sparse' if sw['sparse'] else 'не sparse'} "
         f"({sw['total_events']} событий / {sw['event_repos']} репоз.), `deep_if` "
         f"{'sparse' if dp['sparse'] else 'не sparse'} ({dp['total_events']}/{dp['event_repos']}), "
         f"`dep_cycle` {'sparse' if dep['sparse'] else 'не sparse'} "
         f"({dep['total_events']}/{dep['event_repos']})."
+        + target_text
     )
 
 
@@ -1118,9 +1374,9 @@ def render_report(summary: dict[str, Any]) -> str:
     lines.append("")
     lines.append(
         f"- Общая часть внутри репозитория (FE, `direct_agent`, `touched_loc>0`): "
-        f"{gj._common_brief(primary['common'])}."
+        f"{_common_brief_java(primary['common'])}."
     )
-    lines.append(f"- Без правок на месте: {gj._common_brief(without['common'])}.")
+    lines.append(f"- Без правок на месте: {_common_brief_java(without['common'])}.")
     for kind in KIND_MODEL:
         lines.append(
             f"- `{kind}` (двухвидовая модель, описательно): "
@@ -1151,24 +1407,37 @@ def render_report(summary: dict[str, Any]) -> str:
         )
     lines.append(
         "- Плацебо общей части (проходит: медиана в [0.90; 1.10] и наблюдённая оценка вне "
-        "центрального 95 % интервала перестановок): "
+        "центрального 95 % интервала перестановок; при Q3−Q1=0 не интерпретируется): "
         f"основная — {gj._placebo_passed_text((primary.get('placebo') or {}).get('common_rr'))}; "
         f"без правок — {gj._placebo_passed_text((without.get('placebo') or {}).get('common_rr'))}."
     )
-    lines.append(
-        "- Ответ: на стратифицированной случайной выборке Java-репозиториев внутрирепозиторная "
-        f"FE-ассоциация по общей части — RR {gj._fnum(primary['common'].get('rr'))} "
-        f"{gj._ci_text(primary['common'].get('ci'))} "
-        f"({gj._verdict(primary['common'].get('verdict'))}), без правок — "
-        f"RR {gj._fnum(without['common'].get('rr'))} {gj._ci_text(without['common'].get('ci'))} "
-        f"({gj._verdict(without['common'].get('verdict'))}); по Мундлаку внутри "
-        f"{gj._fnum(primary['mundlak_common'].get('rr_within'))} "
-        f"{gj._ci_text(primary['mundlak_common'].get('ci_within'))} "
-        f"({gj._verdict(primary['mundlak_common'].get('verdict_within'))}), между "
-        f"{gj._fnum(primary['mundlak_common'].get('rr_between'))} "
-        f"{gj._ci_text(primary['mundlak_common'].get('ci_between'))} "
-        f"({gj._verdict(primary['mundlak_common'].get('verdict_between'))})."
-    )
+    if _gap_zero(summary, "primary"):
+        attempts = (screening or {}).get("attempted_total", 0)
+        accepted_n = (screening or {}).get("accepted_total", 0)
+        share = (100 * accepted_n / attempts) if attempts else None
+        lines.append(
+            "- Ответ: общая часть внутри репозитория на этой выборке не оценивается "
+            "(Q1(D)=Q3(D)=0, доза `log1p(D)` не варьирует; RR 1.00 [1.00; 1.00] вырожден, "
+            "плацебо также вырождено). По видам описательно: "
+            f"`swallowed_error` — {gj._kind_brief(primary['kinds']['swallowed_error'])}; "
+            f"`deep_if` — {gj._kind_brief(primary['kinds']['deep_if'])}. "
+            f"Объём выборки ({inp['model_repos']} модельных репозиториев при цели 88–150) и "
+            f"высокая доля отсева рамки ({accepted_n}/{attempts} = "
+            f"{gj._fnum(share, 1) if share is not None else '—'}%) ограничивают выводы; "
+            "`dep_cycle` sparse; сравнение с #024 по общей части невозможно из-за Q3−Q1=0."
+        )
+    else:
+        lines.append(
+            "- Ответ: на стратифицированной случайной выборке Java-репозиториев внутрирепозиторная "
+            f"FE-ассоциация по общей части — {_common_brief_java(primary['common'])}"
+            f"; без правок — {_common_brief_java(without['common'])}"
+            f"; по Мундлаку внутри {gj._fnum(primary['mundlak_common'].get('rr_within'))} "
+            f"{gj._ci_text(primary['mundlak_common'].get('ci_within'))} "
+            f"({gj._verdict(primary['mundlak_common'].get('verdict_within'))}), между "
+            f"{gj._fnum(primary['mundlak_common'].get('rr_between'))} "
+            f"{gj._ci_text(primary['mundlak_common'].get('ci_between'))} "
+            f"({gj._verdict(primary['mundlak_common'].get('verdict_between'))})."
+        )
     lines.append("")
     lines.append("## Рамка, план и скрининг")
     lines.append("")
@@ -1261,8 +1530,8 @@ def render_report(summary: dict[str, Any]) -> str:
         f"`{inp['edited_counts_sha256']}`. Правило #018 (ближайший прецедент #008 в том же файле "
         "+ diff-сопоставление строк); извлечённые `new_gross` совпали с каноническим экспортом по "
         f"всем строкам (`new_occurrences` swallowed "
-        f"{sum(r['new_occurrences'] for r in summary['edited_in_place']['rows'] if r['kind'] == 'swallowed_error' and r['scope'] == 'all_rows')}, "
-        f"deep_if {sum(r['new_occurrences'] for r in summary['edited_in_place']['rows'] if r['kind'] == 'deep_if' and r['scope'] == 'all_rows')}); "
+        f"{sum(r['new_occurrences'] for r in summary['edited_in_place']['rows'] if r['kind'] == 'swallowed_error')}, "
+        f"deep_if {sum(r['new_occurrences'] for r in summary['edited_in_place']['rows'] if r['kind'] == 'deep_if')}); "
         "`dep_cycle` разбором по строкам не покрыт и в чувствительности не меняется."
     )
     if validation:
@@ -1359,15 +1628,37 @@ def render_report(summary: dict[str, Any]) -> str:
     lines.append("")
     lines += _render_common_models(summary)
     lines.append("")
+    if _gap_zero(summary, "primary"):
+        lines.append(
+            "Q1(D)=Q3(D)=0: у "
+            f"{sample.get('common_density_nonzero_rows', '—')} из {inp['model_rows']} строк модели "
+            "плотность хотя бы одного вида >0; квартильная разность дозы равна нулю, поэтому "
+            "`exp(beta_D * 0)=1.00 [1.00; 1.00]` — вырожденный результат, а не оценка "
+            "«эффекта нет». Плацебо при этом тоже вырождено (наблюдённая оценка 1.00 внутри "
+            "интервала [1.00; 1.00])."
+        )
+        lines.append("")
     lines.append("### Общая часть: проверка Мундлака")
     lines.append("")
     lines += _render_mundlak_common(summary)
     lines.append("")
+    if _gap_zero(summary, "primary"):
+        lines.append(
+            "Мундлак при Q3−Q1=0 также даёт вырожденные RR 1.00 для внутри- и межрепозиторной "
+            "частей; ДИ не публикуются из-за >2,5 % неудачных подгонок бутстрепа "
+            f"({(primary['mundlak_common'].get('bootstrap') or {}).get('failures', '—')}/"
+            f"{(primary['mundlak_common'].get('bootstrap') or {}).get('replicates', '—')} основная, "
+            f"{(without['mundlak_common'].get('bootstrap') or {}).get('failures', '—')}/"
+            f"{(without['mundlak_common'].get('bootstrap') or {}).get('replicates', '—')} без правок)."
+        )
+        lines.append("")
     lines += _render_kind_section(summary)
     lines.append("")
     lines.append("## Сравнение с #024 и волной 1")
     lines.append("")
     lines += _render_comparison(summary)
+    lines.append("")
+    lines += _comparison_notes(summary)
     lines.append("")
     lines.append("## Независимая сверка")
     lines.append("")
