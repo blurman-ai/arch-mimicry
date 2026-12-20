@@ -92,3 +92,56 @@ def test_sparse_csv_rows_cover_all_slices():
     rows = report._sparse_csv_rows(summary)
     assert len(rows) == 3 * len(fm.KINDS) * len(fm.KINDS)
     assert {row["lang"] for row in rows} == {"go", "java", "all"}
+
+
+def test_validation_base_requires_source_rows_in_canonical(tmp_path: Path):
+    canonical_row = {
+        "repo_id": "1", "sha": "abc",
+        **{field: "0" for field in OUTCOME_FIELDS},
+        **{field: "0" for field in FLAG_FIELDS},
+    }
+    export_row = {
+        "repo_id": "1", "sha": "abc", "attribution_role": "direct_agent",
+        "new_gross_swallowed": "0", "new_gross_deep_if": "0", "scc_new": "0",
+        "removed_swallowed": "0", "removed_deep_if": "0",
+        "touched_existing_swallowed": "0", "touched_existing_deep_if": "0",
+        "scc_grown": "0", "edge_in_existing_scc": "0",
+        "local_swallowed_error": "0", "local_deep_if": "0", "local_dep_cycle": "0",
+    }
+    export = tmp_path / "base_export.csv"
+    with export.open("w", newline="", encoding="utf-8") as fh:
+        writer = csv.DictWriter(fh, fieldnames=list(export_row))
+        writer.writeheader()
+        writer.writerow(export_row)
+    ok = report._validation(
+        [canonical_row], export, repo_ids={"1"}, require_source_keys_present=True,
+    )
+    assert ok["ok"] is True
+    assert ok["missing_from_canonical"] == 0
+    missing = report._validation(
+        [dict(canonical_row, repo_id="2")], export, repo_ids={"1"},
+        require_source_keys_present=True,
+    )
+    assert missing["ok"] is False
+    assert missing["missing_from_canonical"] == 1
+
+
+def test_kind_no_verdict_reason_names_sparse_cell_and_invalid_ci():
+    entry = {
+        "available": True, "verdict_eligible": False, "ci": None,
+        "bootstrap": {"failures": 40, "replicates": 1000},
+        "sparse": {"cells": {
+            "swallowed_error": {"sparse": False},
+            "deep_if": {"sparse": False},
+            "dep_cycle": {"sparse": True},
+        }},
+    }
+    reason = report._kind_no_verdict_reason(entry)
+    assert "dep_cycle" in reason
+    assert "40/1000" in reason
+    valid = {
+        "available": True, "verdict_eligible": True,
+        "ci": {"lo": 1.1, "hi": 2.0}, "bootstrap": {"failures": 0, "replicates": 1000},
+        "sparse": {"cells": {}},
+    }
+    assert "не присвоен" in report._kind_no_verdict_reason(valid)
