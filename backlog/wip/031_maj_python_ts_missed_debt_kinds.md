@@ -192,3 +192,110 @@ TypeScript/JS из модели волны 1, порядок `sha256("031:" + re
   Пустой `except`/`catch` остаётся `swallowed_error`. Пустой TS/JS `catch`
   также входит в `caught_hidden`. `untyped_public` пишется на файле; отбор
   репозиториев с требованием типов — на пересчёте. `pytest -q`: 261 passed.
+
+## Хэндофф ночной сессии — 20.12.2026
+
+Незакрытый пункт первый: пилот 10+10 ещё не считался. Пересчёта волны 1,
+моделей и итогового отчёта нет.
+
+### Чем возобновлять
+
+```bash
+cd /home/localadm/projects/arch-mimicry/tmp/worktrees/031
+git status --porcelain
+git log --oneline -3
+PYTHONPATH=src /home/localadm/projects/arch-mimicry/tmp/venv/bin/pytest -q | tail -1
+```
+
+Должно показать чистое дерево на `feat/031-python-ts-debt-kinds`, коммит
+детектора `e0960e1` (или новее) и `261 passed`. Затем читать этот файл,
+`reports/mimicry/python_ts_debt_kinds_design_2026-12-20.md` и
+`src/archmimicry/debt_kinds_031.py`.
+
+Работать только в этом дереве. В `main` и в чужие worktree не писать.
+Новое дерево не создавать: `tmp/worktrees/031` уже есть.
+
+### Что установлено 20.12.2026
+
+- Список видов заморожен коммитом `95c98e2` до кода детектора.
+- Контроль Jev-1.16: 35/35, грязный `dirty`, чистый `clean`.
+  `data/mimicry/python_ts_031_jev_control_2026-12-20.json`.
+- Детектор: `parse_file` после старого разбора зовёт
+  `attach_extra_kinds`. Виды Python — `parsed.extra[...]`. Вид TS/JS
+  `caught_hidden` — `parsed.caught_hidden`. Чтение: `extra_of`.
+- `KINDS` остаётся `("swallowed_error", "deep_if", "dep_cycle")`.
+- `RevFiles.parsed_blob` уже зовёт `parse_file`, новые виды появятся сами.
+- Старые множители Python 2,22 и TypeScript/JS 2,27 не переписывать.
+- Клоны волны 1: `/home/localadm/projects/arch-mimicry/data/corpora/wave1/data/cache/repos`
+  (468). В worktree каталога `data/corpora` нет.
+- Канонический экспорт в worktree есть:
+  `data/samples/wave1_commit_samples_canonical_overrides_2026-12-20.csv`.
+- Конфиг `configs/wave1.yaml` в worktree даёт `cfg.root` = корень worktree.
+  Клоны и кеш брать абсолютным путём основного репозитория, как в
+  `scripts/python_ts_debt_inventory.py`.
+- `tsconfig.json`, `mypy.ini`, `pyrightconfig.json` на диске sparse-клона
+  часто нет; читать через `git ls-tree` / `git show`.
+- Python `requires_typed`: 24 репозитория в
+  `tmp/031_inventory/rules_python.json` (`typed_defs` или `selects_ann`).
+  Этот каталог не в git.
+- Общая часть языка: проглоченная ошибка (Python `bare_except` +
+  `broad_except_silent`, TS/JS `caught_hidden`), старые `deep_if` и
+  `dep_cycle`, `read_default`, `call_without_deadline`, `env_in_rule`.
+  Языковой вид — своя диагональ. Среднее по языкам — вес языка 1.
+  Сырые частоты между языками не складывать. Go 7,79 в среднее не входит.
+- `COMMON_KINDS` в детекторе сейчас только три clean-contour вида; общую
+  часть модели собирать по заморозке, не по этой константе.
+
+### Что опровергнуто
+
+- Текущий множитель волны 1 clean-contour и дефолты не считает.
+- Обход диска sparse-клона для `tsconfig.json` дал ложный ноль; верный
+  обход — дерево git.
+- Каждый `||` и каждый `x or default` — не вид.
+- Список из девяти кандидатов Python детектором не является.
+- C++ 6,95 на 18 репозиториях — не вердикт грязи; расширенный #030 дал 2,45.
+
+### Тупики
+
+- Рекурсивный обход tree-sitter на HEAD TS дал `RecursionError`; нужен стек.
+- Регекс JSONC съедал пути `"@/*"`; нужен разбор с учётом строк.
+- Serena в этой среде Python не разбирает; править Python обычным чтением
+  и записью файлов.
+
+### Состояние на диске
+
+- Ветка `feat/031-python-ts-debt-kinds`, HEAD `e0960e1`, дерево чистое
+  до записи этого хэндоффа.
+- Фоновых процессов #031 нет.
+- Рабочие описи: `tmp/031_inventory/` в этом worktree, в git не входят.
+- Venv: `/home/localadm/projects/arch-mimicry/tmp/venv/bin/python`.
+- Локальный `main` `6289818`, впереди `origin/main`. Push не делать.
+
+### Дальше, коммит после каждого этапа
+
+1. Скрипт пересчёта новых видов по образцу `scripts/java_caught_hidden.py`.
+   Старые `new_gross_swallowed_error` и `new_gross_deep_if` сверить с CSV.
+   `untyped_public` считать только в 24 Python-репозиториях с
+   `requires_typed`. Коммит.
+2. Пилот на замороженных 10 Python + 10 TS/JS. Порог: у вида есть
+   вхождения на HEAD, размах дозы внутри репозитория > 0 хотя бы в одном
+   пилотном репозитории, контроль карточки уже пройден. Коммит.
+3. Если порог пройден — полный пересчёт волны 1, модели как #018
+   (FE внутри репозитория, без правок на месте, Мундлак, плацебо).
+   Каждый новый вид — своя диагональ. Общая часть новых видов — рядом,
+   не вместо старой общей части трёх видов. Коммит.
+4. Отчёт с командами повтора. Старые 2,22 и 2,27 рядом без правки.
+   `pytest -q` зелёный. Коммит.
+
+Jev на выборке срабатываний — только `jev-1.16`, ключи из
+`~/.config/jev/jev.env`, не печатать, платный баланс не включать.
+DeepSeek не запускать, пока владелец отдельно не попросит.
+Holdout не открывать. Артефакты волны 1, #007, #012, #018, #019 не менять.
+Карточки K1–K3 и карточки #031 не переписывать.
+`deep_if` и карточка K2 не меняются. Таймер #016 не включать.
+Новые задачи не заводить. Push, PR, issues нельзя.
+Не спрашивать подтверждений; спорное — списком в отчёт.
+
+### Открытые вопросы к владельцу
+
+Нет.
