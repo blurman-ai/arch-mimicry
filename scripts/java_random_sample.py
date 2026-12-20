@@ -370,26 +370,58 @@ def _allocate(remaining: dict[str, int], stratum_group: dict[str, str], group: s
     return {stratum: count for stratum, count in quotas.items() if count > 0}
 
 
-def build_plan(args: argparse.Namespace) -> dict[str, Any]:
-    cfg = _load_cfg(args.config, args.project_root)
-    frame_path = Path(args.frame)
-    frame_sha = _sha256(frame_path)
-    if args.expected_frame_sha256 and frame_sha != args.expected_frame_sha256:
-        raise ValueError(
-            f"frame sha256 {frame_sha} != expected {args.expected_frame_sha256}"
-        )
-    with frame_path.open(encoding="utf-8", newline="") as fh:
-        frame_rows = list(csv.DictReader(fh))
-    if not frame_rows:
-        raise ValueError("frame is empty")
-    seed = int(args.seed)
-    if seed != SEED:
-        raise ValueError(f"pre-registered seed is {SEED}, got {seed}")
-    # Validate that frame hashes match the registered seed: sha256(seed:repo_id).
-    for row in frame_rows:
-        expected = hashlib.sha256(f"{seed}:{row['repo_id']}".encode("utf-8")).hexdigest()
-        if row["hash_rank"] != expected:
-            raise ValueError(f"repo {row['repo_id']} hash_rank does not match seed")
+def _validate_existing_plan(
+    frame_rows: list[dict[str, str]],
+    existing_rows: list[dict[str, str]],
+) -> tuple[set[str], dict[str, Any] | None]:
+    """Validate a previously frozen plan CSV against the same frame."""
+    if not existing_rows:
+        return set(), None
+    frame_by_id = {str(int(row["repo_id"])): row for row in frame_rows}
+    required = ("rank", "batch", "repo_id", "stratum", "group", "hash_rank")
+    seen: set[str] = set()
+    ranks: list[int] = []
+    batches: list[int] = []
+    for row in existing_rows:
+        missing = [column for column in required if column not in row or row[column] == ""]
+        if missing:
+            raise ValueError(f"existing plan row missing columns: {missing}")
+        repo_id = str(int(row["repo_id"]))
+        if repo_id in seen:
+            raise ValueError(f"existing plan has duplicate repo_id {repo_id}")
+        if repo_id not in frame_by_id:
+            raise ValueError(f"existing plan repo_id {repo_id} is not in frame")
+        frame_row = frame_by_id[repo_id]
+        for column in ("stratum", "group", "hash_rank"):
+            if row[column] != frame_row[column]:
+                raise ValueError(
+                    f"existing plan repo_id {repo_id}: {column} differs from frame"
+                )
+        seen.add(repo_id)
+        ranks.append(int(row["rank"]))
+        batches.append(int(row["batch"]))
+    return seen, {
+        "size": len(existing_rows),
+        "rank_min": min(ranks),
+        "rank_max": max(ranks),
+        "batch_min": min(batches),
+        "batch_max": max(batches),
+    }
+
+
+def _allocate_plan_rows(
+    frame_rows: list[dict[str, str]],
+    existing_ids: set[str],
+    *,
+    seed: int,
+    batches: int,
+    batch_size: int,
+    target_slots: int,
+    general_slots: int,
+    start_rank: int,
+    start_batch: int,
+) -> tuple[list[dict[str, Any]], list[dict[str, Any]], dict[str, int]]:
+    """Allocate plan batches from the first unused hash-ranked rows per stratum."""
     stratum_rows: dict[str, list[dict[str, str]]] = {}
     stratum_group: dict[str, str] = {}
     for row in frame_rows:
@@ -403,21 +435,26 @@ def build_plan(args: argparse.Namespace) -> dict[str, Any]:
     remaining: dict[str, int] = {}
     for stratum, rows in stratum_rows.items():
         rows.sort(key=lambda item: (item["hash_rank"], int(item["repo_id"])))
-        queues[stratum] = deque(rows)
-        remaining[stratum] = len(rows)
+        unused = [
+            row for row in rows
+            if str(int(row["repo_id"])) not in existing_ids
+        ]
+        queues[stratum] = deque(unused)
+        remaining[stratum] = len(unused)
     plan_rows: list[dict[str, Any]] = []
     batch_summaries: list[dict[str, Any]] = []
-    rank = 0
-    for batch_idx in range(1, int(args.batches) + 1):
+    rank = start_rank
+    for offset in range(1, int(batches) + 1):
+        batch_idx = start_batch + offset
         rem_target = sum(count for stratum, count in remaining.items()
                          if stratum_group[stratum] == TARGET_GROUP)
         rem_general = sum(count for stratum, count in remaining.items()
                           if stratum_group[stratum] == GENERAL_GROUP)
         if rem_target + rem_general == 0:
             break
-        t_slots = min(int(args.target_slots), rem_target)
-        g_slots = min(int(args.general_slots), rem_general)
-        leftover = int(args.batch_size) - t_slots - g_slots
+        t_slots = min(int(target_slots), rem_target)
+        g_slots = min(int(general_slots), rem_general)
+        leftover = int(batch_size) - t_slots - g_slots
         if leftover > 0:
             add = min(leftover, rem_target - t_slots)
             t_slots += add
@@ -465,6 +502,54 @@ def build_plan(args: argparse.Namespace) -> dict[str, Any]:
             "group_counts": batch_group_counts,
             "stratum_counts": dict(sorted(batch_stratum_counts.items())),
         })
+    return plan_rows, batch_summaries, remaining
+
+
+def build_plan(args: argparse.Namespace) -> dict[str, Any]:
+    cfg = _load_cfg(args.config, args.project_root)
+    frame_path = Path(args.frame)
+    frame_sha = _sha256(frame_path)
+    if args.expected_frame_sha256 and frame_sha != args.expected_frame_sha256:
+        raise ValueError(
+            f"frame sha256 {frame_sha} != expected {args.expected_frame_sha256}"
+        )
+    with frame_path.open(encoding="utf-8", newline="") as fh:
+        frame_rows = list(csv.DictReader(fh))
+    if not frame_rows:
+        raise ValueError("frame is empty")
+    seed = int(args.seed)
+    if seed != SEED:
+        raise ValueError(f"pre-registered seed is {SEED}, got {seed}")
+    # Validate that frame hashes match the registered seed: sha256(seed:repo_id).
+    for row in frame_rows:
+        expected = hashlib.sha256(f"{seed}:{row['repo_id']}".encode("utf-8")).hexdigest()
+        if row["hash_rank"] != expected:
+            raise ValueError(f"repo {row['repo_id']} hash_rank does not match seed")
+    existing_rows: list[dict[str, str]] = []
+    existing_path: Path | None = None
+    if args.existing_plan_csv:
+        existing_path = Path(args.existing_plan_csv)
+        with existing_path.open(encoding="utf-8", newline="") as fh:
+            existing_rows = list(csv.DictReader(fh))
+    existing_ids, existing_info = _validate_existing_plan(frame_rows, existing_rows)
+    if args.expected_existing_plan_sha256 and existing_path is not None:
+        actual = _sha256(existing_path)
+        if actual != args.expected_existing_plan_sha256:
+            raise ValueError(
+                f"existing plan sha256 {actual} != expected {args.expected_existing_plan_sha256}"
+            )
+    start_rank = int(existing_info["rank_max"]) if existing_info else 0
+    start_batch = int(existing_info["batch_max"]) if existing_info else 0
+    plan_rows, batch_summaries, remaining = _allocate_plan_rows(
+        frame_rows, existing_ids,
+        seed=seed,
+        batches=int(args.batches),
+        batch_size=int(args.batch_size),
+        target_slots=int(args.target_slots),
+        general_slots=int(args.general_slots),
+        start_rank=start_rank,
+        start_batch=start_batch,
+    )
     out_dir = Path(args.out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     plan_csv = out_dir / "screening_plan.csv"
@@ -498,8 +583,25 @@ def build_plan(args: argparse.Namespace) -> dict[str, Any]:
     for row in plan_rows:
         total_group_counts[row["group"]] += 1
         total_stratum_counts[row["stratum"]] = total_stratum_counts.get(row["stratum"], 0) + 1
-    summary = {
-        "task": "025",
+    rule = {
+        "order": f"sha256(seed:repo_id) ascending per stratum, seed={seed}",
+        "batch_allocation": "90 target / 10 general by largest remainder proportional "
+                            "to remaining stratum counts; leftover shifts to other group; "
+                            "round-robin across strata inside a batch",
+        "reserve": "later pre-shuffled batches; stop after a batch when accepted >= "
+                   "target_accepted; include all accepted from completed batches",
+        "groups": {"target": list(TARGET_COHORTS), "general": list(GENERAL_COHORTS)},
+    }
+    if existing_info is not None:
+        rule["reserve"] = (
+            "continue the #025 pre-shuffled plan from the first unused hash-ranked rows "
+            "per stratum; process batches in order; stop after a completed batch when "
+            f"cumulative accepted >= {int(args.target_accepted)} or after "
+            f"{len(plan_rows)} new slots ({int(args.max_attempts)} cumulative attempts); "
+            "include all accepted from completed batches; no manual top-up"
+        )
+    summary: dict[str, Any] = {
+        "task": args.task,
         "plan_name": plan_name,
         "seed": seed,
         "frame_path": str(frame_path),
@@ -512,15 +614,7 @@ def build_plan(args: argparse.Namespace) -> dict[str, Any]:
         "general_slots": int(args.general_slots),
         "target_accepted": int(args.target_accepted),
         "max_attempts": int(args.max_attempts),
-        "rule": {
-            "order": f"sha256(seed:repo_id) ascending per stratum, seed={seed}",
-            "batch_allocation": "90 target / 10 general by largest remainder proportional "
-                                "to remaining stratum counts; leftover shifts to other group; "
-                                "round-robin across strata inside a batch",
-            "reserve": "later pre-shuffled batches; stop after a batch when accepted >= "
-                       "target_accepted; include all accepted from completed batches",
-            "groups": {"target": list(TARGET_COHORTS), "general": list(GENERAL_COHORTS)},
-        },
+        "rule": rule,
         "plan_csv": str(plan_csv),
         "plan_csv_sha256": _sha256(plan_csv),
         "total_group_counts": total_group_counts,
@@ -530,6 +624,18 @@ def build_plan(args: argparse.Namespace) -> dict[str, Any]:
         },
         "batches": batch_summaries,
     }
+    if existing_info is not None:
+        summary["continued_from"] = {
+            **({"plan": args.continued_from_plan} if args.continued_from_plan else {}),
+            "plan_csv": str(existing_path),
+            "plan_csv_sha256": _sha256(existing_path),
+            **existing_info,
+        }
+        summary["cumulative_plan_size"] = len(existing_rows) + len(plan_rows)
+        summary["plan_rank_min"] = min(row["rank"] for row in plan_rows) if plan_rows else None
+        summary["plan_rank_max"] = max(row["rank"] for row in plan_rows) if plan_rows else None
+        summary["plan_batch_min"] = min(row["batch"] for row in plan_rows) if plan_rows else None
+        summary["plan_batch_max"] = max(row["batch"] for row in plan_rows) if plan_rows else None
     summary_path = out_dir / "plan_summary.json"
     summary_path.write_text(
         json.dumps(summary, ensure_ascii=False, indent=2, sort_keys=True) + "\n",
@@ -570,6 +676,12 @@ def _parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     p.add_argument("--expected-frame-sha256", default=None)
     p.add_argument("--seed", type=int, default=SEED)
     p.add_argument("--plan-name", default=PLAN_NAME)
+    p.add_argument("--existing-plan-csv", default=None,
+                   help="prior frozen plan CSV to continue from (skips used repo ids)")
+    p.add_argument("--expected-existing-plan-sha256", default=None)
+    p.add_argument("--continued-from-plan", default=None,
+                   help="label of the prior plan recorded in summary")
+    p.add_argument("--task", default="025")
     p.add_argument("--batches", type=int, default=BATCHES)
     p.add_argument("--batch-size", type=int, default=BATCH_SIZE)
     p.add_argument("--target-slots", type=int, default=TARGET_SLOTS)

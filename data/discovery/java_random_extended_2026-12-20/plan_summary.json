@@ -1,0 +1,344 @@
+{
+  "batch_size": 100,
+  "batches": [
+    {
+      "batch": 9,
+      "group_counts": {
+        "general": 0,
+        "target": 100
+      },
+      "size": 100,
+      "stratum_counts": {
+        "mark=0|cohort=vibe_small|size=large|activity=earlier": 4,
+        "mark=0|cohort=vibe_small|size=large|activity=recent": 3,
+        "mark=0|cohort=vibe_small|size=medium|activity=earlier": 7,
+        "mark=0|cohort=vibe_small|size=medium|activity=recent": 8,
+        "mark=0|cohort=vibe_small|size=small|activity=earlier": 38,
+        "mark=0|cohort=vibe_small|size=small|activity=recent": 27,
+        "mark=1|cohort=ai_native|size=large|activity=recent": 1,
+        "mark=1|cohort=ai_native|size=medium|activity=earlier": 1,
+        "mark=1|cohort=ai_native|size=medium|activity=recent": 2,
+        "mark=1|cohort=ai_native|size=small|activity=earlier": 6,
+        "mark=1|cohort=ai_native|size=small|activity=recent": 3
+      }
+    },
+    {
+      "batch": 10,
+      "group_counts": {
+        "general": 0,
+        "target": 100
+      },
+      "size": 100,
+      "stratum_counts": {
+        "mark=0|cohort=vibe_small|size=large|activity=earlier": 3,
+        "mark=0|cohort=vibe_small|size=large|activity=recent": 3,
+        "mark=0|cohort=vibe_small|size=medium|activity=earlier": 7,
+        "mark=0|cohort=vibe_small|size=medium|activity=recent": 8,
+        "mark=0|cohort=vibe_small|size=small|activity=earlier": 38,
+        "mark=0|cohort=vibe_small|size=small|activity=recent": 27,
+        "mark=1|cohort=ai_native|size=large|activity=earlier": 1,
+        "mark=1|cohort=ai_native|size=large|activity=recent": 1,
+        "mark=1|cohort=ai_native|size=medium|activity=earlier": 1,
+        "mark=1|cohort=ai_native|size=medium|activity=recent": 2,
+        "mark=1|cohort=ai_native|size=small|activity=earlier": 6,
+        "mark=1|cohort=ai_native|size=small|activity=recent": 3
+      }
+    },
+    {
+      "batch": 11,
+      "group_counts": {
+        "general": 0,
+        "target": 100
+      },
+      "size": 100,
+      "stratum_counts": {
+        "mark=0|cohort=vibe_small|size=large|activity=earlier": 4,
+        "mark=0|cohort=vibe_small|size=large|activity=recent": 3,
+        "mark=0|cohort=vibe_small|size=medium|activity=earlier": 7,
+        "mark=0|cohort=vibe_small|size=medium|activity=recent": 8,
+        "mark=0|cohort=vibe_small|size=small|activity=earlier": 38,
+        "mark=0|cohort=vibe_small|size=small|activity=recent": 27,
+        "mark=1|cohort=ai_native|size=large|activity=recent": 1,
+        "mark=1|cohort=ai_native|size=medium|activity=earlier": 1,
+        "mark=1|cohort=ai_native|size=medium|activity=recent": 2,
+        "mark=1|cohort=ai_native|size=small|activity=earlier": 6,
+        "mark=1|cohort=ai_native|size=small|activity=recent": 3
+      }
+    },
+    {
+      "batch": 12,
+      "group_counts": {
+        "general": 0,
+        "target": 100
+      },
+      "size": 100,
+      "stratum_counts": {
+        "mark=0|cohort=vibe_small|size=large|activity=earlier": 3,
+        "mark=0|cohort=vibe_small|size=large|activity=recent": 3,
+        "mark=0|cohort=vibe_small|size=medium|activity=earlier": 7,
+        "mark=0|cohort=vibe_small|size=medium|activity=recent": 8,
+        "mark=0|cohort=vibe_small|size=small|activity=earlier": 38,
+        "mark=0|cohort=vibe_small|size=small|activity=recent": 27,
+        "mark=1|cohort=ai_native|size=large|activity=earlier": 1,
+        "mark=1|cohort=ai_native|size=large|activity=recent": 1,
+        "mark=1|cohort=ai_native|size=medium|activity=earlier": 1,
+        "mark=1|cohort=ai_native|size=medium|activity=recent": 2,
+        "mark=1|cohort=ai_native|size=small|activity=earlier": 6,
+        "mark=1|cohort=ai_native|size=small|activity=recent": 3
+      }
+    },
+    {
+      "batch": 13,
+      "group_counts": {
+        "general": 0,
+        "target": 100
+      },
+      "size": 100,
+      "stratum_counts": {
+        "mark=0|cohort=vibe_small|size=large|activity=earlier": 4,
+        "mark=0|cohort=vibe_small|size=large|activity=recent": 3,
+        "mark=0|cohort=vibe_small|size=medium|activity=earlier": 7,
+        "mark=0|cohort=vibe_small|size=medium|activity=recent": 8,
+        "mark=0|cohort=vibe_small|size=small|activity=earlier": 38,
+        "mark=0|cohort=vibe_small|size=small|activity=recent": 27,
+        "mark=1|cohort=ai_native|size=large|activity=recent": 1,
+        "mark=1|cohort=ai_native|size=medium|activity=earlier": 1,
+        "mark=1|cohort=ai_native|size=medium|activity=recent": 2,
+        "mark=1|cohort=ai_native|size=small|activity=earlier": 6,
+        "mark=1|cohort=ai_native|size=small|activity=recent": 3
+      }
+    },
+    {
+      "batch": 14,
+      "group_counts": {
+        "general": 0,
+        "target": 100
+      },
+      "size": 100,
+      "stratum_counts": {
+        "mark=0|cohort=vibe_small|size=large|activity=earlier": 3,
+        "mark=0|cohort=vibe_small|size=large|activity=recent": 3,
+        "mark=0|cohort=vibe_small|size=medium|activity=earlier": 7,
+        "mark=0|cohort=vibe_small|size=medium|activity=recent": 8,
+        "mark=0|cohort=vibe_small|size=small|activity=earlier": 38,
+        "mark=0|cohort=vibe_small|size=small|activity=recent": 27,
+        "mark=1|cohort=ai_native|size=large|activity=earlier": 1,
+        "mark=1|cohort=ai_native|size=large|activity=recent": 1,
+        "mark=1|cohort=ai_native|size=medium|activity=earlier": 1,
+        "mark=1|cohort=ai_native|size=medium|activity=recent": 2,
+        "mark=1|cohort=ai_native|size=small|activity=earlier": 6,
+        "mark=1|cohort=ai_native|size=small|activity=recent": 3
+      }
+    },
+    {
+      "batch": 15,
+      "group_counts": {
+        "general": 0,
+        "target": 100
+      },
+      "size": 100,
+      "stratum_counts": {
+        "mark=0|cohort=vibe_small|size=large|activity=earlier": 4,
+        "mark=0|cohort=vibe_small|size=large|activity=recent": 3,
+        "mark=0|cohort=vibe_small|size=medium|activity=earlier": 7,
+        "mark=0|cohort=vibe_small|size=medium|activity=recent": 8,
+        "mark=0|cohort=vibe_small|size=small|activity=earlier": 38,
+        "mark=0|cohort=vibe_small|size=small|activity=recent": 27,
+        "mark=1|cohort=ai_native|size=large|activity=recent": 1,
+        "mark=1|cohort=ai_native|size=medium|activity=earlier": 1,
+        "mark=1|cohort=ai_native|size=medium|activity=recent": 2,
+        "mark=1|cohort=ai_native|size=small|activity=earlier": 6,
+        "mark=1|cohort=ai_native|size=small|activity=recent": 3
+      }
+    },
+    {
+      "batch": 16,
+      "group_counts": {
+        "general": 0,
+        "target": 100
+      },
+      "size": 100,
+      "stratum_counts": {
+        "mark=0|cohort=vibe_small|size=large|activity=earlier": 3,
+        "mark=0|cohort=vibe_small|size=large|activity=recent": 3,
+        "mark=0|cohort=vibe_small|size=medium|activity=earlier": 7,
+        "mark=0|cohort=vibe_small|size=medium|activity=recent": 8,
+        "mark=0|cohort=vibe_small|size=small|activity=earlier": 38,
+        "mark=0|cohort=vibe_small|size=small|activity=recent": 27,
+        "mark=1|cohort=ai_native|size=large|activity=earlier": 1,
+        "mark=1|cohort=ai_native|size=large|activity=recent": 1,
+        "mark=1|cohort=ai_native|size=medium|activity=earlier": 1,
+        "mark=1|cohort=ai_native|size=medium|activity=recent": 2,
+        "mark=1|cohort=ai_native|size=small|activity=earlier": 6,
+        "mark=1|cohort=ai_native|size=small|activity=recent": 3
+      }
+    },
+    {
+      "batch": 17,
+      "group_counts": {
+        "general": 0,
+        "target": 100
+      },
+      "size": 100,
+      "stratum_counts": {
+        "mark=0|cohort=vibe_small|size=large|activity=earlier": 4,
+        "mark=0|cohort=vibe_small|size=large|activity=recent": 3,
+        "mark=0|cohort=vibe_small|size=medium|activity=earlier": 7,
+        "mark=0|cohort=vibe_small|size=medium|activity=recent": 8,
+        "mark=0|cohort=vibe_small|size=small|activity=earlier": 38,
+        "mark=0|cohort=vibe_small|size=small|activity=recent": 27,
+        "mark=1|cohort=ai_native|size=large|activity=recent": 1,
+        "mark=1|cohort=ai_native|size=medium|activity=earlier": 1,
+        "mark=1|cohort=ai_native|size=medium|activity=recent": 2,
+        "mark=1|cohort=ai_native|size=small|activity=earlier": 6,
+        "mark=1|cohort=ai_native|size=small|activity=recent": 3
+      }
+    },
+    {
+      "batch": 18,
+      "group_counts": {
+        "general": 0,
+        "target": 100
+      },
+      "size": 100,
+      "stratum_counts": {
+        "mark=0|cohort=vibe_small|size=large|activity=earlier": 3,
+        "mark=0|cohort=vibe_small|size=large|activity=recent": 3,
+        "mark=0|cohort=vibe_small|size=medium|activity=earlier": 7,
+        "mark=0|cohort=vibe_small|size=medium|activity=recent": 8,
+        "mark=0|cohort=vibe_small|size=small|activity=earlier": 38,
+        "mark=0|cohort=vibe_small|size=small|activity=recent": 27,
+        "mark=1|cohort=ai_native|size=large|activity=earlier": 1,
+        "mark=1|cohort=ai_native|size=large|activity=recent": 1,
+        "mark=1|cohort=ai_native|size=medium|activity=earlier": 1,
+        "mark=1|cohort=ai_native|size=medium|activity=recent": 2,
+        "mark=1|cohort=ai_native|size=small|activity=earlier": 6,
+        "mark=1|cohort=ai_native|size=small|activity=recent": 3
+      }
+    },
+    {
+      "batch": 19,
+      "group_counts": {
+        "general": 0,
+        "target": 100
+      },
+      "size": 100,
+      "stratum_counts": {
+        "mark=0|cohort=vibe_small|size=large|activity=earlier": 4,
+        "mark=0|cohort=vibe_small|size=large|activity=recent": 3,
+        "mark=0|cohort=vibe_small|size=medium|activity=earlier": 7,
+        "mark=0|cohort=vibe_small|size=medium|activity=recent": 8,
+        "mark=0|cohort=vibe_small|size=small|activity=earlier": 38,
+        "mark=0|cohort=vibe_small|size=small|activity=recent": 27,
+        "mark=1|cohort=ai_native|size=large|activity=recent": 1,
+        "mark=1|cohort=ai_native|size=medium|activity=earlier": 1,
+        "mark=1|cohort=ai_native|size=medium|activity=recent": 2,
+        "mark=1|cohort=ai_native|size=small|activity=earlier": 6,
+        "mark=1|cohort=ai_native|size=small|activity=recent": 3
+      }
+    },
+    {
+      "batch": 20,
+      "group_counts": {
+        "general": 0,
+        "target": 100
+      },
+      "size": 100,
+      "stratum_counts": {
+        "mark=0|cohort=vibe_small|size=large|activity=earlier": 3,
+        "mark=0|cohort=vibe_small|size=large|activity=recent": 3,
+        "mark=0|cohort=vibe_small|size=medium|activity=earlier": 7,
+        "mark=0|cohort=vibe_small|size=medium|activity=recent": 8,
+        "mark=0|cohort=vibe_small|size=small|activity=earlier": 38,
+        "mark=0|cohort=vibe_small|size=small|activity=recent": 27,
+        "mark=1|cohort=ai_native|size=large|activity=earlier": 1,
+        "mark=1|cohort=ai_native|size=large|activity=recent": 1,
+        "mark=1|cohort=ai_native|size=medium|activity=earlier": 1,
+        "mark=1|cohort=ai_native|size=medium|activity=recent": 2,
+        "mark=1|cohort=ai_native|size=small|activity=earlier": 6,
+        "mark=1|cohort=ai_native|size=small|activity=recent": 3
+      }
+    }
+  ],
+  "batches_planned": 12,
+  "continued_from": {
+    "batch_max": 8,
+    "batch_min": 1,
+    "plan": "java_random_025",
+    "plan_csv": "/home/localadm/projects/arch-mimicry/tmp/wave6_025/plan/screening_plan.csv",
+    "plan_csv_sha256": "6932ead4790b34e2392622b38a8c40a479aa0f30f2af4102c0045c28c9bb71ad",
+    "rank_max": 800,
+    "rank_min": 1,
+    "size": 800
+  },
+  "cumulative_plan_size": 2000,
+  "frame_path": "/home/localadm/projects/arch-mimicry/tmp/wave7_026/frame/frame_repos.csv",
+  "frame_sha256": "46b097dc9b3a76ebfbf2204932465fa05ea86299fc8276cdafca9ec7b255d1c5",
+  "frame_size": 6503,
+  "general_slots": 10,
+  "max_attempts": 2000,
+  "plan_batch_max": 20,
+  "plan_batch_min": 9,
+  "plan_csv": "/home/localadm/projects/arch-mimicry/tmp/wave7_026/plan_026/screening_plan.csv",
+  "plan_csv_sha256": "6c5814a58842a1abc1c76cfa66ba30089c20a31b679a5b2e12977a88166064bb",
+  "plan_name": "java_random_026",
+  "plan_rank_max": 2000,
+  "plan_rank_min": 801,
+  "plan_size": 1200,
+  "remaining_after_plan": {
+    "mark=0|cohort=vibe_small|size=large|activity=earlier": 152,
+    "mark=0|cohort=vibe_small|size=large|activity=recent": 116,
+    "mark=0|cohort=vibe_small|size=medium|activity=earlier": 328,
+    "mark=0|cohort=vibe_small|size=medium|activity=recent": 369,
+    "mark=0|cohort=vibe_small|size=small|activity=earlier": 1718,
+    "mark=0|cohort=vibe_small|size=small|activity=recent": 1225,
+    "mark=1|cohort=ai_later|size=large|activity=recent": 1,
+    "mark=1|cohort=ai_later|size=small|activity=recent": 1,
+    "mark=1|cohort=ai_native|size=large|activity=earlier": 16,
+    "mark=1|cohort=ai_native|size=large|activity=recent": 24,
+    "mark=1|cohort=ai_native|size=medium|activity=earlier": 60,
+    "mark=1|cohort=ai_native|size=medium|activity=recent": 72,
+    "mark=1|cohort=ai_native|size=small|activity=earlier": 272,
+    "mark=1|cohort=ai_native|size=small|activity=recent": 144,
+    "mark=1|cohort=vibe_small|size=medium|activity=recent": 1,
+    "mark=1|cohort=vibe_small|size=small|activity=earlier": 4
+  },
+  "rule": {
+    "batch_allocation": "90 target / 10 general by largest remainder proportional to remaining stratum counts; leftover shifts to other group; round-robin across strata inside a batch",
+    "groups": {
+      "general": [
+        "young_other",
+        "mature_human"
+      ],
+      "target": [
+        "ai_native",
+        "ai_later",
+        "vibe_small"
+      ]
+    },
+    "order": "sha256(seed:repo_id) ascending per stratum, seed=20261225",
+    "reserve": "continue the #025 pre-shuffled plan from the first unused hash-ranked rows per stratum; process batches in order; stop after a completed batch when cumulative accepted >= 150 or after 1200 new slots (2000 cumulative attempts); include all accepted from completed batches; no manual top-up"
+  },
+  "seed": 20261225,
+  "target_accepted": 150,
+  "target_slots": 90,
+  "task": "026",
+  "total_group_counts": {
+    "general": 0,
+    "target": 1200
+  },
+  "total_stratum_counts": {
+    "mark=0|cohort=vibe_small|size=large|activity=earlier": 42,
+    "mark=0|cohort=vibe_small|size=large|activity=recent": 36,
+    "mark=0|cohort=vibe_small|size=medium|activity=earlier": 84,
+    "mark=0|cohort=vibe_small|size=medium|activity=recent": 96,
+    "mark=0|cohort=vibe_small|size=small|activity=earlier": 456,
+    "mark=0|cohort=vibe_small|size=small|activity=recent": 324,
+    "mark=1|cohort=ai_native|size=large|activity=earlier": 6,
+    "mark=1|cohort=ai_native|size=large|activity=recent": 12,
+    "mark=1|cohort=ai_native|size=medium|activity=earlier": 12,
+    "mark=1|cohort=ai_native|size=medium|activity=recent": 24,
+    "mark=1|cohort=ai_native|size=small|activity=earlier": 72,
+    "mark=1|cohort=ai_native|size=small|activity=recent": 36
+  }
+}
