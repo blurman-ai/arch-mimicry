@@ -229,3 +229,13 @@
 Локальный повтор: воспроизведён — эквивалентность: `python3 /home/localadm/projects/arch-mimicry/tmp/wave3_011/run_equivalence.py` — 5/5 условий по каждой базе зелёные (194/14/66 тестов)
 Локальный повтор: воспроизведён — смета: `PYTHONPATH=src ... scripts/experiment_power.py --seed 20261219 --reps 300 --out reports/experiments/power_2026-12-19.json`
 Локальный повтор: воспроизведён — пилот (24 реальных прогона): см. `reports/experiments/pilot_2026-12-20.md`; сборка артефактов: `PYTHONPATH=src /home/localadm/projects/arch-mimicry/tmp/venv/bin/python scripts/experiment_pilot_collect.py --work-dir /home/localadm/projects/arch-mimicry/tmp/wave3_011_pilot/work --out-dir data/experiments/pilot_2026-12-20 --expected-count 24` — 24 результата, 2 незавершённых, `L` 262, токены 1 597 075, время 4333,6 с, `cost_usd` 0,0
+
+## Проверка Claude — 20.12.2026
+
+`reports/experiments/claude_check_2026-12-20.md`: 6 прогонов DeepSeek Flash на `marksman_session_review`.
+Задачи `marksman` не измеряют эффект: агент пишет 2–3 строки Python (где грязь) и 140–270 строк
+JS внутри `index.html`, который счётчик не разбирает; отсюда `L` ≈ 2–16 и `new_gross` = 0 и
+здесь, и в пилоте. При этом агент в каждом прогоне копирует идиому страницы «пустой catch с
+комментарием» (1–4 раза) — одинаково во всех условиях. До следующих прогонов: задачи и грязь в
+одном языке и в файлах основной правки (или разбор JS в HTML), проверка `L` на 1–2 прогонах.
+
