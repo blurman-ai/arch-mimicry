@@ -156,6 +156,34 @@ def test_screen_refuses_clone_over_disk_budget(cfg, monkeypatch):
     conn.close()
 
 
+def test_claim_next_follows_pre_registered_plan_rank_not_queue_priority(cfg):
+    conn = db.connect(cfg)
+    for repo_id, priority in ((721, 0), (722, 0), (723, 9)):
+        db.insert_repo(
+            conn, repo_metadata(repo_id, f"acme/r{repo_id}"), lang_group="java",
+            cohort="ai_native", cohort_evidence="x", inclusion_reason="x",
+            queue_priority=priority,
+        )
+    conn.execute(
+        "INSERT INTO screening_plan(repo_id, plan, rank, batch, grp, stratum, "
+        "agent_mark, stratum_cohort, size_bin, activity, hash_rank, created_at) "
+        "VALUES (723, 'p', 1, 1, 'target', 's', 1, 'ai_native', 'small', "
+        "'recent', 'h3', '2026-12-20T00:00:00Z')"
+    )
+    conn.execute(
+        "INSERT INTO screening_plan(repo_id, plan, rank, batch, grp, stratum, "
+        "agent_mark, stratum_cohort, size_bin, activity, hash_rank, created_at) "
+        "VALUES (722, 'p', 2, 1, 'target', 's', 1, 'ai_native', 'small', "
+        "'recent', 'h2', '2026-12-20T00:00:00Z')"
+    )
+    conn.commit()
+    assert screening.claim_next(conn, cfg, set(), plan="p") == 723
+    assert screening.claim_next(conn, cfg, set(), plan="p") == 722
+    assert screening.claim_next(conn, cfg, {723, 722}, plan="p") is None
+    assert screening.claim_next(conn, cfg, {723, 722}) == 721
+    conn.close()
+
+
 def test_prune_deletes_rejected_and_failed_first(cfg):
     conn = db.connect(cfg)
     ids = [711, 712, 713]
