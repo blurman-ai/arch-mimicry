@@ -7,8 +7,9 @@ and beta is solved by Newton with a different bootstrap seed (20261220).
 
 Reported estimates:
 - common part: log1p(sum of all three raw densities), RR per Q3-Q1 within slice;
-- deep_if two-kind model: contexts swallowed_error and deep_if, contrast
-  delta = beta_deep_if - beta_swallowed (the only neighbour in a two-kind model).
+- two-kind model (contexts swallowed_error and deep_if): contrast for
+  swallowed_error delta = beta_swallowed - beta_deep and for deep_if
+  delta = beta_deep - beta_swallowed (the only neighbour in a two-kind model).
 """
 from __future__ import annotations
 
@@ -117,6 +118,7 @@ def _quantiles(values: list[float]) -> tuple[float, float]:
 
 def _slice_stats(rows: list[dict[str, Any]], index: np.ndarray,
                  group: np.ndarray, y_common: np.ndarray, y_deep: np.ndarray,
+                 y_swallowed: np.ndarray,
                  offset: np.ndarray, cov: np.ndarray, x_common: np.ndarray,
                  x_deep: np.ndarray, gap: float) -> dict[str, float | None]:
     def safe(func):
@@ -128,16 +130,21 @@ def _slice_stats(rows: list[dict[str, Any]], index: np.ndarray,
         _fit_fe(y_common[index], np.column_stack([x_common[index], cov[index]]),
                 group, offset[index])[0] * gap
     ))
+    design = np.column_stack([x_deep[index, 0], x_deep[index, 1], cov[index]])
+
     def deep_rr():
-        beta = _fit_fe(
-            y_deep[index],
-            np.column_stack([
-                x_deep[index, 0], x_deep[index, 1], cov[index],
-            ]),
-            group, offset[index],
-        )
+        beta = _fit_fe(y_deep[index], design, group, offset[index])
         return math.exp(beta[1] - beta[0])
-    return {"common_rr": common_rr, "deep_if_rr": safe(deep_rr)}
+
+    def swallowed_rr():
+        beta = _fit_fe(y_swallowed[index], design, group, offset[index])
+        return math.exp(beta[0] - beta[1])
+
+    return {
+        "common_rr": common_rr,
+        "swallowed_error_rr": safe(swallowed_rr),
+        "deep_if_rr": safe(deep_rr),
+    }
 
 
 def _analyze(rows: list[dict[str, Any]], *, label: str, boot: int,
@@ -158,16 +165,19 @@ def _analyze(rows: list[dict[str, Any]], *, label: str, boot: int,
         sum(float(row[f"new_gross_{kind}"]) for kind in KINDS) for row in rows
     ])
     y_deep = np.array([float(row["new_gross_deep_if"]) for row in rows])
+    y_swallowed = np.array([float(row["new_gross_swallowed_error"]) for row in rows])
     q1, q3 = _quantiles(list(x_common))
     gap = q3 - q1
     all_index = np.arange(n)
     point = _slice_stats(
-        rows, all_index, group, y_common, y_deep, offset, cov,
+        rows, all_index, group, y_common, y_deep, y_swallowed, offset, cov,
         x_common, x_deep, gap,
     )
     blocks = [np.where(group == i)[0] for i in range(len(repos))]
     rng = np.random.default_rng(seed)
-    samples: dict[str, list[float]] = {"common_rr": [], "deep_if_rr": []}
+    samples: dict[str, list[float]] = {
+        "common_rr": [], "swallowed_error_rr": [], "deep_if_rr": [],
+    }
     failures = 0
     for _ in range(boot):
         pick = rng.integers(0, len(repos), len(repos))
@@ -176,7 +186,7 @@ def _analyze(rows: list[dict[str, Any]], *, label: str, boot: int,
             np.full(len(blocks[p]), j) for j, p in enumerate(pick)
         ])
         replicate = _slice_stats(
-            rows, index, new_group, y_common, y_deep, offset, cov,
+            rows, index, new_group, y_common, y_deep, y_swallowed, offset, cov,
             x_common, x_deep, gap,
         )
         if replicate["common_rr"] is None:
@@ -220,7 +230,7 @@ def main(argv: list[str] | None = None) -> int:
     canonical = Path(args.canonical)
     rows, adjusted = _load(canonical, Path(args.edited_counts) if args.edited_counts else None)
     output: dict[str, Any] = {
-        "canonical": str(canonical.resolve()),
+        "canonical": args.canonical,
         "seed": args.seed,
         "boot": args.boot,
         "models": {},
@@ -247,6 +257,7 @@ def main(argv: list[str] | None = None) -> int:
         key: {
             lang: {
                 "common": model["point"]["common_rr"],
+                "swallowed_error": model["point"]["swallowed_error_rr"],
                 "deep_if": model["point"]["deep_if_rr"],
                 "failures": model["bootstrap"]["failures"],
             } for lang, model in slice_map.items()
