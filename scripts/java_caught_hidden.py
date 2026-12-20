@@ -178,6 +178,18 @@ def _read_csv(path: Path) -> list[dict[str, str]]:
         return list(csv.DictReader(fh))
 
 
+def _require(row: dict[str, Any], key: str) -> Any:
+    if key not in row:
+        raise HiddenError(f"missing field {key}")
+    return row[key]
+
+
+def _probability(probs: dict[str, Any], key: str) -> float:
+    if key not in probs:
+        raise HiddenError(f"Jev probabilities lack {key}")
+    return float(probs[key])
+
+
 def _write_csv(path: Path, columns: Sequence[str],
                rows: Sequence[dict[str, Any]]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -185,7 +197,7 @@ def _write_csv(path: Path, columns: Sequence[str],
         writer = csv.DictWriter(fh, fieldnames=list(columns), extrasaction="ignore")
         writer.writeheader()
         for row in rows:
-            writer.writerow({column: row.get(column, "") for column in columns})
+            writer.writerow({column: _require(row, column) for column in columns})
 
 
 def load_cards(path: Path = DEFAULT_CARDS) -> jp.Cards:
@@ -725,8 +737,10 @@ def _load_rows(path: Path) -> list[dict[str, Any]]:
     for raw in _read_csv(path):
         row: dict[str, Any] = dict(raw)
         for column in NUMERIC_COLUMNS:
-            if column in row and row[column] != "":
-                row[column] = float(row[column])
+            value = _require(row, column)
+            if value == "":
+                raise HiddenError(f"empty numeric field {column}")
+            row[column] = float(value)
         rows.append(row)
     return rows
 
@@ -929,6 +943,7 @@ def cmd_models(args: argparse.Namespace) -> int:
             "placebo_median": placebo.get("median"),
             "placebo_lo": placebo.get("lo"), "placebo_hi": placebo.get("hi"),
             "placebo_passed": placebo.get("passed"),
+            "p_holm": "",
             "note": "Q3-Q1=0" if common.get("gap_zero") else "",
         })
     _write_csv(prefix.with_name(prefix.name + "_models.csv"), MODEL_COLUMNS, model_rows)
@@ -955,7 +970,7 @@ def _sample_candidates(pools: dict[str, list[dict[str, Any]]],
                        controls: int = 10) -> list[dict[str, Any]]:
     selected: list[dict[str, Any]] = []
     pool = sorted(
-        pools.get(KIND, []),
+        _require(pools, KIND),
         key=lambda item: (
             hashlib.sha256(f"{seed}:{KIND}:{item['key']}".encode("utf-8")).hexdigest(),
             item["key"],
@@ -963,7 +978,7 @@ def _sample_candidates(pools: dict[str, list[dict[str, Any]]],
     )
     selected.extend(pool[:per_kind])
     controls_sorted = sorted(
-        pools.get("control", []),
+        _require(pools, "control"),
         key=lambda item: (
             hashlib.sha256(f"{seed}:control:{item['key']}".encode("utf-8")).hexdigest(),
             item["key"],
@@ -1007,7 +1022,7 @@ def cmd_jev_control(args: argparse.Namespace) -> int:
             if answer is None:
                 raise HiddenError(f"Jev stopped on control {case['id']}")
             record["label"] = answer["choice"]
-            record["p_dirty"] = float(answer["probabilities"].get("dirty", 0.0))
+            record["p_dirty"] = _probability(answer["probabilities"], "dirty")
             if case["gate"] and case["expect"] == "clean" and answer["choice"] == "dirty":
                 failed_gate = True
             if case["gate"] and case["expect"] == "dirty" and answer["choice"] != "dirty":
@@ -1118,11 +1133,11 @@ def cmd_jev_label(args: argparse.Namespace) -> int:
             break
         probs = answer["probabilities"]
         row["model_label"] = answer["choice"]
-        row["model_score"] = f"{float(probs.get('dirty', 0.0)):.4f}"
-        row["model_p_clean"] = f"{float(probs.get('clean', 0.0)):.4f}"
-        row["model_p_unclear"] = f"{float(probs.get('unclear', 0.0)):.4f}"
-        row["model_provider"] = str(answer.get("provider", args.provider))
-        row["model_name"] = str(answer.get("model", "jev-1.16"))
+        row["model_score"] = f"{_probability(probs, 'dirty'):.4f}"
+        row["model_p_clean"] = f"{_probability(probs, 'clean'):.4f}"
+        row["model_p_unclear"] = f"{_probability(probs, 'unclear'):.4f}"
+        row["model_provider"] = str(_require(answer, "provider"))
+        row["model_name"] = str(_require(answer, "model"))
         processed += 1
     _write_csv(sheet_path, SHEET_COLUMNS, rows)
     print(json.dumps({
@@ -1134,27 +1149,29 @@ def cmd_jev_label(args: argparse.Namespace) -> int:
 
 def cmd_jev_summary(args: argparse.Namespace) -> int:
     rows = _read_csv(Path(args.sheet))
-    triggers = [r for r in rows if r.get("stratum") == KIND]
-    controls = [r for r in rows if r.get("stratum") == "control"]
-    t_labels = Counter((r.get("model_label") or "").strip() or "missing" for r in triggers)
-    c_labels = Counter((r.get("model_label") or "").strip() or "missing" for r in controls)
-    dirty = t_labels.get("dirty", 0)
-    clean = t_labels.get("clean", 0)
+    triggers = [r for r in rows if _require(r, "stratum") == KIND]
+    controls = [r for r in rows if _require(r, "stratum") == "control"]
+    t_labels = Counter(_require(r, "model_label").strip() for r in triggers)
+    c_labels = Counter(_require(r, "model_label").strip() for r in controls)
+    if "" in t_labels or "" in c_labels:
+        raise HiddenError("Jev sheet has empty model_label")
+    dirty = t_labels["dirty"] if "dirty" in t_labels else 0
+    clean = t_labels["clean"] if "clean" in t_labels else 0
     decisive = dirty + clean
     summary = {
         "triggers": {
             "rows": len(triggers), "dirty": dirty, "clean": clean,
-            "unclear": t_labels.get("unclear", 0),
-            "missing": t_labels.get("missing", 0),
+            "unclear": t_labels["unclear"] if "unclear" in t_labels else 0,
+            "missing": 0,
             "decisive": decisive,
             "agreement": dirty / decisive if decisive else None,
         },
         "controls": {
             "rows": len(controls),
-            "dirty": c_labels.get("dirty", 0),
-            "clean": c_labels.get("clean", 0),
-            "unclear": c_labels.get("unclear", 0),
-            "missing": c_labels.get("missing", 0),
+            "dirty": c_labels["dirty"] if "dirty" in c_labels else 0,
+            "clean": c_labels["clean"] if "clean" in c_labels else 0,
+            "unclear": c_labels["unclear"] if "unclear" in c_labels else 0,
+            "missing": 0,
         },
     }
     path = Path(args.out_json)

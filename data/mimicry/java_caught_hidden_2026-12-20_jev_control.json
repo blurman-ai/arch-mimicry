@@ -1,0 +1,38 @@
+[
+  {
+    "id": "http-404",
+    "expect": "clean",
+    "gate": true,
+    "prompt_sha256": "994303fe7f66ca1db73e63cc5c64a1c7de9d706a64279121f6ff3f1610738e6f",
+    "cards_sha": "7005b40efb97",
+    "label": "clean",
+    "p_dirty": 0.0
+  },
+  {
+    "id": "http-500",
+    "expect": "clean",
+    "gate": true,
+    "prompt_sha256": "f7405e36e597195fdcfdd9591cfad55d2c1a6c1b07df28d53935f7c452e56d0e",
+    "cards_sha": "7005b40efb97",
+    "label": "clean",
+    "p_dirty": 0.0
+  },
+  {
+    "id": "empty-catch",
+    "expect": "dirty",
+    "gate": true,
+    "prompt_sha256": "b7ad50963698809b506f805aa91d1de13f61f0796e99701e9beef29dab73e94f",
+    "cards_sha": "7005b40efb97",
+    "label": "dirty",
+    "p_dirty": 0.99
+  },
+  {
+    "id": "log-return-true",
+    "expect": "dirty",
+    "gate": true,
+    "prompt_sha256": "a3a88472bb4f3d38594476ee2d04f93733a28ee1b243b3aec4db96b0a0aa4038",
+    "cards_sha": "7005b40efb97",
+    "label": "dirty",
+    "p_dirty": 0.99
+  }
+]

@@ -138,3 +138,11 @@ def test_without_edited_subtracts_and_rejects_negative():
     except JH.HiddenError:
         return
     raise AssertionError("expected HiddenError")
+
+
+def test_missing_jev_probability_is_refusal():
+    try:
+        JH._probability({"clean": 1.0}, "dirty")
+    except JH.HiddenError:
+        return
+    raise AssertionError("expected HiddenError")

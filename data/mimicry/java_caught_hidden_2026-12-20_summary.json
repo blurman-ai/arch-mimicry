@@ -1,0 +1,830 @@
+{
+  "caught_hidden": {
+    "range": {
+      "max_range": 71.42857142857143,
+      "repos_with_range_gt_zero": 102
+    },
+    "rows": {
+      "density_gt_zero_rows": 628,
+      "density_gt_zero_share": 0.5072697899838449,
+      "edited_in_place": 436,
+      "edited_repos": 73,
+      "edited_share": 0.24871648602395893,
+      "event_repos": 100,
+      "event_rows": 419,
+      "new_gross_events": 1753
+    }
+  },
+  "errors": [],
+  "gap": {
+    "gap": 1.9701328465421095,
+    "q1": 0.0,
+    "q3": 1.9701328465421095
+  },
+  "inputs": {
+    "cache": "/home/localadm/projects/arch-mimicry/tmp/wave7_026/cache/repos",
+    "canonical": "data/mimicry/java_random_extended_2026-12-20_commit_samples_canonical.csv",
+    "canonical_sha256": "c55d2849da768b25a09424947aa259c145c00574014f919c962bcc2a339856b5",
+    "catalog": "/home/localadm/projects/arch-mimicry/tmp/wave7_026/catalog.sqlite",
+    "config": "/home/localadm/projects/arch-mimicry/tmp/worktrees/029/configs/java_random_026.yaml",
+    "old_028_rows": "data/mimicry/java_catch_kinds_full_2026-12-20_rows.csv"
+  },
+  "models": {
+    "primary": {
+      "common": {
+        "available": true,
+        "beta": 0.5185576947689353,
+        "bootstrap": {
+          "ci": {
+            "beta": {
+              "hi": 0.6847676755551921,
+              "lo": 0.35005974745894153,
+              "n": 1000
+            },
+            "rr": {
+              "hi": 3.8538910099178003,
+              "lo": 1.9930461693572104,
+              "n": 1000
+            }
+          },
+          "failures": 0,
+          "replicates": 1000
+        },
+        "ci": {
+          "hi": 3.8538910099178003,
+          "lo": 1.9930461693572104,
+          "n": 1000
+        },
+        "ci_all": {
+          "beta": {
+            "hi": 0.6847676755551921,
+            "lo": 0.35005974745894153,
+            "n": 1000
+          },
+          "rr": {
+            "hi": 3.8538910099178003,
+            "lo": 1.9930461693572104,
+            "n": 1000
+          }
+        },
+        "converged": true,
+        "effective_repos": 100,
+        "events": 1753,
+        "gap": 1.9701328465421095,
+        "n_obs": 1238,
+        "n_repos": 140,
+        "q1": null,
+        "q3": null,
+        "rr": 2.7777119445564002,
+        "verdict": "growth",
+        "verdict_eligible": true
+      },
+      "gap": 1.9701328465421095,
+      "mundlak_common": {
+        "available": true,
+        "beta_between": 0.9189189592099872,
+        "beta_within": 0.5727954988227484,
+        "bootstrap": {
+          "ci": {
+            "beta_between": {
+              "hi": 1.16750008176433,
+              "lo": 0.7614555789188374,
+              "n": 999
+            },
+            "beta_within": {
+              "hi": 0.7396505762920851,
+              "lo": 0.40289249748684286,
+              "n": 999
+            },
+            "rr_between": {
+              "hi": 9.975481770703423,
+              "lo": 4.482444958436596,
+              "n": 999
+            },
+            "rr_within": {
+              "hi": 4.293962195190325,
+              "lo": 2.2116785296541788,
+              "n": 999
+            }
+          },
+          "failures": 1,
+          "replicates": 1000
+        },
+        "bootstrap_p_direction_within": 0.0,
+        "ci_all": {
+          "beta_between": {
+            "hi": 1.16750008176433,
+            "lo": 0.7614555789188374,
+            "n": 999
+          },
+          "beta_within": {
+            "hi": 0.7396505762920851,
+            "lo": 0.40289249748684286,
+            "n": 999
+          },
+          "rr_between": {
+            "hi": 9.975481770703423,
+            "lo": 4.482444958436596,
+            "n": 999
+          },
+          "rr_within": {
+            "hi": 4.293962195190325,
+            "lo": 2.2116785296541788,
+            "n": 999
+          }
+        },
+        "ci_between": {
+          "hi": 9.975481770703423,
+          "lo": 4.482444958436596,
+          "n": 999
+        },
+        "ci_within": {
+          "hi": 4.293962195190325,
+          "lo": 2.2116785296541788,
+          "n": 999
+        },
+        "converged": true,
+        "events": 1753,
+        "gap": 1.9701328465421095,
+        "n_obs": 1238,
+        "n_repos": 140,
+        "rr_between": 6.112845794204572,
+        "rr_within": 3.0909646497710406,
+        "theta": 3.4523831830488354,
+        "verdict_between": "growth",
+        "verdict_within": "growth"
+      },
+      "placebo": {
+        "failures": 0,
+        "hi": 1.2384081869374115,
+        "lo": 0.8090317368381327,
+        "median": 1.0062814279879388,
+        "observed": 2.7777119445564002,
+        "passed": true,
+        "reason": "passed",
+        "replicates": 1000,
+        "valid": 1000
+      },
+      "sparse": {
+        "cells": {
+          "caught_hidden": {
+            "events_in_exposed": 1574,
+            "repos_in_exposed": 90,
+            "sparse": false
+          }
+        },
+        "event_repos": 100,
+        "sparse": false,
+        "total_events": 1753
+      }
+    },
+    "without_edited": {
+      "common": {
+        "available": true,
+        "beta": 0.21375794083162145,
+        "bootstrap": {
+          "ci": {
+            "beta": {
+              "hi": 0.33296670001767825,
+              "lo": 0.06966058852884417,
+              "n": 1000
+            },
+            "rr": {
+              "hi": 1.9270467169762977,
+              "lo": 1.1471041241359474,
+              "n": 1000
+            }
+          },
+          "failures": 0,
+          "replicates": 1000
+        },
+        "ci": {
+          "hi": 1.9270467169762977,
+          "lo": 1.1471041241359474,
+          "n": 1000
+        },
+        "ci_all": {
+          "beta": {
+            "hi": 0.33296670001767825,
+            "lo": 0.06966058852884417,
+            "n": 1000
+          },
+          "rr": {
+            "hi": 1.9270467169762977,
+            "lo": 1.1471041241359474,
+            "n": 1000
+          }
+        },
+        "converged": true,
+        "effective_repos": 95,
+        "events": 1317,
+        "gap": 1.9701328465421095,
+        "n_obs": 1238,
+        "n_repos": 140,
+        "q1": null,
+        "q3": null,
+        "rr": 1.523684691384396,
+        "verdict": "growth",
+        "verdict_eligible": true
+      },
+      "gap": 1.9701328465421095,
+      "mundlak_common": {
+        "available": true,
+        "beta_between": 0.8807637172034755,
+        "beta_within": 0.2515252092503101,
+        "bootstrap": {
+          "ci": {
+            "beta_between": {
+              "hi": 1.0771379428150385,
+              "lo": 0.6958633306752388,
+              "n": 1000
+            },
+            "beta_within": {
+              "hi": 0.40162320800473866,
+              "lo": 0.09421796221067578,
+              "n": 1000
+            },
+            "rr_between": {
+              "hi": 8.348691678666391,
+              "lo": 3.9390642868902437,
+              "n": 1000
+            },
+            "rr_within": {
+              "hi": 2.206154763371029,
+              "lo": 1.2039669569128917,
+              "n": 1000
+            }
+          },
+          "failures": 0,
+          "replicates": 1000
+        },
+        "bootstrap_p_direction_within": 0.002,
+        "ci_all": {
+          "beta_between": {
+            "hi": 1.0771379428150385,
+            "lo": 0.6958633306752388,
+            "n": 1000
+          },
+          "beta_within": {
+            "hi": 0.40162320800473866,
+            "lo": 0.09421796221067578,
+            "n": 1000
+          },
+          "rr_between": {
+            "hi": 8.348691678666391,
+            "lo": 3.9390642868902437,
+            "n": 1000
+          },
+          "rr_within": {
+            "hi": 2.206154763371029,
+            "lo": 1.2039669569128917,
+            "n": 1000
+          }
+        },
+        "ci_between": {
+          "hi": 8.348691678666391,
+          "lo": 3.9390642868902437,
+          "n": 1000
+        },
+        "ci_within": {
+          "hi": 2.206154763371029,
+          "lo": 1.2039669569128917,
+          "n": 1000
+        },
+        "converged": true,
+        "events": 1317,
+        "gap": 1.9701328465421095,
+        "n_obs": 1238,
+        "n_repos": 140,
+        "rr_between": 5.670183776554227,
+        "rr_within": 1.6413811900970077,
+        "theta": 1.5119914627500248,
+        "verdict_between": "growth",
+        "verdict_within": "growth"
+      },
+      "placebo": {
+        "failures": 0,
+        "hi": 1.2169426884973005,
+        "lo": 0.8247769750226501,
+        "median": 0.9982897617182895,
+        "observed": 1.523684691384396,
+        "passed": true,
+        "reason": "passed",
+        "replicates": 1000,
+        "valid": 1000
+      },
+      "sparse": {
+        "cells": {
+          "caught_hidden": {
+            "events_in_exposed": 1138,
+            "repos_in_exposed": 81,
+            "sparse": false
+          }
+        },
+        "event_repos": 95,
+        "sparse": false,
+        "total_events": 1317
+      }
+    }
+  },
+  "old_026": {
+    "gap": 0.2611591614348999,
+    "models": {
+      "primary": {
+        "common": {
+          "available": true,
+          "beta": 0.32857700739872825,
+          "bootstrap": {
+            "failures": 0,
+            "replicates": 1000
+          },
+          "ci": {
+            "hi": 1.1754150388282334,
+            "lo": 1.046111692470418,
+            "n": 1000
+          },
+          "effective_repos": 53,
+          "events": 494,
+          "n_obs": 1238,
+          "n_repos": 140,
+          "rr": 1.0896002607477724,
+          "verdict": "no_effect",
+          "verdict_eligible": true
+        },
+        "kinds": {
+          "deep_if": {
+            "available": true,
+            "beta": {
+              "deep_if": 0.8186860654434366,
+              "swallowed_error": 0.11446227392958425
+            },
+            "bootstrap": {
+              "failures": 0,
+              "replicates": 1000
+            },
+            "bootstrap_p_direction": 0.024,
+            "ci": {
+              "hi": 3.8977672634847633,
+              "lo": 1.0085912704217666,
+              "n": 1000
+            },
+            "delta": 0.7042237915138523,
+            "effective_repos": 33,
+            "events": 154,
+            "n_obs": 1238,
+            "n_repos": 140,
+            "p_holm": 0.07200000000000001,
+            "rr": 2.0222763674765556,
+            "sparse": {
+              "cells": {
+                "deep_if": {
+                  "events_in_exposed": 102,
+                  "repos_in_exposed": 22,
+                  "sparse": false
+                },
+                "dep_cycle": {
+                  "events_in_exposed": 22,
+                  "repos_in_exposed": 5,
+                  "sparse": false
+                },
+                "swallowed_error": {
+                  "events_in_exposed": 78,
+                  "repos_in_exposed": 16,
+                  "sparse": false
+                }
+              },
+              "event_repos": 33,
+              "sparse": false,
+              "total_events": 154
+            },
+            "sparse_outcome": false,
+            "verdict": "growth",
+            "verdict_eligible": true
+          },
+          "swallowed_error": {
+            "available": true,
+            "beta": {
+              "deep_if": -0.2332900853648692,
+              "swallowed_error": 0.33692262874720796
+            },
+            "bootstrap": {
+              "failures": 0,
+              "replicates": 1000
+            },
+            "bootstrap_p_direction": 0.028,
+            "ci": {
+              "hi": 4.235839309612932,
+              "lo": 0.9721056164195518,
+              "n": 1000
+            },
+            "delta": 0.5702127141120772,
+            "effective_repos": 33,
+            "events": 332,
+            "n_obs": 1238,
+            "n_repos": 140,
+            "p_holm": 0.084,
+            "rr": 1.768643226796982,
+            "sparse": {
+              "cells": {
+                "deep_if": {
+                  "events_in_exposed": 150,
+                  "repos_in_exposed": 11,
+                  "sparse": false
+                },
+                "dep_cycle": {
+                  "events_in_exposed": 1,
+                  "repos_in_exposed": 1,
+                  "sparse": true
+                },
+                "swallowed_error": {
+                  "events_in_exposed": 265,
+                  "repos_in_exposed": 20,
+                  "sparse": false
+                }
+              },
+              "event_repos": 33,
+              "sparse": false,
+              "total_events": 332
+            },
+            "sparse_outcome": false,
+            "verdict": null,
+            "verdict_eligible": false
+          }
+        },
+        "mundlak_common": {
+          "available": true,
+          "bootstrap": {
+            "failures": 67,
+            "replicates": 1000
+          },
+          "events": 494,
+          "n_obs": 1238,
+          "n_repos": 140
+        },
+        "placebo": {
+          "common_rr": {
+            "failures": 0,
+            "hi": 1.0493023865497038,
+            "lo": 0.956089499677654,
+            "median": 1.000283885733647,
+            "observed": 1.0896002607477724,
+            "passed": true,
+            "reason": "passed",
+            "valid": 1000
+          },
+          "kind_deep_if_rr": {
+            "failures": 0,
+            "hi": 1.8420792116729774,
+            "lo": 0.48612571217069334,
+            "median": 0.9650824721237794,
+            "observed": 2.0222763674765556,
+            "passed": true,
+            "reason": "passed",
+            "valid": 1000
+          },
+          "kind_swallowed_error_rr": {
+            "failures": 0,
+            "hi": 1.6957268690224132,
+            "lo": 0.6122611565505691,
+            "median": 1.0249682313651625,
+            "observed": 1.768643226796982,
+            "passed": true,
+            "reason": "passed",
+            "valid": 1000
+          }
+        }
+      },
+      "without_edited": {
+        "common": {
+          "available": true,
+          "beta": 0.1890491523365048,
+          "bootstrap": {
+            "failures": 0,
+            "replicates": 1000
+          },
+          "ci": {
+            "hi": 1.1018667886308415,
+            "lo": 0.9940352142159093,
+            "n": 1000
+          },
+          "effective_repos": 49,
+          "events": 446,
+          "n_obs": 1238,
+          "n_repos": 140,
+          "rr": 1.0506110193352012,
+          "verdict": "no_effect",
+          "verdict_eligible": true
+        },
+        "kinds": {
+          "deep_if": {
+            "available": true,
+            "beta": {
+              "deep_if": 0.4931335745142085,
+              "swallowed_error": 0.08291911456980779
+            },
+            "bootstrap": {
+              "failures": 0,
+              "replicates": 1000
+            },
+            "bootstrap_p_direction": 0.117,
+            "ci": {
+              "hi": 2.7688501441272755,
+              "lo": 0.7631867617143299,
+              "n": 1000
+            },
+            "delta": 0.4102144599444007,
+            "effective_repos": 30,
+            "events": 125,
+            "n_obs": 1238,
+            "n_repos": 140,
+            "p_holm": 0.35100000000000003,
+            "rr": 1.5071409718253344,
+            "sparse": {
+              "cells": {
+                "deep_if": {
+                  "events_in_exposed": 73,
+                  "repos_in_exposed": 18,
+                  "sparse": false
+                },
+                "dep_cycle": {
+                  "events_in_exposed": 15,
+                  "repos_in_exposed": 5,
+                  "sparse": false
+                },
+                "swallowed_error": {
+                  "events_in_exposed": 59,
+                  "repos_in_exposed": 14,
+                  "sparse": false
+                }
+              },
+              "event_repos": 30,
+              "sparse": false,
+              "total_events": 125
+            },
+            "sparse_outcome": false,
+            "verdict": "inconclusive",
+            "verdict_eligible": true
+          },
+          "swallowed_error": {
+            "available": true,
+            "beta": {
+              "deep_if": -0.22414282171763647,
+              "swallowed_error": 0.25402205016700913
+            },
+            "bootstrap": {
+              "failures": 0,
+              "replicates": 1000
+            },
+            "bootstrap_p_direction": 0.092,
+            "ci": {
+              "hi": 4.175983357962851,
+              "lo": 0.8072661761480981,
+              "n": 1000
+            },
+            "delta": 0.4781648718846456,
+            "effective_repos": 31,
+            "events": 313,
+            "n_obs": 1238,
+            "n_repos": 140,
+            "p_holm": 0.276,
+            "rr": 1.6131114181800938,
+            "sparse": {
+              "cells": {
+                "deep_if": {
+                  "events_in_exposed": 145,
+                  "repos_in_exposed": 10,
+                  "sparse": false
+                },
+                "dep_cycle": {
+                  "events_in_exposed": 1,
+                  "repos_in_exposed": 1,
+                  "sparse": true
+                },
+                "swallowed_error": {
+                  "events_in_exposed": 246,
+                  "repos_in_exposed": 16,
+                  "sparse": false
+                }
+              },
+              "event_repos": 31,
+              "sparse": false,
+              "total_events": 313
+            },
+            "sparse_outcome": false,
+            "verdict": null,
+            "verdict_eligible": false
+          }
+        },
+        "mundlak_common": {
+          "available": true,
+          "bootstrap": {
+            "failures": 26,
+            "replicates": 1000
+          },
+          "events": 446,
+          "n_obs": 1238,
+          "n_repos": 140
+        },
+        "placebo": {
+          "common_rr": {
+            "failures": 0,
+            "hi": 1.0549989811380218,
+            "lo": 0.9508741000992617,
+            "median": 0.9998547666478014,
+            "observed": 1.0506110193352012,
+            "passed": false,
+            "reason": "observed inside central 95%",
+            "valid": 1000
+          },
+          "kind_deep_if_rr": {
+            "failures": 0,
+            "hi": 2.0654274236665064,
+            "lo": 0.43846547519802737,
+            "median": 0.9550935438652379,
+            "observed": 1.5071409718253344,
+            "passed": false,
+            "reason": "observed inside central 95%",
+            "valid": 1000
+          },
+          "kind_swallowed_error_rr": {
+            "failures": 0,
+            "hi": 1.6954565662672871,
+            "lo": 0.5939218195160662,
+            "median": 1.0308665909691073,
+            "observed": 1.6131114181800938,
+            "passed": false,
+            "reason": "observed inside central 95%",
+            "valid": 1000
+          }
+        }
+      }
+    },
+    "path": "data/mimicry/java_random_extended_2026-12-20_summary.json",
+    "q1": 0.0,
+    "q3": 0.2611591614348999,
+    "sample": {
+      "added_own_lines": 376706,
+      "common_density_nonzero_rows": 316,
+      "common_density_zero_rows": 922,
+      "common_rows": 1238,
+      "densities_nonzero_rows": {
+        "density_deep_if": 171,
+        "density_dep_cycle": 37,
+        "density_dir_deep_if": 259,
+        "density_dir_dep_cycle": 43,
+        "density_dir_swallowed_error": 282,
+        "density_file_deep_if": 62,
+        "density_file_dep_cycle": 0,
+        "density_file_swallowed_error": 85,
+        "density_func_deep_if": 135,
+        "density_func_dep_cycle": 37,
+        "density_func_swallowed_error": 155,
+        "density_invisible_deep_if": 259,
+        "density_invisible_dep_cycle": 43,
+        "density_invisible_swallowed_error": 282,
+        "density_repo_deep_if": 396,
+        "density_repo_dep_cycle": 200,
+        "density_repo_swallowed_error": 466,
+        "density_swallowed_error": 198
+      },
+      "model_repos": 140,
+      "model_rows": 1238,
+      "outcomes": {
+        "edge_in_existing_scc": {
+          "events": 1,
+          "model_events": 1
+        },
+        "new_gross_deep_if": {
+          "events": 180,
+          "model_events": 154,
+          "model_repos": 33,
+          "repos": 37
+        },
+        "new_gross_dep_cycle": {
+          "events": 8,
+          "model_events": 8,
+          "model_repos": 4,
+          "repos": 4
+        },
+        "new_gross_swallowed_error": {
+          "events": 372,
+          "model_events": 332,
+          "model_repos": 33,
+          "repos": 36
+        },
+        "removed_deep_if": {
+          "events": 59,
+          "model_events": 59,
+          "model_repos": 20,
+          "repos": 20
+        },
+        "removed_dep_cycle": {
+          "events": 0,
+          "model_events": 0,
+          "model_repos": 0,
+          "repos": 0
+        },
+        "removed_swallowed_error": {
+          "events": 57,
+          "model_events": 57,
+          "model_repos": 17,
+          "repos": 17
+        },
+        "scc_grown": {
+          "events": 4,
+          "model_events": 4
+        },
+        "touched_existing_deep_if": {
+          "events": 50,
+          "model_events": 50,
+          "model_repos": 19,
+          "repos": 19
+        },
+        "touched_existing_dep_cycle": {
+          "events": 0,
+          "model_events": 0,
+          "model_repos": 0,
+          "repos": 0
+        },
+        "touched_existing_swallowed_error": {
+          "events": 49,
+          "model_events": 49,
+          "model_repos": 15,
+          "repos": 15
+        }
+      },
+      "repos": 143,
+      "rows": 1396,
+      "touched_loc_zero": 158
+    },
+    "settings": {
+      "boot": 1000,
+      "gaps": {
+        "combined": 0.2611591614348999,
+        "new": 0.6591439876586965
+      },
+      "kind_model": [
+        "swallowed_error",
+        "deep_if"
+      ],
+      "kinds": [
+        "swallowed_error",
+        "deep_if",
+        "dep_cycle"
+      ],
+      "omitted_kind": "dep_cycle",
+      "placebo_replicates": 1000,
+      "placebo_seed": 20261220,
+      "q1": {
+        "combined": 0.0,
+        "new": 0.0
+      },
+      "q3": {
+        "combined": 0.2611591614348999,
+        "new": 0.6591439876586965
+      },
+      "seed": 20261219,
+      "workers": 10
+    },
+    "sha256": "c030b8cb5330fa67d530c61bbb4ff431fdade8534741916f3a866323b71aec55"
+  },
+  "pools": {
+    "caught_hidden": 1753,
+    "control": 891
+  },
+  "sample": {
+    "added_own_lines": 259635,
+    "repos": 140,
+    "rows": 1238,
+    "touched_loc": 872223
+  },
+  "seed": 20261229,
+  "settings": {
+    "boot": 1000,
+    "equivalence_band": [
+      0.8,
+      1.25
+    ],
+    "kinds": [
+      "caught_hidden"
+    ],
+    "placebo_replicates": 1000,
+    "placebo_seed": 20261220,
+    "seed": 20261219,
+    "seed_jev": 20261229,
+    "workers": 10
+  },
+  "task": "029",
+  "validation": {
+    "missing_own_blobs": 0,
+    "old_028_mismatches": 0,
+    "old_new_gross_mismatches": 0,
+    "touched_loc_mismatches": 0
+  },
+  "validation_detail": {
+    "missing_own_blobs": [],
+    "old_028_mismatches": [],
+    "old_new_gross_mismatches": [],
+    "touched_loc_mismatches": []
+  }
+}
