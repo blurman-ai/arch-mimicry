@@ -240,7 +240,9 @@ def main(argv: list[str] | None = None) -> int:
         if data is None:
             continue
         output["models"][sensitivity] = {}
-        for lang in ("all", "go", "java"):
+        present = {row["lang_group"] for row in data}
+        languages = ["all"] + [lang for lang in ("go", "java") if lang in present]
+        for lang in languages:
             subset = data if lang == "all" else [
                 row for row in data if row["lang_group"] == lang
             ]

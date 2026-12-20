@@ -104,6 +104,7 @@ def claim_next(conn: sqlite3.Connection, cfg: Config, in_flight: set[int],
                   JOIN screening_plan sp ON sp.repo_id = r.id
                  WHERE sp.plan = ?
                    AND r.status = 'candidate'
+                   AND r.attempts = 0
                    AND (r.next_attempt_at IS NULL OR r.next_attempt_at <= ?)
                    {clauses}
                  ORDER BY sp.rank ASC, r.id ASC LIMIT 1

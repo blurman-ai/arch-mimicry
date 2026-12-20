@@ -141,7 +141,7 @@ def build_frame(args: argparse.Namespace) -> dict[str, Any]:
     seed = int(args.seed)
     ref_date = args.reference_date
     cutoff = _parse_ts(args.activity_cutoff, "activity_cutoff")
-    exclude_paths = [Path(p) for p in args.exclude_db]
+    exclude_paths = [_abs(cfg, p) for p in args.exclude_db]
     excluded_ids: set[int] = set()
     for path in exclude_paths:
         excluded_ids |= _read_ids(path)
@@ -164,6 +164,13 @@ def build_frame(args: argparse.Namespace) -> dict[str, Any]:
                 "FROM search_hits GROUP BY run_id"
             )
         }
+        hit_rows = [
+            {"run_id": int(row["run_id"]), "repo_id": int(row["repo_id"]),
+             "position": int(row["position"])}
+            for row in conn.execute(
+                "SELECT run_id, repo_id, position FROM search_hits ORDER BY run_id, position"
+            )
+        ]
         status_counts: dict[str, dict[str, int]] = {}
         for row in repo_rows:
             key = f"{row['status']}:{row['status_reason']}"
@@ -298,6 +305,13 @@ def build_frame(args: argparse.Namespace) -> dict[str, Any]:
         "by_activity": dict(sorted(by_activity.items())),
         "strata_counts": dict(sorted(strata_counts.items())),
     }
+    hits_path = out_dir / "search_hits.csv.gz"
+    with gzip.open(hits_path, "wt", encoding="utf-8", newline="") as fh:
+        writer = csv.DictWriter(fh, fieldnames=["run_id", "repo_id", "position"])
+        writer.writeheader()
+        writer.writerows(hit_rows)
+    summary["search_hits_csv_gz"] = str(hits_path)
+    summary["search_hits_sha256"] = _sha256(hits_path)
     summary_path = out_dir / "frame_summary.json"
     summary_path.write_text(
         json.dumps(summary, ensure_ascii=False, indent=2, sort_keys=True) + "\n",
@@ -308,6 +322,7 @@ def build_frame(args: argparse.Namespace) -> dict[str, Any]:
         compact.mkdir(parents=True, exist_ok=True)
         shutil.copy2(summary_path, compact / "frame_summary.json")
         shutil.copy2(queries_csv, compact / "queries.csv")
+        shutil.copy2(hits_path, compact / "search_hits.csv.gz")
         with frame_csv.open("rb") as src, gzip.open(compact / "frame_repos.csv.gz", "wb") as dst:
             shutil.copyfileobj(src, dst)
     print(json.dumps({
