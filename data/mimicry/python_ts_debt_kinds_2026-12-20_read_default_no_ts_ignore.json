@@ -1,0 +1,444 @@
+{
+  "frozen_support_ts_ignore": {
+    "events_in_exposed": 24,
+    "included": true,
+    "repos_in_exposed": 5
+  },
+  "inputs": {
+    "old_edited": "data/mimicry/wave1_main_edited_in_place_overrides_2026-12-20.csv",
+    "old_edited_sha256": "fe72d204087f79b10f44074aea7a5d45d479c085a4459e91d658022c3dafdd46",
+    "rows": "data/mimicry/python_ts_debt_kinds_2026-12-20_rows.csv",
+    "rows_sha256": "fda92915bec9ec511566ec5e90c3c87735584739bf79ffa10ec6ecbb8a77da1f"
+  },
+  "primary": {
+    "available": true,
+    "beta": {
+      "as_on_external": 0.009322334053665246,
+      "call_without_deadline": -0.04406995055675144,
+      "caught_hidden": 0.09140275333230535,
+      "deep_if": 0.13231905787246123,
+      "dep_cycle": -0.1568767981023927,
+      "env_in_rule": -0.03900256500601792,
+      "explicit_any": 0.19714727257266024,
+      "non_null_assertion": 0.07468761580486383,
+      "read_default": 0.41987542716885207
+    },
+    "bootstrap": {
+      "ci": {
+        "beta_as_on_external": {
+          "hi": 0.1646833694057344,
+          "lo": -0.20278755050735492,
+          "n": 1000
+        },
+        "beta_call_without_deadline": {
+          "hi": 0.1283915063918912,
+          "lo": -0.24179717928161912,
+          "n": 1000
+        },
+        "beta_caught_hidden": {
+          "hi": 0.2344489631867094,
+          "lo": -0.06609875760370519,
+          "n": 1000
+        },
+        "beta_deep_if": {
+          "hi": 0.2876101534414626,
+          "lo": -0.011762292798028661,
+          "n": 1000
+        },
+        "beta_dep_cycle": {
+          "hi": 0.4984615613822705,
+          "lo": -0.8761606688876017,
+          "n": 1000
+        },
+        "beta_env_in_rule": {
+          "hi": 0.09362585163352907,
+          "lo": -0.17064900648947753,
+          "n": 1000
+        },
+        "beta_explicit_any": {
+          "hi": 0.38098787000392104,
+          "lo": -0.04938320308055342,
+          "n": 1000
+        },
+        "beta_non_null_assertion": {
+          "hi": 0.20079458974838388,
+          "lo": -0.11903375062081396,
+          "n": 1000
+        },
+        "beta_read_default": {
+          "hi": 0.5718197586331831,
+          "lo": 0.2732178391390473,
+          "n": 1000
+        },
+        "delta": {
+          "hi": 0.5852892688863193,
+          "lo": 0.207826663226864,
+          "n": 1000
+        },
+        "rr": {
+          "hi": 1.7955102957897824,
+          "lo": 1.2309997735262388,
+          "n": 1000
+        }
+      },
+      "failures": 0,
+      "replicates": 1000
+    },
+    "bootstrap_p_direction": 0.0,
+    "ci": {
+      "hi": 1.7955102957897824,
+      "lo": 1.2309997735262388,
+      "n": 1000
+    },
+    "ci_all": {
+      "beta_as_on_external": {
+        "hi": 0.1646833694057344,
+        "lo": -0.20278755050735492,
+        "n": 1000
+      },
+      "beta_call_without_deadline": {
+        "hi": 0.1283915063918912,
+        "lo": -0.24179717928161912,
+        "n": 1000
+      },
+      "beta_caught_hidden": {
+        "hi": 0.2344489631867094,
+        "lo": -0.06609875760370519,
+        "n": 1000
+      },
+      "beta_deep_if": {
+        "hi": 0.2876101534414626,
+        "lo": -0.011762292798028661,
+        "n": 1000
+      },
+      "beta_dep_cycle": {
+        "hi": 0.4984615613822705,
+        "lo": -0.8761606688876017,
+        "n": 1000
+      },
+      "beta_env_in_rule": {
+        "hi": 0.09362585163352907,
+        "lo": -0.17064900648947753,
+        "n": 1000
+      },
+      "beta_explicit_any": {
+        "hi": 0.38098787000392104,
+        "lo": -0.04938320308055342,
+        "n": 1000
+      },
+      "beta_non_null_assertion": {
+        "hi": 0.20079458974838388,
+        "lo": -0.11903375062081396,
+        "n": 1000
+      },
+      "beta_read_default": {
+        "hi": 0.5718197586331831,
+        "lo": 0.2732178391390473,
+        "n": 1000
+      },
+      "delta": {
+        "hi": 0.5852892688863193,
+        "lo": 0.207826663226864,
+        "n": 1000
+      },
+      "rr": {
+        "hi": 1.7955102957897824,
+        "lo": 1.2309997735262388,
+        "n": 1000
+      }
+    },
+    "converged": true,
+    "delta": 0.38675921217250286,
+    "design_kinds": [
+      "caught_hidden",
+      "deep_if",
+      "dep_cycle",
+      "read_default",
+      "call_without_deadline",
+      "env_in_rule",
+      "explicit_any",
+      "as_on_external",
+      "non_null_assertion"
+    ],
+    "design_status": "posthoc_without_ts_ignore",
+    "effective_repos": 205,
+    "events": 6430,
+    "n_obs": 2687,
+    "n_repos": 233,
+    "rr": 1.4722019602798218,
+    "sparse": {
+      "cells": {
+        "as_on_external": {
+          "events_in_exposed": 3303,
+          "repos_in_exposed": 122,
+          "sparse": false
+        },
+        "call_without_deadline": {
+          "events_in_exposed": 2371,
+          "repos_in_exposed": 83,
+          "sparse": false
+        },
+        "caught_hidden": {
+          "events_in_exposed": 4935,
+          "repos_in_exposed": 166,
+          "sparse": false
+        },
+        "deep_if": {
+          "events_in_exposed": 4194,
+          "repos_in_exposed": 134,
+          "sparse": false
+        },
+        "dep_cycle": {
+          "events_in_exposed": 782,
+          "repos_in_exposed": 36,
+          "sparse": false
+        },
+        "env_in_rule": {
+          "events_in_exposed": 4089,
+          "repos_in_exposed": 124,
+          "sparse": false
+        },
+        "explicit_any": {
+          "events_in_exposed": 2005,
+          "repos_in_exposed": 82,
+          "sparse": false
+        },
+        "non_null_assertion": {
+          "events_in_exposed": 4106,
+          "repos_in_exposed": 124,
+          "sparse": false
+        },
+        "read_default": {
+          "events_in_exposed": 6001,
+          "repos_in_exposed": 192,
+          "sparse": false
+        }
+      },
+      "event_repos": 205,
+      "sparse": false,
+      "total_events": 6430
+    },
+    "sparse_outcome": false,
+    "verdict": "growth",
+    "verdict_eligible": true
+  },
+  "settings": {
+    "boot": 1000,
+    "seed": 20261219,
+    "workers": 2
+  },
+  "status": "posthoc_sensitivity_not_frozen_design",
+  "task": "031",
+  "without_edited": {
+    "available": true,
+    "beta": {
+      "as_on_external": -0.005101898537920797,
+      "call_without_deadline": -0.00981047715152562,
+      "caught_hidden": 0.0679965331111838,
+      "deep_if": 0.13943601614261258,
+      "dep_cycle": -0.09758610068478996,
+      "env_in_rule": -0.010064758814459928,
+      "explicit_any": 0.19184502035587406,
+      "non_null_assertion": 0.10321017642426827,
+      "read_default": 0.365432518986936
+    },
+    "bootstrap": {
+      "ci": {
+        "beta_as_on_external": {
+          "hi": 0.1421535276498567,
+          "lo": -0.2106153888970424,
+          "n": 1000
+        },
+        "beta_call_without_deadline": {
+          "hi": 0.15365239636176647,
+          "lo": -0.20925852552516508,
+          "n": 1000
+        },
+        "beta_caught_hidden": {
+          "hi": 0.2098661968737258,
+          "lo": -0.09236457146226286,
+          "n": 1000
+        },
+        "beta_deep_if": {
+          "hi": 0.3107285585440291,
+          "lo": -0.017793254964121083,
+          "n": 1000
+        },
+        "beta_dep_cycle": {
+          "hi": 0.5606909555916435,
+          "lo": -0.8025967761158509,
+          "n": 1000
+        },
+        "beta_env_in_rule": {
+          "hi": 0.12283054856729066,
+          "lo": -0.1450617747042035,
+          "n": 1000
+        },
+        "beta_explicit_any": {
+          "hi": 0.381087864514513,
+          "lo": -0.06434657717454333,
+          "n": 1000
+        },
+        "beta_non_null_assertion": {
+          "hi": 0.22791251273327756,
+          "lo": -0.09013494472534717,
+          "n": 1000
+        },
+        "beta_read_default": {
+          "hi": 0.5272532071015226,
+          "lo": 0.20757580393033012,
+          "n": 1000
+        },
+        "delta": {
+          "hi": 0.5256900429660747,
+          "lo": 0.13818742811409937,
+          "n": 1000
+        },
+        "rr": {
+          "hi": 1.6916257401732893,
+          "lo": 1.1481907333316461,
+          "n": 1000
+        }
+      },
+      "failures": 0,
+      "replicates": 1000
+    },
+    "bootstrap_p_direction": 0.002,
+    "ci": {
+      "hi": 1.6916257401732893,
+      "lo": 1.1481907333316461,
+      "n": 1000
+    },
+    "ci_all": {
+      "beta_as_on_external": {
+        "hi": 0.1421535276498567,
+        "lo": -0.2106153888970424,
+        "n": 1000
+      },
+      "beta_call_without_deadline": {
+        "hi": 0.15365239636176647,
+        "lo": -0.20925852552516508,
+        "n": 1000
+      },
+      "beta_caught_hidden": {
+        "hi": 0.2098661968737258,
+        "lo": -0.09236457146226286,
+        "n": 1000
+      },
+      "beta_deep_if": {
+        "hi": 0.3107285585440291,
+        "lo": -0.017793254964121083,
+        "n": 1000
+      },
+      "beta_dep_cycle": {
+        "hi": 0.5606909555916435,
+        "lo": -0.8025967761158509,
+        "n": 1000
+      },
+      "beta_env_in_rule": {
+        "hi": 0.12283054856729066,
+        "lo": -0.1450617747042035,
+        "n": 1000
+      },
+      "beta_explicit_any": {
+        "hi": 0.381087864514513,
+        "lo": -0.06434657717454333,
+        "n": 1000
+      },
+      "beta_non_null_assertion": {
+        "hi": 0.22791251273327756,
+        "lo": -0.09013494472534717,
+        "n": 1000
+      },
+      "beta_read_default": {
+        "hi": 0.5272532071015226,
+        "lo": 0.20757580393033012,
+        "n": 1000
+      },
+      "delta": {
+        "hi": 0.5256900429660747,
+        "lo": 0.13818742811409937,
+        "n": 1000
+      },
+      "rr": {
+        "hi": 1.6916257401732893,
+        "lo": 1.1481907333316461,
+        "n": 1000
+      }
+    },
+    "converged": true,
+    "delta": 0.3179419551312807,
+    "design_kinds": [
+      "caught_hidden",
+      "deep_if",
+      "dep_cycle",
+      "read_default",
+      "call_without_deadline",
+      "env_in_rule",
+      "explicit_any",
+      "as_on_external",
+      "non_null_assertion"
+    ],
+    "design_status": "posthoc_without_ts_ignore",
+    "effective_repos": 202,
+    "events": 6094,
+    "n_obs": 2687,
+    "n_repos": 233,
+    "rr": 1.3742964880531414,
+    "sparse": {
+      "cells": {
+        "as_on_external": {
+          "events_in_exposed": 3141,
+          "repos_in_exposed": 119,
+          "sparse": false
+        },
+        "call_without_deadline": {
+          "events_in_exposed": 2271,
+          "repos_in_exposed": 82,
+          "sparse": false
+        },
+        "caught_hidden": {
+          "events_in_exposed": 4670,
+          "repos_in_exposed": 162,
+          "sparse": false
+        },
+        "deep_if": {
+          "events_in_exposed": 3984,
+          "repos_in_exposed": 130,
+          "sparse": false
+        },
+        "dep_cycle": {
+          "events_in_exposed": 748,
+          "repos_in_exposed": 36,
+          "sparse": false
+        },
+        "env_in_rule": {
+          "events_in_exposed": 3896,
+          "repos_in_exposed": 122,
+          "sparse": false
+        },
+        "explicit_any": {
+          "events_in_exposed": 1912,
+          "repos_in_exposed": 80,
+          "sparse": false
+        },
+        "non_null_assertion": {
+          "events_in_exposed": 3896,
+          "repos_in_exposed": 122,
+          "sparse": false
+        },
+        "read_default": {
+          "events_in_exposed": 5665,
+          "repos_in_exposed": 188,
+          "sparse": false
+        }
+      },
+      "event_repos": 202,
+      "sparse": false,
+      "total_events": 6094
+    },
+    "sparse_outcome": false,
+    "verdict": "growth",
+    "verdict_eligible": true
+  }
+}
