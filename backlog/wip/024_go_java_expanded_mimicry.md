@@ -1,8 +1,8 @@
 # [ANALYSIS][MIMICRY] Расширенная выборка Go/Java и поиск мимикрии beyond-descriptive (#024)
 
 **Created:** 2026-12-20
-**Started:** —
-**Status:** new
+**Started:** 2026-12-20
+**Status:** wip
 **Module:** ANALYSIS / `scripts/`, `data/mimicry/`, `reports/mimicry/`
 **Priority:** high
 **Difficulty:** L
