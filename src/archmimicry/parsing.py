@@ -114,6 +114,8 @@ class ParsedFile:
     # DECISION 2026-12-20 (#027): Java-only catch kinds, separate from wave-1 KINDS.
     caught_not_rethrown: list[Occurrence] = field(default_factory=list)
     broad_catch: list[Occurrence] = field(default_factory=list)
+    # DECISION 2026-12-20 (#029): hidden catch, separate from #027 fields.
+    caught_hidden: list[Occurrence] = field(default_factory=list)
     imports: list[ImportRef] = field(default_factory=list)
     parse_error: str | None = None
     syntactic_error: bool = False
@@ -414,6 +416,43 @@ def _contains_throw(node) -> bool:
     return False
 
 
+# DECISION 2026-12-20 (#029): logger.error is logging, not the error( signal.
+_JAVA_LOGGER_ERROR = re.compile(
+    r"\b(?:log|logger|LOG|LOGGER)\s*\.\s*error\s*\(",
+)
+_JAVA_FAILURE_SIGNAL = re.compile(
+    r"ResponseEntity"
+    r"|Response\.status"
+    r"|HttpStatus"
+    r"|sendError"
+    r"|onError"
+    r"|badRequest"
+    r"|notFound"
+    r"|\bFAILED\b"
+    r"|state\s*=\s*[\"']error[\"']"
+    r"|Thread\.currentThread\(\)\.interrupt\(\)"
+    r"|\berror\s*\("
+)
+_JAVA_BLOCK_COMMENT = re.compile(r"/\*.*?\*/", re.DOTALL)
+_JAVA_LINE_COMMENT = re.compile(r"//.*?$", re.MULTILINE)
+
+
+def _java_catch_body_without_comments(body) -> str:
+    text = _JAVA_BLOCK_COMMENT.sub(" ", _text(body))
+    return _JAVA_LINE_COMMENT.sub(" ", text)
+
+
+def _java_catch_has_failure_signal(body) -> bool:
+    text = _JAVA_LOGGER_ERROR.sub("LOG_ERROR(", _java_catch_body_without_comments(body))
+    return _JAVA_FAILURE_SIGNAL.search(text) is not None
+
+
+def _java_catch_is_hidden(body) -> bool:
+    if _contains_throw(body):
+        return False
+    return not _java_catch_has_failure_signal(body)
+
+
 def _catch_enclosing_block(node):
     block = node.parent
     while block is not None and block.type not in (
@@ -487,6 +526,19 @@ def _parse_treesitter(path: str, text: str, parser_key: str) -> ParsedFile:
                             end_line=node.end_point[0] + 1,
                             detail="broad_type",
                             fingerprint=_fingerprint(parser_key, "broad_catch", shape),
+                            block_line=block.start_point[0] + 1,
+                            block_end_line=block.end_point[0] + 1,
+                            shape=shape,
+                        ))
+                    # DECISION 2026-12-20 (#029): hidden = no throw and no
+                    # outward failure signal. HTTP 404/500 is not hidden.
+                    if _java_catch_is_hidden(body):
+                        result.caught_hidden.append(Occurrence(
+                            line=node.start_point[0] + 1,
+                            end_line=node.end_point[0] + 1,
+                            detail="hidden",
+                            fingerprint=_fingerprint(
+                                parser_key, "caught_hidden", shape),
                             block_line=block.start_point[0] + 1,
                             block_end_line=block.end_point[0] + 1,
                             shape=shape,
