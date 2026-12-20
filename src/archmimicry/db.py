@@ -202,6 +202,23 @@ CREATE TABLE IF NOT EXISTS background_steps (
 CREATE INDEX IF NOT EXISTS idx_background_steps_state
     ON background_steps(state, id);
 
+CREATE TABLE IF NOT EXISTS screening_plan (
+    repo_id INTEGER PRIMARY KEY REFERENCES repos(id),
+    plan TEXT NOT NULL,
+    rank INTEGER NOT NULL,
+    batch INTEGER NOT NULL,
+    grp TEXT NOT NULL,
+    stratum TEXT NOT NULL,
+    agent_mark INTEGER NOT NULL,
+    stratum_cohort TEXT NOT NULL,
+    size_bin TEXT NOT NULL,
+    activity TEXT NOT NULL,
+    hash_rank TEXT NOT NULL,
+    created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_screening_plan_order
+    ON screening_plan(plan, rank);
+
 CREATE TABLE IF NOT EXISTS repo_history (
     repo_id INTEGER PRIMARY KEY REFERENCES repos(id),
     refresh_seq INTEGER NOT NULL DEFAULT 0,

@@ -39,6 +39,8 @@ def build_parser() -> argparse.ArgumentParser:
                    help="comma-separated cohort filter, e.g. ai_native,ai_later")
     p.add_argument("--langs", default=None,
                    help="comma-separated language group filter, e.g. cpp")
+    p.add_argument("--plan", default=None,
+                   help="pre-registered screening plan name (rank order, ignores queue_priority)")
 
     sub.add_parser("select", help="deterministic quota selection from screened pool")
 
@@ -142,7 +144,7 @@ def main(argv: list[str] | None = None) -> int:
                 langs = {part.strip() for part in args.langs.split(",") if part.strip()}
             result = screening.screen_pending(
                 conn, cfg, limit=args.limit, workers=args.workers,
-                cohorts=cohorts, langs=langs,
+                cohorts=cohorts, langs=langs, plan=args.plan,
             )
             print(json.dumps(result.__dict__, ensure_ascii=False, sort_keys=True))
         elif args.command == "select":

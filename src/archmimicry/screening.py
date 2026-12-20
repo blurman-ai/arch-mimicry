@@ -76,8 +76,14 @@ def iso(dt: datetime) -> str:
 
 def claim_next(conn: sqlite3.Connection, cfg: Config, in_flight: set[int],
                cohorts: set[str] | None = None,
-               langs: set[str] | None = None) -> int | None:
-    """Atomically claim a candidate or resume an interrupted/rescreen row."""
+               langs: set[str] | None = None,
+               plan: str | None = None) -> int | None:
+    """Atomically claim a candidate or resume an interrupted/rescreen row.
+
+    With ``plan`` the claim order is the pre-registered screening plan rank,
+    independent of queue_priority and id; candidates outside the plan are not
+    claimed. Without it the historical queue_priority, id order is unchanged.
+    """
     conn.execute("BEGIN IMMEDIATE")
     try:
         now = iso(now_utc())
@@ -85,22 +91,36 @@ def claim_next(conn: sqlite3.Connection, cfg: Config, in_flight: set[int],
         clause_params: list[Any] = []
         if cohorts:
             ordered = sorted(cohorts)
-            clauses += f" AND cohort IN ({','.join('?' for _ in ordered)})"
+            clauses += f" AND r.cohort IN ({','.join('?' for _ in ordered)})"
             clause_params.extend(ordered)
         if langs:
             ordered_langs = sorted(langs)
-            clauses += f" AND lang_group IN ({','.join('?' for _ in ordered_langs)})"
+            clauses += f" AND r.lang_group IN ({','.join('?' for _ in ordered_langs)})"
             clause_params.extend(ordered_langs)
-        row = conn.execute(
-            f"""
-            SELECT id FROM repos
-             WHERE status = 'candidate'
-               AND (next_attempt_at IS NULL OR next_attempt_at <= ?)
-               {clauses}
-             ORDER BY queue_priority ASC, id ASC LIMIT 1
-            """,
-            [now, *clause_params],
-        ).fetchone()
+        if plan is not None:
+            row = conn.execute(
+                f"""
+                SELECT r.id FROM repos r
+                  JOIN screening_plan sp ON sp.repo_id = r.id
+                 WHERE sp.plan = ?
+                   AND r.status = 'candidate'
+                   AND (r.next_attempt_at IS NULL OR r.next_attempt_at <= ?)
+                   {clauses}
+                 ORDER BY sp.rank ASC, r.id ASC LIMIT 1
+                """,
+                [plan, now, *clause_params],
+            ).fetchone()
+        else:
+            row = conn.execute(
+                f"""
+                SELECT r.id FROM repos r
+                 WHERE r.status = 'candidate'
+                   AND (r.next_attempt_at IS NULL OR r.next_attempt_at <= ?)
+                   {clauses}
+                 ORDER BY r.queue_priority ASC, r.id ASC LIMIT 1
+                """,
+                [now, *clause_params],
+            ).fetchone()
         if row is not None:
             repo_id = int(row["id"])
             lifecycle.transition(
@@ -111,15 +131,26 @@ def claim_next(conn: sqlite3.Connection, cfg: Config, in_flight: set[int],
             return repo_id
         excluded = sorted(in_flight)
         placeholders = ",".join("?" for _ in excluded) if excluded else ""
-        query = "SELECT id FROM repos WHERE status = 'screening'"
         params: list[Any] = []
+        if plan is not None:
+            query = (
+                "SELECT r.id FROM repos r "
+                "JOIN screening_plan sp ON sp.repo_id = r.id "
+                "WHERE sp.plan = ? AND r.status = 'screening'"
+            )
+            params.append(plan)
+        else:
+            query = "SELECT r.id FROM repos r WHERE r.status = 'screening'"
         if excluded:
-            query += f" AND id NOT IN ({placeholders})"
+            query += f" AND r.id NOT IN ({placeholders})"
             params.extend(excluded)
         if clauses:
             query += clauses
             params.extend(clause_params)
-        query += " ORDER BY queue_priority ASC, id ASC LIMIT 1"
+        if plan is not None:
+            query += " ORDER BY sp.rank ASC, r.id ASC LIMIT 1"
+        else:
+            query += " ORDER BY r.queue_priority ASC, r.id ASC LIMIT 1"
         row = conn.execute(query, params).fetchone()
         conn.commit()
         if row is not None:
@@ -632,6 +663,7 @@ def screen_pending(
     workers: int | None = None,
     cohorts: set[str] | None = None,
     langs: set[str] | None = None,
+    plan: str | None = None,
 ) -> ScreenStats:
     workers_n = workers if workers is not None else cfg.limits.workers
     params: dict[str, Any] = {"limit": limit, "workers": workers_n}
@@ -639,6 +671,8 @@ def screen_pending(
         params["cohorts"] = sorted(cohorts)
     if langs:
         params["langs"] = sorted(langs)
+    if plan is not None:
+        params["plan"] = plan
     run_id = db.start_run(conn, "screen", params)
     stats = {"processed": 0, "screened": 0, "rejected": 0, "retried": 0,
              "failed": 0, "cache_hits": 0}
@@ -647,7 +681,7 @@ def screen_pending(
     futures = {}
     with ThreadPoolExecutor(max_workers=max(1, workers_n)) as pool:
         while limit is None or stats["processed"] + len(in_flight) < limit:
-            repo_id = claim_next(conn, cfg, in_flight, cohorts, langs)
+            repo_id = claim_next(conn, cfg, in_flight, cohorts, langs, plan)
             if repo_id is None:
                 break
             in_flight.add(repo_id)
