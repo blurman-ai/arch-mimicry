@@ -193,6 +193,13 @@ TypeScript/JS из модели волны 1, порядок `sha256("031:" + re
   также входит в `caught_hidden`. `untyped_public` пишется на файле; отбор
   репозиториев с требованием типов — на пересчёте. `pytest -q`: 261 passed.
 
+- 20.12.2026 — пересчёт пилота 10+10: 216 строк модели, расхождений старых
+  `new_gross_swallowed_error`/`new_gross_deep_if` с CSV нет. Порог пройден у
+  10 видов из 15; `bare_except`, `mutable_default`, `untyped_public`,
+  `call_without_deadline` (Python) и `ts_ignore` вне порога. Пилот не содержит
+  Python-репозиториев с `requires_typed`. Отчёт
+  `reports/mimicry/python_ts_debt_kinds_pilot_2026-12-20.md`.
+
 ## Хэндофф ночной сессии — 20.12.2026
 
 Незакрытый пункт первый: пилот 10+10 ещё не считался. Пересчёта волны 1,
