@@ -2,8 +2,8 @@
 
 **Created:** 2026-12-20
 **Started:** 2026-12-20
-**Finished:**
-**Status:** wip
+**Finished:** 2026-12-20
+**Status:** completed
 **Module:** SIGNALS / ANALYSIS / `src/archmimicry/parsing.py`, `scripts/`, `data/mimicry/`, `reports/mimicry/`
 **Priority:** major
 **Difficulty:** M
@@ -151,6 +151,82 @@ Jev — `{dirty, clean, unclear}`. Согласие: доля `dirty` среди
 
 ## Ход работы
 
+- Дизайн закоммичен до кода детектора (`4e272ef`): определения видов, замороженный
+  список 10 репозиториев, выборка Jev (seed `20261227`, 20 срабатываний на вид +
+  10 контролей `catch` с `throw` и узким типом, контроли с двумя карточками),
+  определения дозы/размаха/сырого контраста и порог расширения.
+- Детектор (`2f1031e`): `ParsedFile.caught_not_rethrown` и `ParsedFile.broad_catch`,
+  фикстуры в `tests/test_go_java_counter.py`; старый тест пустого `catch` и `log(e)`
+  сохранён (`log(e)` не `swallowed_error`, пустой остаётся `swallowed`).
+- Карточки Jev (`639f620`): отдельный `docs/research/jev_kind_cards_java_027.md`
+  (K4 `caught_not_rethrown`, K5 `broad_catch`), K1–K3 не менялись.
+- Прогон `jev-1.16` через OpenCode Go: 60 строк листа (20 срабатываний на каждый
+  вид + 10 контролей × 2 карточки), 58 живых вызовов и 2 кеш-хита, ошибок 0,
+  `cost 0`, `billing_source go`; согласие `caught_not_rethrown` 20/20 = 1,000,
+  `broad_catch` 19/20 = 0,950; контроли 0/10 `dirty` по каждой карточке.
+- Пересчёт на 10 репозиториях (143 строки модели #026) выполнен; старые колонки
+  `new_gross_swallowed_error`/`new_gross_deep_if` совпали 143/143, `touched_loc` —
+  143/143, HEAD `own_files`/`own_loc` — 10/10 с parser check #026. Частота HEAD:
+  `caught_not_rethrown` 760 (6,019/1000 строк, 10/10 репозиториев),
+  `broad_catch` 611 (4,839/1000, 10/10). Доля строк с дозой > 0: 91/143 (63,6 %)
+  и 80/143 (55,9 %); размах дозы > 0 в 10/10 у обоих; `new_gross` 400 и 300
+  событий. Описательная FE #018 (B=1000, seed 20261219, неудач 0):
+  `caught_not_rethrown` RR 1,252 [0,889; 1,725] на единицу `log1p(D)`,
+  `broad_catch` 1,555 [1,161; 2,569]; вердикт не присваивался.
+- Порог расширения выполнен по обоим видам (HEAD 10/10 ≥ 6, размах 10/10 ≥ 4,
+  Jev 1,000 и 0,950 при 20 решающих ≥ 10). Полный пересчёт 156 не запускался;
+  пилот остановлен на этом.
+- Отчёт: `reports/mimicry/java_catch_kinds_pilot_2026-12-20.md`; компактные данные:
+  `data/mimicry/java_catch_kinds_pilot_2026-12-20_{rows.csv,head.csv,summary.json,jev.csv,jev_summary.json}`;
+  скрипт: `scripts/java_catch_kinds.py`; тесты скрипта:
+  `tests/test_java_catch_kinds.py`. `JOURNAL.md`, `STATUS.md`, `QUEUE.md` не
+  менялись; коммиты локальные, без push/PR/issues; ключ Jev не печатался и не
+  коммитился; новых клонов и GitHub discovery нет; бюджет корпусов 12,435 GiB из
+  20 GiB, `tmp/wave8_027` 1,799 MiB.
+
 ## Что опровергнуто
 
+- **«Jev на срабатываниях детектора `broad_catch` согласится на 20/20»** — нет:
+  19/20; `jcatch-039` (`kaifuu/kaidata`, `AuthFilter.java:96`, коммит `537a75baf8c2`)
+  Jev пометил `clean` (`p_dirty=0,00`), потому что сам `catch (Exception ignored)` не
+  добавлен и не изменён, а изменилось тело `try` (`clientIp` → `WebUtil.clientIp`).
+  `new_gross` по разности `fingerprint` считает вхождение новым из-за изменения
+  формы охватывающего `try`; это расхождение формулировок, порог не нарушен (0,95).
+- **«`caught_not_rethrown` включает только новый дефект»** — нет: вид включает
+  пустой `catch` и пересекается со старым `swallowed_error` по определению задачи;
+  старые три вида и их колонки не пересчитывались.
+
 ## Тупики
+
+- Расхождение `new_gross` по `fingerprint` с вопросом 2 карточки Jev для
+  `broad_catch` (изменение только тела `try` меняет `fingerprint`, но не `catch`) не
+  обходилось правкой карточки после просмотра исходов; зафиксировано как одно
+  расхождение 19/20 в отчёте.
+- `JevClient` кеширует по тексту промпта: две контрольные строки из одного метода
+  (`HttpWorkload.java:118` и `:122`) дали одинаковый материал и один ответ на пару
+  (58 живых вызовов на 60 строк); это ожидаемое поведение кеша, не ошибка.
+
+## Открытые вопросы / что осталось
+
+- Полный пересчёт 156 репозиториев по двум новым видам не запускался: порог
+  расширения выполнен, запуск отдельного пересчёта — решение владельца/следующей
+  задачи (новые задачи в #027 не заводились).
+- Одно расхождение `broad_catch` (19/20) связано с определением «нового» вхождения по
+  `fingerprint` охватывающего `try`; для полного пересчёта стоит заранее зафиксировать,
+  считать ли изменённый `catch` новым при изменении только тела `try` или сохранять
+  для карточек отдельный признак изменённой `catch`-клаузы.
+- `JOURNAL.md`, `STATUS.md`, `QUEUE.md` не менялись — сводка за оркестратором.
+
+## Changed files
+
+| File | Change |
+|---|---|
+| `backlog/wip/027_maj_java_catch_kinds.md` → `backlog/completed/` | Задача перенесена в `wip` со `Started`, затем закрыта `completed`/`Finished`, добавлены ход работы, опровергнутое, тупики, открытые вопросы |
+| `reports/mimicry/java_catch_kinds_design_2026-12-20.md` | Дизайн видов, пилота, выборки Jev и порога до кода детектора |
+| `docs/research/jev_kind_cards_java_027.md` | Отдельные карточки Jev K4/K5 с Java-примерами; K1–K3 не менялись |
+| `src/archmimicry/parsing.py` | Java-детектор `caught_not_rethrown` и `broad_catch`, поля `ParsedFile`; старые виды не изменены |
+| `tests/test_go_java_counter.py` | Новая фикстура и тест двух Java-видов; старый тест пустого catch/`log(e)` сохранён |
+| `scripts/java_catch_kinds.py` | Пересчёт дозы/событий/HEAD, описательная FE #018, выборка/сборка/разметка/сводка Jev |
+| `tests/test_java_catch_kinds.py` | Тесты карточек, порядка выборки seed и сводки Jev |
+| `data/mimicry/java_catch_kinds_pilot_2026-12-20_{rows.csv,head.csv,summary.json,jev.csv,jev_summary.json}` | Компактные данные пилота и Jev |
+| `reports/mimicry/java_catch_kinds_pilot_2026-12-20.md` | Итоговый отчёт пилота с числами, ограничениями и командами повтора |
