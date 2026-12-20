@@ -12,6 +12,7 @@ if str(SCRIPTS) not in sys.path:
     sys.path.insert(0, str(SCRIPTS))
 
 import fit_mimicry as fm  # noqa: E402
+import mimicry_analysis as ma  # noqa: E402
 import within_repo_analysis as wra  # noqa: E402
 
 
@@ -117,6 +118,51 @@ def test_fe_kind_stats_uses_diagonal_minus_mean_off_diagonal():
     stats = wra._fe_stats(fit, "swallowed_error", 1.0)
     assert stats["delta"] == pytest.approx(1.2 - (-0.1 + 0.2) / 2)
     assert stats["rr"] == pytest.approx(math.exp(stats["delta"]))
+
+
+def test_languages_include_go_and_java():
+    assert "go" in wra.LANGUAGES
+    assert "java" in wra.LANGUAGES
+    assert wra.LANGUAGES == ("cpp", "python", "ts_js", "go", "java")
+
+
+def test_two_kind_design_and_stats_exclude_absent_dep_cycle():
+    rows = _common_rows(reps=8, per_repo=5, within=0.5, seed=3)
+    for index, row in enumerate(rows):
+        row["density_swallowed_error"] = 0.2 * (index % 3)
+    y, x, names, offset, repos = wra.build_fe_design(
+        rows, "deep_if", kinds=("swallowed_error", "deep_if"),
+    )
+    assert names == (
+        "density_swallowed_error", "density_deep_if",
+        "log_files_touched", "log_touched_loc",
+    )
+    assert y and x and offset and repos
+    fit = wra.ConditionalPoissonFit(
+        names=names, beta=(0.2, 1.0, 0.0, 0.0), converged=True, iterations=1,
+        loglik=0.0, n_obs=len(rows), n_effective_repos=8, events=float(sum(y)),
+    )
+    stats = wra._fe_stats(
+        fit, "deep_if", 1.0, kinds=("swallowed_error", "deep_if"),
+    )
+    assert stats["delta"] == pytest.approx(0.8)
+    assert stats["rr"] == pytest.approx(math.exp(0.8))
+
+
+def test_sparse_info_accepts_kind_subset():
+    rows = [
+        {"repo_id": f"r{i}", "new_gross_deep_if": 1.0,
+         "density_swallowed_error": 1.0, "density_deep_if": 0.0,
+         "density_dep_cycle": 1.0}
+        for i in range(3)
+    ]
+    result = ma.sparse_info(
+        rows, "new_gross_deep_if", kinds=("swallowed_error", "deep_if"),
+    )
+    assert set(result["cells"]) == {"swallowed_error", "deep_if"}
+    assert result["sparse"] is True
+    all_kinds = ma.sparse_info(rows, "new_gross_deep_if")
+    assert set(all_kinds["cells"]) == set(fm.KINDS)
 
 
 def test_subtract_edited_in_place_validates_and_keeps_dep_cycle():

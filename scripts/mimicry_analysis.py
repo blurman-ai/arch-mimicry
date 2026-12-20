@@ -100,11 +100,12 @@ def _context_col(prefix: str, kind: str) -> str:
 
 
 def sparse_info(rows: Sequence[dict[str, Any]], outcome_col: str,
-                context_prefix: str = "density") -> dict[str, Any]:
+                context_prefix: str = "density",
+                kinds: Sequence[str] = KINDS) -> dict[str, Any]:
     total_events = sum(float(row[outcome_col]) for row in rows)
     event_repos = {row["repo_id"] for row in rows if float(row[outcome_col]) > 0}
     cells: dict[str, Any] = {}
-    for kind in KINDS:
+    for kind in kinds:
         selected = [row for row in rows if float(row[context_prefix + "_" + kind]) > 0]
         events = sum(float(row[outcome_col]) for row in selected)
         repos = {row["repo_id"] for row in selected if float(row[outcome_col]) > 0}
