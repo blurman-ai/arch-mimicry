@@ -181,8 +181,16 @@ def main() -> int:
     parser.add_argument("--rows", default="data/mimicry/python_ts_debt_kinds_2026-12-20_rows.csv")
     parser.add_argument("--old-edited", default="data/mimicry/wave1_main_edited_in_place_overrides_2026-12-20.csv")
     parser.add_argument("--without-edited", action="store_true")
+    parser.add_argument(
+        "--drop-repo", action="append", default=[],
+        help="exclude repo_id; repeatable, for post hoc sensitivity checks",
+    )
     args = parser.parse_args()
-    rows = [row for row in load_rows(Path(args.rows)) if row["lang_group"] == args.language]
+    dropped = set(args.drop_repo)
+    rows = [
+        row for row in load_rows(Path(args.rows))
+        if row["lang_group"] == args.language and row["repo_id"] not in dropped
+    ]
     if args.without_edited:
         rows = without_edited(rows, load_old_edited(Path(args.old_edited)), args.language)
     check_language(rows, args.language)
