@@ -1,0 +1,47 @@
+{
+  "by_kind": {
+    "broad_catch": {
+      "agreement": 0.95,
+      "clean": 1,
+      "decisive": 20,
+      "dirty": 19,
+      "meets_accuracy_rule": true,
+      "missing": 0,
+      "trigger_rows": 20,
+      "unclear": 0
+    },
+    "caught_not_rethrown": {
+      "agreement": 1.0,
+      "clean": 0,
+      "decisive": 20,
+      "dirty": 20,
+      "meets_accuracy_rule": true,
+      "missing": 0,
+      "trigger_rows": 20,
+      "unclear": 0
+    }
+  },
+  "controls": {
+    "broad_catch": {
+      "clean": 10,
+      "decisive": 10,
+      "dirty": 0,
+      "dirty_share": 0.0,
+      "missing": 0,
+      "rows": 10,
+      "unclear": 0
+    },
+    "caught_not_rethrown": {
+      "clean": 10,
+      "decisive": 10,
+      "dirty": 0,
+      "dirty_share": 0.0,
+      "missing": 0,
+      "rows": 10,
+      "unclear": 0
+    }
+  },
+  "overall": {
+    "rows": 60
+  }
+}

@@ -214,6 +214,74 @@ def test_java_empty_catch_and_depth_boundary():
     assert clean.swallowed == [] and clean.deep_if == []
 
 
+JAVA_CATCH_KINDS = '''class CatchKinds {
+    void empty() {
+        try { a(); } catch (Exception e) {}
+    }
+    void commentOnly() {
+        try { a(); } catch (Exception e) { /* ignore */ }
+    }
+    void logOnly() {
+        try { a(); } catch (Exception e) { log(e); }
+    }
+    void printStackTraceOnly() {
+        try { a(); } catch (Exception e) { e.printStackTrace(); }
+    }
+    void ret() {
+        try { a(); } catch (Exception e) { return; }
+    }
+    void fallback() {
+        try { a(); } catch (IOException e) { x = 1; }
+    }
+    void rethrowSame() {
+        try { a(); } catch (Exception e) { throw e; }
+    }
+    void rethrowNew() throws Exception {
+        try { a(); } catch (IOException e) { throw new RuntimeException(e); }
+    }
+    void narrowLog() {
+        try { a(); } catch (IOException e) { log(e); }
+    }
+    void throwableEmpty() {
+        try { a(); } catch (Throwable e) {}
+    }
+    void qualified() {
+        try { a(); } catch (java.lang.RuntimeException e) { log(e); }
+    }
+    void multiBroad() {
+        try { a(); } catch (IOException | java.lang.Exception e) { log(e); }
+    }
+    void multiNarrow() {
+        try { a(); } catch (IOException | SQLException e) { log(e); }
+    }
+}
+'''
+
+
+def test_java_catch_not_rethrown_and_broad_catch():
+    parsed = parse_file("src/main/java/com/example/a/CatchKinds.java", JAVA_CATCH_KINDS)
+    assert not parsed.syntactic_error
+    # Empty and comment-only catches stay swallowed_error; log(e) without
+    # throw is not swallowed_error (existing rule unchanged).
+    assert [occ.line for occ in parsed.swallowed] == [3, 6, 30]
+    assert [occ.line for occ in parsed.caught_not_rethrown] == [
+        3, 6, 9, 12, 15, 18, 27, 30, 33, 36, 39,
+    ]
+    assert [occ.line for occ in parsed.broad_catch] == [
+        3, 6, 9, 12, 15, 21, 30, 33, 36,
+    ]
+    assert all(occ.detail == "no_throw" for occ in parsed.caught_not_rethrown)
+    assert all(occ.detail == "broad_type" for occ in parsed.broad_catch)
+    # The old "clean" fixture catches RuntimeException and logs without throw:
+    # swallowed_error stays empty, both new Java kinds see it.
+    clean = parse_file("src/main/java/com/example/a/Clean.java", JAVA_CLEAN)
+    assert clean.swallowed == []
+    assert [occ.line for occ in clean.caught_not_rethrown] == [6]
+    assert [occ.line for occ in clean.broad_catch] == [6]
+    js = parse_file("app.js", "try { run(); } catch (e) {}\n")
+    assert js.caught_not_rethrown == [] and js.broad_catch == []
+
+
 def test_java_package_cycle_and_clean_external_imports():
     files = {
         "src/main/java/com/example/a/A.java":

@@ -1,0 +1,481 @@
+{
+  "by_kind": {
+    "broad_catch": {
+      "head": {
+        "occurrences": 611,
+        "own_loc": 126267,
+        "per_kloc": 4.838952378689602,
+        "repos_with_any": 10
+      },
+      "model_018_descriptive": {
+        "available": true,
+        "beta": 0.441451566805073,
+        "bootstrap_failures": 0,
+        "bootstrap_replicates": 1000,
+        "bootstrap_seed": 20261219,
+        "ci_rr_per_log1p": [
+          1.1610280594528082,
+          2.5693811746093407
+        ],
+        "converged": true,
+        "effective_repos": 10,
+        "events": 300,
+        "n_obs": 143,
+        "n_repos": 10,
+        "rr_per_log1p": 1.554962713372423,
+        "verdict": null
+      },
+      "range": {
+        "by_repo": [
+          {
+            "full_name": "HUFS-Capstone-Project/backend",
+            "max": 1.5384615384615385,
+            "min": 0.0,
+            "range": 1.5384615384615385,
+            "repo_id": "1200527426",
+            "rows": 9,
+            "rows_gt_zero": 3
+          },
+          {
+            "full_name": "iamakhileshmishra/StudentBook",
+            "max": 7.194244604316546,
+            "min": 0.0,
+            "range": 7.194244604316546,
+            "repo_id": "1452572794",
+            "rows": 14,
+            "rows_gt_zero": 7
+          },
+          {
+            "full_name": "aliakay/TroiaOS-Launcher",
+            "max": 7.575757575757576,
+            "min": 0.0,
+            "range": 7.575757575757576,
+            "repo_id": "1426611043",
+            "rows": 19,
+            "rows_gt_zero": 17
+          },
+          {
+            "full_name": "Cheapguy/hfmp-ykt-public",
+            "max": 2.4916943521594686,
+            "min": 0.0,
+            "range": 2.4916943521594686,
+            "repo_id": "1291644417",
+            "rows": 12,
+            "rows_gt_zero": 7
+          },
+          {
+            "full_name": "martiaaguilera/quantarun",
+            "max": 2.7777777777777777,
+            "min": 0.0,
+            "range": 2.7777777777777777,
+            "repo_id": "1401848619",
+            "rows": 13,
+            "rows_gt_zero": 7
+          },
+          {
+            "full_name": "restxop/restxop",
+            "max": 8.403361344537815,
+            "min": 0.0,
+            "range": 8.403361344537815,
+            "repo_id": "1290247011",
+            "rows": 11,
+            "rows_gt_zero": 7
+          },
+          {
+            "full_name": "BozhidarBoyadzhiev/TiP",
+            "max": 9.615384615384615,
+            "min": 0.0,
+            "range": 9.615384615384615,
+            "repo_id": "1412191675",
+            "rows": 17,
+            "rows_gt_zero": 6
+          },
+          {
+            "full_name": "kaifuu/kaidata",
+            "max": 33.5195530726257,
+            "min": 4.784688995215311,
+            "range": 28.734864077410386,
+            "repo_id": "1290118740",
+            "rows": 20,
+            "rows_gt_zero": 20
+          },
+          {
+            "full_name": "Manu-code-all/Medicity",
+            "max": 3.8461538461538463,
+            "min": 0.0,
+            "range": 3.8461538461538463,
+            "repo_id": "1058916159",
+            "rows": 19,
+            "rows_gt_zero": 1
+          },
+          {
+            "full_name": "Yitin-tsai/eap-order",
+            "max": 19.23076923076923,
+            "min": 0.0,
+            "range": 19.23076923076923,
+            "repo_id": "1205657564",
+            "rows": 9,
+            "rows_gt_zero": 5
+          }
+        ],
+        "max_range": 28.734864077410386,
+        "repos_with_range_gt_zero": 10
+      },
+      "raw_contrast": {
+        "exposed": {
+          "added_own_lines": 32064,
+          "events": 284,
+          "events_per_1000_added": 8.857285429141717,
+          "rows": 80
+        },
+        "raw_rate_ratio": 8.69951503243513,
+        "unexposed": {
+          "added_own_lines": 15715,
+          "events": 16,
+          "events_per_1000_added": 1.0181355392936684,
+          "rows": 63
+        }
+      },
+      "rows": {
+        "density_gt_zero_rows": 80,
+        "density_gt_zero_share": 0.5594405594405595,
+        "event_repos": 10,
+        "event_rows": 56,
+        "new_gross_events": 300
+      },
+      "threshold": {
+        "full_recalc_opened": null,
+        "head_ge_6_of_10": true,
+        "jev_agreement_ge_0_70_and_10_decisive": null,
+        "range_gt_zero_ge_4_of_10": true
+      }
+    },
+    "caught_not_rethrown": {
+      "head": {
+        "occurrences": 760,
+        "own_loc": 126267,
+        "per_kloc": 6.018991502134366,
+        "repos_with_any": 10
+      },
+      "model_018_descriptive": {
+        "available": true,
+        "beta": 0.2249320784353825,
+        "bootstrap_failures": 0,
+        "bootstrap_replicates": 1000,
+        "bootstrap_seed": 20261219,
+        "ci_rr_per_log1p": [
+          0.8888286980786153,
+          1.7250036321259479
+        ],
+        "converged": true,
+        "effective_repos": 10,
+        "events": 400,
+        "n_obs": 143,
+        "n_repos": 10,
+        "rr_per_log1p": 1.2522376593622038,
+        "verdict": null
+      },
+      "range": {
+        "by_repo": [
+          {
+            "full_name": "HUFS-Capstone-Project/backend",
+            "max": 4.615384615384615,
+            "min": 0.0,
+            "range": 4.615384615384615,
+            "repo_id": "1200527426",
+            "rows": 9,
+            "rows_gt_zero": 3
+          },
+          {
+            "full_name": "iamakhileshmishra/StudentBook",
+            "max": 7.936507936507937,
+            "min": 0.0,
+            "range": 7.936507936507937,
+            "repo_id": "1452572794",
+            "rows": 14,
+            "rows_gt_zero": 11
+          },
+          {
+            "full_name": "aliakay/TroiaOS-Launcher",
+            "max": 15.656565656565656,
+            "min": 0.0,
+            "range": 15.656565656565656,
+            "repo_id": "1426611043",
+            "rows": 19,
+            "rows_gt_zero": 17
+          },
+          {
+            "full_name": "Cheapguy/hfmp-ykt-public",
+            "max": 4.152823920265781,
+            "min": 0.0,
+            "range": 4.152823920265781,
+            "repo_id": "1291644417",
+            "rows": 12,
+            "rows_gt_zero": 10
+          },
+          {
+            "full_name": "martiaaguilera/quantarun",
+            "max": 15.277777777777779,
+            "min": 0.0,
+            "range": 15.277777777777779,
+            "repo_id": "1401848619",
+            "rows": 13,
+            "rows_gt_zero": 8
+          },
+          {
+            "full_name": "restxop/restxop",
+            "max": 4.201680672268908,
+            "min": 0.0,
+            "range": 4.201680672268908,
+            "repo_id": "1290247011",
+            "rows": 11,
+            "rows_gt_zero": 6
+          },
+          {
+            "full_name": "BozhidarBoyadzhiev/TiP",
+            "max": 12.987012987012987,
+            "min": 0.0,
+            "range": 12.987012987012987,
+            "repo_id": "1412191675",
+            "rows": 17,
+            "rows_gt_zero": 9
+          },
+          {
+            "full_name": "kaifuu/kaidata",
+            "max": 33.5195530726257,
+            "min": 4.784688995215311,
+            "range": 28.734864077410386,
+            "repo_id": "1290118740",
+            "rows": 20,
+            "rows_gt_zero": 20
+          },
+          {
+            "full_name": "Manu-code-all/Medicity",
+            "max": 2.7777777777777777,
+            "min": 0.0,
+            "range": 2.7777777777777777,
+            "repo_id": "1058916159",
+            "rows": 19,
+            "rows_gt_zero": 1
+          },
+          {
+            "full_name": "Yitin-tsai/eap-order",
+            "max": 20.408163265306122,
+            "min": 0.0,
+            "range": 20.408163265306122,
+            "repo_id": "1205657564",
+            "rows": 9,
+            "rows_gt_zero": 6
+          }
+        ],
+        "max_range": 28.734864077410386,
+        "repos_with_range_gt_zero": 10
+      },
+      "raw_contrast": {
+        "exposed": {
+          "added_own_lines": 38015,
+          "events": 373,
+          "events_per_1000_added": 9.81191634880968,
+          "rows": 91
+        },
+        "raw_rate_ratio": 3.5482796751769525,
+        "unexposed": {
+          "added_own_lines": 9764,
+          "events": 27,
+          "events_per_1000_added": 2.7652601392871774,
+          "rows": 52
+        }
+      },
+      "rows": {
+        "density_gt_zero_rows": 91,
+        "density_gt_zero_share": 0.6363636363636364,
+        "event_repos": 10,
+        "event_rows": 63,
+        "new_gross_events": 400
+      },
+      "threshold": {
+        "full_recalc_opened": null,
+        "head_ge_6_of_10": true,
+        "jev_agreement_ge_0_70_and_10_decisive": null,
+        "range_gt_zero_ge_4_of_10": true
+      }
+    }
+  },
+  "head": [
+    {
+      "broad_catch": 14,
+      "broad_catch_per_kloc": 0.7400750647565681,
+      "caught_not_rethrown": 37,
+      "caught_not_rethrown_per_kloc": 1.9559126711423587,
+      "full_name": "HUFS-Capstone-Project/backend",
+      "head_sha": "d5ff77bd8b73b2614ae1941860221e208b963650",
+      "own_files": 389,
+      "own_loc": 18917,
+      "repo_id": "1200527426"
+    },
+    {
+      "broad_catch": 11,
+      "broad_catch_per_kloc": 2.031019202363368,
+      "caught_not_rethrown": 15,
+      "caught_not_rethrown_per_kloc": 2.7695716395864105,
+      "full_name": "iamakhileshmishra/StudentBook",
+      "head_sha": "79860308522440096cb51e2f9116e39dd7a80215",
+      "own_files": 99,
+      "own_loc": 5416,
+      "repo_id": "1452572794"
+    },
+    {
+      "broad_catch": 69,
+      "broad_catch_per_kloc": 4.154874450532907,
+      "caught_not_rethrown": 139,
+      "caught_not_rethrown_per_kloc": 8.369964472812669,
+      "full_name": "aliakay/TroiaOS-Launcher",
+      "head_sha": "035bc0789fb29d96b124c80b2879a746cae717e0",
+      "own_files": 53,
+      "own_loc": 16607,
+      "repo_id": "1426611043"
+    },
+    {
+      "broad_catch": 13,
+      "broad_catch_per_kloc": 1.2450914663346422,
+      "caught_not_rethrown": 13,
+      "caught_not_rethrown_per_kloc": 1.2450914663346422,
+      "full_name": "Cheapguy/hfmp-ykt-public",
+      "head_sha": "ce2759fe6e41da339ccdffb100cd2a260535ff19",
+      "own_files": 116,
+      "own_loc": 10441,
+      "repo_id": "1291644417"
+    },
+    {
+      "broad_catch": 6,
+      "broad_catch_per_kloc": 0.5165289256198347,
+      "caught_not_rethrown": 31,
+      "caught_not_rethrown_per_kloc": 2.668732782369146,
+      "full_name": "martiaaguilera/quantarun",
+      "head_sha": "ddb6b2f4dba5968013221f06142198ec325ad67e",
+      "own_files": 145,
+      "own_loc": 11616,
+      "repo_id": "1401848619"
+    },
+    {
+      "broad_catch": 11,
+      "broad_catch_per_kloc": 1.3157894736842106,
+      "caught_not_rethrown": 14,
+      "caught_not_rethrown_per_kloc": 1.674641148325359,
+      "full_name": "restxop/restxop",
+      "head_sha": "6a8c384789fc8a714e542b3eae3e8c29e082a65b",
+      "own_files": 80,
+      "own_loc": 8360,
+      "repo_id": "1290247011"
+    },
+    {
+      "broad_catch": 14,
+      "broad_catch_per_kloc": 1.2087722327749957,
+      "caught_not_rethrown": 55,
+      "caught_not_rethrown_per_kloc": 4.74874805733034,
+      "full_name": "BozhidarBoyadzhiev/TiP",
+      "head_sha": "6408f2920eecd323770a982a2ed72303ed8579ee",
+      "own_files": 199,
+      "own_loc": 11582,
+      "repo_id": "1412191675"
+    },
+    {
+      "broad_catch": 417,
+      "broad_catch_per_kloc": 22.645812968393614,
+      "caught_not_rethrown": 389,
+      "caught_not_rethrown_per_kloc": 21.125230802650158,
+      "full_name": "kaifuu/kaidata",
+      "head_sha": "6746086e3277370b65d4c1fdaac4f6c09292abc9",
+      "own_files": 135,
+      "own_loc": 18414,
+      "repo_id": "1290118740"
+    },
+    {
+      "broad_catch": 4,
+      "broad_catch_per_kloc": 0.31533307055577453,
+      "caught_not_rethrown": 10,
+      "caught_not_rethrown_per_kloc": 0.7883326763894364,
+      "full_name": "Manu-code-all/Medicity",
+      "head_sha": "8bcc66b56b833c6ca5ab0a35a4d68cc6131d3c25",
+      "own_files": 143,
+      "own_loc": 12685,
+      "repo_id": "1058916159"
+    },
+    {
+      "broad_catch": 52,
+      "broad_catch_per_kloc": 4.2521874233379675,
+      "caught_not_rethrown": 57,
+      "caught_not_rethrown_per_kloc": 4.661051598658926,
+      "full_name": "Yitin-tsai/eap-order",
+      "head_sha": "7e75a06aaa4346a28720aa65f51e506e664beef1",
+      "own_files": 129,
+      "own_loc": 12229,
+      "repo_id": "1205657564"
+    }
+  ],
+  "inputs": {
+    "cache": "/home/localadm/projects/arch-mimicry/tmp/wave7_026/cache/repos",
+    "canonical": "data/mimicry/java_random_extended_2026-12-20_commit_samples_canonical.csv",
+    "canonical_sha256": "c55d2849da768b25a09424947aa259c145c00574014f919c962bcc2a339856b5",
+    "catalog": "/home/localadm/projects/arch-mimicry/tmp/wave7_026/catalog.sqlite",
+    "config": "configs/java_random_026.yaml",
+    "parser_check": "data/mimicry/java_random_extended_2026-12-20_parser_check.csv",
+    "parser_check_sha256": "400a265fceb13f93d1700c1ec9bb46cd6d1afa5e6c3b46e8520aa7e6a763dd5f"
+  },
+  "pilot_repos": [
+    {
+      "full_name": "HUFS-Capstone-Project/backend",
+      "repo_id": "1200527426"
+    },
+    {
+      "full_name": "iamakhileshmishra/StudentBook",
+      "repo_id": "1452572794"
+    },
+    {
+      "full_name": "aliakay/TroiaOS-Launcher",
+      "repo_id": "1426611043"
+    },
+    {
+      "full_name": "Cheapguy/hfmp-ykt-public",
+      "repo_id": "1291644417"
+    },
+    {
+      "full_name": "martiaaguilera/quantarun",
+      "repo_id": "1401848619"
+    },
+    {
+      "full_name": "restxop/restxop",
+      "repo_id": "1290247011"
+    },
+    {
+      "full_name": "BozhidarBoyadzhiev/TiP",
+      "repo_id": "1412191675"
+    },
+    {
+      "full_name": "kaifuu/kaidata",
+      "repo_id": "1290118740"
+    },
+    {
+      "full_name": "Manu-code-all/Medicity",
+      "repo_id": "1058916159"
+    },
+    {
+      "full_name": "Yitin-tsai/eap-order",
+      "repo_id": "1205657564"
+    }
+  ],
+  "pools": {
+    "broad_catch": 300,
+    "caught_not_rethrown": 400,
+    "control": 82
+  },
+  "repos_total": 10,
+  "rows_total": 143,
+  "seed": 20261227,
+  "task": "027",
+  "validation": {
+    "missing_own_blobs": [],
+    "old_new_gross_mismatches": [],
+    "touched_loc_mismatches": []
+  }
+}

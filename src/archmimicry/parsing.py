@@ -111,6 +111,9 @@ class ParsedFile:
     language: str
     swallowed: list[Occurrence] = field(default_factory=list)
     deep_if: list[Occurrence] = field(default_factory=list)
+    # DECISION 2026-12-20 (#027): Java-only catch kinds, separate from wave-1 KINDS.
+    caught_not_rethrown: list[Occurrence] = field(default_factory=list)
+    broad_catch: list[Occurrence] = field(default_factory=list)
     imports: list[ImportRef] = field(default_factory=list)
     parse_error: str | None = None
     syntactic_error: bool = False
@@ -381,6 +384,48 @@ def _collect_go_swallowed(node, result: ParsedFile, error_funcs: set[str]) -> No
                     ))
 
 
+JAVA_BROAD_CATCH_TYPES = frozenset({"Exception", "Throwable", "RuntimeException"})
+
+
+def _java_catch_type_names(node) -> tuple[str, ...]:
+    for child in node.named_children:
+        if child.type != "catch_formal_parameter":
+            continue
+        for part in child.named_children:
+            if part.type != "catch_type":
+                continue
+            names: list[str] = []
+            for raw in _text(part).split("|"):
+                token = raw.strip()
+                if not token:
+                    continue
+                names.append(token.split(".")[-1].strip())
+            return tuple(names)
+    return ()
+
+
+def _contains_throw(node) -> bool:
+    stack = [node]
+    while stack:
+        current = stack.pop()
+        if current.type == "throw_statement":
+            return True
+        stack.extend(current.named_children)
+    return False
+
+
+def _catch_enclosing_block(node):
+    block = node.parent
+    while block is not None and block.type not in (
+            "try_statement", "try_with_resources_statement"):
+        block = block.parent
+    if block is None:
+        # DECISION 2026-12-19: error-recovered catch outside try still gets
+        # its own clause shape instead of failing parse.
+        return node
+    return block
+
+
 def _parse_treesitter(path: str, text: str, parser_key: str) -> ParsedFile:
     result = ParsedFile(path=path, language=parser_key)
     parser = _parser_for(parser_key)
@@ -407,14 +452,7 @@ def _parse_treesitter(path: str, text: str, parser_key: str) -> ParsedFile:
                                        "empty_statement")
                 ]
                 if not substantive:
-                    block = node.parent
-                    while block is not None and block.type not in (
-                            "try_statement", "try_with_resources_statement"):
-                        block = block.parent
-                    if block is None:
-                        # DECISION 2026-12-19: error-recovered catch outside try
-                        # still gets its own clause shape instead of failing parse.
-                        block = node
+                    block = _catch_enclosing_block(node)
                     shape = _treesitter_shape(block)
                     result.swallowed.append(Occurrence(
                         line=node.start_point[0] + 1,
@@ -425,6 +463,34 @@ def _parse_treesitter(path: str, text: str, parser_key: str) -> ParsedFile:
                         block_end_line=block.end_point[0] + 1,
                         shape=shape,
                     ))
+                if parser_key == "java":
+                    # DECISION 2026-12-20 (#027): Java-only catch columns.
+                    # Empty catch stays swallowed_error and also enters
+                    # caught_not_rethrown; throw anywhere in the body excludes it.
+                    block = _catch_enclosing_block(node)
+                    shape = _treesitter_shape(block)
+                    if not _contains_throw(body):
+                        result.caught_not_rethrown.append(Occurrence(
+                            line=node.start_point[0] + 1,
+                            end_line=node.end_point[0] + 1,
+                            detail="no_throw",
+                            fingerprint=_fingerprint(
+                                parser_key, "caught_not_rethrown", shape),
+                            block_line=block.start_point[0] + 1,
+                            block_end_line=block.end_point[0] + 1,
+                            shape=shape,
+                        ))
+                    type_names = _java_catch_type_names(node)
+                    if any(name in JAVA_BROAD_CATCH_TYPES for name in type_names):
+                        result.broad_catch.append(Occurrence(
+                            line=node.start_point[0] + 1,
+                            end_line=node.end_point[0] + 1,
+                            detail="broad_type",
+                            fingerprint=_fingerprint(parser_key, "broad_catch", shape),
+                            block_line=block.start_point[0] + 1,
+                            block_end_line=block.end_point[0] + 1,
+                            shape=shape,
+                        ))
         if parser_key == "go":
             _collect_go_swallowed(node, result, go_error_funcs)
         if kind == "if_statement":
