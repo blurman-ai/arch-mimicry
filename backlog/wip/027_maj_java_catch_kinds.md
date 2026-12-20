@@ -1,9 +1,9 @@
 # [ANALYSIS][SIGNALS] Java-виды catch: пилот детектора и пересчёта на 10 репозиториях
 
 **Created:** 2026-12-20
-**Started:**
+**Started:** 2026-12-20
 **Finished:**
-**Status:** new
+**Status:** wip
 **Module:** SIGNALS / ANALYSIS / `src/archmimicry/parsing.py`, `scripts/`, `data/mimicry/`, `reports/mimicry/`
 **Priority:** major
 **Difficulty:** M
