@@ -1,9 +1,9 @@
 # [ANALYSIS][MIMICRY] Полный пересчёт случайной выборки Java по видам catch
 
 **Created:** 2026-12-20
-**Started:**
+**Started:** 2026-12-20
 **Finished:**
-**Status:** new
+**Status:** wip
 **Module:** ANALYSIS / `scripts/`, `data/mimicry/`, `reports/mimicry/`
 **Priority:** major
 **Difficulty:** L
