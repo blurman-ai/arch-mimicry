@@ -1,0 +1,151 @@
+{
+  "boot": 1000,
+  "canonical": "data/mimicry/java_random_2026-12-20_commit_samples_canonical.csv",
+  "models": {
+    "primary": {
+      "all": {
+        "bootstrap": {
+          "ci": {
+            "common_rr": {
+              "hi": 1.0,
+              "lo": 1.0,
+              "n": 1000
+            },
+            "deep_if_rr": {
+              "hi": 29.57428657829487,
+              "lo": 0.7666451694548603,
+              "n": 999
+            },
+            "swallowed_error_rr": {
+              "hi": 3717.5317129501705,
+              "lo": 1.0684872041213884,
+              "n": 999
+            }
+          },
+          "failures": 0,
+          "replicates": 1000,
+          "seed": 20261220
+        },
+        "gap": 0.0,
+        "label": "primary:all",
+        "n_obs": 496,
+        "n_repos": 50,
+        "point": {
+          "common_rr": 1.0,
+          "deep_if_rr": 2.1361531524655315,
+          "swallowed_error_rr": 2.4779525608203485
+        },
+        "q1": 0.0,
+        "q3": 0.0
+      },
+      "java": {
+        "bootstrap": {
+          "ci": {
+            "common_rr": {
+              "hi": 1.0,
+              "lo": 1.0,
+              "n": 1000
+            },
+            "deep_if_rr": {
+              "hi": 29.57428657829487,
+              "lo": 0.7666451694548603,
+              "n": 999
+            },
+            "swallowed_error_rr": {
+              "hi": 3717.5317129501705,
+              "lo": 1.0684872041213884,
+              "n": 999
+            }
+          },
+          "failures": 0,
+          "replicates": 1000,
+          "seed": 20261220
+        },
+        "gap": 0.0,
+        "label": "primary:java",
+        "n_obs": 496,
+        "n_repos": 50,
+        "point": {
+          "common_rr": 1.0,
+          "deep_if_rr": 2.1361531524655315,
+          "swallowed_error_rr": 2.4779525608203485
+        },
+        "q1": 0.0,
+        "q3": 0.0
+      }
+    },
+    "without_edited": {
+      "all": {
+        "bootstrap": {
+          "ci": {
+            "common_rr": {
+              "hi": 1.0,
+              "lo": 1.0,
+              "n": 1000
+            },
+            "deep_if_rr": {
+              "hi": 29.57428657829487,
+              "lo": 0.7666451694548603,
+              "n": 999
+            },
+            "swallowed_error_rr": {
+              "hi": 515357024.8023092,
+              "lo": 0.7443563755716809,
+              "n": 992
+            }
+          },
+          "failures": 0,
+          "replicates": 1000,
+          "seed": 20261220
+        },
+        "gap": 0.0,
+        "label": "without_edited:all",
+        "n_obs": 496,
+        "n_repos": 50,
+        "point": {
+          "common_rr": 1.0,
+          "deep_if_rr": 1.9007618466889187,
+          "swallowed_error_rr": 2.633816307198127
+        },
+        "q1": 0.0,
+        "q3": 0.0
+      },
+      "java": {
+        "bootstrap": {
+          "ci": {
+            "common_rr": {
+              "hi": 1.0,
+              "lo": 1.0,
+              "n": 1000
+            },
+            "deep_if_rr": {
+              "hi": 29.57428657829487,
+              "lo": 0.7666451694548603,
+              "n": 999
+            },
+            "swallowed_error_rr": {
+              "hi": 515357024.8023092,
+              "lo": 0.7443563755716809,
+              "n": 992
+            }
+          },
+          "failures": 0,
+          "replicates": 1000,
+          "seed": 20261220
+        },
+        "gap": 0.0,
+        "label": "without_edited:java",
+        "n_obs": 496,
+        "n_repos": 50,
+        "point": {
+          "common_rr": 1.0,
+          "deep_if_rr": 1.9007618466889187,
+          "swallowed_error_rr": 2.633816307198127
+        },
+        "q1": 0.0,
+        "q3": 0.0
+      }
+    }
+  },
+  "seed": 20261220
+}
