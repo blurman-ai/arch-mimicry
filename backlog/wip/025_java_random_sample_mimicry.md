@@ -1,14 +1,22 @@
 # [ANALYSIS][MIMICRY] Дополнительная случайная выборка Java-проектов для проверки мимикрии
 
 **Created:** 2026-12-20
-**Started:** —
-**Status:** new
+**Started:** 2026-12-20
+**Status:** wip
 **Module:** ANALYSIS / `scripts/`, `data/discovery/`, `data/mimicry/`, `reports/mimicry/`
 **Priority:** high
 **Difficulty:** L
 **Blocks:** вывод о мимикрии на Java-проектах
 **Blocked by:** —
 **Related:** #003, #004, #018, #020, #021, #023, #024
+
+## Pre-registration (2026-12-20, до discovery/скрининга/анализа)
+
+Рамка, запросы, окна, страты, seed=20261225, правило отбора `sha256(seed:repo_id)` по стратам,
+план батчей 90 target / 10 general по 100, цель 130 принятых (до 800 попыток) и резервный добор
+из заранее перемешанного плана зафиксированы коммитом в
+`reports/mimicry/java_random_sample_design_2026-12-20.md` и `configs/java_random_025.yaml` до
+запуска discovery и просмотра новых исходов. Из рамки исключены 1202 id каталогов #021/#024.
 
 ## Question
 
