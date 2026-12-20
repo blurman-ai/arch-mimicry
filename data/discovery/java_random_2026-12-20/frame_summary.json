@@ -1,0 +1,100 @@
+{
+  "activity_cutoff": "2026-09-21T00:00:00Z",
+  "by_activity": {
+    "earlier": 3665,
+    "recent": 2838
+  },
+  "by_cohort": {
+    "ai_later": 2,
+    "ai_native": 857,
+    "vibe_small": 5632,
+    "young_other": 12
+  },
+  "by_group": {
+    "general": 12,
+    "target": 6491
+  },
+  "by_marker": {
+    "0": 5639,
+    "1": 864
+  },
+  "by_size_bin": {
+    "large": 477,
+    "medium": 1190,
+    "small": 4836
+  },
+  "catalog_db": "/home/localadm/projects/arch-mimicry/tmp/wave6_025/catalog.sqlite",
+  "exclude_db_ids": 1202,
+  "exclude_dbs": [
+    "/home/localadm/projects/arch-mimicry/tmp/wave4_021/catalog.sqlite",
+    "/home/localadm/projects/arch-mimicry/tmp/wave5_024/catalog.sqlite"
+  ],
+  "frame_repos_csv": "/home/localadm/projects/arch-mimicry/tmp/wave6_025/frame/frame_repos.csv",
+  "frame_repos_sha256": "46b097dc9b3a76ebfbf2204932465fa05ea86299fc8276cdafca9ec7b255d1c5",
+  "frame_size": 6503,
+  "java_discovery_status_counts": {
+    "candidate:discovered": 6753,
+    "rejected:excluded_library_like": 809,
+    "rejected:excluded_mirror": 3,
+    "rejected:excluded_size": 4,
+    "rejected:excluded_template": 62
+  },
+  "overlap_candidates_excluded": 250,
+  "queries_csv": "/home/localadm/projects/arch-mimicry/tmp/wave6_025/frame/queries.csv",
+  "queries_sha256": "419165a3266967ab11e3510629b7f0f8d859ae44dbf96a546c10e663966612f7",
+  "reference_date": "2026-12-20",
+  "rule": {
+    "frame": "java_r025 strategies from configs/java_random_025.yaml; full page enumeration per strategy; candidate after discovery exclusions; exclude ids present in #021/#024 catalogs",
+    "groups": {
+      "general": [
+        "young_other",
+        "mature_human"
+      ],
+      "target": [
+        "ai_native",
+        "ai_later",
+        "vibe_small"
+      ]
+    },
+    "sampling_order": "sha256(f'{seed}:{repo_id}') ascending per stratum; seed=20261225",
+    "size_bins_kb": {
+      "large": ">=20000",
+      "medium": "2000..19999",
+      "small": "<2000"
+    },
+    "strata": "mark={0|1}|cohort=<cohort>|size=<small|medium|large>|activity=<recent|earlier>"
+  },
+  "search_hits_csv_gz": "/home/localadm/projects/arch-mimicry/tmp/wave6_025/frame/search_hits.csv.gz",
+  "search_hits_sha256": "99437dc751afd091e0c332b3bc24368a4ea1f81aa9b2d901cafb0bcca073660f",
+  "search_hits_sum": 8308,
+  "search_pages_fetched_sum": 127,
+  "search_run_status_counts": {
+    "ok": 64
+  },
+  "search_total_count_sum": 8308,
+  "seed": 20261225,
+  "strata_counts": {
+    "mark=0|cohort=vibe_small|size=large|activity=earlier": 220,
+    "mark=0|cohort=vibe_small|size=large|activity=recent": 175,
+    "mark=0|cohort=vibe_small|size=medium|activity=earlier": 468,
+    "mark=0|cohort=vibe_small|size=medium|activity=recent": 528,
+    "mark=0|cohort=vibe_small|size=small|activity=earlier": 2473,
+    "mark=0|cohort=vibe_small|size=small|activity=recent": 1763,
+    "mark=0|cohort=young_other|size=large|activity=earlier": 3,
+    "mark=0|cohort=young_other|size=large|activity=recent": 8,
+    "mark=0|cohort=young_other|size=medium|activity=recent": 1,
+    "mark=1|cohort=ai_later|size=large|activity=recent": 1,
+    "mark=1|cohort=ai_later|size=small|activity=recent": 1,
+    "mark=1|cohort=ai_native|size=large|activity=earlier": 26,
+    "mark=1|cohort=ai_native|size=large|activity=recent": 44,
+    "mark=1|cohort=ai_native|size=medium|activity=earlier": 80,
+    "mark=1|cohort=ai_native|size=medium|activity=recent": 112,
+    "mark=1|cohort=ai_native|size=small|activity=earlier": 391,
+    "mark=1|cohort=ai_native|size=small|activity=recent": 204,
+    "mark=1|cohort=vibe_small|size=medium|activity=recent": 1,
+    "mark=1|cohort=vibe_small|size=small|activity=earlier": 4
+  },
+  "strategy_count": 64,
+  "task": "025",
+  "windows_over_1000": []
+}
