@@ -1,0 +1,41 @@
+subset,sensitivity,lang,section,estimate,beta,rr,ci_lo,ci_hi,verdict,events,n_obs,n_repos,effective_repos,bootstrap_failures,placebo_median,placebo_lo,placebo_hi,placebo_passed,note
+combined,primary,java,common_fe,RR_общ,0.32857700739872825,1.0896002607477724,1.046111692470418,1.1754150388282334,no_effect,494,1238,140,53,0,1.000283885733647,0.956089499677654,1.0493023865497038,True,
+combined,primary,java,common_mundlak_within,RR_внутри,0.46727704763409883,1.1297921547060628,,,,494,1238,140,,67,,,,,theta=5.418
+combined,primary,java,common_mundlak_between,RR_между,1.4364645606767703,1.4552036843899236,,,,494,1238,140,,67,,,,,theta=5.418
+combined,primary,java,kind_swallowed_error,RR_swallowed_error,0.5702127141120772,1.768643226796982,0.9721056164195518,4.235839309612932,,332,1238,140,33,0,1.0249682313651625,0.6122611565505691,1.6957268690224132,True,two_kind_model; p_dir=0.028; p_holm=0.084; verdict_eligible=False; sparse_cells=dep_cycle
+combined,primary,java,mundlak_kind_within_swallowed_error,RR_внутри,0.9451938346602047,2.5733121273311697,,,,332,1238,140,,114,,,,,theta=1.536
+combined,primary,java,mundlak_kind_between_swallowed_error,RR_между,1.0659467474427815,2.9035866464156332,,,,332,1238,140,,114,,,,,theta=1.536
+combined,primary,java,kind_deep_if,RR_deep_if,0.7042237915138523,2.0222763674765556,1.0085912704217666,3.8977672634847633,growth,154,1238,140,33,0,0.9650824721237794,0.48612571217069334,1.8420792116729774,True,two_kind_model; p_dir=0.024; p_holm=0.072; verdict_eligible=True; sparse_cells=none
+combined,primary,java,mundlak_kind_within_deep_if,RR_внутри,0.949728033705289,2.585006529058803,1.331334334439028,5.157847091430328,growth,154,1238,140,,18,,,,,theta=0.692
+combined,primary,java,mundlak_kind_between_deep_if,RR_между,2.0588101852648544,7.8366401112339865,1.6970285862634484,29.152682619463647,growth,154,1238,140,,18,,,,,theta=0.692
+combined,primary,java,kind_dep_cycle,sparse_outcome,,,,,,8,,4,,,,,,,dep_cycle outcome sparse: <20 events or <10 repos
+combined,without_edited,java,common_fe,RR_общ,0.1890491523365048,1.0506110193352012,0.9940352142159093,1.1018667886308415,no_effect,446,1238,140,49,0,0.9998547666478014,0.9508741000992617,1.0549989811380218,False,
+combined,without_edited,java,common_mundlak_within,RR_внутри,0.30697482148920036,1.083470469574683,,,,446,1238,140,,26,,,,,theta=4.393
+combined,without_edited,java,common_mundlak_between,RR_между,1.4981645093835292,1.4788420560164026,,,,446,1238,140,,26,,,,,theta=4.393
+combined,without_edited,java,kind_swallowed_error,RR_swallowed_error,0.4781648718846456,1.6131114181800938,0.8072661761480981,4.175983357962851,,313,1238,140,31,0,1.0308665909691073,0.5939218195160662,1.6954565662672871,False,two_kind_model; p_dir=0.092; p_holm=0.276; verdict_eligible=False; sparse_cells=dep_cycle
+combined,without_edited,java,mundlak_kind_within_swallowed_error,RR_внутри,0.817662324519628,2.2651983447331476,,,,313,1238,140,,115,,,,,theta=1.355
+combined,without_edited,java,mundlak_kind_between_swallowed_error,RR_между,0.8521196826206368,2.344611420492461,,,,313,1238,140,,115,,,,,theta=1.355
+combined,without_edited,java,kind_deep_if,RR_deep_if,0.4102144599444007,1.5071409718253344,0.7631867617143299,2.7688501441272755,inconclusive,125,1238,140,30,0,0.9550935438652379,0.43846547519802737,2.0654274236665064,False,two_kind_model; p_dir=0.117; p_holm=0.351; verdict_eligible=True; sparse_cells=none
+combined,without_edited,java,mundlak_kind_within_deep_if,RR_внутри,0.6140065977761027,1.847820058941678,,,,125,1238,140,,27,,,,,theta=0.531
+combined,without_edited,java,mundlak_kind_between_deep_if,RR_между,1.981481755223281,7.253482912416764,,,,125,1238,140,,27,,,,,theta=0.531
+combined,without_edited,java,kind_dep_cycle,sparse_outcome,,,,,,8,,4,,,,,,,dep_cycle outcome sparse: <20 events or <10 repos
+new,primary,java,common_fe,RR_общ,0.21303037177361703,1.1507543556292863,0.9958392571243427,1.5380262960414925,inconclusive,263,742,90,36,0,1.0031849587935162,0.8586791540930091,1.1637211949928867,False,
+new,primary,java,common_mundlak_within,RR_внутри,0.3493791836995812,1.2589665529519594,,,,263,742,90,,37,,,,,theta=9.186
+new,primary,java,common_mundlak_between,RR_между,1.4432205989909448,2.5890478449566814,,,,263,742,90,,37,,,,,theta=9.186
+new,primary,java,kind_swallowed_error,RR_swallowed_error,0.5781706130063402,1.7827740620818682,0.8136947256181951,8.168727934935795,,165,742,90,22,0,1.0196662670245895,0.6023817758782333,1.793435402037817,False,two_kind_model; p_dir=0.053; p_holm=0.159; verdict_eligible=False; sparse_cells=dep_cycle
+new,primary,java,mundlak_kind_within_swallowed_error,RR_внутри,0.686661844831749,1.9870712973468432,,,,165,742,90,,102,,,,,theta=10.622
+new,primary,java,mundlak_kind_between_swallowed_error,RR_между,0.6076408133223627,1.8360945952205867,,,,165,742,90,,102,,,,,theta=10.622
+new,primary,java,kind_deep_if,RR_deep_if,0.529194273157668,1.6975639845759225,0.5863330830000189,5.680650253691066,inconclusive,90,742,90,21,0,0.9937847027341733,0.3889998293607821,2.399837979057689,False,two_kind_model; p_dir=0.166; p_holm=0.498; verdict_eligible=True; sparse_cells=none
+new,primary,java,mundlak_kind_within_deep_if,RR_внутри,0.9661315941292224,2.627759531938386,0.8463788601569175,5.465123360876822,inconclusive,90,742,90,,9,,,,,theta=1.643
+new,primary,java,mundlak_kind_between_deep_if,RR_между,1.1762222497586277,3.2421031829771194,0.6972454330851051,19.63272324414783,inconclusive,90,742,90,,9,,,,,theta=1.643
+new,primary,java,kind_dep_cycle,sparse_outcome,,,,,,8,,4,,,,,,,dep_cycle outcome sparse: <20 events or <10 repos
+new,without_edited,java,common_fe,RR_общ,-0.0050135693540755135,0.9967007902959806,0.729346256188038,1.10079265214758,inconclusive,221,742,90,33,0,1.0056813005244203,0.843546808955256,1.1939722458989155,False,
+new,without_edited,java,common_mundlak_within,RR_внутри,0.07399217747866882,1.0499804016697827,,,,221,742,90,,37,,,,,theta=7.860
+new,without_edited,java,common_mundlak_between,RR_между,1.556693503769917,2.7901215568211697,,,,221,742,90,,37,,,,,theta=7.860
+new,without_edited,java,kind_swallowed_error,RR_swallowed_error,0.41262054662461495,1.5107716497541748,0.5212852851769924,8.201439933941888,,151,742,90,21,0,1.019236436813686,0.5761216320633464,1.9024976883186766,False,two_kind_model; p_dir=0.187; p_holm=0.561; verdict_eligible=False; sparse_cells=dep_cycle
+new,without_edited,java,mundlak_kind_within_swallowed_error,RR_внутри,0.5335987821732602,1.7050574107679612,,,,151,742,90,,52,,,,,theta=7.707
+new,without_edited,java,mundlak_kind_between_swallowed_error,RR_между,0.4493144233070987,1.5672373556898325,,,,151,742,90,,52,,,,,theta=7.707
+new,without_edited,java,kind_deep_if,RR_deep_if,-0.028997658446519275,0.9714187390928715,0.29740396154754617,2.0586519027569015,inconclusive,62,742,90,18,0,1.0112587749747746,0.3365759670639306,2.813076632217929,False,two_kind_model; p_dir=0.418; p_holm=1.000; verdict_eligible=True; sparse_cells=none
+new,without_edited,java,mundlak_kind_within_deep_if,RR_внутри,0.3306105218303084,1.3918176041568122,0.38397507606352127,2.729106149316773,inconclusive,62,742,90,,22,,,,,theta=1.046
+new,without_edited,java,mundlak_kind_between_deep_if,RR_между,1.2991161965880573,3.6660551633422394,0.6526911090306586,28.345992747311247,inconclusive,62,742,90,,22,,,,,theta=1.046
+new,without_edited,java,kind_dep_cycle,sparse_outcome,,,,,,8,,4,,,,,,,dep_cycle outcome sparse: <20 events or <10 repos

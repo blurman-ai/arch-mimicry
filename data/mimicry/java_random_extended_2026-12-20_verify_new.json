@@ -1,0 +1,152 @@
+{
+  "boot": 1000,
+  "canonical": "data/mimicry/java_random_extended_2026-12-20_commit_samples_canonical.csv",
+  "models": {
+    "primary": {
+      "all": {
+        "bootstrap": {
+          "ci": {
+            "common_rr": {
+              "hi": 1.5093488490774298,
+              "lo": 0.9879078021904175,
+              "n": 1000
+            },
+            "deep_if_rr": {
+              "hi": 5.24380571734815,
+              "lo": 0.6500622604641132,
+              "n": 1000
+            },
+            "swallowed_error_rr": {
+              "hi": 7.787440604789372,
+              "lo": 0.8913922922597517,
+              "n": 1000
+            }
+          },
+          "failures": 0,
+          "replicates": 1000,
+          "seed": 20261220
+        },
+        "gap": 0.6591439876586965,
+        "label": "primary:all",
+        "n_obs": 742,
+        "n_repos": 90,
+        "point": {
+          "common_rr": 1.1507543556292856,
+          "deep_if_rr": 1.6975639845759396,
+          "swallowed_error_rr": 1.7827740620818673
+        },
+        "q1": 0.0,
+        "q3": 0.6591439876586965
+      },
+      "java": {
+        "bootstrap": {
+          "ci": {
+            "common_rr": {
+              "hi": 1.5093488490774298,
+              "lo": 0.9879078021904175,
+              "n": 1000
+            },
+            "deep_if_rr": {
+              "hi": 5.24380571734815,
+              "lo": 0.6500622604641132,
+              "n": 1000
+            },
+            "swallowed_error_rr": {
+              "hi": 7.787440604789372,
+              "lo": 0.8913922922597517,
+              "n": 1000
+            }
+          },
+          "failures": 0,
+          "replicates": 1000,
+          "seed": 20261220
+        },
+        "gap": 0.6591439876586965,
+        "label": "primary:java",
+        "n_obs": 742,
+        "n_repos": 90,
+        "point": {
+          "common_rr": 1.1507543556292856,
+          "deep_if_rr": 1.6975639845759396,
+          "swallowed_error_rr": 1.7827740620818673
+        },
+        "q1": 0.0,
+        "q3": 0.6591439876586965
+      }
+    },
+    "without_edited": {
+      "all": {
+        "bootstrap": {
+          "ci": {
+            "common_rr": {
+              "hi": 1.0845470712613514,
+              "lo": 0.7324016757183635,
+              "n": 1000
+            },
+            "deep_if_rr": {
+              "hi": 2.227783195081637,
+              "lo": 0.32892311584388906,
+              "n": 999
+            },
+            "swallowed_error_rr": {
+              "hi": 7.2994467044609745,
+              "lo": 0.6253228367957228,
+              "n": 1000
+            }
+          },
+          "failures": 0,
+          "replicates": 1000,
+          "seed": 20261220
+        },
+        "gap": 0.6591439876586965,
+        "label": "without_edited:all",
+        "n_obs": 742,
+        "n_repos": 90,
+        "point": {
+          "common_rr": 0.9967007902959798,
+          "deep_if_rr": 0.9714187390928728,
+          "swallowed_error_rr": 1.5107716497541734
+        },
+        "q1": 0.0,
+        "q3": 0.6591439876586965
+      },
+      "java": {
+        "bootstrap": {
+          "ci": {
+            "common_rr": {
+              "hi": 1.0845470712613514,
+              "lo": 0.7324016757183635,
+              "n": 1000
+            },
+            "deep_if_rr": {
+              "hi": 2.227783195081637,
+              "lo": 0.32892311584388906,
+              "n": 999
+            },
+            "swallowed_error_rr": {
+              "hi": 7.2994467044609745,
+              "lo": 0.6253228367957228,
+              "n": 1000
+            }
+          },
+          "failures": 0,
+          "replicates": 1000,
+          "seed": 20261220
+        },
+        "gap": 0.6591439876586965,
+        "label": "without_edited:java",
+        "n_obs": 742,
+        "n_repos": 90,
+        "point": {
+          "common_rr": 0.9967007902959798,
+          "deep_if_rr": 0.9714187390928728,
+          "swallowed_error_rr": 1.5107716497541734
+        },
+        "q1": 0.0,
+        "q3": 0.6591439876586965
+      }
+    }
+  },
+  "plan_csv": "data/discovery/java_random_extended_2026-12-20/screening_plan.csv",
+  "seed": 20261220
+}

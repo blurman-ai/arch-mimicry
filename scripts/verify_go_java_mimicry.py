@@ -223,14 +223,27 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--canonical", required=True)
     parser.add_argument("--edited-counts", default=None)
+    parser.add_argument("--plan-csv", default=None,
+                        help="optional plan CSV; restrict rows to its repo_id set")
     parser.add_argument("--boot", type=int, default=1000)
     parser.add_argument("--seed", type=int, default=BOOTSTRAP_SEED)
     parser.add_argument("--out-json", required=True)
     args = parser.parse_args(argv)
     canonical = Path(args.canonical)
     rows, adjusted = _load(canonical, Path(args.edited_counts) if args.edited_counts else None)
+    plan_ids = None
+    if args.plan_csv:
+        with Path(args.plan_csv).open(encoding="utf-8", newline="") as fh:
+            reader = csv.DictReader(fh)
+            if reader.fieldnames is None or "repo_id" not in reader.fieldnames:
+                raise SystemExit(f"{args.plan_csv}: plan CSV has no repo_id column")
+            plan_ids = {str(row["repo_id"]) for row in reader if row.get("repo_id")}
+        rows = [row for row in rows if str(row["repo_id"]) in plan_ids]
+        if adjusted is not None:
+            adjusted = [row for row in adjusted if str(row["repo_id"]) in plan_ids]
     output: dict[str, Any] = {
         "canonical": args.canonical,
+        "plan_csv": args.plan_csv,
         "seed": args.seed,
         "boot": args.boot,
         "models": {},
