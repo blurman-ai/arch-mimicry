@@ -1,0 +1,220 @@
+{
+  "boot_replicates": 200,
+  "by_language": {
+    "java": {
+      "bootstrap": {
+        "beta": {
+          "ci_hi": 1.390628359263313,
+          "ci_lo": -0.6144871759070631,
+          "mean": 0.4027367171862729,
+          "replicates_ok": 200,
+          "sd": 0.5555469913156571,
+          "share_positive": 0.865
+        },
+        "delta": {
+          "ci_hi": 1.785558943906771,
+          "ci_lo": -0.9224500047484503,
+          "mean": 0.3842106164291803,
+          "replicates_ok": 200,
+          "sd": 0.6186249727558446,
+          "share_positive": 0.835
+        }
+      },
+      "language": "java",
+      "main": {
+        "beta_others": {
+          "density_density_deep_if": 0.5663905605125094,
+          "density_density_swallowed_error": -0.3480447054849638
+        },
+        "beta_own": 0.40191524487460134,
+        "converged": true,
+        "delta_species": 0.29274231736082856,
+        "events": 85.0,
+        "n_effective_repos": 29,
+        "n_obs": 1238
+      },
+      "placebo": {
+        "exceeded": 14,
+        "failures": 0,
+        "max": 1.1949935923320703,
+        "mean": 0.011263871712519304,
+        "observed": 0.40191524487460134,
+        "passed": false,
+        "replicates": 100
+      },
+      "repos": 140,
+      "rows": 1238,
+      "split_existing_file": {
+        "beta_others": {
+          "density_density_deep_if": 0.6659494127245774,
+          "density_density_swallowed_error": -0.9606367652967088
+        },
+        "beta_own": 0.13805310428886797,
+        "converged": true,
+        "delta_species": 0.2853967805749337,
+        "events": 40.0,
+        "n_effective_repos": 20,
+        "n_obs": 1238
+      },
+      "split_new_file": {
+        "beta_others": {
+          "density_density_deep_if": 0.6734311192711517,
+          "density_density_swallowed_error": 0.348878704536592
+        },
+        "beta_own": 0.6299349285329072,
+        "converged": true,
+        "delta_species": 0.11878001662903537,
+        "events": 45.0,
+        "n_effective_repos": 16,
+        "n_obs": 1238
+      }
+    },
+    "python": {
+      "bootstrap": {
+        "beta": {
+          "ci_hi": 0.8967184038943123,
+          "ci_lo": 0.25477631666671696,
+          "mean": 0.5672449706748524,
+          "replicates_ok": 200,
+          "sd": 0.16321954247306936,
+          "share_positive": 1.0
+        },
+        "delta": {
+          "ci_hi": 1.391303087328379,
+          "ci_lo": 0.4774234059155772,
+          "mean": 0.8895855563147851,
+          "replicates_ok": 200,
+          "sd": 0.2354433987527463,
+          "share_positive": 1.0
+        }
+      },
+      "language": "python",
+      "main": {
+        "beta_others": {
+          "density_density_deep_if": -0.3614084042012633,
+          "density_density_swallowed_error": -0.25466406307871065
+        },
+        "beta_own": 0.6023240977991979,
+        "converged": true,
+        "delta_species": 0.9103603314391849,
+        "events": 148.0,
+        "n_effective_repos": 59,
+        "n_obs": 2123
+      },
+      "placebo": {
+        "exceeded": 4,
+        "failures": 0,
+        "max": 0.8008892025309801,
+        "mean": -0.015536292862657241,
+        "observed": 0.6023240977991979,
+        "passed": false,
+        "replicates": 100
+      },
+      "repos": 190,
+      "rows": 2123,
+      "split_existing_file": {
+        "beta_others": {
+          "density_density_deep_if": -0.2805682513169357,
+          "density_density_swallowed_error": -0.27526115767600634
+        },
+        "beta_own": 0.4297180508140588,
+        "converged": true,
+        "delta_species": 0.7076327553105298,
+        "events": 80.0,
+        "n_effective_repos": 44,
+        "n_obs": 2123
+      },
+      "split_new_file": {
+        "beta_others": {
+          "density_density_deep_if": -0.6940653990519184,
+          "density_density_swallowed_error": -0.10991356710877456
+        },
+        "beta_own": 0.926900974197324,
+        "converged": true,
+        "delta_species": 1.3288904572776705,
+        "events": 68.0,
+        "n_effective_repos": 28,
+        "n_obs": 2123
+      }
+    },
+    "ts_js": {
+      "bootstrap": {
+        "beta": {
+          "ci_hi": 1.2449003838372998,
+          "ci_lo": 0.22735086584252534,
+          "mean": 0.7706116291701341,
+          "replicates_ok": 200,
+          "sd": 0.26625971816097566,
+          "share_positive": 0.99
+        },
+        "delta": {
+          "ci_hi": 1.416251185569396,
+          "ci_lo": 0.1302492390860932,
+          "mean": 0.7670129338374653,
+          "replicates_ok": 200,
+          "sd": 0.32637088928112234,
+          "share_positive": 0.985
+        }
+      },
+      "language": "ts_js",
+      "main": {
+        "beta_others": {
+          "density_density_deep_if": -0.14189000828169981,
+          "density_density_swallowed_error": 0.194345521399229
+        },
+        "beta_own": 0.776726352378823,
+        "converged": true,
+        "delta_species": 0.7504985958200584,
+        "events": 292.0,
+        "n_effective_repos": 87,
+        "n_obs": 2687
+      },
+      "placebo": {
+        "exceeded": 0,
+        "failures": 0,
+        "max": 0.3597469263145633,
+        "mean": -0.0032683706238809244,
+        "observed": 0.776726352378823,
+        "passed": true,
+        "replicates": 100
+      },
+      "repos": 233,
+      "rows": 2687,
+      "split_existing_file": {
+        "beta_others": {
+          "density_density_deep_if": -0.2700506827457285,
+          "density_density_swallowed_error": 0.3102089044743597
+        },
+        "beta_own": 0.9859904906750052,
+        "converged": true,
+        "delta_species": 0.9659113798106896,
+        "events": 145.0,
+        "n_effective_repos": 72,
+        "n_obs": 2687
+      },
+      "split_new_file": {
+        "beta_others": {
+          "density_density_deep_if": 0.13623270641074048,
+          "density_density_swallowed_error": 0.18317322849774215
+        },
+        "beta_own": 0.5052399567716337,
+        "converged": true,
+        "delta_species": 0.3455369893173924,
+        "events": 147.0,
+        "n_effective_repos": 45,
+        "n_obs": 2687
+      }
+    }
+  },
+  "placebo_replicates": 100,
+  "positive_control_explicit_any": {
+    "beta_own": 0.3456076696328527,
+    "delta_species": 0.5075960496370292,
+    "events": 574.0,
+    "n_obs": 2687,
+    "note": "positive control: instrument must see the known explicit_any effect",
+    "rows": 2687
+  },
+  "seed": 20261221,
+  "task": "032"
+}
