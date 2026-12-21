@@ -12,6 +12,15 @@ The adapter sends one candidate per call: the commit message, the own-code diff
 lines, the fragment before the change and the fragment after the change. The
 question is a `choice` over `{dirty, clean, unclear}`.
 
+> **Аудит точности 22.12.2026** (слепая ручная разметка 20 новых событий каждого
+> вида, `tmp/newfiles/k031_manual_labels.csv`): `caught_hidden` — 0/20 контурной
+> грязи (чистая текстура: пробы, зачистки, задокументированное сдерживание);
+> `call_without_deadline` — 12/20 dirty, 36% взвешенно (самый грязный вид корпуса;
+> чистая часть — тесты/скрипты/платформенные лимиты); `env_in_rule` — 3/20 dirty,
+> 8% взвешенно (в основном composition root и env-как-параметр). Лексемы видов
+> точно воспроизводятся детектором, но совпадение лексемы с контурной грязью —
+> свойство корпуса, не карточки.
+
 ## Procedure
 
 1. The search (step 1) is already done: the candidate below is the place it found.
