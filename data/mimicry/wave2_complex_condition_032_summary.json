@@ -1,0 +1,98 @@
+{
+  "by_language": {
+    "java": {
+      "edited_in_place": 4,
+      "errors": 0,
+      "events": 89,
+      "events_new_file": 45,
+      "events_without_edited": 85,
+      "repos": 140,
+      "rows": 1238,
+      "validation": {
+        "added_own_lines_mismatches": 0,
+        "files_touched_mismatches": 0,
+        "missing_own_blobs": 0,
+        "old_new_gross_mismatches": 0,
+        "touched_loc_mismatches": 0
+      }
+    },
+    "python": {
+      "edited_in_place": 12,
+      "errors": 0,
+      "events": 160,
+      "events_new_file": 68,
+      "events_without_edited": 148,
+      "repos": 190,
+      "rows": 2123,
+      "validation": {
+        "added_own_lines_mismatches": 0,
+        "files_touched_mismatches": 0,
+        "missing_own_blobs": 0,
+        "old_new_gross_mismatches": 0,
+        "touched_loc_mismatches": 0
+      }
+    },
+    "ts_js": {
+      "edited_in_place": 34,
+      "errors": 0,
+      "events": 326,
+      "events_new_file": 147,
+      "events_without_edited": 292,
+      "repos": 233,
+      "rows": 2687,
+      "validation": {
+        "added_own_lines_mismatches": 0,
+        "files_touched_mismatches": 0,
+        "missing_own_blobs": 0,
+        "old_new_gross_mismatches": 0,
+        "touched_loc_mismatches": 0
+      }
+    }
+  },
+  "errors": [],
+  "inputs": {
+    "java": {
+      "cache": "/home/localadm/projects/arch-mimicry/tmp/wave7_026/cache/repos",
+      "canonical": "/home/localadm/projects/arch-mimicry/tmp/worktrees/032/data/mimicry/java_random_extended_2026-12-20_commit_samples_canonical.csv",
+      "canonical_sha256": "c55d2849da768b25a09424947aa259c145c00574014f919c962bcc2a339856b5",
+      "config": "/home/localadm/projects/arch-mimicry/tmp/worktrees/032/configs/java_random_026.yaml"
+    },
+    "python": {
+      "cache": "/home/localadm/projects/arch-mimicry/data/corpora/wave1/data/cache/repos",
+      "canonical": "/home/localadm/projects/arch-mimicry/tmp/worktrees/032/data/samples/wave1_commit_samples_canonical_overrides_2026-12-20.csv",
+      "canonical_sha256": "798d968fb8edf2e3b8454b26a9ef5a82a4e59096cab4d71f59af9339bbde841e",
+      "config": "/home/localadm/projects/arch-mimicry/tmp/worktrees/032/configs/wave1.yaml"
+    },
+    "ts_js": {
+      "cache": "/home/localadm/projects/arch-mimicry/data/corpora/wave1/data/cache/repos",
+      "canonical": "/home/localadm/projects/arch-mimicry/tmp/worktrees/032/data/samples/wave1_commit_samples_canonical_overrides_2026-12-20.csv",
+      "canonical_sha256": "798d968fb8edf2e3b8454b26a9ef5a82a4e59096cab4d71f59af9339bbde841e",
+      "config": "/home/localadm/projects/arch-mimicry/tmp/worktrees/032/configs/wave1.yaml"
+    }
+  },
+  "seed": 20261221,
+  "task": "032",
+  "validation": {
+    "java": {
+      "added_own_lines_mismatches": 0,
+      "files_touched_mismatches": 0,
+      "missing_own_blobs": 0,
+      "old_new_gross_mismatches": 0,
+      "touched_loc_mismatches": 0
+    },
+    "python": {
+      "added_own_lines_mismatches": 0,
+      "files_touched_mismatches": 0,
+      "missing_own_blobs": 0,
+      "old_new_gross_mismatches": 0,
+      "touched_loc_mismatches": 0
+    },
+    "ts_js": {
+      "added_own_lines_mismatches": 0,
+      "files_touched_mismatches": 0,
+      "missing_own_blobs": 0,
+      "old_new_gross_mismatches": 0,
+      "touched_loc_mismatches": 0
+    }
+  }
+}

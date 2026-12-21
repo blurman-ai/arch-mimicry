@@ -1,0 +1,2246 @@
+{
+  "by_language": {
+    "python": {
+      "by_kind": {
+        "bare_except": {
+          "range": {
+            "by_repo": [
+              {
+                "max": 0.0,
+                "min": 0.0,
+                "range": 0.0,
+                "repo_id": "1009672325",
+                "rows": 2,
+                "rows_gt_zero": 0
+              },
+              {
+                "max": 0.0,
+                "min": 0.0,
+                "range": 0.0,
+                "repo_id": "1014914884",
+                "rows": 4,
+                "rows_gt_zero": 0
+              },
+              {
+                "max": 0.0,
+                "min": 0.0,
+                "range": 0.0,
+                "repo_id": "1109222527",
+                "rows": 20,
+                "rows_gt_zero": 0
+              },
+              {
+                "max": 0.0,
+                "min": 0.0,
+                "range": 0.0,
+                "repo_id": "1121817726",
+                "rows": 3,
+                "rows_gt_zero": 0
+              },
+              {
+                "max": 0.0,
+                "min": 0.0,
+                "range": 0.0,
+                "repo_id": "1151986513",
+                "rows": 5,
+                "rows_gt_zero": 0
+              },
+              {
+                "max": 0.0,
+                "min": 0.0,
+                "range": 0.0,
+                "repo_id": "1187273402",
+                "rows": 12,
+                "rows_gt_zero": 0
+              },
+              {
+                "max": 0.0,
+                "min": 0.0,
+                "range": 0.0,
+                "repo_id": "1200597263",
+                "rows": 15,
+                "rows_gt_zero": 0
+              },
+              {
+                "max": 0.0,
+                "min": 0.0,
+                "range": 0.0,
+                "repo_id": "1208349863",
+                "rows": 18,
+                "rows_gt_zero": 0
+              },
+              {
+                "max": 0.0,
+                "min": 0.0,
+                "range": 0.0,
+                "repo_id": "1214075621",
+                "rows": 19,
+                "rows_gt_zero": 0
+              },
+              {
+                "max": 0.0,
+                "min": 0.0,
+                "range": 0.0,
+                "repo_id": "1241778248",
+                "rows": 8,
+                "rows_gt_zero": 0
+              }
+            ],
+            "max_range": 0.0,
+            "repos_with_range_gt_zero": 0
+          },
+          "rows": {
+            "density_gt_zero_rows": 0,
+            "density_gt_zero_share": 0.0,
+            "edited_in_place": 0,
+            "edited_repos": 0,
+            "edited_share": null,
+            "event_repos": 0,
+            "event_rows": 0,
+            "new_gross_events": 0
+          }
+        },
+        "broad_except_silent": {
+          "range": {
+            "by_repo": [
+              {
+                "max": 0.0,
+                "min": 0.0,
+                "range": 0.0,
+                "repo_id": "1009672325",
+                "rows": 2,
+                "rows_gt_zero": 0
+              },
+              {
+                "max": 17.204301075268816,
+                "min": 0.0,
+                "range": 17.204301075268816,
+                "repo_id": "1014914884",
+                "rows": 4,
+                "rows_gt_zero": 2
+              },
+              {
+                "max": 9.138381201044387,
+                "min": 0.0,
+                "range": 9.138381201044387,
+                "repo_id": "1109222527",
+                "rows": 20,
+                "rows_gt_zero": 18
+              },
+              {
+                "max": 2.6619343389529724,
+                "min": 0.0,
+                "range": 2.6619343389529724,
+                "repo_id": "1121817726",
+                "rows": 3,
+                "rows_gt_zero": 2
+              },
+              {
+                "max": 8.51063829787234,
+                "min": 0.5261773217574323,
+                "range": 7.984460976114908,
+                "repo_id": "1151986513",
+                "rows": 5,
+                "rows_gt_zero": 5
+              },
+              {
+                "max": 0.0,
+                "min": 0.0,
+                "range": 0.0,
+                "repo_id": "1187273402",
+                "rows": 12,
+                "rows_gt_zero": 0
+              },
+              {
+                "max": 9.262689885142645,
+                "min": 1.0641442506650902,
+                "range": 8.198545634477554,
+                "repo_id": "1200597263",
+                "rows": 15,
+                "rows_gt_zero": 15
+              },
+              {
+                "max": 6.230529595015576,
+                "min": 0.0,
+                "range": 6.230529595015576,
+                "repo_id": "1208349863",
+                "rows": 18,
+                "rows_gt_zero": 13
+              },
+              {
+                "max": 9.857612267250822,
+                "min": 0.0,
+                "range": 9.857612267250822,
+                "repo_id": "1214075621",
+                "rows": 19,
+                "rows_gt_zero": 13
+              },
+              {
+                "max": 0.0,
+                "min": 0.0,
+                "range": 0.0,
+                "repo_id": "1241778248",
+                "rows": 8,
+                "rows_gt_zero": 0
+              }
+            ],
+            "max_range": 17.204301075268816,
+            "repos_with_range_gt_zero": 7
+          },
+          "rows": {
+            "density_gt_zero_rows": 68,
+            "density_gt_zero_share": 0.6415094339622641,
+            "edited_in_place": 17,
+            "edited_repos": 4,
+            "edited_share": 0.5151515151515151,
+            "event_repos": 6,
+            "event_rows": 15,
+            "new_gross_events": 33
+          }
+        },
+        "call_without_deadline": {
+          "range": {
+            "by_repo": [
+              {
+                "max": 0.0,
+                "min": 0.0,
+                "range": 0.0,
+                "repo_id": "1009672325",
+                "rows": 2,
+                "rows_gt_zero": 0
+              },
+              {
+                "max": 0.0,
+                "min": 0.0,
+                "range": 0.0,
+                "repo_id": "1014914884",
+                "rows": 4,
+                "rows_gt_zero": 0
+              },
+              {
+                "max": 0.0,
+                "min": 0.0,
+                "range": 0.0,
+                "repo_id": "1109222527",
+                "rows": 20,
+                "rows_gt_zero": 0
+              },
+              {
+                "max": 0.0,
+                "min": 0.0,
+                "range": 0.0,
+                "repo_id": "1121817726",
+                "rows": 3,
+                "rows_gt_zero": 0
+              },
+              {
+                "max": 0.0,
+                "min": 0.0,
+                "range": 0.0,
+                "repo_id": "1151986513",
+                "rows": 5,
+                "rows_gt_zero": 0
+              },
+              {
+                "max": 0.0,
+                "min": 0.0,
+                "range": 0.0,
+                "repo_id": "1187273402",
+                "rows": 12,
+                "rows_gt_zero": 0
+              },
+              {
+                "max": 0.0,
+                "min": 0.0,
+                "range": 0.0,
+                "repo_id": "1200597263",
+                "rows": 15,
+                "rows_gt_zero": 0
+              },
+              {
+                "max": 0.0,
+                "min": 0.0,
+                "range": 0.0,
+                "repo_id": "1208349863",
+                "rows": 18,
+                "rows_gt_zero": 0
+              },
+              {
+                "max": 0.0,
+                "min": 0.0,
+                "range": 0.0,
+                "repo_id": "1214075621",
+                "rows": 19,
+                "rows_gt_zero": 0
+              },
+              {
+                "max": 0.0,
+                "min": 0.0,
+                "range": 0.0,
+                "repo_id": "1241778248",
+                "rows": 8,
+                "rows_gt_zero": 0
+              }
+            ],
+            "max_range": 0.0,
+            "repos_with_range_gt_zero": 0
+          },
+          "rows": {
+            "density_gt_zero_rows": 0,
+            "density_gt_zero_share": 0.0,
+            "edited_in_place": 0,
+            "edited_repos": 0,
+            "edited_share": null,
+            "event_repos": 0,
+            "event_rows": 0,
+            "new_gross_events": 0
+          }
+        },
+        "env_in_rule": {
+          "range": {
+            "by_repo": [
+              {
+                "max": 0.0,
+                "min": 0.0,
+                "range": 0.0,
+                "repo_id": "1009672325",
+                "rows": 2,
+                "rows_gt_zero": 0
+              },
+              {
+                "max": 9.554140127388536,
+                "min": 0.0,
+                "range": 9.554140127388536,
+                "repo_id": "1014914884",
+                "rows": 4,
+                "rows_gt_zero": 3
+              },
+              {
+                "max": 6.527415143603133,
+                "min": 0.0,
+                "range": 6.527415143603133,
+                "repo_id": "1109222527",
+                "rows": 20,
+                "rows_gt_zero": 11
+              },
+              {
+                "max": 0.8873114463176575,
+                "min": 0.0,
+                "range": 0.8873114463176575,
+                "repo_id": "1121817726",
+                "rows": 3,
+                "rows_gt_zero": 1
+              },
+              {
+                "max": 1.335113484646195,
+                "min": 0.0,
+                "range": 1.335113484646195,
+                "repo_id": "1151986513",
+                "rows": 5,
+                "rows_gt_zero": 4
+              },
+              {
+                "max": 0.0,
+                "min": 0.0,
+                "range": 0.0,
+                "repo_id": "1187273402",
+                "rows": 12,
+                "rows_gt_zero": 0
+              },
+              {
+                "max": 4.44609114486847,
+                "min": 0.0,
+                "range": 4.44609114486847,
+                "repo_id": "1200597263",
+                "rows": 15,
+                "rows_gt_zero": 13
+              },
+              {
+                "max": 0.0,
+                "min": 0.0,
+                "range": 0.0,
+                "repo_id": "1208349863",
+                "rows": 18,
+                "rows_gt_zero": 0
+              },
+              {
+                "max": 0.0,
+                "min": 0.0,
+                "range": 0.0,
+                "repo_id": "1214075621",
+                "rows": 19,
+                "rows_gt_zero": 0
+              },
+              {
+                "max": 0.0,
+                "min": 0.0,
+                "range": 0.0,
+                "repo_id": "1241778248",
+                "rows": 8,
+                "rows_gt_zero": 0
+              }
+            ],
+            "max_range": 9.554140127388536,
+            "repos_with_range_gt_zero": 5
+          },
+          "rows": {
+            "density_gt_zero_rows": 32,
+            "density_gt_zero_share": 0.3018867924528302,
+            "edited_in_place": 0,
+            "edited_repos": 0,
+            "edited_share": 0.0,
+            "event_repos": 2,
+            "event_rows": 4,
+            "new_gross_events": 8
+          }
+        },
+        "mutable_default": {
+          "range": {
+            "by_repo": [
+              {
+                "max": 0.0,
+                "min": 0.0,
+                "range": 0.0,
+                "repo_id": "1009672325",
+                "rows": 2,
+                "rows_gt_zero": 0
+              },
+              {
+                "max": 0.0,
+                "min": 0.0,
+                "range": 0.0,
+                "repo_id": "1014914884",
+                "rows": 4,
+                "rows_gt_zero": 0
+              },
+              {
+                "max": 0.0,
+                "min": 0.0,
+                "range": 0.0,
+                "repo_id": "1109222527",
+                "rows": 20,
+                "rows_gt_zero": 0
+              },
+              {
+                "max": 0.0,
+                "min": 0.0,
+                "range": 0.0,
+                "repo_id": "1121817726",
+                "rows": 3,
+                "rows_gt_zero": 0
+              },
+              {
+                "max": 0.0,
+                "min": 0.0,
+                "range": 0.0,
+                "repo_id": "1151986513",
+                "rows": 5,
+                "rows_gt_zero": 0
+              },
+              {
+                "max": 0.0,
+                "min": 0.0,
+                "range": 0.0,
+                "repo_id": "1187273402",
+                "rows": 12,
+                "rows_gt_zero": 0
+              },
+              {
+                "max": 0.0,
+                "min": 0.0,
+                "range": 0.0,
+                "repo_id": "1200597263",
+                "rows": 15,
+                "rows_gt_zero": 0
+              },
+              {
+                "max": 0.0,
+                "min": 0.0,
+                "range": 0.0,
+                "repo_id": "1208349863",
+                "rows": 18,
+                "rows_gt_zero": 0
+              },
+              {
+                "max": 0.0,
+                "min": 0.0,
+                "range": 0.0,
+                "repo_id": "1214075621",
+                "rows": 19,
+                "rows_gt_zero": 0
+              },
+              {
+                "max": 0.0,
+                "min": 0.0,
+                "range": 0.0,
+                "repo_id": "1241778248",
+                "rows": 8,
+                "rows_gt_zero": 0
+              }
+            ],
+            "max_range": 0.0,
+            "repos_with_range_gt_zero": 0
+          },
+          "rows": {
+            "density_gt_zero_rows": 0,
+            "density_gt_zero_share": 0.0,
+            "edited_in_place": 0,
+            "edited_repos": 0,
+            "edited_share": null,
+            "event_repos": 0,
+            "event_rows": 0,
+            "new_gross_events": 0
+          }
+        },
+        "read_default": {
+          "range": {
+            "by_repo": [
+              {
+                "max": 37.38317757009346,
+                "min": 5.8236272878535775,
+                "range": 31.559550282239883,
+                "repo_id": "1009672325",
+                "rows": 2,
+                "rows_gt_zero": 2
+              },
+              {
+                "max": 64.51612903225806,
+                "min": 6.369426751592357,
+                "range": 58.14670228066571,
+                "repo_id": "1014914884",
+                "rows": 4,
+                "rows_gt_zero": 4
+              },
+              {
+                "max": 33.74233128834356,
+                "min": 4.5841519318926,
+                "range": 29.158179356450958,
+                "repo_id": "1109222527",
+                "rows": 20,
+                "rows_gt_zero": 20
+              },
+              {
+                "max": 36.36363636363637,
+                "min": 5.619639160011831,
+                "range": 30.743997203624538,
+                "repo_id": "1121817726",
+                "rows": 3,
+                "rows_gt_zero": 3
+              },
+              {
+                "max": 26.835043409629044,
+                "min": 5.863192182410423,
+                "range": 20.97185122721862,
+                "repo_id": "1151986513",
+                "rows": 5,
+                "rows_gt_zero": 5
+              },
+              {
+                "max": 1.392757660167131,
+                "min": 0.0,
+                "range": 1.392757660167131,
+                "repo_id": "1187273402",
+                "rows": 12,
+                "rows_gt_zero": 10
+              },
+              {
+                "max": 52.338530066815146,
+                "min": 4.997223764575236,
+                "range": 47.34130630223991,
+                "repo_id": "1200597263",
+                "rows": 15,
+                "rows_gt_zero": 15
+              },
+              {
+                "max": 87.22741433021807,
+                "min": 16.39344262295082,
+                "range": 70.83397170726725,
+                "repo_id": "1208349863",
+                "rows": 18,
+                "rows_gt_zero": 18
+              },
+              {
+                "max": 31.746031746031747,
+                "min": 0.0,
+                "range": 31.746031746031747,
+                "repo_id": "1214075621",
+                "rows": 19,
+                "rows_gt_zero": 17
+              },
+              {
+                "max": 9.569377990430622,
+                "min": 0.0,
+                "range": 9.569377990430622,
+                "repo_id": "1241778248",
+                "rows": 8,
+                "rows_gt_zero": 4
+              }
+            ],
+            "max_range": 70.83397170726725,
+            "repos_with_range_gt_zero": 10
+          },
+          "rows": {
+            "density_gt_zero_rows": 98,
+            "density_gt_zero_share": 0.9245283018867925,
+            "edited_in_place": 18,
+            "edited_repos": 5,
+            "edited_share": 0.10843373493975904,
+            "event_repos": 10,
+            "event_rows": 46,
+            "new_gross_events": 166
+          }
+        },
+        "untyped_public": {
+          "range": {
+            "by_repo": [
+              {
+                "max": 0.0,
+                "min": 0.0,
+                "range": 0.0,
+                "repo_id": "1009672325",
+                "rows": 2,
+                "rows_gt_zero": 0
+              },
+              {
+                "max": 0.0,
+                "min": 0.0,
+                "range": 0.0,
+                "repo_id": "1014914884",
+                "rows": 4,
+                "rows_gt_zero": 0
+              },
+              {
+                "max": 0.0,
+                "min": 0.0,
+                "range": 0.0,
+                "repo_id": "1109222527",
+                "rows": 20,
+                "rows_gt_zero": 0
+              },
+              {
+                "max": 0.0,
+                "min": 0.0,
+                "range": 0.0,
+                "repo_id": "1121817726",
+                "rows": 3,
+                "rows_gt_zero": 0
+              },
+              {
+                "max": 0.0,
+                "min": 0.0,
+                "range": 0.0,
+                "repo_id": "1151986513",
+                "rows": 5,
+                "rows_gt_zero": 0
+              },
+              {
+                "max": 0.0,
+                "min": 0.0,
+                "range": 0.0,
+                "repo_id": "1187273402",
+                "rows": 12,
+                "rows_gt_zero": 0
+              },
+              {
+                "max": 0.0,
+                "min": 0.0,
+                "range": 0.0,
+                "repo_id": "1200597263",
+                "rows": 15,
+                "rows_gt_zero": 0
+              },
+              {
+                "max": 0.0,
+                "min": 0.0,
+                "range": 0.0,
+                "repo_id": "1208349863",
+                "rows": 18,
+                "rows_gt_zero": 0
+              },
+              {
+                "max": 0.0,
+                "min": 0.0,
+                "range": 0.0,
+                "repo_id": "1214075621",
+                "rows": 19,
+                "rows_gt_zero": 0
+              },
+              {
+                "max": 0.0,
+                "min": 0.0,
+                "range": 0.0,
+                "repo_id": "1241778248",
+                "rows": 8,
+                "rows_gt_zero": 0
+              }
+            ],
+            "max_range": 0.0,
+            "repos_with_range_gt_zero": 0
+          },
+          "rows": {
+            "density_gt_zero_rows": 0,
+            "density_gt_zero_share": 0.0,
+            "edited_in_place": 0,
+            "edited_repos": 0,
+            "edited_share": null,
+            "event_repos": 0,
+            "event_rows": 0,
+            "new_gross_events": 0
+          }
+        }
+      },
+      "repos": 10,
+      "rows": 106
+    },
+    "ts_js": {
+      "by_kind": {
+        "as_on_external": {
+          "range": {
+            "by_repo": [
+              {
+                "max": 0.0,
+                "min": 0.0,
+                "range": 0.0,
+                "repo_id": "936151330",
+                "rows": 12,
+                "rows_gt_zero": 0
+              },
+              {
+                "max": 4.395604395604396,
+                "min": 0.0,
+                "range": 4.395604395604396,
+                "repo_id": "1046716559",
+                "rows": 14,
+                "rows_gt_zero": 7
+              },
+              {
+                "max": 0.0,
+                "min": 0.0,
+                "range": 0.0,
+                "repo_id": "1150473818",
+                "rows": 19,
+                "rows_gt_zero": 0
+              },
+              {
+                "max": 0.0,
+                "min": 0.0,
+                "range": 0.0,
+                "repo_id": "1200445909",
+                "rows": 12,
+                "rows_gt_zero": 0
+              },
+              {
+                "max": 1.342281879194631,
+                "min": 1.100715465052284,
+                "range": 0.24156641414234703,
+                "repo_id": "1226371446",
+                "rows": 2,
+                "rows_gt_zero": 2
+              },
+              {
+                "max": 2.100840336134454,
+                "min": 0.0,
+                "range": 2.100840336134454,
+                "repo_id": "1237428154",
+                "rows": 12,
+                "rows_gt_zero": 2
+              },
+              {
+                "max": 3.90625,
+                "min": 0.0,
+                "range": 3.90625,
+                "repo_id": "1246434876",
+                "rows": 3,
+                "rows_gt_zero": 2
+              },
+              {
+                "max": 4.981320049813201,
+                "min": 0.0,
+                "range": 4.981320049813201,
+                "repo_id": "1249780326",
+                "rows": 15,
+                "rows_gt_zero": 12
+              },
+              {
+                "max": 12.578616352201259,
+                "min": 0.0,
+                "range": 12.578616352201259,
+                "repo_id": "1253700986",
+                "rows": 13,
+                "rows_gt_zero": 8
+              },
+              {
+                "max": 3.5842293906810037,
+                "min": 0.0,
+                "range": 3.5842293906810037,
+                "repo_id": "1253808829",
+                "rows": 8,
+                "rows_gt_zero": 2
+              }
+            ],
+            "max_range": 12.578616352201259,
+            "repos_with_range_gt_zero": 7
+          },
+          "rows": {
+            "density_gt_zero_rows": 35,
+            "density_gt_zero_share": 0.3181818181818182,
+            "edited_in_place": 0,
+            "edited_repos": 0,
+            "edited_share": 0.0,
+            "event_repos": 5,
+            "event_rows": 9,
+            "new_gross_events": 54
+          }
+        },
+        "call_without_deadline": {
+          "range": {
+            "by_repo": [
+              {
+                "max": 3.6968576709796674,
+                "min": 0.0,
+                "range": 3.6968576709796674,
+                "repo_id": "936151330",
+                "rows": 12,
+                "rows_gt_zero": 3
+              },
+              {
+                "max": 0.0,
+                "min": 0.0,
+                "range": 0.0,
+                "repo_id": "1046716559",
+                "rows": 14,
+                "rows_gt_zero": 0
+              },
+              {
+                "max": 13.245033112582782,
+                "min": 0.0,
+                "range": 13.245033112582782,
+                "repo_id": "1150473818",
+                "rows": 19,
+                "rows_gt_zero": 4
+              },
+              {
+                "max": 13.157894736842104,
+                "min": 0.0,
+                "range": 13.157894736842104,
+                "repo_id": "1200445909",
+                "rows": 12,
+                "rows_gt_zero": 5
+              },
+              {
+                "max": 3.852504127682994,
+                "min": 3.0201342281879193,
+                "range": 0.8323698994950748,
+                "repo_id": "1226371446",
+                "rows": 2,
+                "rows_gt_zero": 2
+              },
+              {
+                "max": 2.100840336134454,
+                "min": 0.0,
+                "range": 2.100840336134454,
+                "repo_id": "1237428154",
+                "rows": 12,
+                "rows_gt_zero": 2
+              },
+              {
+                "max": 0.0,
+                "min": 0.0,
+                "range": 0.0,
+                "repo_id": "1246434876",
+                "rows": 3,
+                "rows_gt_zero": 0
+              },
+              {
+                "max": 7.04670262914905,
+                "min": 0.0,
+                "range": 7.04670262914905,
+                "repo_id": "1249780326",
+                "rows": 15,
+                "rows_gt_zero": 10
+              },
+              {
+                "max": 0.0,
+                "min": 0.0,
+                "range": 0.0,
+                "repo_id": "1253700986",
+                "rows": 13,
+                "rows_gt_zero": 0
+              },
+              {
+                "max": 0.0,
+                "min": 0.0,
+                "range": 0.0,
+                "repo_id": "1253808829",
+                "rows": 8,
+                "rows_gt_zero": 0
+              }
+            ],
+            "max_range": 13.245033112582782,
+            "repos_with_range_gt_zero": 6
+          },
+          "rows": {
+            "density_gt_zero_rows": 26,
+            "density_gt_zero_share": 0.23636363636363636,
+            "edited_in_place": 2,
+            "edited_repos": 2,
+            "edited_share": 0.02631578947368421,
+            "event_repos": 4,
+            "event_rows": 9,
+            "new_gross_events": 76
+          }
+        },
+        "caught_hidden": {
+          "range": {
+            "by_repo": [
+              {
+                "max": 6.211180124223603,
+                "min": 0.0,
+                "range": 6.211180124223603,
+                "repo_id": "936151330",
+                "rows": 12,
+                "rows_gt_zero": 3
+              },
+              {
+                "max": 20.0,
+                "min": 0.0,
+                "range": 20.0,
+                "repo_id": "1046716559",
+                "rows": 14,
+                "rows_gt_zero": 10
+              },
+              {
+                "max": 11.904761904761905,
+                "min": 0.0,
+                "range": 11.904761904761905,
+                "repo_id": "1150473818",
+                "rows": 19,
+                "rows_gt_zero": 10
+              },
+              {
+                "max": 24.539877300613497,
+                "min": 0.0,
+                "range": 24.539877300613497,
+                "repo_id": "1200445909",
+                "rows": 12,
+                "rows_gt_zero": 9
+              },
+              {
+                "max": 1.100715465052284,
+                "min": 0.6711409395973155,
+                "range": 0.42957452545496844,
+                "repo_id": "1226371446",
+                "rows": 2,
+                "rows_gt_zero": 2
+              },
+              {
+                "max": 4.464285714285714,
+                "min": 0.0,
+                "range": 4.464285714285714,
+                "repo_id": "1237428154",
+                "rows": 12,
+                "rows_gt_zero": 8
+              },
+              {
+                "max": 1.976284584980237,
+                "min": 0.0,
+                "range": 1.976284584980237,
+                "repo_id": "1246434876",
+                "rows": 3,
+                "rows_gt_zero": 2
+              },
+              {
+                "max": 12.453300124533001,
+                "min": 0.0,
+                "range": 12.453300124533001,
+                "repo_id": "1249780326",
+                "rows": 15,
+                "rows_gt_zero": 14
+              },
+              {
+                "max": 12.345679012345679,
+                "min": 0.0,
+                "range": 12.345679012345679,
+                "repo_id": "1253700986",
+                "rows": 13,
+                "rows_gt_zero": 8
+              },
+              {
+                "max": 10.75268817204301,
+                "min": 0.0,
+                "range": 10.75268817204301,
+                "repo_id": "1253808829",
+                "rows": 8,
+                "rows_gt_zero": 5
+              }
+            ],
+            "max_range": 24.539877300613497,
+            "repos_with_range_gt_zero": 10
+          },
+          "rows": {
+            "density_gt_zero_rows": 71,
+            "density_gt_zero_share": 0.6454545454545455,
+            "edited_in_place": 17,
+            "edited_repos": 5,
+            "edited_share": 0.09239130434782608,
+            "event_repos": 9,
+            "event_rows": 23,
+            "new_gross_events": 184
+          }
+        },
+        "env_in_rule": {
+          "range": {
+            "by_repo": [
+              {
+                "max": 19.667170953101362,
+                "min": 0.0,
+                "range": 19.667170953101362,
+                "repo_id": "936151330",
+                "rows": 12,
+                "rows_gt_zero": 7
+              },
+              {
+                "max": 4.8076923076923075,
+                "min": 0.0,
+                "range": 4.8076923076923075,
+                "repo_id": "1046716559",
+                "rows": 14,
+                "rows_gt_zero": 2
+              },
+              {
+                "max": 95.23809523809524,
+                "min": 0.0,
+                "range": 95.23809523809524,
+                "repo_id": "1150473818",
+                "rows": 19,
+                "rows_gt_zero": 6
+              },
+              {
+                "max": 0.0,
+                "min": 0.0,
+                "range": 0.0,
+                "repo_id": "1200445909",
+                "rows": 12,
+                "rows_gt_zero": 0
+              },
+              {
+                "max": 1.100715465052284,
+                "min": 0.0,
+                "range": 1.100715465052284,
+                "repo_id": "1226371446",
+                "rows": 2,
+                "rows_gt_zero": 1
+              },
+              {
+                "max": 76.92307692307692,
+                "min": 0.0,
+                "range": 76.92307692307692,
+                "repo_id": "1237428154",
+                "rows": 12,
+                "rows_gt_zero": 9
+              },
+              {
+                "max": 0.0,
+                "min": 0.0,
+                "range": 0.0,
+                "repo_id": "1246434876",
+                "rows": 3,
+                "rows_gt_zero": 0
+              },
+              {
+                "max": 1.4985014985014986,
+                "min": 0.0,
+                "range": 1.4985014985014986,
+                "repo_id": "1249780326",
+                "rows": 15,
+                "rows_gt_zero": 10
+              },
+              {
+                "max": 6.172839506172839,
+                "min": 0.0,
+                "range": 6.172839506172839,
+                "repo_id": "1253700986",
+                "rows": 13,
+                "rows_gt_zero": 4
+              },
+              {
+                "max": 3.9538714991762767,
+                "min": 0.0,
+                "range": 3.9538714991762767,
+                "repo_id": "1253808829",
+                "rows": 8,
+                "rows_gt_zero": 3
+              }
+            ],
+            "max_range": 95.23809523809524,
+            "repos_with_range_gt_zero": 8
+          },
+          "rows": {
+            "density_gt_zero_rows": 42,
+            "density_gt_zero_share": 0.38181818181818183,
+            "edited_in_place": 0,
+            "edited_repos": 0,
+            "edited_share": 0.0,
+            "event_repos": 4,
+            "event_rows": 8,
+            "new_gross_events": 26
+          }
+        },
+        "explicit_any": {
+          "range": {
+            "by_repo": [
+              {
+                "max": 3.6352620418055133,
+                "min": 0.0,
+                "range": 3.6352620418055133,
+                "repo_id": "936151330",
+                "rows": 12,
+                "rows_gt_zero": 4
+              },
+              {
+                "max": 2.7777777777777777,
+                "min": 0.0,
+                "range": 2.7777777777777777,
+                "repo_id": "1046716559",
+                "rows": 14,
+                "rows_gt_zero": 1
+              },
+              {
+                "max": 130.62409288824384,
+                "min": 0.0,
+                "range": 130.62409288824384,
+                "repo_id": "1150473818",
+                "rows": 19,
+                "rows_gt_zero": 11
+              },
+              {
+                "max": 0.0,
+                "min": 0.0,
+                "range": 0.0,
+                "repo_id": "1200445909",
+                "rows": 12,
+                "rows_gt_zero": 0
+              },
+              {
+                "max": 0.0,
+                "min": 0.0,
+                "range": 0.0,
+                "repo_id": "1226371446",
+                "rows": 2,
+                "rows_gt_zero": 0
+              },
+              {
+                "max": 25.851938895417156,
+                "min": 0.0,
+                "range": 25.851938895417156,
+                "repo_id": "1237428154",
+                "rows": 12,
+                "rows_gt_zero": 8
+              },
+              {
+                "max": 0.0,
+                "min": 0.0,
+                "range": 0.0,
+                "repo_id": "1246434876",
+                "rows": 3,
+                "rows_gt_zero": 0
+              },
+              {
+                "max": 0.0,
+                "min": 0.0,
+                "range": 0.0,
+                "repo_id": "1249780326",
+                "rows": 15,
+                "rows_gt_zero": 0
+              },
+              {
+                "max": 2.224199288256228,
+                "min": 0.0,
+                "range": 2.224199288256228,
+                "repo_id": "1253700986",
+                "rows": 13,
+                "rows_gt_zero": 1
+              },
+              {
+                "max": 0.0,
+                "min": 0.0,
+                "range": 0.0,
+                "repo_id": "1253808829",
+                "rows": 8,
+                "rows_gt_zero": 0
+              }
+            ],
+            "max_range": 130.62409288824384,
+            "repos_with_range_gt_zero": 5
+          },
+          "rows": {
+            "density_gt_zero_rows": 25,
+            "density_gt_zero_share": 0.22727272727272727,
+            "edited_in_place": 0,
+            "edited_repos": 0,
+            "edited_share": 0.0,
+            "event_repos": 2,
+            "event_rows": 6,
+            "new_gross_events": 27
+          }
+        },
+        "non_null_assertion": {
+          "range": {
+            "by_repo": [
+              {
+                "max": 4.830917874396135,
+                "min": 0.0,
+                "range": 4.830917874396135,
+                "repo_id": "936151330",
+                "rows": 12,
+                "rows_gt_zero": 6
+              },
+              {
+                "max": 22.058823529411764,
+                "min": 0.0,
+                "range": 22.058823529411764,
+                "repo_id": "1046716559",
+                "rows": 14,
+                "rows_gt_zero": 7
+              },
+              {
+                "max": 3.7209302325581395,
+                "min": 0.0,
+                "range": 3.7209302325581395,
+                "repo_id": "1150473818",
+                "rows": 19,
+                "rows_gt_zero": 6
+              },
+              {
+                "max": 2.2271714922048997,
+                "min": 0.0,
+                "range": 2.2271714922048997,
+                "repo_id": "1200445909",
+                "rows": 12,
+                "rows_gt_zero": 2
+              },
+              {
+                "max": 4.953219592735278,
+                "min": 1.6778523489932886,
+                "range": 3.275367243741989,
+                "repo_id": "1226371446",
+                "rows": 2,
+                "rows_gt_zero": 2
+              },
+              {
+                "max": 6.815968841285297,
+                "min": 0.0,
+                "range": 6.815968841285297,
+                "repo_id": "1237428154",
+                "rows": 12,
+                "rows_gt_zero": 7
+              },
+              {
+                "max": 0.20559210526315788,
+                "min": 0.0,
+                "range": 0.20559210526315788,
+                "repo_id": "1246434876",
+                "rows": 3,
+                "rows_gt_zero": 1
+              },
+              {
+                "max": 7.054673721340388,
+                "min": 0.0,
+                "range": 7.054673721340388,
+                "repo_id": "1249780326",
+                "rows": 15,
+                "rows_gt_zero": 11
+              },
+              {
+                "max": 16.75977653631285,
+                "min": 0.0,
+                "range": 16.75977653631285,
+                "repo_id": "1253700986",
+                "rows": 13,
+                "rows_gt_zero": 4
+              },
+              {
+                "max": 0.0,
+                "min": 0.0,
+                "range": 0.0,
+                "repo_id": "1253808829",
+                "rows": 8,
+                "rows_gt_zero": 0
+              }
+            ],
+            "max_range": 22.058823529411764,
+            "repos_with_range_gt_zero": 9
+          },
+          "rows": {
+            "density_gt_zero_rows": 46,
+            "density_gt_zero_share": 0.41818181818181815,
+            "edited_in_place": 3,
+            "edited_repos": 2,
+            "edited_share": 0.043478260869565216,
+            "event_repos": 5,
+            "event_rows": 13,
+            "new_gross_events": 69
+          }
+        },
+        "read_default": {
+          "range": {
+            "by_repo": [
+              {
+                "max": 18.633540372670808,
+                "min": 0.0,
+                "range": 18.633540372670808,
+                "repo_id": "936151330",
+                "rows": 12,
+                "rows_gt_zero": 5
+              },
+              {
+                "max": 51.470588235294116,
+                "min": 0.0,
+                "range": 51.470588235294116,
+                "repo_id": "1046716559",
+                "rows": 14,
+                "rows_gt_zero": 13
+              },
+              {
+                "max": 52.63157894736842,
+                "min": 0.0,
+                "range": 52.63157894736842,
+                "repo_id": "1150473818",
+                "rows": 19,
+                "rows_gt_zero": 13
+              },
+              {
+                "max": 19.736842105263158,
+                "min": 0.0,
+                "range": 19.736842105263158,
+                "repo_id": "1200445909",
+                "rows": 12,
+                "rows_gt_zero": 10
+              },
+              {
+                "max": 15.436241610738255,
+                "min": 11.557512383048982,
+                "range": 3.8787292276892735,
+                "repo_id": "1226371446",
+                "rows": 2,
+                "rows_gt_zero": 2
+              },
+              {
+                "max": 63.29113924050633,
+                "min": 0.0,
+                "range": 63.29113924050633,
+                "repo_id": "1237428154",
+                "rows": 12,
+                "rows_gt_zero": 11
+              },
+              {
+                "max": 5.139802631578948,
+                "min": 0.0,
+                "range": 5.139802631578948,
+                "repo_id": "1246434876",
+                "rows": 3,
+                "rows_gt_zero": 2
+              },
+              {
+                "max": 16.863488360791173,
+                "min": 0.0,
+                "range": 16.863488360791173,
+                "repo_id": "1249780326",
+                "rows": 15,
+                "rows_gt_zero": 14
+              },
+              {
+                "max": 66.0377358490566,
+                "min": 0.0,
+                "range": 66.0377358490566,
+                "repo_id": "1253700986",
+                "rows": 13,
+                "rows_gt_zero": 10
+              },
+              {
+                "max": 21.046643913538112,
+                "min": 0.0,
+                "range": 21.046643913538112,
+                "repo_id": "1253808829",
+                "rows": 8,
+                "rows_gt_zero": 7
+              }
+            ],
+            "max_range": 66.0377358490566,
+            "repos_with_range_gt_zero": 10
+          },
+          "rows": {
+            "density_gt_zero_rows": 87,
+            "density_gt_zero_share": 0.7909090909090909,
+            "edited_in_place": 27,
+            "edited_repos": 7,
+            "edited_share": 0.039764359351988215,
+            "event_repos": 10,
+            "event_rows": 48,
+            "new_gross_events": 679
+          }
+        },
+        "ts_ignore": {
+          "range": {
+            "by_repo": [
+              {
+                "max": 0.0,
+                "min": 0.0,
+                "range": 0.0,
+                "repo_id": "936151330",
+                "rows": 12,
+                "rows_gt_zero": 0
+              },
+              {
+                "max": 0.0,
+                "min": 0.0,
+                "range": 0.0,
+                "repo_id": "1046716559",
+                "rows": 14,
+                "rows_gt_zero": 0
+              },
+              {
+                "max": 0.0,
+                "min": 0.0,
+                "range": 0.0,
+                "repo_id": "1150473818",
+                "rows": 19,
+                "rows_gt_zero": 0
+              },
+              {
+                "max": 0.0,
+                "min": 0.0,
+                "range": 0.0,
+                "repo_id": "1200445909",
+                "rows": 12,
+                "rows_gt_zero": 0
+              },
+              {
+                "max": 0.0,
+                "min": 0.0,
+                "range": 0.0,
+                "repo_id": "1226371446",
+                "rows": 2,
+                "rows_gt_zero": 0
+              },
+              {
+                "max": 0.0,
+                "min": 0.0,
+                "range": 0.0,
+                "repo_id": "1237428154",
+                "rows": 12,
+                "rows_gt_zero": 0
+              },
+              {
+                "max": 0.0,
+                "min": 0.0,
+                "range": 0.0,
+                "repo_id": "1246434876",
+                "rows": 3,
+                "rows_gt_zero": 0
+              },
+              {
+                "max": 0.0,
+                "min": 0.0,
+                "range": 0.0,
+                "repo_id": "1249780326",
+                "rows": 15,
+                "rows_gt_zero": 0
+              },
+              {
+                "max": 0.0,
+                "min": 0.0,
+                "range": 0.0,
+                "repo_id": "1253700986",
+                "rows": 13,
+                "rows_gt_zero": 0
+              },
+              {
+                "max": 0.0,
+                "min": 0.0,
+                "range": 0.0,
+                "repo_id": "1253808829",
+                "rows": 8,
+                "rows_gt_zero": 0
+              }
+            ],
+            "max_range": 0.0,
+            "repos_with_range_gt_zero": 0
+          },
+          "rows": {
+            "density_gt_zero_rows": 0,
+            "density_gt_zero_share": 0.0,
+            "edited_in_place": 0,
+            "edited_repos": 0,
+            "edited_share": null,
+            "event_repos": 0,
+            "event_rows": 0,
+            "new_gross_events": 0
+          }
+        }
+      },
+      "repos": 10,
+      "rows": 110
+    }
+  },
+  "errors": [],
+  "head": [
+    {
+      "bare_except": 0,
+      "bare_except_per_kloc": 0.0,
+      "broad_except_silent": 2,
+      "broad_except_silent_per_kloc": 1.0309278350515463,
+      "call_without_deadline": 0,
+      "call_without_deadline_per_kloc": 0.0,
+      "env_in_rule": 0,
+      "env_in_rule_per_kloc": 0.0,
+      "full_name": "tsk-brc/shift-table",
+      "head_sha": "7cb333b2332aebc9b84ed7513ac9dc3bd099d683",
+      "lang_group": "python",
+      "missing_blobs": 0,
+      "mutable_default": 0,
+      "mutable_default_per_kloc": 0.0,
+      "own_files": 31,
+      "own_loc": 1940,
+      "read_default": 21,
+      "read_default_per_kloc": 10.824742268041238,
+      "repo_id": "1009672325",
+      "requires_typed": 0,
+      "untyped_public": 0,
+      "untyped_public_per_kloc": 0.0
+    },
+    {
+      "bare_except": 0,
+      "bare_except_per_kloc": 0.0,
+      "broad_except_silent": 72,
+      "broad_except_silent_per_kloc": 3.7592022137524146,
+      "call_without_deadline": 0,
+      "call_without_deadline_per_kloc": 0.0,
+      "env_in_rule": 120,
+      "env_in_rule_per_kloc": 6.265337022920691,
+      "full_name": "vladbrincoveanu/ImmoAgent",
+      "head_sha": "970c4e56d6bebe868b1d92c03410547b32e55b9f",
+      "lang_group": "python",
+      "missing_blobs": 0,
+      "mutable_default": 0,
+      "mutable_default_per_kloc": 0.0,
+      "own_files": 91,
+      "own_loc": 19153,
+      "read_default": 706,
+      "read_default_per_kloc": 36.86106615151673,
+      "repo_id": "1014914884",
+      "requires_typed": 0,
+      "untyped_public": 0,
+      "untyped_public_per_kloc": 0.0
+    },
+    {
+      "bare_except": 0,
+      "bare_except_per_kloc": 0.0,
+      "broad_except_silent": 62,
+      "broad_except_silent_per_kloc": 1.0480585560457765,
+      "call_without_deadline": 0,
+      "call_without_deadline_per_kloc": 0.0,
+      "env_in_rule": 28,
+      "env_in_rule_per_kloc": 0.4733167672464797,
+      "full_name": "filthyrake/vlog",
+      "head_sha": "0560071dac8cab4762176c83e8efa4f8d416695e",
+      "lang_group": "python",
+      "missing_blobs": 0,
+      "mutable_default": 0,
+      "mutable_default_per_kloc": 0.0,
+      "own_files": 128,
+      "own_loc": 59157,
+      "read_default": 540,
+      "read_default_per_kloc": 9.128251939753538,
+      "repo_id": "1109222527",
+      "requires_typed": 0,
+      "untyped_public": 0,
+      "untyped_public_per_kloc": 0.0
+    },
+    {
+      "bare_except": 0,
+      "bare_except_per_kloc": 0.0,
+      "broad_except_silent": 46,
+      "broad_except_silent_per_kloc": 4.023792862141358,
+      "call_without_deadline": 0,
+      "call_without_deadline_per_kloc": 0.0,
+      "env_in_rule": 4,
+      "env_in_rule_per_kloc": 0.34989503149055284,
+      "full_name": "EvanParish/notify_api_admin_tool",
+      "head_sha": "08ba9e898b8964846a12233f1462f963dc33fc87",
+      "lang_group": "python",
+      "missing_blobs": 0,
+      "mutable_default": 0,
+      "mutable_default_per_kloc": 0.0,
+      "own_files": 38,
+      "own_loc": 11432,
+      "read_default": 120,
+      "read_default_per_kloc": 10.496850944716584,
+      "repo_id": "1121817726",
+      "requires_typed": 0,
+      "untyped_public": 0,
+      "untyped_public_per_kloc": 0.0
+    },
+    {
+      "bare_except": 0,
+      "bare_except_per_kloc": 0.0,
+      "broad_except_silent": 50,
+      "broad_except_silent_per_kloc": 1.5682830437237312,
+      "call_without_deadline": 0,
+      "call_without_deadline_per_kloc": 0.0,
+      "env_in_rule": 88,
+      "env_in_rule_per_kloc": 2.760178156953767,
+      "full_name": "Hackerdomarketing/Formacao-delta-11",
+      "head_sha": "0fe9fe6f208d581b5f31f8c1d547bc8fe798626d",
+      "lang_group": "python",
+      "missing_blobs": 0,
+      "mutable_default": 0,
+      "mutable_default_per_kloc": 0.0,
+      "own_files": 67,
+      "own_loc": 31882,
+      "read_default": 532,
+      "read_default_per_kloc": 16.6865315852205,
+      "repo_id": "1151986513",
+      "requires_typed": 0,
+      "untyped_public": 0,
+      "untyped_public_per_kloc": 0.0
+    },
+    {
+      "bare_except": 0,
+      "bare_except_per_kloc": 0.0,
+      "broad_except_silent": 15,
+      "broad_except_silent_per_kloc": 0.9866473722291653,
+      "call_without_deadline": 0,
+      "call_without_deadline_per_kloc": 0.0,
+      "env_in_rule": 2,
+      "env_in_rule_per_kloc": 0.1315529829638887,
+      "full_name": "saisumantatgit/agents-infra",
+      "head_sha": "a4420da64f2b661881a8c8c3d9a36e0436771037",
+      "lang_group": "python",
+      "missing_blobs": 0,
+      "mutable_default": 0,
+      "mutable_default_per_kloc": 0.0,
+      "own_files": 58,
+      "own_loc": 15203,
+      "read_default": 39,
+      "read_default_per_kloc": 2.5652831677958297,
+      "repo_id": "1187273402",
+      "requires_typed": 0,
+      "untyped_public": 0,
+      "untyped_public_per_kloc": 0.0
+    },
+    {
+      "bare_except": 0,
+      "bare_except_per_kloc": 0.0,
+      "broad_except_silent": 254,
+      "broad_except_silent_per_kloc": 2.1883157722428512,
+      "call_without_deadline": 0,
+      "call_without_deadline_per_kloc": 0.0,
+      "env_in_rule": 118,
+      "env_in_rule_per_kloc": 1.016619138286049,
+      "full_name": "Graphify-Labs/graphify",
+      "head_sha": "05849b4d4fca94a4cba8b70501346720246106ed",
+      "lang_group": "python",
+      "missing_blobs": 0,
+      "mutable_default": 0,
+      "mutable_default_per_kloc": 0.0,
+      "own_files": 128,
+      "own_loc": 116071,
+      "read_default": 2694,
+      "read_default_per_kloc": 23.20993185205607,
+      "repo_id": "1200597263",
+      "requires_typed": 0,
+      "untyped_public": 0,
+      "untyped_public_per_kloc": 0.0
+    },
+    {
+      "bare_except": 0,
+      "bare_except_per_kloc": 0.0,
+      "broad_except_silent": 65,
+      "broad_except_silent_per_kloc": 1.9413416163908965,
+      "call_without_deadline": 3,
+      "call_without_deadline_per_kloc": 0.08960038229496446,
+      "env_in_rule": 23,
+      "env_in_rule_per_kloc": 0.6869362642613942,
+      "full_name": "yebof/quant-agent",
+      "head_sha": "beb4f6b4ea3e843e83b3016a702d629251dc2dd9",
+      "lang_group": "python",
+      "missing_blobs": 0,
+      "mutable_default": 0,
+      "mutable_default_per_kloc": 0.0,
+      "own_files": 64,
+      "own_loc": 33482,
+      "read_default": 962,
+      "read_default_per_kloc": 28.731855922585268,
+      "repo_id": "1208349863",
+      "requires_typed": 0,
+      "untyped_public": 0,
+      "untyped_public_per_kloc": 0.0
+    },
+    {
+      "bare_except": 0,
+      "bare_except_per_kloc": 0.0,
+      "broad_except_silent": 19,
+      "broad_except_silent_per_kloc": 1.481597005614473,
+      "call_without_deadline": 0,
+      "call_without_deadline_per_kloc": 0.0,
+      "env_in_rule": 5,
+      "env_in_rule_per_kloc": 0.3898939488459139,
+      "full_name": "webwerkwien/contao-ai-cli",
+      "head_sha": "1adaf9c651b626934451f486f17af4e318682a7a",
+      "lang_group": "python",
+      "missing_blobs": 0,
+      "mutable_default": 0,
+      "mutable_default_per_kloc": 0.0,
+      "own_files": 106,
+      "own_loc": 12824,
+      "read_default": 163,
+      "read_default_per_kloc": 12.710542732376794,
+      "repo_id": "1214075621",
+      "requires_typed": 0,
+      "untyped_public": 0,
+      "untyped_public_per_kloc": 0.0
+    },
+    {
+      "bare_except": 0,
+      "bare_except_per_kloc": 0.0,
+      "broad_except_silent": 22,
+      "broad_except_silent_per_kloc": 0.5088234613872378,
+      "call_without_deadline": 0,
+      "call_without_deadline_per_kloc": 0.0,
+      "env_in_rule": 3,
+      "env_in_rule_per_kloc": 0.06938501746189606,
+      "full_name": "bygama/Ynara",
+      "head_sha": "49a566fe2c471b2738abcfac803836bdaf362b18",
+      "lang_group": "python",
+      "missing_blobs": 0,
+      "mutable_default": 0,
+      "mutable_default_per_kloc": 0.0,
+      "own_files": 270,
+      "own_loc": 43237,
+      "read_default": 204,
+      "read_default_per_kloc": 4.718181187408932,
+      "repo_id": "1241778248",
+      "requires_typed": 0,
+      "untyped_public": 0,
+      "untyped_public_per_kloc": 0.0
+    },
+    {
+      "as_on_external": 1,
+      "as_on_external_per_kloc": 0.01997682688081825,
+      "call_without_deadline": 33,
+      "call_without_deadline_per_kloc": 0.6592352870670023,
+      "caught_hidden": 57,
+      "caught_hidden_per_kloc": 1.1386791322066403,
+      "env_in_rule": 123,
+      "env_in_rule_per_kloc": 2.457149706340645,
+      "explicit_any": 64,
+      "explicit_any_per_kloc": 1.278516920372368,
+      "full_name": "thedaviddias/llms-txt-hub",
+      "head_sha": "c62bcba61d1ba5170e1f05733b6884b8ee4483ed",
+      "lang_group": "ts_js",
+      "missing_blobs": 0,
+      "non_null_assertion": 11,
+      "non_null_assertion_per_kloc": 0.21974509568900075,
+      "own_files": 467,
+      "own_loc": 50058,
+      "read_default": 183,
+      "read_default_per_kloc": 3.6557593191897397,
+      "repo_id": "936151330",
+      "requires_typed": 0,
+      "ts_ignore": 0,
+      "ts_ignore_per_kloc": 0.0
+    },
+    {
+      "as_on_external": 27,
+      "as_on_external_per_kloc": 0.8870490833826138,
+      "call_without_deadline": 1,
+      "call_without_deadline_per_kloc": 0.03285366975491162,
+      "caught_hidden": 92,
+      "caught_hidden_per_kloc": 3.0225376174518694,
+      "env_in_rule": 19,
+      "env_in_rule_per_kloc": 0.6242197253433208,
+      "explicit_any": 2,
+      "explicit_any_per_kloc": 0.06570733950982324,
+      "full_name": "Wolfe-Jam/faf-cli",
+      "head_sha": "c5b067e37c76b47a2314f268b778afbf0077923d",
+      "lang_group": "ts_js",
+      "missing_blobs": 0,
+      "non_null_assertion": 43,
+      "non_null_assertion_per_kloc": 1.4127077994611998,
+      "own_files": 148,
+      "own_loc": 30438,
+      "read_default": 382,
+      "read_default_per_kloc": 12.55010184637624,
+      "repo_id": "1046716559",
+      "requires_typed": 0,
+      "ts_ignore": 0,
+      "ts_ignore_per_kloc": 0.0
+    },
+    {
+      "as_on_external": 6,
+      "as_on_external_per_kloc": 0.22972662531587412,
+      "call_without_deadline": 9,
+      "call_without_deadline_per_kloc": 0.34458993797381116,
+      "caught_hidden": 33,
+      "caught_hidden_per_kloc": 1.2634964392373076,
+      "env_in_rule": 21,
+      "env_in_rule_per_kloc": 0.8040431886055593,
+      "explicit_any": 233,
+      "explicit_any_per_kloc": 8.921050616433112,
+      "full_name": "helius-labs/core-ai",
+      "head_sha": "2729aa87175cdee20f1bb014a372661a04cb7082",
+      "lang_group": "ts_js",
+      "missing_blobs": 0,
+      "non_null_assertion": 38,
+      "non_null_assertion_per_kloc": 1.4549352936672026,
+      "own_files": 124,
+      "own_loc": 26118,
+      "read_default": 287,
+      "read_default_per_kloc": 10.988590244275978,
+      "repo_id": "1150473818",
+      "requires_typed": 0,
+      "ts_ignore": 0,
+      "ts_ignore_per_kloc": 0.0
+    },
+    {
+      "as_on_external": 0,
+      "as_on_external_per_kloc": 0.0,
+      "call_without_deadline": 2,
+      "call_without_deadline_per_kloc": 0.7057163020465773,
+      "caught_hidden": 13,
+      "caught_hidden_per_kloc": 4.587155963302752,
+      "env_in_rule": 0,
+      "env_in_rule_per_kloc": 0.0,
+      "explicit_any": 0,
+      "explicit_any_per_kloc": 0.0,
+      "full_name": "funAgent/ai-bubu",
+      "head_sha": "3a327b6f6526a2b4f6bc9abedf3f29bc651f0c2b",
+      "lang_group": "ts_js",
+      "missing_blobs": 0,
+      "non_null_assertion": 4,
+      "non_null_assertion_per_kloc": 1.4114326040931546,
+      "own_files": 33,
+      "own_loc": 2834,
+      "read_default": 11,
+      "read_default_per_kloc": 3.881439661256175,
+      "repo_id": "1200445909",
+      "requires_typed": 0,
+      "ts_ignore": 0,
+      "ts_ignore_per_kloc": 0.0
+    },
+    {
+      "as_on_external": 82,
+      "as_on_external_per_kloc": 0.5722260990928123,
+      "call_without_deadline": 1,
+      "call_without_deadline_per_kloc": 0.006978367062107467,
+      "caught_hidden": 354,
+      "caught_hidden_per_kloc": 2.470341939986043,
+      "env_in_rule": 195,
+      "env_in_rule_per_kloc": 1.360781577110956,
+      "explicit_any": 41,
+      "explicit_any_per_kloc": 0.28611304954640615,
+      "full_name": "phantomyard/phantombot",
+      "head_sha": "f6bb94b80ac3c96bb9ec216e6458e47aeaa54c51",
+      "lang_group": "ts_js",
+      "missing_blobs": 0,
+      "non_null_assertion": 408,
+      "non_null_assertion_per_kloc": 2.8471737613398465,
+      "own_files": 429,
+      "own_loc": 143300,
+      "read_default": 1729,
+      "read_default_per_kloc": 12.06559665038381,
+      "repo_id": "1226371446",
+      "requires_typed": 0,
+      "ts_ignore": 0,
+      "ts_ignore_per_kloc": 0.0
+    },
+    {
+      "as_on_external": 11,
+      "as_on_external_per_kloc": 0.6201375577855451,
+      "call_without_deadline": 8,
+      "call_without_deadline_per_kloc": 0.45100913293494194,
+      "caught_hidden": 40,
+      "caught_hidden_per_kloc": 2.2550456646747095,
+      "env_in_rule": 174,
+      "env_in_rule_per_kloc": 9.809448641334987,
+      "explicit_any": 69,
+      "explicit_any_per_kloc": 3.8899537715638743,
+      "full_name": "sera-cx/sera-agents",
+      "head_sha": "9331804e5e0c8d7d3379f9f4baa038d65112c583",
+      "lang_group": "ts_js",
+      "missing_blobs": 0,
+      "non_null_assertion": 14,
+      "non_null_assertion_per_kloc": 0.7892659826361483,
+      "own_files": 125,
+      "own_loc": 17738,
+      "read_default": 328,
+      "read_default_per_kloc": 18.491374450332618,
+      "repo_id": "1237428154",
+      "requires_typed": 0,
+      "ts_ignore": 0,
+      "ts_ignore_per_kloc": 0.0
+    },
+    {
+      "as_on_external": 38,
+      "as_on_external_per_kloc": 0.3781169774522876,
+      "call_without_deadline": 3,
+      "call_without_deadline_per_kloc": 0.0298513403251806,
+      "caught_hidden": 43,
+      "caught_hidden_per_kloc": 0.4278692113275886,
+      "env_in_rule": 19,
+      "env_in_rule_per_kloc": 0.1890584887261438,
+      "explicit_any": 29,
+      "explicit_any_per_kloc": 0.2885629564767458,
+      "full_name": "constructorfabric/gears-frontx",
+      "head_sha": "b492f028654fe7fa656cf45bee4d45242ea27e61",
+      "lang_group": "ts_js",
+      "missing_blobs": 0,
+      "non_null_assertion": 71,
+      "non_null_assertion_per_kloc": 0.7064817210292742,
+      "own_files": 788,
+      "own_loc": 100498,
+      "read_default": 416,
+      "read_default_per_kloc": 4.139385858425043,
+      "repo_id": "1246434876",
+      "requires_typed": 0,
+      "ts_ignore": 0,
+      "ts_ignore_per_kloc": 0.0
+    },
+    {
+      "as_on_external": 328,
+      "as_on_external_per_kloc": 0.7419438022810247,
+      "call_without_deadline": 494,
+      "call_without_deadline_per_kloc": 1.1174397509964216,
+      "caught_hidden": 1397,
+      "caught_hidden_per_kloc": 3.160047231056682,
+      "env_in_rule": 160,
+      "env_in_rule_per_kloc": 0.3619238059907438,
+      "explicit_any": 5,
+      "explicit_any_per_kloc": 0.011310118937210744,
+      "full_name": "Vibisual/vibisual",
+      "head_sha": "546f8b54d1bbb22638d52f7fcfb6f078da10fc7b",
+      "lang_group": "ts_js",
+      "missing_blobs": 0,
+      "non_null_assertion": 1204,
+      "non_null_assertion_per_kloc": 2.723476640080347,
+      "own_files": 2494,
+      "own_loc": 442082,
+      "read_default": 6631,
+      "read_default_per_kloc": 14.999479734528888,
+      "repo_id": "1249780326",
+      "requires_typed": 0,
+      "ts_ignore": 0,
+      "ts_ignore_per_kloc": 0.0
+    },
+    {
+      "as_on_external": 30,
+      "as_on_external_per_kloc": 1.3279036827195467,
+      "call_without_deadline": 1,
+      "call_without_deadline_per_kloc": 0.044263456090651555,
+      "caught_hidden": 36,
+      "caught_hidden_per_kloc": 1.593484419263456,
+      "env_in_rule": 10,
+      "env_in_rule_per_kloc": 0.4426345609065156,
+      "explicit_any": 5,
+      "explicit_any_per_kloc": 0.2213172804532578,
+      "full_name": "neural-axis/VibeDoctor",
+      "head_sha": "29fcc961009f0e335bdf2f6cfba550a68d126add",
+      "lang_group": "ts_js",
+      "missing_blobs": 0,
+      "non_null_assertion": 21,
+      "non_null_assertion_per_kloc": 0.9295325779036827,
+      "own_files": 130,
+      "own_loc": 22592,
+      "read_default": 400,
+      "read_default_per_kloc": 17.705382436260624,
+      "repo_id": "1253700986",
+      "requires_typed": 0,
+      "ts_ignore": 0,
+      "ts_ignore_per_kloc": 0.0
+    },
+    {
+      "as_on_external": 56,
+      "as_on_external_per_kloc": 0.6113336899446524,
+      "call_without_deadline": 0,
+      "call_without_deadline_per_kloc": 0.0,
+      "caught_hidden": 185,
+      "caught_hidden_per_kloc": 2.0195845114242985,
+      "env_in_rule": 60,
+      "env_in_rule_per_kloc": 0.6550003820835563,
+      "explicit_any": 9,
+      "explicit_any_per_kloc": 0.09825005731253343,
+      "full_name": "knowledgeislands/ki-agent-backpack",
+      "head_sha": "1e6dbe6237265ed4d2eefdbaa97fb164f9ef927b",
+      "lang_group": "ts_js",
+      "missing_blobs": 0,
+      "non_null_assertion": 0,
+      "non_null_assertion_per_kloc": 0.0,
+      "own_files": 626,
+      "own_loc": 91603,
+      "read_default": 755,
+      "read_default_per_kloc": 8.242088141218082,
+      "repo_id": "1253808829",
+      "requires_typed": 0,
+      "ts_ignore": 0,
+      "ts_ignore_per_kloc": 0.0
+    }
+  ],
+  "inputs": {
+    "cache": "/home/localadm/projects/arch-mimicry/data/corpora/wave1/data/cache/repos",
+    "canonical": "data/samples/wave1_commit_samples_canonical_overrides_2026-12-20.csv",
+    "canonical_sha256": "798d968fb8edf2e3b8454b26a9ef5a82a4e59096cab4d71f59af9339bbde841e",
+    "config": "/home/localadm/projects/arch-mimicry/tmp/worktrees/031/configs/wave1.yaml",
+    "requires_typed_repos": 24,
+    "rules_python": "tmp/031_inventory/rules_python.json"
+  },
+  "mode": "pilot",
+  "pilot_repos": {
+    "python": [
+      {
+        "full_name": "webwerkwien/contao-ai-cli",
+        "repo_id": "1214075621"
+      },
+      {
+        "full_name": "vladbrincoveanu/ImmoAgent",
+        "repo_id": "1014914884"
+      },
+      {
+        "full_name": "filthyrake/vlog",
+        "repo_id": "1109222527"
+      },
+      {
+        "full_name": "saisumantatgit/agents-infra",
+        "repo_id": "1187273402"
+      },
+      {
+        "full_name": "yebof/quant-agent",
+        "repo_id": "1208349863"
+      },
+      {
+        "full_name": "tsk-brc/shift-table",
+        "repo_id": "1009672325"
+      },
+      {
+        "full_name": "Graphify-Labs/graphify",
+        "repo_id": "1200597263"
+      },
+      {
+        "full_name": "Hackerdomarketing/Formacao-delta-11",
+        "repo_id": "1151986513"
+      },
+      {
+        "full_name": "EvanParish/notify_api_admin_tool",
+        "repo_id": "1121817726"
+      },
+      {
+        "full_name": "bygama/Ynara",
+        "repo_id": "1241778248"
+      }
+    ],
+    "ts_js": [
+      {
+        "full_name": "Vibisual/vibisual",
+        "repo_id": "1249780326"
+      },
+      {
+        "full_name": "phantomyard/phantombot",
+        "repo_id": "1226371446"
+      },
+      {
+        "full_name": "sera-cx/sera-agents",
+        "repo_id": "1237428154"
+      },
+      {
+        "full_name": "Wolfe-Jam/faf-cli",
+        "repo_id": "1046716559"
+      },
+      {
+        "full_name": "constructorfabric/gears-frontx",
+        "repo_id": "1246434876"
+      },
+      {
+        "full_name": "helius-labs/core-ai",
+        "repo_id": "1150473818"
+      },
+      {
+        "full_name": "knowledgeislands/ki-agent-backpack",
+        "repo_id": "1253808829"
+      },
+      {
+        "full_name": "funAgent/ai-bubu",
+        "repo_id": "1200445909"
+      },
+      {
+        "full_name": "neural-axis/VibeDoctor",
+        "repo_id": "1253700986"
+      },
+      {
+        "full_name": "thedaviddias/llms-txt-hub",
+        "repo_id": "936151330"
+      }
+    ]
+  },
+  "sample": {
+    "python_repos": 10,
+    "python_rows": 106,
+    "repos": 20,
+    "rows": 216,
+    "rows_missing_after_errors": 0,
+    "ts_js_repos": 10,
+    "ts_js_rows": 110
+  },
+  "seed": 20261231,
+  "task": "031",
+  "thresholds": {
+    "python:bare_except": {
+      "control_jev_passed": true,
+      "head_occurrences": 0,
+      "head_repos_with_any": 0,
+      "kind": "bare_except",
+      "language": "python",
+      "passed": false,
+      "repos_with_dose_range_gt_zero": 0
+    },
+    "python:broad_except_silent": {
+      "control_jev_passed": true,
+      "head_occurrences": 607,
+      "head_repos_with_any": 10,
+      "kind": "broad_except_silent",
+      "language": "python",
+      "passed": true,
+      "repos_with_dose_range_gt_zero": 7
+    },
+    "python:call_without_deadline": {
+      "control_jev_passed": true,
+      "head_occurrences": 3,
+      "head_repos_with_any": 1,
+      "kind": "call_without_deadline",
+      "language": "python",
+      "passed": false,
+      "repos_with_dose_range_gt_zero": 0
+    },
+    "python:env_in_rule": {
+      "control_jev_passed": true,
+      "head_occurrences": 391,
+      "head_repos_with_any": 9,
+      "kind": "env_in_rule",
+      "language": "python",
+      "passed": true,
+      "repos_with_dose_range_gt_zero": 5
+    },
+    "python:mutable_default": {
+      "control_jev_passed": true,
+      "head_occurrences": 0,
+      "head_repos_with_any": 0,
+      "kind": "mutable_default",
+      "language": "python",
+      "passed": false,
+      "repos_with_dose_range_gt_zero": 0
+    },
+    "python:read_default": {
+      "control_jev_passed": true,
+      "head_occurrences": 5981,
+      "head_repos_with_any": 10,
+      "kind": "read_default",
+      "language": "python",
+      "passed": true,
+      "repos_with_dose_range_gt_zero": 10
+    },
+    "python:untyped_public": {
+      "control_jev_passed": true,
+      "head_occurrences": 0,
+      "head_repos_with_any": 0,
+      "kind": "untyped_public",
+      "language": "python",
+      "passed": false,
+      "repos_with_dose_range_gt_zero": 0
+    },
+    "ts_js:as_on_external": {
+      "control_jev_passed": true,
+      "head_occurrences": 579,
+      "head_repos_with_any": 9,
+      "kind": "as_on_external",
+      "language": "ts_js",
+      "passed": true,
+      "repos_with_dose_range_gt_zero": 7
+    },
+    "ts_js:call_without_deadline": {
+      "control_jev_passed": true,
+      "head_occurrences": 552,
+      "head_repos_with_any": 9,
+      "kind": "call_without_deadline",
+      "language": "ts_js",
+      "passed": true,
+      "repos_with_dose_range_gt_zero": 6
+    },
+    "ts_js:caught_hidden": {
+      "control_jev_passed": true,
+      "head_occurrences": 2250,
+      "head_repos_with_any": 10,
+      "kind": "caught_hidden",
+      "language": "ts_js",
+      "passed": true,
+      "repos_with_dose_range_gt_zero": 10
+    },
+    "ts_js:env_in_rule": {
+      "control_jev_passed": true,
+      "head_occurrences": 781,
+      "head_repos_with_any": 9,
+      "kind": "env_in_rule",
+      "language": "ts_js",
+      "passed": true,
+      "repos_with_dose_range_gt_zero": 8
+    },
+    "ts_js:explicit_any": {
+      "control_jev_passed": true,
+      "head_occurrences": 457,
+      "head_repos_with_any": 9,
+      "kind": "explicit_any",
+      "language": "ts_js",
+      "passed": true,
+      "repos_with_dose_range_gt_zero": 5
+    },
+    "ts_js:non_null_assertion": {
+      "control_jev_passed": true,
+      "head_occurrences": 1814,
+      "head_repos_with_any": 9,
+      "kind": "non_null_assertion",
+      "language": "ts_js",
+      "passed": true,
+      "repos_with_dose_range_gt_zero": 9
+    },
+    "ts_js:read_default": {
+      "control_jev_passed": true,
+      "head_occurrences": 11122,
+      "head_repos_with_any": 10,
+      "kind": "read_default",
+      "language": "ts_js",
+      "passed": true,
+      "repos_with_dose_range_gt_zero": 10
+    },
+    "ts_js:ts_ignore": {
+      "control_jev_passed": true,
+      "head_occurrences": 0,
+      "head_repos_with_any": 0,
+      "kind": "ts_ignore",
+      "language": "ts_js",
+      "passed": false,
+      "repos_with_dose_range_gt_zero": 0
+    }
+  },
+  "validation": {
+    "added_own_lines_mismatches": 0,
+    "files_touched_mismatches": 0,
+    "missing_own_blobs": 0,
+    "old_new_gross_mismatches": 0,
+    "touched_loc_mismatches": 0
+  },
+  "validation_detail": {
+    "added_own_lines_mismatches": [],
+    "files_touched_mismatches": [],
+    "missing_own_blobs": [],
+    "old_new_gross_mismatches": [],
+    "touched_loc_mismatches": []
+  }
+}
