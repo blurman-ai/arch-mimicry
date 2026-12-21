@@ -152,6 +152,10 @@ def parse_file(path: str, text: str) -> ParsedFile:
         result = _parse_treesitter(path, text, language)
     from .debt_kinds_031 import attach_extra_kinds
     attach_extra_kinds(result, text)
+    # DECISION 2026-12-21 (#032): frozen wave-2 complex_condition kind,
+    # attached here so every parsed blob carries it like the #031 kinds.
+    from .debt_kinds_w2 import attach_w2
+    attach_w2(result, text)
     return result
 
 
