@@ -10,6 +10,16 @@ The adapter sends one candidate per call: the commit message, the own-code diff
 lines, the fragment before the change and the fragment after the change. The
 question is a `choice` over `{dirty, clean, unclear}`.
 
+> **Аудит точности 22.12.2026.** Лексемные определения этих карточек точно
+> воспроизводятся статическими детекторами, но совпадение лексемы с контурной
+> грязью — свойство корпуса, измеренное отдельно: `swallowed_error` — 15,6%
+> настоящей грязи в новых событиях (ручной эталон 90 фрагментов), исправленная
+> контурная карточка аудита — `tmp/newfiles/SWALLOW_AUDIT_CARD_V2.md`
+> (согласие с эталоном 90%); разбор — `tmp/newfiles/CORRECTED_VERDICT.md`.
+> Лексема `catch: return default` в K1-пилоте шире замороженной лексемы волны 1
+> (тело буквально пустое) — для чисел волн действуют определения детекторов,
+> не этой карточки.
+
 ## Procedure
 
 1. The search (step 1) is already done: the candidate below is the place it found.

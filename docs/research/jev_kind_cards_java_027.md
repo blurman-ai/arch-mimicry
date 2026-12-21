@@ -10,6 +10,11 @@ The adapter sends one candidate per call: the commit message, the own-code diff
 lines, the fragment before the change and the fragment after the change. The
 question is a `choice` over `{dirty, clean, unclear}`.
 
+> **Перекрёстная осторожность 22.12.2026.** Аудит TS/JS `caught_hidden` (#031)
+> показал 0/20 контурной грязи — fallback-обработчики в том корпусе почти всегда
+> идиоматичны. Для Java-корпуса это не измерено; читать диагонали #027–#029 с
+> этой осторожностью. Разбор — `tmp/newfiles/CORRECTED_VERDICT.md`.
+
 ## Procedure
 
 1. The search (step 1) is already done: the candidate below is the place it found.
