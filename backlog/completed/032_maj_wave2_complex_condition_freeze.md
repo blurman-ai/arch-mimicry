@@ -2,7 +2,8 @@
 
 **Created:** 2026-12-21
 **Started:** 2026-12-21
-**Status:** done in branch, awaiting merge decision
+**Finished:** 2026-12-21
+**Status:** completed
 **Module:** SIGNALS / ANALYSIS / `src/archmimicry/debt_kinds_w2.py`, `scripts/wave2_complex_condition.py`
 **Priority:** major
 **Difficulty:** L
@@ -55,5 +56,5 @@
 Замороженный прогон закончен в день заморозки. Python β = 0,60 [0,26; 0,90],
 TS/JS β = 0,78 [0,23; 1,25] — оба видово-специфичны, плацебо в хвосте;
 Java недомощена (29 эффективных репо), вердикта нет. Отчёт
-`reports/mimicry/wave2_complex_condition_2026-12-21.md` в ветке
-`feat/032-complex-condition-wave2`, ждёт решения владельца о мерже в main.
+`reports/mimicry/wave2_complex_condition_2026-12-21.md` — влито в main вместе с #031
+21.12.2026 по решению владельца.
