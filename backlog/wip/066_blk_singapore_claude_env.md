@@ -1,7 +1,8 @@
 # [EXPERIMENT][INFRA] Подготовить среду на Singapore для запуска Claude Haiku, Sonnet и Opus
 
-**Status:** new
-**Module:** EXPERIMENT / `scripts/sync_stimuli_singapore.py`, `scripts/run_subjects_singapore.py`, `reports/experiments/066_singapore_claude_env.md`
+**Started:** 2026-12-25
+**Status:** wip
+**Module:** EXPERIMENT / `scripts/run_subjects_singapore.py`, `reports/experiments/066_opus_singapore_measurement.md`
 **Priority:** blocker
 **Difficulty:** M
 **Blocks:** #068, #069
@@ -44,4 +45,11 @@
 1. На `Singapore` все три модели (`claude-haiku-5-5`, `claude-sonnet-5-6`, `claude-opus-5-6`) успешно завершили по 1 дымовому прогону по подписке (`status: ok`, `head_commit != base_commit`).
 2. Три непустых `.diff`-файла и `results.jsonl` сохранены и читаются проверочным скриптом на `legion`.
 3. В репозитории стимулов на `Singapore` отсутствует `origin`, а после завершения дымового прогона нет зависших активных дочерних тредов.
-4. В `reports/experiments/066_singapore_claude_env.md` записана точная однострочная команда запуска пачки прогонов для #068 и #069.
+4. В `reports/experiments/066_opus_singapore_measurement.md` записана точная однострочная команда запуска пачки прогонов для #068 и #069.
+
+## Done
+
+- На `Singapore:/home/bot73/projects/mimicry-stimuli` заданы `user.name=Developer`, `user.email=dev@example.com`, удалён `remote.origin`, сверены SHA стимульных веток.
+- В `.claude/worktrees/066-opus-singapore` (ветка `feat/066-opus-singapore`, коммит `8fdacb0`) написан и проверен `scripts/run_subjects_singapore.py` (съём диффа по `ssh singapore-key`, удаление дочернего треда/worktree/ветки `bb/*` после прогона, предохранитель квоты Pro).
+- Собраны 7 ранее готовых прогонов `claude-opus-5-6` из `thr_a5jepvssa6` и выполнены 11 новых парных прогонов (`11/11 ok`, расход пятичасового окна `63% → 74%`, недельного `36% → 36%`). Итого 18 прогонов (9 полных пар), отчёт и диффы — в ветке `feat/066-opus-singapore` (`reports/experiments/066_opus_singapore_measurement.md`, `data/experiments/066/`).
+- Осталось для закрытия #066: дымовой/парный прогон `haiku` и `sonnet` тем же раннером (`--models haiku,sonnet`).
