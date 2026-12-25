@@ -1,14 +1,12 @@
 # [PAPER] Статья ECOOP 2027 и пакет воспроизведения
 
-**Created:** 2026-12-19
-**Started:** —
 **Status:** new
 **Module:** PAPER / `paper/`, `reports/`
 **Priority:** critical
 **Difficulty:** L
 **Blocks:** —
-**Blocked by:** #018 (главная оценка), #013, тезис владельца; по возможности #011, #010, #015
-**Related:** cpparch `paper_icsa27/`, `zenodo_package_v2/` (образец пакета)
+**Blocked by:** #065, #071 (усиление доказательной базы на Claude и перестройка `paper/draft.tex`)
+**Related:** #066, #067, #068, #069, #070; cpparch `paper_icsa27/`, `zenodo_package_v2/` (образец пакета)
 
 ## Goal
 
