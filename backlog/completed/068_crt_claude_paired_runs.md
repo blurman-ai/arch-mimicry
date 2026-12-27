@@ -1,6 +1,6 @@
 # [EXPERIMENT] Прогнать симметричную матрицу Dirty vs Clean на Claude Haiku, Sonnet и Opus (Singapore)
 
-**Status:** new
+**Status:** completed
 **Module:** EXPERIMENT / `data/experiments/068/`, `reports/experiments/068_claude_paired_mimicry.md`
 **Priority:** critical
 **Difficulty:** L

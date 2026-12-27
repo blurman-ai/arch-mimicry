@@ -1,6 +1,6 @@
 # [PAPER][LIT] Обзор литературы и проверенный references.bib (20–30 ссылок)
 
-**Status:** new
+**Status:** completed
 **Module:** PAPER / `paper/references.bib`, `paper/draft.tex` (только §2 Background and related work)
 **Priority:** blocker
 **Difficulty:** M
