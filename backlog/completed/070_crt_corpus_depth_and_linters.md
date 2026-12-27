@@ -1,6 +1,6 @@
 # [CORPUS][ANALYSIS] Усилить корпусную часть #063: больше коммитов из готовых клонов, контроль линтеров и доаудит правил
 
-**Status:** new
+**Status:** completed
 **Module:** ANALYSIS / `scripts/measure_070_corpus.py`, `src/archmimicry/linter_config_070.py`, `reports/experiments/070_corpus_linters_and_depth.md`
 **Priority:** critical
 **Difficulty:** L
