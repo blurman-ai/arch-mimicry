@@ -1,8 +1,8 @@
 # [EXPERIMENT][INFRA] Подготовить среду на Singapore для запуска Claude Haiku, Sonnet и Opus
 
 **Started:** 2026-12-25
-**Status:** wip
-**Module:** EXPERIMENT / `scripts/run_subjects_singapore.py`, `reports/experiments/066_opus_singapore_measurement.md`
+**Status:** completed
+**Module:** EXPERIMENT / `scripts/run_subjects_singapore.py`, `reports/experiments/066_claude_generations_singapore.md`, `reports/experiments/066_opus_singapore_measurement.md`
 **Priority:** blocker
 **Difficulty:** M
 **Blocks:** #068, #069

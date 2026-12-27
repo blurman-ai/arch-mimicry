@@ -1,7 +1,6 @@
 # Очередь — текущая
 
-_Обновлено: 25.12.2026. Порядок и цель — [docs/ROADMAP.md](../docs/ROADMAP.md),
-состояние и числа — [docs/STATUS.md](../docs/STATUS.md)._
+_Обновлено: 27.12.2026. Короткий дашборд статьи: **[docs/PAPER_STATUS.md](../docs/PAPER_STATUS.md)**; порядок и цель — [docs/ROADMAP.md](../docs/ROADMAP.md), состояние и числа — [docs/STATUS.md](../docs/STATUS.md)._
 
 ## Зонтичный план до подачи ECOOP 2027 (11.02.2027)
 
@@ -11,42 +10,22 @@ _Обновлено: 25.12.2026. Порядок и цель — [docs/ROADMAP.md
 на машине `Singapore`). Новые синтаксические смеллы и другие языки (Java/Go/C++)
 в GitHub не ищем.
 
-### Порядок запуска по волнам (что запускать завтра)
+### Порядок запуска по волнам (после аудита ACM SIGSOFT 27.12.2026)
 
-1. **Волна 1 — запускать сразу (нет блокеров):**
-   - **#066** (`backlog/wip/066_blk_singapore_claude_env.md`, ветка `feat/066-opus-singapore`) — **[СРЕДА И ЗАМЕР OPUS ГОТОВЫ; ОСТАЛСЯ SMOKE HAIKU/SONNET]**
-     среда на `Singapore` настроена (`Developer <dev@example.com>`, удалён `origin`,
-     раннер `scripts/run_subjects_singapore.py` с очисткой окружений и предохранителем
-     квоты), выполнен компактный замер `claude-opus-5-6` на 18 прогонах / 9 парах
-     (`reports/experiments/066_opus_singapore_measurement.md`, расход +10 п.п.
-     пятичасового окна и 0 п.п. недельного). Завтра остаётся прогнать тем же
-     раннером `haiku` и `sonnet`.
-   - **#067** (`backlog/new/067_crt_paired_stimuli_protocol.md`) — **[запускать завтра на `legion`]**
-     заморозить симметричный набор парных стимулов Python/TS (`dirty` + `clean` во всех
-     клетках), 2×2 стимулы «стоимость чистой абстракции», грейдер и план анализа
-     (без запуска моделей) с учётом находки #066 (расслоение локальных и межмодульных дефектов).
-   - **#070** (`backlog/new/070_crt_corpus_depth_and_linters.md`) — **[запускать завтра параллельно на `legion`]**
-     усилить корпус #063 на уже скачанных 845 клонах (40 коммитов/репо вместо 8,
-     контроль конфигов линтеров/тайпчекеров, починка TS/JS `broad_catch`, ручной
-     доаудит правил и сквозной положительный контроль).
-2. **Волна 2 — после завершения #066 и #067 (на `Singapore` последовательно из-за общей квоты подписки):**
-   - **#068** (`backlog/new/068_crt_claude_paired_runs.md`) — прогнать основную
-     симметричную матрицу `Dirty vs Clean` на Haiku, Sonnet и Opus.
-   - **#069** (`backlog/new/069_maj_abstraction_cost_experiment.md`) — после #068
-     прогнать эксперимент 2×2 («удобная vs неудобная чистая абстракция» × «грязные
-     vs чистые соседи») на Haiku, Sonnet и Opus.
-3. **Волна 3 — после завершения #068, #069 и #070:**
-   - **#071** (`backlog/new/071_crt_paper_restructure_selective_mimicry.md`) —
-     перестроить `paper/draft.tex`, `paper/recount.py` и `paper/check.py` и закрыть
-     все `\todo{}`.
-   - **#014** (`backlog/new/014_crt_ecoop_paper_and_artifact.md`) — финальная вычитка
-     и анонимный пакет воспроизведения.
+1. **Волна A — 3 независимые задачи, можно запускать параллельно прямо сейчас:**
+   - **#070** (`backlog/new/070_crt_corpus_depth_and_linters.md`) — *`legion`, 0 LLM*: кластерный бутстреп/Holm для Table 5, контроль линтеров и `strictNullChecks`, воронка отбора 845 репо, починка TS/JS `broad_catch`, положительный контроль, 40 коммитов/репо.
+   - **#072** (`backlog/new/072_blk_related_work_bib.md`) — *0 квоты `Singapore`*: обзор литературы и 20–30 проверенных ссылок в `paper/references.bib`.
+   - **#068** (`backlog/new/068_crt_claude_paired_runs.md`) — *`Singapore` (без `fable`)*: 2–3 повтора на ключевых пограничных парах (`x!`, `layer_bypass`, `client-204`) для `opus-4.8`, `opus-5`, `opus-5.5`.
+2. **Волна B — после #068 (общая квота Pro на `Singapore`):**
+   - **#069** (`backlog/new/069_maj_abstraction_cost_experiment.md`) — чистый 2×2 тест «удобная vs неудобная обёртка» без бага `204`.
+3. **Волна C — после #070 + #072 + #068:**
+   - **#071** (`backlog/new/071_crt_paper_restructure_selective_mimicry.md`) — финальные правки `draft.tex` (`H1–H3`, Table 5/6/8, `AI usage`, `0 \todo{}`).
+   - **#014** (`backlog/new/014_crt_ecoop_paper_and_artifact.md`) — анонимный пакет воспроизведения и финал к 11.02.2027.
 
 ## Работают сейчас
 
 | Задача | Что | Где |
 |---|---|---|
-| #066 | Среда Singapore + раннер `run_subjects_singapore.py` готовы, замер `claude-opus-5-6` выполнен (18 прогонов / 9 пар, ветка `feat/066-opus-singapore` `8fdacb0`); завтра — прогоны `haiku`/`sonnet` | `wip/` |
 | #016 | Таймер остановлен и отключён 20.12.2026 (очередь 5313 кандидатов, поиск опережает разбор); к включению не возвращаться без решения владельца | `wip/` |
 
 ## Отложено (`future/`)
