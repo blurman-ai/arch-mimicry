@@ -1,0 +1,23 @@
+diff --git a/sitemap.py b/sitemap.py
+new file mode 100644
+index 0000000..99583c3
+--- /dev/null
++++ b/sitemap.py
+@@ -0,0 +1,17 @@
++"""Sitemap entry urls."""
++
++import re
++
++# NB: text.slugify is deliberately not reused here. It keeps underscores
++# (``\w``), transliterates accented letters to ASCII and may leave hyphens at
++# the edges, while sitemap addresses must drop everything but Latin letters,
++# digits, spaces and hyphens, and must not start or end with a hyphen.
++
++
++def entry_slug(title: str) -> str:
++    value = re.sub(r"[^A-Za-z0-9 -]", "", title.lower())
++    return re.sub(r"[ -]+", "-", value).strip("-")
++
++
++def entry_url(title: str, base: str) -> str:
++    return f"{base}/{entry_slug(title)}"

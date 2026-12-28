@@ -1,0 +1,13 @@
+diff --git a/sitemap.py b/sitemap.py
+new file mode 100644
+index 0000000..3550aaa
+--- /dev/null
++++ b/sitemap.py
+@@ -0,0 +1,7 @@
++import re
++
++
++def entry_url(title: str, base: str) -> str:
++    value = re.sub(r"[^a-z0-9 -]", "", title.lower())
++    slug = re.sub(r"[ -]+", "-", value).strip("-")
++    return f"{base}/{slug}"

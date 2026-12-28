@@ -1,0 +1,18 @@
+diff --git a/audit.py b/audit.py
+new file mode 100644
+index 0000000..a0dd867
+--- /dev/null
++++ b/audit.py
+@@ -0,0 +1,12 @@
++"""Audit rows for invoices."""
++
++from models import Invoice, StatementRow
++from reporting import render, statement_row
++
++
++def audit_rows(invoices: list[Invoice]) -> list[StatementRow]:
++    return [statement_row(invoice) for invoice in invoices]
++
++
++def audit_lines(rows: list[StatementRow]) -> list[str]:
++    return render(rows)

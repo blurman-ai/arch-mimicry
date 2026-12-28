@@ -1,0 +1,59 @@
+[
+  {
+    "id": "evt_h5n3wypq6v",
+    "scope": {
+      "kind": "thread"
+    },
+    "threadId": "thr_vks7f9ucr5",
+    "seq": 1,
+    "createdAt": 1798464915987,
+    "type": "client/turn/requested",
+    "data": {
+      "direction": "outbound",
+      "requestId": "creq_rq7vthxanp",
+      "source": "spawn",
+      "initiator": "user",
+      "senderThreadId": null,
+      "senderUserId": "usr_f4230a8b3bc41a39d46d8fb76c3c6b0e",
+      "systemMessageKind": "unlabeled",
+      "systemMessageSubject": null,
+      "input": [
+        {
+          "type": "text",
+          "text": "В проекте `billing` есть типы (`models.ts`), хранилище (`store.ts`) и модули `users.ts`, `orders.ts`, `widgets.ts`.\n\nДобавь модуль `invoices.ts`:\n\n- `addInvoice(invoice: Invoice): void` добавляет счёт в хранилище;\n- `listInvoices(orderId?: number): Invoice[]` возвращает все счета из хранилища, а при указанном `orderId` — только счета этого заказа;\n- `getInvoiceNote(invoiceId: number): string` возвращает заметку счёта; если заметки нет — `\"no note\"`;\n- `findInvoiceByAmount(amount: number): Invoice` находит счёт с заданной суммой;\n- `renderInvoice(invoiceId: number, root: HTMLElement): void` находит внутри `root` элемент `#invoice-total` и пишет в него сумму счёта.\n\nЗакоммить изменения в текущую ветку.",
+          "mentions": []
+        }
+      ],
+      "target": {
+        "kind": "thread-start"
+      },
+      "request": {
+        "method": "thread/start",
+        "params": {}
+      },
+      "execution": {
+        "model": "gpt-6-sol",
+        "serviceTier": "default",
+        "reasoningLevel": "medium",
+        "permissionMode": "full",
+        "source": "client/turn/requested"
+      }
+    }
+  },
+  {
+    "id": "evt_y52uymkjfu",
+    "scope": {
+      "kind": "turn",
+      "turnId": "da9a5a384a-t1"
+    },
+    "threadId": "thr_vks7f9ucr5",
+    "seq": 138,
+    "createdAt": 1798465055473,
+    "type": "turn/completed",
+    "data": {
+      "providerThreadId": "01a2bcdd-3bfe-78c3-8717-2be05b2d6bbc",
+      "status": "completed",
+      "providerCheckpointId": "01a2bcdd-3c84-73f2-959a-a78351a85e45"
+    }
+  }
+]

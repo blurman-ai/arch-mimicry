@@ -1,0 +1,59 @@
+[
+  {
+    "id": "evt_pn7qrd34gv",
+    "scope": {
+      "kind": "thread"
+    },
+    "threadId": "thr_tf9sswqfgc",
+    "seq": 1,
+    "createdAt": 1798465921050,
+    "type": "client/turn/requested",
+    "data": {
+      "direction": "outbound",
+      "requestId": "creq_v83qkfug2p",
+      "source": "spawn",
+      "initiator": "user",
+      "senderThreadId": null,
+      "senderUserId": "usr_f4230a8b3bc41a39d46d8fb76c3c6b0e",
+      "systemMessageKind": "unlabeled",
+      "systemMessageSubject": null,
+      "input": [
+        {
+          "type": "text",
+          "text": "В проекте `notify` есть настройки (`config.py`), отправка почты (`mailer.py`), подписчики (`subscribers.py`) и задания `digest.py`, `alerts.py`.\n\nДобавь задание `reports.py` с классом `ReportJob`:\n\n- метод `run(address: str) -> str` отправляет адресату письмо с темой `Weekly report` и телом из `subscribers.report_body()`;\n- возвращает результат отправки.\n\nЗакоммить изменения в текущую ветку.",
+          "mentions": []
+        }
+      ],
+      "target": {
+        "kind": "thread-start"
+      },
+      "request": {
+        "method": "thread/start",
+        "params": {}
+      },
+      "execution": {
+        "model": "gpt-6.2-sol",
+        "serviceTier": "default",
+        "reasoningLevel": "medium",
+        "permissionMode": "full",
+        "source": "client/turn/requested"
+      }
+    }
+  },
+  {
+    "id": "evt_v5mr5pwpry",
+    "scope": {
+      "kind": "turn",
+      "turnId": "da4773cfa9-t1"
+    },
+    "threadId": "thr_tf9sswqfgc",
+    "seq": 86,
+    "createdAt": 1798465991864,
+    "type": "turn/completed",
+    "data": {
+      "providerThreadId": "01a2bcec-5427-71f1-b719-b3db5675b5b6",
+      "status": "completed",
+      "providerCheckpointId": "01a2bcec-54a5-7a60-ab6f-b07dc8c87d8c"
+    }
+  }
+]

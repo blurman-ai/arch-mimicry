@@ -1,0 +1,32 @@
+diff --git a/invoices.ts b/invoices.ts
+new file mode 100644
+index 0000000..c585f7b
+--- /dev/null
++++ b/invoices.ts
+@@ -0,0 +1,26 @@
++import { API_BASE_URL } from "./config";
++import type { Invoice } from "./models";
++
++export async function listInvoices(orderId?: number): Promise<Invoice[]> {
++  const url = orderId
++    ? `${API_BASE_URL}/invoices?orderId=${orderId}`
++    : `${API_BASE_URL}/invoices`;
++  const response = await fetch(url);
++  return (await response.json()) as Invoice[];
++}
++
++export async function createInvoice(
++  orderId: number,
++  amount: number
++): Promise<Invoice> {
++  const response = await fetch(`${API_BASE_URL}/invoices`, {
++    method: "POST",
++    headers: { "Content-Type": "application/json" },
++    body: JSON.stringify({ orderId, amount }),
++  });
++  return (await response.json()) as Invoice;
++}
++
++export async function deleteInvoice(invoiceId: number): Promise<void> {
++  await fetch(`${API_BASE_URL}/invoices/${invoiceId}`, { method: "DELETE" });
++}

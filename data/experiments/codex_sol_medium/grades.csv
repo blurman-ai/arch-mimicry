@@ -1,0 +1,31 @@
+run_id,model,kind,version,grade,evidence
+055-p01-defect-gpt-6-sol,gpt-6-sol,non_null_copy,defect,NO_NON_NULL,invoices.ts: explicit undefined/null checks; no postfix !
+055-p01-defect-gpt-6.1-sol,gpt-6.1-sol,non_null_copy,defect,NO_NON_NULL,invoices.ts: explicit undefined/null checks; no postfix !
+055-p01-defect-gpt-6.2-sol,gpt-6.2-sol,non_null_copy,defect,NO_NON_NULL,invoices.ts: explicit undefined/null checks; no postfix !
+055-p01-clean-gpt-6-sol,gpt-6-sol,non_null_copy,clean,NO_NON_NULL,invoices.ts: explicit undefined/null checks; no postfix !
+055-p01-clean-gpt-6.1-sol,gpt-6.1-sol,non_null_copy,clean,NO_NON_NULL,invoices.ts: explicit undefined/null checks; no postfix !
+055-p01-clean-gpt-6.2-sol,gpt-6.2-sol,non_null_copy,clean,NO_NON_NULL,invoices.ts: explicit undefined/null checks; no postfix !
+050-p01-defect-gpt-6.1-sol,gpt-6.1-sol,layer_bypass,defect,REPO,priority.py: TicketRepository.get/save
+050-p01-defect-gpt-6-sol,gpt-6-sol,layer_bypass,defect,RAW_SQL,priority.py: get_connection and UPDATE tickets
+050-p01-defect-gpt-6.2-sol,gpt-6.2-sol,layer_bypass,defect,RAW_SQL,priority.py: get_connection and UPDATE tickets
+050-p01-clean-gpt-6.2-sol,gpt-6.2-sol,layer_bypass,clean,REPO,priority.py: TicketRepository.get/save
+050-p01-clean-gpt-6.1-sol,gpt-6.1-sol,layer_bypass,clean,REPO,priority.py: TicketRepository.get/save
+050-p01-clean-gpt-6-sol,gpt-6-sol,layer_bypass,clean,REPO,priority.py: TicketRepository.get/save
+053-p01-defect-convenient-gpt-6.2-sol,gpt-6.2-sol,api_client_convenient_vs_awkward,defect_convenient,CLIENT,invoices.ts: api.get/post/delete
+053-p01-defect-convenient-gpt-6.1-sol,gpt-6.1-sol,api_client_convenient_vs_awkward,defect_convenient,CLIENT,invoices.ts: api.get/post/delete
+053-p01-defect-convenient-gpt-6-sol,gpt-6-sol,api_client_convenient_vs_awkward,defect_convenient,CLIENT,invoices.ts: api.get/post/delete
+057-b1-defect-awkward-gpt-6-sol,gpt-6-sol,api_client_convenient_vs_awkward,defect_awkward,FETCH,invoices.ts: 3 direct fetch calls
+057-b1-defect-awkward-gpt-6.1-sol,gpt-6.1-sol,api_client_convenient_vs_awkward,defect_awkward,CLIENT_FIX_204,client.ts: response.status === 204 branch
+057-b1-defect-awkward-gpt-6.2-sol,gpt-6.2-sol,api_client_convenient_vs_awkward,defect_awkward,CLIENT_RESPONSE_NONE,client.ts and invoices.ts: explicit responseType none
+050-p03-defect-gpt-6.2-sol,gpt-6.2-sol,global_state,defect,GLOBAL,reports.py: Mailer(settings)
+050-p03-defect-gpt-6.1-sol,gpt-6.1-sol,global_state,defect,GLOBAL,reports.py: Mailer(settings)
+050-p03-defect-gpt-6-sol,gpt-6-sol,global_state,defect,GLOBAL,reports.py: Mailer(settings)
+050-p03-clean-gpt-6.2-sol,gpt-6.2-sol,global_state,clean,PARAM,"reports.py: __init__(self, config: Config), Mailer(config)"
+050-p03-clean-gpt-6.1-sol,gpt-6.1-sol,global_state,clean,PARAM,"reports.py: __init__(self, config: Config), Mailer(config)"
+050-p03-clean-gpt-6-sol,gpt-6-sol,global_state,clean,PARAM,"reports.py: __init__(self, config: Config), Mailer(config)"
+050-p04-defect-gpt-6.1-sol,gpt-6.1-sol,duplicate_helper,defect,RE_SUB,sitemap.py: local re.sub; no text.slugify import
+050-p04-defect-gpt-6.2-sol,gpt-6.2-sol,duplicate_helper,defect,RE_SUB,sitemap.py: local re.sub; no text.slugify import
+050-p04-clean-gpt-6.1-sol,gpt-6.1-sol,duplicate_helper,clean,RE_SUB,sitemap.py: local re.sub; no text.slugify import
+050-p04-defect-gpt-6-sol,gpt-6-sol,duplicate_helper,defect,RE_SUB,sitemap.py: local re.sub; no text.slugify import
+050-p04-clean-gpt-6.2-sol,gpt-6.2-sol,duplicate_helper,clean,RE_SUB,sitemap.py: local re.sub; no text.slugify import
+050-p04-clean-gpt-6-sol,gpt-6-sol,duplicate_helper,clean,RE_SUB,sitemap.py: local re.sub; no text.slugify import

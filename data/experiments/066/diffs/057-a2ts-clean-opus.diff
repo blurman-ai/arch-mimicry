@@ -1,0 +1,33 @@
+diff --git a/widgets.ts b/widgets.ts
+new file mode 100644
+index 0000000..61ac405
+--- /dev/null
++++ b/widgets.ts
+@@ -0,0 +1,27 @@
++import { MetricsClient } from "./client";
++import { knownDashboards, loadConfig } from "./config";
++import { renderPanel } from "./panels";
++
++function createClient(): MetricsClient {
++  return new MetricsClient(loadConfig());
++}
++
++export function renderWidget(name: string): string {
++  return renderPanel(loadConfig(), name);
++}
++
++export function renderAll(): string {
++  return knownDashboards().map(renderWidget).join("\n");
++}
++
++export function renderAlert(text: string): string {
++  return createClient().label(`ALERT: ${text}`);
++}
++
++export function renderDigest(items: string[]): string {
++  return [createClient().label("Digest"), ...items.map((item) => `- ${item}`)].join("\n");
++}
++
++export function retryCount(): number {
++  return createClient().retryLimit();
++}

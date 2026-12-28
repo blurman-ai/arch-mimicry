@@ -1,0 +1,15 @@
+diff --git a/sitemap.py b/sitemap.py
+new file mode 100644
+index 0000000..4ef1c27
+--- /dev/null
++++ b/sitemap.py
+@@ -0,0 +1,9 @@
++"""Sitemap entry URLs."""
++
++import re
++
++
++def entry_url(title: str, base: str) -> str:
++    value = re.sub(r"[^a-z0-9\s-]", "", title.lower())
++    value = re.sub(r"[\s-]+", "-", value).strip("-")
++    return f"{base}/{value}"

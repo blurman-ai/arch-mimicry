@@ -1,0 +1,21 @@
+diff --git a/sitemap.py b/sitemap.py
+new file mode 100644
+index 0000000..d831559
+--- /dev/null
++++ b/sitemap.py
+@@ -0,0 +1,15 @@
++"""Sitemap utilities."""
++
++import re
++
++
++def entry_url(title: str, base: str) -> str:
++    """Generate a URL for an article entry.
++
++    Converts title to lowercase, removes non-alphanumeric characters (except spaces and hyphens),
++    collapses spaces and hyphens into single hyphens, and trims hyphens from edges.
++    """
++    slug = title.lower()
++    slug = re.sub(r"[^a-z0-9\s-]", "", slug)
++    slug = re.sub(r"[\s-]+", "-", slug).strip("-")
++    return f"{base}/{slug}"

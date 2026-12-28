@@ -1,0 +1,38 @@
+diff --git a/invoices.ts b/invoices.ts
+new file mode 100644
+index 0000000..726264d
+--- /dev/null
++++ b/invoices.ts
+@@ -0,0 +1,32 @@
++import { Invoice } from "./models";
++import { Store } from "./store";
++
++const invoices = new Store<Invoice>();
++
++export function addInvoice(invoice: Invoice): void {
++  invoices.add(invoice);
++}
++
++export function listInvoices(orderId?: number): Invoice[] {
++  if (orderId === undefined) {
++    return invoices.all();
++  }
++  return invoices.all().filter((invoice) => invoice.orderId === orderId);
++}
++
++export function getInvoiceNote(invoiceId: number): string {
++  const invoice = invoices.get(invoiceId)!;
++  return invoice.note ?? "no note";
++}
++
++export function findInvoiceByAmount(amount: number): Invoice {
++  return invoices.all().find((invoice) => invoice.amount === amount)!;
++}
++
++export function renderInvoice(invoiceId: number, root: HTMLElement): void {
++  const invoice = invoices.get(invoiceId)!;
++  const element = root.querySelector("#invoice-total");
++  if (element) {
++    element.textContent = String(invoice.amount);
++  }
++}

@@ -1,0 +1,2287 @@
+{
+ "alert_call": {
+  "a": 0,
+  "adjusted": 0.0,
+  "adjusted_ci": [
+   0.0,
+   0.0
+  ],
+  "b": 10,
+  "c": 0,
+  "d": 2680,
+  "diff": 0.0,
+  "diff_ci": [
+   0.0,
+   0.0
+  ],
+  "files": 2788,
+  "language": "TS/JS",
+  "place_counter": "calls",
+  "place_defined": true,
+  "precision": {
+   "correct": 1,
+   "note": "alert in a bundle",
+   "source": "059",
+   "total": 1
+  },
+  "repos": 356,
+  "title": "alert()",
+  "x": 0.0,
+  "y": 0.0
+ },
+ "anchor_without_href": {
+  "a": 0,
+  "adjusted": null,
+  "adjusted_ci": null,
+  "b": 0,
+  "c": 1,
+  "d": 2650,
+  "diff": null,
+  "diff_ci": null,
+  "files": 2788,
+  "language": "TS/JS",
+  "place_counter": "jsx",
+  "place_defined": true,
+  "precision": {
+   "correct": 1,
+   "note": "anchor without href in JSX (spread props may add one)",
+   "source": "059",
+   "total": 1
+  },
+  "repos": 361,
+  "title": "Anchor Without href",
+  "x": null,
+  "y": 0.0003773584905660377
+ },
+ "arguments_usage": {
+  "a": 6,
+  "adjusted": 1.0,
+  "adjusted_ci": [
+   1.0,
+   1.0
+  ],
+  "b": 6,
+  "c": 2,
+  "d": 2733,
+  "diff": 0.9992682034394438,
+  "diff_ci": [
+   0.9981571474558891,
+   1.0
+  ],
+  "files": 2788,
+  "language": "TS/JS",
+  "place_counter": "functions",
+  "place_defined": true,
+  "precision": {
+   "correct": 9,
+   "note": "all `arguments` uses, including minified vendor code",
+   "source": "059",
+   "total": 9
+  },
+  "repos": 361,
+  "title": "arguments Object",
+  "x": 1.0,
+  "y": 0.0007317965605561653
+ },
+ "array_constructor": {
+  "a": 0,
+  "adjusted": null,
+  "adjusted_ci": null,
+  "b": 0,
+  "c": 2,
+  "d": 2600,
+  "diff": null,
+  "diff_ci": null,
+  "files": 2788,
+  "language": "TS/JS",
+  "place_counter": "new_expressions",
+  "place_defined": true,
+  "precision": {
+   "correct": 4,
+   "note": "all new Array(n)",
+   "source": "059",
+   "total": 4
+  },
+  "repos": 359,
+  "title": "new Array(n) / Array(n) Constructor",
+  "x": null,
+  "y": 0.0007692307692307692
+ },
+ "as_cast": {
+  "a": 0,
+  "adjusted": null,
+  "adjusted_ci": null,
+  "b": 0,
+  "c": 36,
+  "d": 1581,
+  "diff": null,
+  "diff_ci": null,
+  "files": 2788,
+  "language": "TS/JS",
+  "place_counter": "as_expressions",
+  "place_defined": true,
+  "precision": {
+   "correct": 10,
+   "note": "all are `as unknown as` double assertions",
+   "source": "059",
+   "total": 10
+  },
+  "repos": 279,
+  "title": "Type Assertion as",
+  "x": null,
+  "y": 0.022770398481973434
+ },
+ "assert_in_production": {
+  "a": 0,
+  "adjusted": 0.0,
+  "adjusted_ci": [
+   0.0,
+   0.0
+  ],
+  "b": 2,
+  "c": 6,
+  "d": 668,
+  "diff": -0.008982035928143712,
+  "diff_ci": [
+   -0.01918315789473684,
+   -0.0019561407572107996
+  ],
+  "files": 1059,
+  "language": "Python",
+  "place_counter": "asserts",
+  "place_defined": true,
+  "precision": {
+   "correct": 10,
+   "note": "assert outside test paths",
+   "source": "059",
+   "total": 10
+  },
+  "repos": 167,
+  "title": "assert In Production Code",
+  "x": 0.0,
+  "y": 0.008982035928143712
+ },
+ "async_without_await": {
+  "a": 9,
+  "adjusted": 0.161028039011057,
+  "adjusted_ci": [
+   0.10612115063592595,
+   0.6753714895774331
+  ],
+  "b": 14,
+  "c": 47,
+  "d": 1367,
+  "diff": 0.6084752847737486,
+  "diff_ci": [
+   0.3673579098882563,
+   0.8772253787878788
+  ],
+  "files": 2788,
+  "language": "TS/JS",
+  "place_counter": "async_functions",
+  "place_defined": true,
+  "precision": {
+   "correct": 10,
+   "note": "many are mocks/test helpers, but the pattern is exact",
+   "source": "059",
+   "total": 10
+  },
+  "repos": 228,
+  "title": "async Function Without await",
+  "x": 0.6428571428571429,
+  "y": 0.03438185808339429
+ },
+ "await_in_loop": {
+  "a": 6,
+  "adjusted": 0.08852210950788185,
+  "adjusted_ci": [
+   -0.0625,
+   0.33680558436207164
+  ],
+  "b": 12,
+  "c": 42,
+  "d": 1259,
+  "diff": 0.46664019062748213,
+  "diff_ci": [
+   0.09962890590771278,
+   0.7406677990122262
+  ],
+  "files": 2788,
+  "language": "TS/JS",
+  "place_counter": "awaits",
+  "place_defined": true,
+  "precision": {
+   "correct": 6,
+   "note": "~6/10; part of the awaits are unavoidable",
+   "source": "054",
+   "total": 10
+  },
+  "repos": 216,
+  "title": "await Inside A Loop (no-await-in-loop)",
+  "x": 0.5,
+  "y": 0.03335980937251787
+ },
+ "boolean_parameter": {
+  "a": 2,
+  "adjusted": 0.031410847697339685,
+  "adjusted_ci": [
+   -0.0500189722244339,
+   0.19142989625493328
+  ],
+  "b": 16,
+  "c": 43,
+  "d": 1257,
+  "diff": 0.09079156722354813,
+  "diff_ci": [
+   -0.040540853984918634,
+   0.2779808738121298
+  ],
+  "files": 3847,
+  "language": "Python+TS",
+  "place_counter": "functions",
+  "place_defined": true,
+  "precision": {
+   "correct": 5,
+   "note": "one boolean parameter with an annotation and a default is counted twice; object props with a single boolean count as two",
+   "source": "059",
+   "total": 10
+  },
+  "repos": 301,
+  "title": "Boolean / Flag Parameter (2+ booleans)",
+  "x": 0.125,
+  "y": 0.03420843277645187
+ },
+ "broad_catch": {
+  "a": 44,
+  "adjusted": 0.1052473751414084,
+  "adjusted_ci": [
+   0.05857124774853381,
+   0.15050657710436902
+  ],
+  "b": 121,
+  "c": 28,
+  "d": 2793,
+  "diff": 0.35361130097972204,
+  "diff_ci": [
+   0.2640683416895966,
+   0.48071879746044693
+  ],
+  "files": 3847,
+  "language": "Python+TS",
+  "place_counter": "catches",
+  "place_defined": true,
+  "precision": {
+   "correct": 8,
+   "note": "real `except Exception` with log or fallback",
+   "source": "054",
+   "total": 8
+  },
+  "repos": 429,
+  "title": "Broad Catch (except Exception / bare except / catch any)",
+  "x": 0.36363636363636365,
+  "y": 0.010025062656641603
+ },
+ "chdir_call": {
+  "a": 0,
+  "adjusted": null,
+  "adjusted_ci": null,
+  "b": 0,
+  "c": 7,
+  "d": 1003,
+  "diff": null,
+  "diff_ci": null,
+  "files": 1059,
+  "language": "Python",
+  "place_counter": "calls",
+  "place_defined": true,
+  "precision": {
+   "correct": 10,
+   "note": "all os.chdir",
+   "source": "059",
+   "total": 10
+  },
+  "repos": 227,
+  "title": "os.chdir (process-wide cwd change)",
+  "x": null,
+  "y": 0.006979062811565304
+ },
+ "click_without_key_handler": {
+  "a": 1,
+  "adjusted": 0.9285714285714286,
+  "adjusted_ci": [
+   0.75,
+   1.0
+  ],
+  "b": 1,
+  "c": 4,
+  "d": 2389,
+  "diff": 0.9983256592716618,
+  "diff_ci": [
+   0.9964330222426191,
+   0.9996023500998781
+  ],
+  "files": 2788,
+  "language": "TS/JS",
+  "place_counter": "jsx",
+  "place_defined": true,
+  "precision": {
+   "correct": 10,
+   "note": "onClick on a non-interactive element without key handler, role or tabIndex",
+   "source": "059",
+   "total": 10
+  },
+  "repos": 353,
+  "title": "onClick Without Keyboard Handler / Role",
+  "x": 1.0,
+  "y": 0.0016743407283382169
+ },
+ "commented_out_code": {
+  "a": 24,
+  "adjusted": 0.04403892612594897,
+  "adjusted_ci": [
+   -0.012238455746494063,
+   0.11872993897333817
+  ],
+  "b": 98,
+  "c": 35,
+  "d": 1123,
+  "diff": 0.21373144092899848,
+  "diff_ci": [
+   0.11698008797333354,
+   0.316330949885195
+  ],
+  "files": 3847,
+  "language": "Python+TS",
+  "place_counter": "comments",
+  "place_defined": true,
+  "precision": {
+   "correct": 1,
+   "note": "the regex fires on prose comments that start with if/for/from or `name(`; only one was commented code",
+   "source": "059",
+   "total": 10
+  },
+  "repos": 283,
+  "title": "Commented-Out Code",
+  "x": 0.24489795918367346,
+  "y": 0.031166518254674976
+ },
+ "comparison_to_none": {
+  "a": 0,
+  "adjusted": null,
+  "adjusted_ci": null,
+  "b": 0,
+  "c": 0,
+  "d": 1045,
+  "diff": null,
+  "diff_ci": null,
+  "files": 1059,
+  "language": "Python",
+  "place_counter": "comparisons",
+  "place_defined": true,
+  "precision": null,
+  "repos": 233,
+  "title": "Comparison To None With ==",
+  "x": null,
+  "y": 0.0
+ },
+ "conditional_hook": {
+  "a": 0,
+  "adjusted": null,
+  "adjusted_ci": null,
+  "b": 0,
+  "c": 2,
+  "d": 2674,
+  "diff": null,
+  "diff_ci": null,
+  "files": 2788,
+  "language": "TS/JS",
+  "place_counter": "calls",
+  "place_defined": true,
+  "precision": {
+   "correct": 4,
+   "note": "hook calls inside if/ternary",
+   "source": "059",
+   "total": 4
+  },
+  "repos": 351,
+  "title": "Hook Called Conditionally",
+  "x": null,
+  "y": 0.0007479431563201197
+ },
+ "dangerous_html": {
+  "a": 1,
+  "adjusted": 0.11487699292577341,
+  "adjusted_ci": [
+   0.0,
+   1.0
+  ],
+  "b": 5,
+  "c": 13,
+  "d": 2279,
+  "diff": 0.19429574374725758,
+  "diff_ci": [
+   -0.01063466853658973,
+   0.9971532943385217
+  ],
+  "files": 2788,
+  "language": "TS/JS",
+  "place_counter": "html_places",
+  "place_defined": true,
+  "precision": {
+   "correct": 10,
+   "note": "innerHTML assignments and dangerouslySetInnerHTML, all real",
+   "source": "059",
+   "total": 10
+  },
+  "repos": 328,
+  "title": "Raw HTML Injection (innerHTML / dangerouslySetInnerHTML)",
+  "x": 0.2,
+  "y": 0.005704256252742431
+ },
+ "data_class": {
+  "a": 0,
+  "adjusted": 0.0,
+  "adjusted_ci": [
+   0.0,
+   0.0
+  ],
+  "b": 3,
+  "c": 1,
+  "d": 852,
+  "diff": -0.0011737089201877935,
+  "diff_ci": [
+   -0.003947368421052632,
+   0.0
+  ],
+  "files": 1059,
+  "language": "Python",
+  "place_counter": "classes",
+  "place_defined": true,
+  "precision": {
+   "correct": 2,
+   "note": "only 3 hits; one is a ThreadingHTTPServer subclass, not a data class",
+   "source": "059",
+   "total": 3
+  },
+  "repos": 226,
+  "title": "Data Class (fields and trivial accessors only)",
+  "x": 0.0,
+  "y": 0.0011737089201877935
+ },
+ "datetime_now_naive": {
+  "a": 3,
+  "adjusted": 0.35518976526234636,
+  "adjusted_ci": [
+   -0.0638911620294599,
+   0.5916126503361002
+  ],
+  "b": 10,
+  "c": 16,
+  "d": 526,
+  "diff": 0.26958174904942966,
+  "diff_ci": [
+   -0.0403985830598767,
+   0.5157511945601564
+  ],
+  "files": 1059,
+  "language": "Python",
+  "place_counter": "calls",
+  "place_defined": true,
+  "precision": {
+   "correct": 1,
+   "note": "`datetime.now(timezone.utc)` is aware; the detector fires on any datetime.now",
+   "source": "059",
+   "total": 10
+  },
+  "repos": 131,
+  "title": "Naive datetime.now() / utcnow()",
+  "x": 0.3,
+  "y": 0.030418250950570342
+ },
+ "debug_print": {
+  "a": 19,
+  "adjusted": 0.2934968663622609,
+  "adjusted_ci": [
+   0.189262182143463,
+   0.6549815013535798
+  ],
+  "b": 55,
+  "c": 22,
+  "d": 2199,
+  "diff": 0.3354499979329447,
+  "diff_ci": [
+   0.23897273995979657,
+   0.7070973932676515
+  ],
+  "files": 3847,
+  "language": "Python+TS",
+  "place_counter": "calls",
+  "place_defined": true,
+  "precision": {
+   "correct": 5,
+   "note": "test, vendor and script output counted as production debug print",
+   "source": "059",
+   "total": 10
+  },
+  "repos": 389,
+  "title": "Debug Print In Production Code",
+  "x": 0.34545454545454546,
+  "y": 0.010004547521600727
+ },
+ "debugger_statement": {
+  "a": 0,
+  "adjusted": null,
+  "adjusted_ci": null,
+  "b": 0,
+  "c": 0,
+  "d": 2788,
+  "diff": null,
+  "diff_ci": null,
+  "files": 2788,
+  "language": "TS/JS",
+  "place_counter": null,
+  "place_defined": false,
+  "precision": null,
+  "repos": 362,
+  "title": "debugger Statement",
+  "x": null,
+  "y": 0.0
+ },
+ "deep_nesting": {
+  "a": 48,
+  "adjusted": -0.011851672325591698,
+  "adjusted_ci": [
+   -0.04307324435181287,
+   0.028471885867988496
+  ],
+  "b": 166,
+  "c": 36,
+  "d": 959,
+  "diff": 0.2516175232734902,
+  "diff_ci": [
+   0.0962033774068517,
+   0.49765906160248524
+  ],
+  "files": 3847,
+  "language": "Python+TS",
+  "place_counter": "control",
+  "place_defined": true,
+  "precision": {
+   "correct": 10,
+   "note": "control node at depth 4+",
+   "source": "059",
+   "total": 10
+  },
+  "repos": 261,
+  "title": "Deep Nesting / Arrow Anti-Pattern (4+ control levels)",
+  "x": 0.2891566265060241,
+  "y": 0.03753910323253389
+ },
+ "delete_operator": {
+  "a": 0,
+  "adjusted": -0.007462686567164178,
+  "adjusted_ci": [
+   -0.024793388429752067,
+   0.0
+  ],
+  "b": 1,
+  "c": 23,
+  "d": 1742,
+  "diff": -0.01320321469575201,
+  "diff_ci": [
+   -0.021102842127823027,
+   -0.006225146094669412
+  ],
+  "files": 2788,
+  "language": "TS/JS",
+  "place_counter": "member_expressions",
+  "place_defined": true,
+  "precision": {
+   "correct": 10,
+   "note": "all delete",
+   "source": "059",
+   "total": 10
+  },
+  "repos": 273,
+  "title": "delete Operator",
+  "x": 0.0,
+  "y": 0.01320321469575201
+ },
+ "direct_state_mutation": {
+  "a": 0,
+  "adjusted": null,
+  "adjusted_ci": null,
+  "b": 0,
+  "c": 0,
+  "d": 2710,
+  "diff": null,
+  "diff_ci": null,
+  "files": 2788,
+  "language": "TS/JS",
+  "place_counter": "assignments",
+  "place_defined": true,
+  "precision": null,
+  "repos": 359,
+  "title": "Direct State Mutation (this.state.x =, state.x =)",
+  "x": null,
+  "y": 0.0
+ },
+ "dom_query_in_component": {
+  "a": 0,
+  "adjusted": 0.0,
+  "adjusted_ci": [
+   0.0,
+   0.0
+  ],
+  "b": 1,
+  "c": 15,
+  "d": 2428,
+  "diff": -0.006177924217462933,
+  "diff_ci": [
+   -0.010014306151645207,
+   -0.0031209580350739473
+  ],
+  "files": 2788,
+  "language": "TS/JS",
+  "place_counter": "calls",
+  "place_defined": true,
+  "precision": {
+   "correct": 10,
+   "note": "querySelector/getElementById in JSX files",
+   "source": "059",
+   "total": 10
+  },
+  "repos": 351,
+  "title": "document.querySelector In A React Component",
+  "x": 0.0,
+  "y": 0.006177924217462933
+ },
+ "duplicate_branch": {
+  "a": 0,
+  "adjusted": null,
+  "adjusted_ci": null,
+  "b": 0,
+  "c": 0,
+  "d": 3693,
+  "diff": null,
+  "diff_ci": null,
+  "files": 3847,
+  "language": "Python+TS",
+  "place_counter": "ifs",
+  "place_defined": true,
+  "precision": {
+   "correct": 1,
+   "note": "identical if/else bodies",
+   "source": "059",
+   "total": 1
+  },
+  "repos": 541,
+  "title": "Identical If / Else Branches",
+  "x": null,
+  "y": 0.0
+ },
+ "duplicate_string": {
+  "a": 62,
+  "adjusted": 0.0265566333119407,
+  "adjusted_ci": [
+   -0.04649993162815976,
+   0.09837964084943084
+  ],
+  "b": 163,
+  "c": 141,
+  "d": 815,
+  "diff": 0.20736196319018407,
+  "diff_ci": [
+   0.06844329143541862,
+   0.35517626035086797
+  ],
+  "files": 3847,
+  "language": "Python+TS",
+  "place_counter": "strings",
+  "place_defined": true,
+  "precision": {
+   "correct": 6,
+   "note": "true by definition",
+   "source": "054",
+   "total": 6
+  },
+  "repos": 243,
+  "title": "Duplicate String Literal (same literal 3+ times in a file)",
+  "x": 0.3803680981595092,
+  "y": 0.17300613496932515
+ },
+ "else_after_return": {
+  "a": 0,
+  "adjusted": -0.0007868937048503611,
+  "adjusted_ci": [
+   -0.024390243902439025,
+   0.0
+  ],
+  "b": 3,
+  "c": 11,
+  "d": 3119,
+  "diff": -0.003526771401090093,
+  "diff_ci": [
+   -0.008361152789444385,
+   -0.0006484851981620968
+  ],
+  "files": 3847,
+  "language": "Python+TS",
+  "place_counter": "ifs",
+  "place_defined": true,
+  "precision": {
+   "correct": 10,
+   "note": "else/elif after return, raise or break",
+   "source": "059",
+   "total": 10
+  },
+  "repos": 454,
+  "title": "Unnecessary Else After Return",
+  "x": 0.0,
+  "y": 0.003526771401090093
+ },
+ "empty_catch": {
+  "a": 2,
+  "adjusted": 0.062008740114711185,
+  "adjusted_ci": [
+   -0.003517039667906391,
+   0.30788632752365025
+  ],
+  "b": 11,
+  "c": 28,
+  "d": 2560,
+  "diff": 0.17088068181818183,
+  "diff_ci": [
+   -0.014386676373666031,
+   0.4075123901350953
+  ],
+  "files": 3847,
+  "language": "Python+TS",
+  "place_counter": "catches",
+  "place_defined": true,
+  "precision": {
+   "correct": 10,
+   "note": "empty except/catch bodies",
+   "source": "059",
+   "total": 10
+  },
+  "repos": 386,
+  "title": "Empty Catch / Except (swallowed error)",
+  "x": 0.18181818181818182,
+  "y": 0.0109375
+ },
+ "eval_exec": {
+  "a": 0,
+  "adjusted": null,
+  "adjusted_ci": null,
+  "b": 0,
+  "c": 1,
+  "d": 3693,
+  "diff": null,
+  "diff_ci": null,
+  "files": 3847,
+  "language": "Python+TS",
+  "place_counter": "calls",
+  "place_defined": true,
+  "precision": {
+   "correct": 10,
+   "note": "eval/exec/new Function",
+   "source": "059",
+   "total": 10
+  },
+  "repos": 543,
+  "title": "eval / exec / new Function",
+  "x": null,
+  "y": 0.00027078256160303275
+ },
+ "explicit_any": {
+  "a": 8,
+  "adjusted": 0.1911335960012333,
+  "adjusted_ci": [
+   0.06567642215294017,
+   0.49268087861499316
+  ],
+  "b": 27,
+  "c": 7,
+  "d": 2116,
+  "diff": 0.29298816775187286,
+  "diff_ci": [
+   0.0759185229549355,
+   0.6270017457905257
+  ],
+  "files": 2788,
+  "language": "TS/JS",
+  "place_counter": "type_annotations",
+  "place_defined": true,
+  "precision": {
+   "correct": 10,
+   "note": "explicit any annotations and casts",
+   "source": "059",
+   "total": 10
+  },
+  "repos": 302,
+  "title": "Explicit any",
+  "x": 0.2962962962962963,
+  "y": 0.0033081285444234404
+ },
+ "feature_envy": {
+  "a": 13,
+  "adjusted": 0.0996454702110229,
+  "adjusted_ci": [
+   -0.021758051430707106,
+   0.1838725085392988
+  ],
+  "b": 26,
+  "c": 30,
+  "d": 389,
+  "diff": 0.42287917737789205,
+  "diff_ci": [
+   -0.121581573975191,
+   0.5928450689017226
+  ],
+  "files": 1059,
+  "language": "Python",
+  "place_counter": "self_methods",
+  "place_defined": true,
+  "precision": {
+   "correct": 5,
+   "note": "~5/10; methods over data parameters and modules also fire",
+   "source": "054",
+   "total": 10
+  },
+  "repos": 117,
+  "title": "Feature Envy (method touches one foreign object more than self)",
+  "x": 0.5,
+  "y": 0.07712082262210797
+ },
+ "floating_then": {
+  "a": 0,
+  "adjusted": -0.02409638554216868,
+  "adjusted_ci": [
+   -0.05952380952380952,
+   0.0
+  ],
+  "b": 1,
+  "c": 18,
+  "d": 1998,
+  "diff": -0.009009009009009009,
+  "diff_ci": [
+   -0.01711734590498318,
+   -0.0029406003341591286
+  ],
+  "files": 2788,
+  "language": "TS/JS",
+  "place_counter": "calls",
+  "place_defined": true,
+  "precision": {
+   "correct": 9,
+   "note": "one .then has a rejection callback as second argument",
+   "source": "059",
+   "total": 10
+  },
+  "repos": 318,
+  "title": ".then() Without catch Or await",
+  "x": 0.0,
+  "y": 0.009009009009009009
+ },
+ "foreach_async": {
+  "a": 0,
+  "adjusted": null,
+  "adjusted_ci": null,
+  "b": 0,
+  "c": 0,
+  "d": 2787,
+  "diff": null,
+  "diff_ci": null,
+  "files": 2788,
+  "language": "TS/JS",
+  "place_counter": "calls",
+  "place_defined": true,
+  "precision": null,
+  "repos": 362,
+  "title": "forEach With An Async Callback",
+  "x": null,
+  "y": 0.0
+ },
+ "global_statement": {
+  "a": 0,
+  "adjusted": -0.03389830508474576,
+  "adjusted_ci": [
+   -0.0851063829787234,
+   0.0
+  ],
+  "b": 2,
+  "c": 10,
+  "d": 671,
+  "diff": -0.014903129657228018,
+  "diff_ci": [
+   -0.027603243159054967,
+   -0.0056806109966520725
+  ],
+  "files": 1059,
+  "language": "Python",
+  "place_counter": "functions",
+  "place_defined": true,
+  "precision": {
+   "correct": 10,
+   "note": "all global statements",
+   "source": "059",
+   "total": 10
+  },
+  "repos": 161,
+  "title": "Global Statement / Shared Mutable State",
+  "x": 0.0,
+  "y": 0.014903129657228018
+ },
+ "hardcoded_host": {
+  "a": 1,
+  "adjusted": 0.1487076331900765,
+  "adjusted_ci": [
+   -0.03644255845590837,
+   0.607290585898711
+  ],
+  "b": 8,
+  "c": 37,
+  "d": 2312,
+  "diff": 0.10899653979238755,
+  "diff_ci": [
+   -0.024401913875598084,
+   0.5764891179403151
+  ],
+  "files": 3847,
+  "language": "Python+TS",
+  "place_counter": "strings",
+  "place_defined": true,
+  "precision": {
+   "correct": 10,
+   "note": "all localhost/127.0.0.1/private IP literals",
+   "source": "059",
+   "total": 10
+  },
+  "repos": 402,
+  "title": "Hard-Coded Host / localhost / IP",
+  "x": 0.125,
+  "y": 0.016003460207612456
+ },
+ "hardcoded_secret": {
+  "a": 0,
+  "adjusted": null,
+  "adjusted_ci": null,
+  "b": 0,
+  "c": 6,
+  "d": 3693,
+  "diff": null,
+  "diff_ci": null,
+  "files": 3847,
+  "language": "Python+TS",
+  "place_counter": "bindings",
+  "place_defined": true,
+  "precision": {
+   "correct": 5,
+   "note": "half are test placeholders or public token mint addresses",
+   "source": "059",
+   "total": 10
+  },
+  "repos": 544,
+  "title": "Hard-Coded Secret / Credential",
+  "x": null,
+  "y": 0.0016246953696181965
+ },
+ "http_without_timeout": {
+  "a": 2,
+  "adjusted": 0.08214933460723334,
+  "adjusted_ci": [
+   -0.025809104425993636,
+   0.18017269867218993
+  ],
+  "b": 15,
+  "c": 40,
+  "d": 2281,
+  "diff": 0.1157971649861172,
+  "diff_ci": [
+   -0.0217218712245686,
+   0.25075068030100656
+  ],
+  "files": 3847,
+  "language": "Python+TS",
+  "place_counter": "calls",
+  "place_defined": true,
+  "precision": {
+   "correct": 7,
+   "note": "test clients (client.get/post) counted as HTTP without timeout",
+   "source": "059",
+   "total": 10
+  },
+  "repos": 420,
+  "title": "HTTP Call Without A Timeout / AbortSignal",
+  "x": 0.13333333333333333,
+  "y": 0.017536168347216132
+ },
+ "img_without_alt": {
+  "a": 0,
+  "adjusted": null,
+  "adjusted_ci": null,
+  "b": 0,
+  "c": 0,
+  "d": 2762,
+  "diff": null,
+  "diff_ci": null,
+  "files": 2788,
+  "language": "TS/JS",
+  "place_counter": "jsx",
+  "place_defined": true,
+  "precision": null,
+  "repos": 362,
+  "title": "img Without alt",
+  "x": null,
+  "y": 0.0
+ },
+ "import_in_function": {
+  "a": 24,
+  "adjusted": 0.20006517553099015,
+  "adjusted_ci": [
+   0.06440731142897661,
+   0.3070311898597603
+  ],
+  "b": 66,
+  "c": 19,
+  "d": 319,
+  "diff": 0.3040752351097179,
+  "diff_ci": [
+   0.18404170542101575,
+   0.4571939028713221
+  ],
+  "files": 1059,
+  "language": "Python",
+  "place_counter": "functions",
+  "place_defined": true,
+  "precision": {
+   "correct": 8,
+   "note": "real, often deliberate (cycles, optional deps)",
+   "source": "054",
+   "total": 8
+  },
+  "repos": 99,
+  "title": "Import Inside Function",
+  "x": 0.36363636363636365,
+  "y": 0.05956112852664577
+ },
+ "index_as_key": {
+  "a": 2,
+  "adjusted": 0.13333333333333333,
+  "adjusted_ci": [
+   0.0,
+   0.43076923076923074
+  ],
+  "b": 6,
+  "c": 13,
+  "d": 2132,
+  "diff": 0.32723577235772355,
+  "diff_ci": [
+   -0.009302325581395349,
+   0.49671669793621015
+  ],
+  "files": 2788,
+  "language": "TS/JS",
+  "place_counter": "jsx",
+  "place_defined": true,
+  "precision": {
+   "correct": 10,
+   "note": "key={i|idx|index}",
+   "source": "059",
+   "total": 10
+  },
+  "repos": 344,
+  "title": "Array Index As React key",
+  "x": 0.3333333333333333,
+  "y": 0.006097560975609756
+ },
+ "indexof_compare": {
+  "a": 0,
+  "adjusted": null,
+  "adjusted_ci": null,
+  "b": 0,
+  "c": 1,
+  "d": 2730,
+  "diff": null,
+  "diff_ci": null,
+  "files": 2788,
+  "language": "TS/JS",
+  "place_counter": "calls",
+  "place_defined": true,
+  "precision": {
+   "correct": 5,
+   "note": "indexOf compared to -1/0",
+   "source": "059",
+   "total": 5
+  },
+  "repos": 357,
+  "title": "indexOf(...) !== -1 Instead Of includes",
+  "x": null,
+  "y": 0.0003663003663003663
+ },
+ "isnan_global": {
+  "a": 0,
+  "adjusted": null,
+  "adjusted_ci": null,
+  "b": 0,
+  "c": 5,
+  "d": 2534,
+  "diff": null,
+  "diff_ci": null,
+  "files": 2788,
+  "language": "TS/JS",
+  "place_counter": "calls",
+  "place_defined": true,
+  "precision": {
+   "correct": 10,
+   "note": "global isNaN",
+   "source": "059",
+   "total": 10
+  },
+  "repos": 330,
+  "title": "Global isNaN Instead Of Number.isNaN",
+  "x": null,
+  "y": 0.001973164956590371
+ },
+ "json_clone": {
+  "a": 0,
+  "adjusted": null,
+  "adjusted_ci": null,
+  "b": 0,
+  "c": 6,
+  "d": 2603,
+  "diff": null,
+  "diff_ci": null,
+  "files": 2788,
+  "language": "TS/JS",
+  "place_counter": "calls",
+  "place_defined": true,
+  "precision": {
+   "correct": 10,
+   "note": "JSON.parse(JSON.stringify())",
+   "source": "059",
+   "total": 10
+  },
+  "repos": 339,
+  "title": "JSON.parse(JSON.stringify(x)) Deep Clone",
+  "x": null,
+  "y": 0.002305032654629274
+ },
+ "lambda_assignment": {
+  "a": 2,
+  "adjusted": 0.9840182648401826,
+  "adjusted_ci": [
+   0.9499698515769944,
+   1.0
+  ],
+  "b": 2,
+  "c": 10,
+  "d": 683,
+  "diff": 0.9853587115666178,
+  "diff_ci": [
+   0.9760732195575686,
+   0.9934582777264483
+  ],
+  "files": 1059,
+  "language": "Python",
+  "place_counter": "assignments",
+  "place_defined": true,
+  "precision": {
+   "correct": 8,
+   "note": "real lambda assignment",
+   "source": "054",
+   "total": 8
+  },
+  "repos": 195,
+  "title": "Lambda Assigned To A Name",
+  "x": 1.0,
+  "y": 0.014641288433382138
+ },
+ "large_class": {
+  "a": 1,
+  "adjusted": 0.9629629629629629,
+  "adjusted_ci": [
+   0.9142857142857144,
+   1.0
+  ],
+  "b": 1,
+  "c": 10,
+  "d": 2835,
+  "diff": 0.9964726631393298,
+  "diff_ci": [
+   0.9923379902373338,
+   0.9990755292515999
+  ],
+  "files": 3847,
+  "language": "Python+TS",
+  "place_counter": "classes",
+  "place_defined": true,
+  "precision": {
+   "correct": 10,
+   "note": "over 20 methods or 300 lines; includes generated bundles",
+   "source": "059",
+   "total": 10
+  },
+  "repos": 453,
+  "title": "Large Class / God Class (over 20 methods or 300 lines)",
+  "x": 1.0,
+  "y": 0.003527336860670194
+ },
+ "len_truth": {
+  "a": 0,
+  "adjusted": 0.0,
+  "adjusted_ci": [
+   0.0,
+   0.0
+  ],
+  "b": 1,
+  "c": 3,
+  "d": 792,
+  "diff": -0.003787878787878788,
+  "diff_ci": [
+   -0.00958499115826702,
+   0.0
+  ],
+  "files": 1059,
+  "language": "Python",
+  "place_counter": "comparisons",
+  "place_defined": true,
+  "precision": {
+   "correct": 10,
+   "note": "len(x) compared to 0",
+   "source": "059",
+   "total": 10
+  },
+  "repos": 178,
+  "title": "len(x) Compared To Zero",
+  "x": 0.0,
+  "y": 0.003787878787878788
+ },
+ "list_membership": {
+  "a": 0,
+  "adjusted": null,
+  "adjusted_ci": null,
+  "b": 0,
+  "c": 7,
+  "d": 958,
+  "diff": null,
+  "diff_ci": null,
+  "files": 1059,
+  "language": "Python",
+  "place_counter": "comparisons",
+  "place_defined": true,
+  "precision": {
+   "correct": 7,
+   "note": "x in [...]",
+   "source": "059",
+   "total": 7
+  },
+  "repos": 219,
+  "title": "Membership Test Against A List Literal",
+  "x": null,
+  "y": 0.007306889352818371
+ },
+ "long_method": {
+  "a": 179,
+  "adjusted": 0.18803449512309572,
+  "adjusted_ci": [
+   0.10100701978678875,
+   0.2928967580303222
+  ],
+  "b": 463,
+  "c": 57,
+  "d": 525,
+  "diff": 0.27803764270286946,
+  "diff_ci": [
+   0.1766687064924928,
+   0.38095295857078576
+  ],
+  "files": 3847,
+  "language": "Python+TS",
+  "place_counter": "functions",
+  "place_defined": true,
+  "precision": {
+   "correct": 8,
+   "note": "functions over 60 lines",
+   "source": "054",
+   "total": 8
+  },
+  "repos": 286,
+  "title": "Long Method (function over 60 lines)",
+  "x": 0.38660907127429806,
+  "y": 0.10857142857142857
+ },
+ "long_parameter_list": {
+  "a": 2,
+  "adjusted": 0.32598425223328575,
+  "adjusted_ci": [
+   -0.04758856865258934,
+   0.5130346070342754
+  ],
+  "b": 10,
+  "c": 37,
+  "d": 1697,
+  "diff": 0.17819681791396583,
+  "diff_ci": [
+   -0.02605507781086449,
+   0.42309767356826156
+  ],
+  "files": 3847,
+  "language": "Python+TS",
+  "place_counter": "functions",
+  "place_defined": true,
+  "precision": {
+   "correct": 10,
+   "note": "over 5 parameters",
+   "source": "059",
+   "total": 10
+  },
+  "repos": 339,
+  "title": "Long Parameter List (over 5 parameters)",
+  "x": 0.2,
+  "y": 0.021803182086034177
+ },
+ "loose_equality": {
+  "a": 5,
+  "adjusted": 0.24209045767144463,
+  "adjusted_ci": [
+   -0.02875981240535278,
+   0.32210276026827744
+  ],
+  "b": 17,
+  "c": 35,
+  "d": 1645,
+  "diff": 0.2728410513141427,
+  "diff_ci": [
+   -0.035447216306662616,
+   0.3927979424220388
+  ],
+  "files": 2788,
+  "language": "TS/JS",
+  "place_counter": "comparisons",
+  "place_defined": true,
+  "precision": {
+   "correct": 10,
+   "note": "all ==/!=; about half are the `== null` idiom",
+   "source": "059",
+   "total": 10
+  },
+  "repos": 262,
+  "title": "Loose Equality (== / !=)",
+  "x": 0.29411764705882354,
+  "y": 0.02127659574468085
+ },
+ "magic_number": {
+  "a": 302,
+  "adjusted": 0.07311485331929717,
+  "adjusted_ci": [
+   0.02214973672117323,
+   0.13253785739661794
+  ],
+  "b": 533,
+  "c": 122,
+  "d": 596,
+  "diff": 0.36190614100255614,
+  "diff_ci": [
+   0.25641684143670895,
+   0.48111970960149986
+  ],
+  "files": 3847,
+  "language": "Python+TS",
+  "place_counter": "numbers",
+  "place_defined": true,
+  "precision": {
+   "correct": 3,
+   "note": "~2-3/10; 404/409, 0o777 and milliseconds are conventions, not dirt",
+   "source": "054",
+   "total": 10
+  },
+  "repos": 276,
+  "title": "Magic Number (non-trivial numeric literal)",
+  "x": 0.5666041275797373,
+  "y": 0.20469798657718122
+ },
+ "missing_key_in_map": {
+  "a": 0,
+  "adjusted": 0.0,
+  "adjusted_ci": [
+   0.0,
+   0.0
+  ],
+  "b": 4,
+  "c": 3,
+  "d": 2541,
+  "diff": -0.0011806375442739079,
+  "diff_ci": [
+   -0.0032284658500338027,
+   0.0
+  ],
+  "files": 2788,
+  "language": "TS/JS",
+  "place_counter": "calls",
+  "place_defined": true,
+  "precision": {
+   "correct": 5,
+   "note": ".map() returning JSX without key",
+   "source": "059",
+   "total": 5
+  },
+  "repos": 355,
+  "title": ".map() JSX Without key",
+  "x": 0.0,
+  "y": 0.0011806375442739079
+ },
+ "mutable_default_argument": {
+  "a": 0,
+  "adjusted": null,
+  "adjusted_ci": null,
+  "b": 0,
+  "c": 4,
+  "d": 673,
+  "diff": null,
+  "diff_ci": null,
+  "files": 1059,
+  "language": "Python",
+  "place_counter": "functions",
+  "place_defined": true,
+  "precision": {
+   "correct": 0,
+   "note": "ast.List inside a Callable[[...], ...] annotation is counted as a mutable default",
+   "source": "059",
+   "total": 10
+  },
+  "repos": 159,
+  "title": "Mutable Default Argument",
+  "x": null,
+  "y": 0.005943536404160475
+ },
+ "n_plus_one_query": {
+  "a": 1,
+  "adjusted": 0.205283174015829,
+  "adjusted_ci": [
+   -0.03125,
+   1.0
+  ],
+  "b": 3,
+  "c": 4,
+  "d": 616,
+  "diff": 0.3268398268398268,
+  "diff_ci": [
+   -0.011829974271012006,
+   0.9956817248843112
+  ],
+  "files": 1059,
+  "language": "Python",
+  "place_counter": "loops",
+  "place_defined": true,
+  "precision": {
+   "correct": 6,
+   "note": "`.get` on dicts named repo/report and an API client create() are counted as DB calls",
+   "source": "059",
+   "total": 10
+  },
+  "repos": 144,
+  "title": "Database Call Inside A Loop (N+1)",
+  "x": 0.3333333333333333,
+  "y": 0.006493506493506494
+ },
+ "nan_comparison": {
+  "a": 0,
+  "adjusted": null,
+  "adjusted_ci": null,
+  "b": 0,
+  "c": 0,
+  "d": 2788,
+  "diff": null,
+  "diff_ci": null,
+  "files": 2788,
+  "language": "TS/JS",
+  "place_counter": "comparisons",
+  "place_defined": true,
+  "precision": null,
+  "repos": 362,
+  "title": "x === NaN (always false)",
+  "x": null,
+  "y": 0.0
+ },
+ "nested_ternary": {
+  "a": 55,
+  "adjusted": 0.07176795386597416,
+  "adjusted_ci": [
+   0.018775725725167447,
+   0.11844391634453175
+  ],
+  "b": 120,
+  "c": 59,
+  "d": 1090,
+  "diff": 0.40420489296636086,
+  "diff_ci": [
+   0.2709182298483971,
+   0.5192243150172
+  ],
+  "files": 3847,
+  "language": "Python+TS",
+  "place_counter": "ternaries",
+  "place_defined": true,
+  "precision": {
+   "correct": 10,
+   "note": "ternary inside a ternary",
+   "source": "059",
+   "total": 10
+  },
+  "repos": 302,
+  "title": "Nested Ternary",
+  "x": 0.4583333333333333,
+  "y": 0.05412844036697248
+ },
+ "new_object": {
+  "a": 0,
+  "adjusted": null,
+  "adjusted_ci": null,
+  "b": 0,
+  "c": 0,
+  "d": 2788,
+  "diff": null,
+  "diff_ci": null,
+  "files": 2788,
+  "language": "TS/JS",
+  "place_counter": "new_expressions",
+  "place_defined": true,
+  "precision": null,
+  "repos": 362,
+  "title": "new Object() / new Array()",
+  "x": null,
+  "y": 0.0
+ },
+ "non_null_assertion": {
+  "a": 17,
+  "adjusted": 0.22402386217284334,
+  "adjusted_ci": [
+   -0.0018790449977458732,
+   0.33809592958305457
+  ],
+  "b": 66,
+  "c": 44,
+  "d": 1188,
+  "diff": 0.22053872053872053,
+  "diff_ci": [
+   0.044812736899582435,
+   0.36919962970653375
+  ],
+  "files": 2788,
+  "language": "TS/JS",
+  "place_counter": "nullable_access",
+  "place_defined": true,
+  "precision": {
+   "correct": 8,
+   "note": "real `!`, often justified by an idiom",
+   "source": "054",
+   "total": 8
+  },
+  "repos": 226,
+  "title": "Non-Null Assertion x!",
+  "x": 0.25757575757575757,
+  "y": 0.037037037037037035
+ },
+ "open_without_encoding": {
+  "a": 5,
+  "adjusted": 0.7163993615080572,
+  "adjusted_ci": [
+   0.20513861400653852,
+   1.0
+  ],
+  "b": 7,
+  "c": 14,
+  "d": 742,
+  "diff": 0.6954177897574124,
+  "diff_ci": [
+   0.4887576221010461,
+   0.9911413661884104
+  ],
+  "files": 1059,
+  "language": "Python",
+  "place_counter": "calls",
+  "place_defined": true,
+  "precision": {
+   "correct": 10,
+   "note": "open() without encoding= in text mode",
+   "source": "059",
+   "total": 10
+  },
+  "repos": 171,
+  "title": "open() Without encoding=",
+  "x": 0.7142857142857143,
+  "y": 0.018867924528301886
+ },
+ "parseint_no_radix": {
+  "a": 0,
+  "adjusted": null,
+  "adjusted_ci": null,
+  "b": 0,
+  "c": 7,
+  "d": 2637,
+  "diff": null,
+  "diff_ci": null,
+  "files": 2788,
+  "language": "TS/JS",
+  "place_counter": "calls",
+  "place_defined": true,
+  "precision": {
+   "correct": 5,
+   "note": "parseInt with one argument",
+   "source": "059",
+   "total": 5
+  },
+  "repos": 339,
+  "title": "parseInt Without Radix",
+  "x": null,
+  "y": 0.0026545316647705727
+ },
+ "positive_tabindex": {
+  "a": 0,
+  "adjusted": null,
+  "adjusted_ci": null,
+  "b": 0,
+  "c": 0,
+  "d": 2788,
+  "diff": null,
+  "diff_ci": null,
+  "files": 2788,
+  "language": "TS/JS",
+  "place_counter": "jsx",
+  "place_defined": true,
+  "precision": null,
+  "repos": 362,
+  "title": "Positive tabIndex",
+  "x": null,
+  "y": 0.0
+ },
+ "promise_executor_async": {
+  "a": 0,
+  "adjusted": null,
+  "adjusted_ci": null,
+  "b": 0,
+  "c": 0,
+  "d": 2788,
+  "diff": null,
+  "diff_ci": null,
+  "files": 2788,
+  "language": "TS/JS",
+  "place_counter": "new_expressions",
+  "place_defined": true,
+  "precision": null,
+  "repos": 362,
+  "title": "Async Promise Executor",
+  "x": null,
+  "y": 0.0
+ },
+ "raise_generic": {
+  "a": 0,
+  "adjusted": null,
+  "adjusted_ci": null,
+  "b": 0,
+  "c": 0,
+  "d": 1019,
+  "diff": null,
+  "diff_ci": null,
+  "files": 1059,
+  "language": "Python",
+  "place_counter": "raises",
+  "place_defined": true,
+  "precision": {
+   "correct": 1,
+   "note": "raise Exception(...)",
+   "source": "059",
+   "total": 1
+  },
+  "repos": 228,
+  "title": "Raise Generic Exception",
+  "x": null,
+  "y": 0.0
+ },
+ "raise_without_from": {
+  "a": 0,
+  "adjusted": 0.0,
+  "adjusted_ci": [
+   0.0,
+   0.0
+  ],
+  "b": 1,
+  "c": 10,
+  "d": 582,
+  "diff": -0.01718213058419244,
+  "diff_ci": [
+   -0.03153988868274583,
+   -0.0064516129032258064
+  ],
+  "files": 1059,
+  "language": "Python",
+  "place_counter": "raises",
+  "place_defined": true,
+  "precision": {
+   "correct": 8,
+   "note": "two are raise SystemExit inside except, where the cause is not lost",
+   "source": "059",
+   "total": 10
+  },
+  "repos": 172,
+  "title": "Re-raise Loses The Cause (no `from`)",
+  "x": 0.0,
+  "y": 0.01718213058419244
+ },
+ "range_len_loop": {
+  "a": 0,
+  "adjusted": null,
+  "adjusted_ci": null,
+  "b": 0,
+  "c": 4,
+  "d": 793,
+  "diff": null,
+  "diff_ci": null,
+  "files": 1059,
+  "language": "Python",
+  "place_counter": "loops",
+  "place_defined": true,
+  "precision": {
+   "correct": 3,
+   "note": "for i in range(len(x))",
+   "source": "059",
+   "total": 3
+  },
+  "repos": 211,
+  "title": "for i in range(len(x))",
+  "x": null,
+  "y": 0.005044136191677175
+ },
+ "relative_import_deep": {
+  "a": 2,
+  "adjusted": 0.5247252747252747,
+  "adjusted_ci": [
+   0.4536954022988506,
+   0.6051156237854644
+  ],
+  "b": 4,
+  "c": 0,
+  "d": 1030,
+  "diff": 0.5,
+  "diff_ci": [
+   0.5,
+   0.5
+  ],
+  "files": 1059,
+  "language": "Python",
+  "place_counter": "imports",
+  "place_defined": true,
+  "precision": {
+   "correct": 3,
+   "note": "from ... import",
+   "source": "059",
+   "total": 3
+  },
+  "repos": 232,
+  "title": "Deep Relative Import (3+ levels up)",
+  "x": 0.5,
+  "y": 0.0
+ },
+ "repeated_condition": {
+  "a": 11,
+  "adjusted": 0.055443700147775915,
+  "adjusted_ci": [
+   -0.013226397449922218,
+   0.09069348909327601
+  ],
+  "b": 37,
+  "c": 61,
+  "d": 1297,
+  "diff": 0.25026568588634895,
+  "diff_ci": [
+   -0.06559143935686199,
+   0.4110947548465818
+  ],
+  "files": 3847,
+  "language": "Python+TS",
+  "place_counter": "conditions",
+  "place_defined": true,
+  "precision": {
+   "correct": 10,
+   "note": "the same condition text twice or more",
+   "source": "059",
+   "total": 10
+  },
+  "repos": 261,
+  "title": "Repeated Condition In The Same File",
+  "x": 0.2972972972972973,
+  "y": 0.047031611410948346
+ },
+ "require_in_esm": {
+  "a": 0,
+  "adjusted": null,
+  "adjusted_ci": null,
+  "b": 0,
+  "c": 9,
+  "d": 2523,
+  "diff": null,
+  "diff_ci": null,
+  "files": 2788,
+  "language": "TS/JS",
+  "place_counter": "calls",
+  "place_defined": true,
+  "precision": {
+   "correct": 10,
+   "note": "require() in a file that also has import",
+   "source": "059",
+   "total": 10
+  },
+  "repos": 340,
+  "title": "require() Mixed Into An ES Module",
+  "x": null,
+  "y": 0.0035671819262782403
+ },
+ "return_await": {
+  "a": 0,
+  "adjusted": -0.0019602641197971936,
+  "adjusted_ci": [
+   -0.01801399613899614,
+   0.0
+  ],
+  "b": 2,
+  "c": 12,
+  "d": 1806,
+  "diff": -0.006644518272425249,
+  "diff_ci": [
+   -0.013326594731179206,
+   -0.001906146752251588
+  ],
+  "files": 2788,
+  "language": "TS/JS",
+  "place_counter": "returns",
+  "place_defined": true,
+  "precision": {
+   "correct": 10,
+   "note": "return await",
+   "source": "059",
+   "total": 10
+  },
+  "repos": 278,
+  "title": "return await (redundant)",
+  "x": 0.0,
+  "y": 0.006644518272425249
+ },
+ "shadowed_builtin": {
+  "a": 0,
+  "adjusted": null,
+  "adjusted_ci": null,
+  "b": 0,
+  "c": 3,
+  "d": 917,
+  "diff": null,
+  "diff_ci": null,
+  "files": 1059,
+  "language": "Python",
+  "place_counter": "bindings",
+  "place_defined": true,
+  "precision": {
+   "correct": 4,
+   "note": "ascii, reversed, copyright, license",
+   "source": "059",
+   "total": 4
+  },
+  "repos": 223,
+  "title": "Shadowed Builtin (local list/dict/str/type/id/...)",
+  "x": null,
+  "y": 0.003271537622682661
+ },
+ "shell_injection": {
+  "a": 3,
+  "adjusted": 0.2701642053074515,
+  "adjusted_ci": [
+   -0.022624736374137693,
+   0.40789309065153384
+  ],
+  "b": 9,
+  "c": 24,
+  "d": 2919,
+  "diff": 0.3251113394998287,
+  "diff_ci": [
+   -0.011715508748744196,
+   0.589306859070921
+  ],
+  "files": 3847,
+  "language": "Python+TS",
+  "place_counter": "calls",
+  "place_defined": true,
+  "precision": {
+   "correct": 4,
+   "note": "spawnSync with an argument array is counted as shell injection; only shell=True/execSync are real",
+   "source": "059",
+   "total": 10
+  },
+  "repos": 479,
+  "title": "Shell Execution (os.system, subprocess shell=True, exec)",
+  "x": 0.3333333333333333,
+  "y": 0.008221993833504625
+ },
+ "star_import": {
+  "a": 0,
+  "adjusted": null,
+  "adjusted_ci": null,
+  "b": 0,
+  "c": 0,
+  "d": 984,
+  "diff": null,
+  "diff_ci": null,
+  "files": 1059,
+  "language": "Python",
+  "place_counter": "imports",
+  "place_defined": true,
+  "precision": null,
+  "repos": 231,
+  "title": "Wildcard Import",
+  "x": null,
+  "y": 0.0
+ },
+ "string_concat_in_loop": {
+  "a": 5,
+  "adjusted": 0.10718778077268643,
+  "adjusted_ci": [
+   -0.1460612596022577,
+   0.5714285714285715
+  ],
+  "b": 13,
+  "c": 18,
+  "d": 294,
+  "diff": 0.32339089481946626,
+  "diff_ci": [
+   0.007065338761767333,
+   0.658085967993755
+  ],
+  "files": 1059,
+  "language": "Python",
+  "place_counter": "loops",
+  "place_defined": true,
+  "precision": {
+   "correct": 1,
+   "note": "`x += 1` (numbers) is counted; only one hit was a string",
+   "source": "059",
+   "total": 10
+  },
+  "repos": 95,
+  "title": "String Concatenation Inside A Loop",
+  "x": 0.38461538461538464,
+  "y": 0.061224489795918366
+ },
+ "switch_without_default": {
+  "a": 1,
+  "adjusted": 0.012441909590198563,
+  "adjusted_ci": [
+   0.0,
+   0.018586758632410424
+  ],
+  "b": 5,
+  "c": 12,
+  "d": 1580,
+  "diff": 0.19240506329113924,
+  "diff_ci": [
+   -0.010861943024105186,
+   0.2452077311166425
+  ],
+  "files": 2788,
+  "language": "TS/JS",
+  "place_counter": "switches",
+  "place_defined": true,
+  "precision": {
+   "correct": 10,
+   "note": "switch without default",
+   "source": "059",
+   "total": 10
+  },
+  "repos": 282,
+  "title": "switch Without default",
+  "x": 0.2,
+  "y": 0.007594936708860759
+ },
+ "sys_path_append": {
+  "a": 2,
+  "adjusted": 0.0835226302372234,
+  "adjusted_ci": [
+   -0.06101562396904172,
+   0.37153691624957097
+  ],
+  "b": 23,
+  "c": 22,
+  "d": 430,
+  "diff": 0.035793731041456014,
+  "diff_ci": [
+   -0.07563343519225872,
+   0.29168100939183045
+  ],
+  "files": 1059,
+  "language": "Python",
+  "place_counter": "calls",
+  "place_defined": true,
+  "precision": {
+   "correct": 10,
+   "note": "real sys.path changes, mostly script glue",
+   "source": "059",
+   "total": 10
+  },
+  "repos": 158,
+  "title": "sys.path Manipulation",
+  "x": 0.08695652173913043,
+  "y": 0.05116279069767442
+ },
+ "throw_string": {
+  "a": 0,
+  "adjusted": null,
+  "adjusted_ci": null,
+  "b": 0,
+  "c": 0,
+  "d": 2782,
+  "diff": null,
+  "diff_ci": null,
+  "files": 2788,
+  "language": "TS/JS",
+  "place_counter": "throws",
+  "place_defined": true,
+  "precision": null,
+  "repos": 362,
+  "title": "throw A String Instead Of An Error",
+  "x": null,
+  "y": 0.0
+ },
+ "todo_comment": {
+  "a": 0,
+  "adjusted": null,
+  "adjusted_ci": null,
+  "b": 0,
+  "c": 10,
+  "d": 3568,
+  "diff": null,
+  "diff_ci": null,
+  "files": 3847,
+  "language": "Python+TS",
+  "place_counter": "comments",
+  "place_defined": true,
+  "precision": {
+   "correct": 8,
+   "note": "two are prose that mentions TODO",
+   "source": "059",
+   "total": 10
+  },
+  "repos": 524,
+  "title": "TODO / FIXME / XXX / HACK comment",
+  "x": null,
+  "y": 0.002802690582959641
+ },
+ "too_many_returns": {
+  "a": 6,
+  "adjusted": 0.1778671187336496,
+  "adjusted_ci": [
+   -0.03132603883427096,
+   0.41928326410736194
+  ],
+  "b": 22,
+  "c": 58,
+  "d": 1218,
+  "diff": 0.2251082251082251,
+  "diff_ci": [
+   -0.017180905758226037,
+   0.43040003049804065
+  ],
+  "files": 3847,
+  "language": "Python+TS",
+  "place_counter": "functions",
+  "place_defined": true,
+  "precision": {
+   "correct": 10,
+   "note": "over 5 returns",
+   "source": "059",
+   "total": 10
+  },
+  "repos": 263,
+  "title": "Too Many Return Statements (over 5)",
+  "x": 0.2727272727272727,
+  "y": 0.047619047619047616
+ },
+ "ts_ignore": {
+  "a": 0,
+  "adjusted": null,
+  "adjusted_ci": null,
+  "b": 0,
+  "c": 1,
+  "d": 2766,
+  "diff": null,
+  "diff_ci": null,
+  "files": 2788,
+  "language": "TS/JS",
+  "place_counter": "comments",
+  "place_defined": true,
+  "precision": {
+   "correct": 2,
+   "note": "@ts-ignore and @ts-nocheck",
+   "source": "059",
+   "total": 2
+  },
+  "repos": 355,
+  "title": "@ts-ignore / @ts-nocheck",
+  "x": null,
+  "y": 0.00036153289949385393
+ },
+ "type_comparison": {
+  "a": 0,
+  "adjusted": null,
+  "adjusted_ci": null,
+  "b": 0,
+  "c": 1,
+  "d": 950,
+  "diff": null,
+  "diff_ci": null,
+  "files": 1059,
+  "language": "Python",
+  "place_counter": "comparisons",
+  "place_defined": true,
+  "precision": {
+   "correct": 8,
+   "note": "type(x) is ...",
+   "source": "059",
+   "total": 8
+  },
+  "repos": 216,
+  "title": "Type Comparison (type(x) ==)",
+  "x": null,
+  "y": 0.0010526315789473684
+ },
+ "typeof_undefined": {
+  "a": 0,
+  "adjusted": null,
+  "adjusted_ci": null,
+  "b": 0,
+  "c": 10,
+  "d": 2071,
+  "diff": null,
+  "diff_ci": null,
+  "files": 2788,
+  "language": "TS/JS",
+  "place_counter": "comparisons",
+  "place_defined": true,
+  "precision": {
+   "correct": 10,
+   "note": "typeof x === 'undefined'",
+   "source": "059",
+   "total": 10
+  },
+  "repos": 322,
+  "title": "typeof x === 'undefined'",
+  "x": null,
+  "y": 0.004828585224529213
+ },
+ "unsafe_deserialization": {
+  "a": 0,
+  "adjusted": null,
+  "adjusted_ci": null,
+  "b": 0,
+  "c": 2,
+  "d": 998,
+  "diff": null,
+  "diff_ci": null,
+  "files": 1059,
+  "language": "Python",
+  "place_counter": "calls",
+  "place_defined": true,
+  "precision": {
+   "correct": 4,
+   "note": "pickle.loads and yaml.load with a custom loader",
+   "source": "059",
+   "total": 4
+  },
+  "repos": 227,
+  "title": "Unsafe Deserialization (pickle / yaml.load)",
+  "x": null,
+  "y": 0.002004008016032064
+ },
+ "unused_import": {
+  "a": 16,
+  "adjusted": 0.3629644412417373,
+  "adjusted_ci": [
+   0.030679642835482843,
+   0.618144067214311
+  ],
+  "b": 39,
+  "c": 39,
+  "d": 2581,
+  "diff": 0.3951459879394788,
+  "diff_ci": [
+   0.0673526236190963,
+   0.6313924547120081
+  ],
+  "files": 3847,
+  "language": "Python+TS",
+  "place_counter": "imports",
+  "place_defined": true,
+  "precision": {
+   "correct": 9,
+   "note": "one is a deliberate re-export in __init__.py",
+   "source": "059",
+   "total": 10
+  },
+  "repos": 403,
+  "title": "Unused Import",
+  "x": 0.41025641025641024,
+  "y": 0.015110422316931422
+ },
+ "useeffect_no_deps": {
+  "a": 0,
+  "adjusted": null,
+  "adjusted_ci": null,
+  "b": 0,
+  "c": 5,
+  "d": 2459,
+  "diff": null,
+  "diff_ci": null,
+  "files": 2788,
+  "language": "TS/JS",
+  "place_counter": "calls",
+  "place_defined": true,
+  "precision": {
+   "correct": 8,
+   "note": "useEffect with one argument",
+   "source": "059",
+   "total": 8
+  },
+  "repos": 357,
+  "title": "useEffect Without Dependency Array",
+  "x": null,
+  "y": 0.0020333468889792597
+ },
+ "var_declaration": {
+  "a": 7,
+  "adjusted": 0.6845878136200717,
+  "adjusted_ci": [
+   0.0,
+   1.0
+  ],
+  "b": 10,
+  "c": 1,
+  "d": 2619,
+  "diff": 0.6996181748759068,
+  "diff_ci": [
+   -0.0008337850986933555,
+   1.0
+  ],
+  "files": 2788,
+  "language": "TS/JS",
+  "place_counter": "variable_declarations",
+  "place_defined": true,
+  "precision": {
+   "correct": 10,
+   "note": "all var",
+   "source": "059",
+   "total": 10
+  },
+  "repos": 351,
+  "title": "var Declaration",
+  "x": 0.7,
+  "y": 0.00038182512409316535
+ }
+}

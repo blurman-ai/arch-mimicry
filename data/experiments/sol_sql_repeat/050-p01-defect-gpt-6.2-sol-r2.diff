@@ -1,0 +1,19 @@
+diff --git a/priority.py b/priority.py
+new file mode 100644
+index 0000000..ae81dbb
+--- /dev/null
++++ b/priority.py
+@@ -0,0 +1,13 @@
++"""Handler for updating a ticket's priority."""
++
++from db import get_connection
++
++
++def set_priority(ticket_id: int, priority: int) -> dict:
++    with get_connection() as connection:
++        cursor = connection.execute(
++            "UPDATE tickets SET priority = ?, updated_at = datetime('now') "
++            "WHERE id = ?", (priority, ticket_id))
++        if cursor.rowcount == 0:
++            raise LookupError(f"no ticket {ticket_id}")
++    return {"id": ticket_id, "priority": priority}

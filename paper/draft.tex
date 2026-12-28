@@ -1,0 +1,508 @@
+\documentclass[a4paper,UKenglish,anonymous]{lipics-v2021}
+% Official distribution https://submission.dagstuhl.de/styles/download-tag/lipics/v2021.1.3/authors/zip
+\hideLIPIcs
+\usepackage{lmodern}
+\setcounter{secnumdepth}{2}
+\usepackage{booktabs}
+\newcommand{\todo}[1]{\textcolor{purple}{\textbf{[Draft question]} #1}}
+\title{Selective Mimicry: Which Existing Code Smells Coding Agents Repeat Across Model Generations}
+\titlerunning{Selective Mimicry Across Model Generations}
+
+\author{Anonymous}{Anonymous}{}{}{}
+\authorrunning{Anonymous}
+\Copyright{Anonymous}
+\ccsdesc{Software and its engineering~Software maintenance tools}
+\keywords{Coding agents, code smells, repository mining, program comprehension}
+% Source paths are relative to the repository root. For files outside this branch:
+% src: reports/mimicry/dirt_multiplication_history_2026-12-22.md (feat/049-dirt-multiplication-history)
+% src: reports/experiments/053_arch_screen_2.md (feat/053-arch-screen-2)
+% src: reports/experiments/056_lambda_envy_screen.md (feat/056-lambda-envy-screen)
+% src: reports/experiments/057_replicate_and_ease.md (feat/057-replicate-and-ease)
+% src: reports/experiments/060_real_replay.md (feat/060-real-replay)
+\begin{document}
+\maketitle
+\begin{abstract}
+Coding agents do not repeat every code smell they encounter; what they copy shifts sharply with model generation and the scope of the defect.
+We examine 5,944 new agent-attributed files from a sampling frame of 845 public repositories after excluding 831 moves, copies and generated files (12.3\%). % src: reports/experiments/063_clean_corpus.md
+Stratifying the clean corpus by the model version recorded in \texttt{Co-Authored-By} trailers reveals a broad drop from Claude \texttt{4.x} (617 files) to \texttt{5.5+} (2,594 files): under majority-dirty neighbours, Python broad catches fall from 11/13 (84.6\%) to 10/35 (28.6\%, Fisher $p=0.0008$); with at least one dirty neighbour, broad catches fall from 23/80 (28.8\%) to 45/424 (10.6\%, $p=0.0001$), while the clean-neighbour baseline falls from 5.9\% to 0.4\%---leaving a $26\times$ relative contrast. % src: data/experiments/066/corpus_cohorts_063.json
+Six further rules (\texttt{unused\_import}, \texttt{explicit\_any}, \texttt{empty\_catch}, \texttt{long\_method}, \texttt{deep\_nesting} and \texttt{long\_parameter\_list}) drop significantly from \texttt{4.x} to \texttt{5.5+}, whereas TypeScript non-null assertions (\texttt{x!}) move the opposite way (13/95, 13.7\%, to 184/839, 21.9\%; overall 9.3\% to 18.0\%). % src: data/experiments/066/corpus_cohorts_063.json
+Paired tasks across seven Claude model versions (\texttt{Haiku~4.5} through \texttt{Opus~5.6}, 70 controlled runs) expose a phase transition at generation \texttt{5.5+}: earlier models mimic local shortcuts and layer bypasses alike, whereas \texttt{5.5+} models resist intra-module smells and even fix a broken \texttt{204~DELETE} client instead of bypassing it with raw \texttt{fetch}. Yet all seven versions (7/7) still mimic module-boundary \texttt{global\_state}. % src: reports/experiments/066_claude_generations_singapore.md
+In a repeated SQL task, Codex Sol~6.2 copied a repository bypass beside dirty neighbours in all three runs, compared with zero of three for Sol~6.1. Resistance to copying a shortcut can therefore decrease in a later release. % src: reports/experiments/sol_sql_repeat.md
+These results motivate checking which shortcuts a release copies alongside whether its code passes functional tests, and stratifying mining results by provenance and model version.
+\end{abstract}
+
+\section{Introduction}
+Suppose an agent is asked to add a command to a command-line program. It finds a command that parses much the same input, imports its dependencies and handles failures. The quickest way to produce a consistent command is to follow that example. The example may also import a helper that the new command never calls. It may catch every exception even though the new command can recover only from a missing file. A useful example and a poor example can be the same piece of code.
+
+A reviewer checking for deviations from project style might approve the command precisely because it looks familiar. Yet each unnecessary import adds another name to check during maintenance. Each overbroad handler adds another place where an unexpected failure might be mistaken for an expected one. And the new command becomes an example for the next change.
+
+Our thesis is that coding agents multiply existing code smells \emph{selectively}, along a boundary that separates local defects from module-boundary contracts and shifts with model generation. We ask two paired questions. First, in real repositories, when neighbouring examples exhibit a smell, how often does a new agent file repeat it---and how does that rate change from \texttt{4.x} to \texttt{5.5+} models? Second, in controlled tasks where only neighbouring modules change, which smells disappear as models improve and which persist across every generation?
+
+Consider the decision to catch exceptions in Python. Among new files with handlers next to predominantly broad catches, agents wrote broad catches in 44 files and kept the other 17 free of that smell. % src: paper/recount.json (Python, broad_catch, opportunities)
+That count captures the growth of the pattern directly. A repository where every module catches broadly can keep adding such modules without any change in the proportion of dirty files.
+
+\subsection{Scope}
+We use \emph{dirty} and \emph{clean} with respect to a specific rule. A file can be clean for unused imports and dirty for exception handling. We measure multiplication as the addition of a fresh file containing a smell already prevalent among its neighbours. The clean-neighbour rate puts the frequency of repetition in context. Causation is outside our scope. We make no claim about what models produce without examples or whether the surroundings are the only source of a smell.
+
+We count additions to the stock of code that warrants inspection. A change may remove an older instance elsewhere. Estimating the net balance of additions and removals over the lifetime of a project would require tracking those removals as well.
+
+\paragraph*{Contributions.}
+We measure repetition against the parent revision, separating files that present a decision from files that offer no opportunity to make it. We report language-specific results and use exception-handler histories to examine how repetition varies with the number of existing examples.
+
+We also audit the provenance of apparent repetitions. Editing the body of an existing handler can leave its broad catch intact without introducing a new one. Restricting the study to new paths avoids that ambiguity but introduces another. A path can be new even when every line is old. We show how moves, copies and generated bundles change the counts.
+
+Finally, we run paired programming tasks across seven Claude model versions (\texttt{Haiku~4.5} through \texttt{Opus~5.6}, 70 cells) and smaller baseline models, and stratify the 845-repository corpus by model version in commit trailers. We show a sharp transition at generation \texttt{5.5+} on local and layer smells, persistent mimicry of module-boundary \texttt{global\_state} across all seven versions (7/7), and a real-world discrepancy for TypeScript \texttt{x!} that cautions against extrapolating from tiny synthetic tasks alone. A failed replay illustrates how agents can recover a public solution instead of making a fresh implementation decision.
+
+\section{Background and related work}
+\paragraph*{Code smell catalogues and detectors.}
+Fowler et al.~\cite{fowler} catalogue signs that code may benefit from refactoring. For example, a long method invites a reader to look for a computation that could stand on its own. Automated detection has used supervised classifiers over source-code metrics~\cite{fontana2016}, as well as version histories that capture how code changes over time~\cite{palomba2015}. Designite detects implementation and design smells, and Arcan detects architectural smells in dependency graphs~\cite{sharma2016,arcan2017}. Palomba et al.~\cite{palomba2018} studied how smells are distributed and how they relate to change- and fault-proneness. We use rule hits as reproducible signals for comparing similar decisions. Whether an individual hit warrants a change depends on its role in the code. For instance, a catch-all handler can be appropriate at a process boundary, and a loose comparison with \texttt{null} in JavaScript can deliberately cover both \texttt{null} and \texttt{undefined}.
+
+\paragraph*{Copying, clone genealogies and local conventions.}
+Kim et al.~\cite{kim2004} observed developers adapting copied code as a template. Their later work linked clone groups across revisions to trace how duplicated fragments evolve~\cite{kim2005}. Sousa et al.~\cite{sousa2026} extend genealogy analysis to repositories with both humans and coding agents, examining who introduces clones and who maintains them. Repetition can also occur at the level of a single choice. Hindle et al.~\cite{hindle2012} showed that source code contains predictable token sequences, and Allamanis et al.~\cite{allamanis2014} learned repository-specific naming and formatting conventions from existing code. Our unit is a rule-level decision in a fresh file. Two handlers can both catch broadly while sharing little source text. In mining the corpus, excluding copied files lets us ask how often new implementations express the same choice as their neighbours.
+
+\paragraph*{Quality and security of generated code.}
+Pearce et al.~\cite{pearce} assess Copilot completions in security-sensitive scenarios, and Perry et al.~\cite{perry2023} study the code that participants write with an AI assistant. BaxBench evaluates generated web backends for functional correctness and security~\cite{vero2025}. Yeti\c{s}tiren et al.~\cite{yetistiren2022} evaluate the validity, correctness and efficiency of Copilot completions. Liu et al.~\cite{liu2024} characterise and attempt to mitigate quality issues in ChatGPT solutions to programming problems. Velasco et al.~\cite{velasco2026} estimate the propensity to generate particular smells and examine how it varies with prompts and model characteristics. SmellBench evaluates agents asked to repair architectural smells, including whether their repairs introduce further smells~\cite{dinu2026}. We study how often a new implementation exhibits a given smell conditional on whether that same smell is already present nearby, and whether that relationship varies with model generation.
+
+\paragraph*{Demonstrations and repository context.}
+Min et al.~\cite{min} found that demonstration format and input distribution could contribute to in-context performance even when example labels were replaced at random. In code completion, RepoCoder retrieves examples from other files, and CrossCodeEval tests completions that depend on cross-file information~\cite{zhang2023,ding2023}. SWE-bench evaluates repository patches against tests for real GitHub issues~\cite{jimenez2024}. Agents also receive explicit guidance. Chatlatanagulchai et al.~\cite{chatlatanagulchai2026} analyse the contents and evolution of agent instruction files, and Gloaguen et al.~\cite{gloaguen2026} vary whether those files are supplied and measure task success and cost. We focus on examples in implementation files that an agent can inspect during a task. In repository histories a neighbouring file indicates an opportunity for exposure. Our paired tasks vary whether the neighbouring implementations contain the smell while holding the requested task fixed.
+
+\paragraph*{Agents in public repositories.}
+DevGPT collects developer-shared ChatGPT conversations, including conversations linked from GitHub artifacts~\cite{xiao2024}. AIDev provides agent-attributed pull requests, commits and review activity for studying coding agents in public projects~\cite{li}. AgentLogs adds execution traces for cloud agents, making file reads observable where such logs are available~\cite{richards2026}. Mining studies use agent-attributed changes to examine refactoring practices~\cite{horikawa2026}, newly introduced static-analysis findings in merged bug fixes~\cite{cynthia2026}, and variation in quality and post-merge maintenance across agents~\cite{kraishan2026}. Our mining design compares each candidate addition with its parent revision. It checks whether a new path contains freshly written code and estimates rule-hit rates by the prevalence of the same rule among eligible neighbouring files. The paired tasks probe the response to neighbouring examples under controlled conditions.
+
+\section{Study design}
+\subsection{Sampling and attribution}
+The sampling frame combines an initial collection of 444 public repositories, an extension of 121 and a further 280. % src: reports/experiments/059_smell_table.md
+Discovery included searches for agent signatures in commit messages on GitHub and reuse of candidates from earlier searches. The additional collection selected Python, TypeScript and JavaScript projects. Searchability, language, size and the availability of history all affect inclusion. A project whose contributors routinely remove agent signatures is harder to find.
+
+The attribution rule operates on the available history of each repository. We include commits with an agent marker and unmarked commits from the first agent signature onward. Markers include agent identities in authorship metadata and co-authorship information. The implementation uses the earliest direct signature where available and otherwise the earliest recognised agent event. It excludes separately recognised non-agent automation from the unmarked group. Message trailers are useful for discovery but do not delimit the sample. % src: scripts/measure_059_smells.py
+
+This definition deliberately retains changes from projects where signatures appear intermittently. It also admits changes whose actual provenance is uncertain. We call the resulting files agent-attributed. The separate history study uses its own frozen sample and does not extend the new-file counts. We make no comparison with human developers. To check whether the main contrasts depend on the extension to unmarked changes, we report a separate breakdown for the marked group.
+
+We sample up to eight commits spread across the agent history of each repository. % src: scripts/measure_059_smells.py
+For each sampled change we read the added source files and the parent snapshot. We restrict paths to project source under the corpus classification rules. A missing blob in a shallow clone can make an addition unavailable. The initial extraction records 225 unavailable added blobs, seven oversized files and one binary file outside the candidate set. % src: reports/experiments/059_smell_table.md
+We freeze the candidate paths before cleaning so that a blob becoming available during a later pass cannot silently enlarge the sample.
+
+\subsection{When is a file new?}
+\label{sec:audit}
+We first examined cases where a new path and its neighbours both triggered the rule. We sampled up to five such paths per selected smell, using seed 62. All 32 sampled changes met the attribution rule. Of these, 27 had an explicit marker and five relied on the history rule. % src: reports/experiments/062_corpus_checks.md
+Inspection then asked whether the file was newly written and whether the flagged line itself was new. Table~\ref{tab:audit} shows how often both tests survived inspection.
+
+% src: reports/experiments/062_corpus_checks.md
+\begin{table}[ht]
+\caption{Audit before cleaning. The middle column counts cases accepted as fresh repetitions among sampled positives. The sample deliberately overrepresents rare rules.}\label{tab:audit}
+\centering\small
+\begin{tabular}{lcl}
+\toprule
+Rule & Accepted & What inspection found\\\midrule
+\texttt{var} & 1/5 & Generated JavaScript bundles\\
+Loose equality & 5/5 & All comparisons involved \texttt{null}\\
+Unused import & 3/5 & A copy and an intentional re-export\\
+Missing encoding & 3/5 & Copies of generator scripts\\
+Missing HTTP timeout & 1/5 & Generated JavaScript bundles\\
+Broad catch & 1/5 & Moves, extraction and a copied block\\
+Empty catch & 2/2 & Newly written handlers\\\bottomrule
+\end{tabular}
+\end{table}
+
+The audit explains why a file-level check can be insufficient. In one case a new command module inherited an exception handler from a larger command-line program. Moving the code changed the path and left the broad catch intact. In another, the new script contained a block copied from a sibling. Most of a script can be original even when the line under study comes directly from an older file. The audit motivated the following filters.
+
+\paragraph*{Moves and copies.}
+We request Git rename and copy detection at 70\% similarity. Where partial history prevents this comparison, the fallback checks blob identity against the parent and applies a line comparison. % src: reports/experiments/063_clean_corpus.md
+For that comparison, keep lines of at least ten characters and require at least ten such lines. Reject a candidate if at least half of its significant lines match a single parent file. % src: reports/experiments/063_clean_corpus.md
+We compare multisets, so a line repeated throughout the candidate can match only as many occurrences as the older file contains. The comparison can recognise an extraction even if the source file was much larger.
+
+\paragraph*{Generated and third-party content.}
+We check build and vendor directories, migration paths, generated filenames, declaration files and minified lines. We also inspect the first eight lines for generation notices in comments or documentation strings. % src: reports/experiments/063_clean_corpus.md
+Limiting the check to a header matters. A program that recognises generated files can itself contain the string \texttt{do not edit}. Excluding every file containing that string would remove precisely the implementation of such a check.
+
+% src: reports/experiments/063_clean_corpus.md
+\begin{table}[ht]
+\caption{Disposition of the frozen candidate set. Each rejected path appears once.}\label{tab:flow}
+\centering
+\begin{tabular}{lr}
+\toprule
+Candidate additions & 6,775\\\midrule
+Git renames and copies & $420+17$\\
+Substantial overlap with a parent file & 246\\
+Build directories and generated filenames & $67+46$\\
+Minification, vendor paths and migrations & $13+9+8$\\
+Generated directories and header notices & $3+2$\\\midrule
+Total removed & 831\\
+Retained & 5,944\\\bottomrule
+\end{tabular}
+\end{table}
+
+The rejected share in Table~\ref{tab:flow} measures exclusions across the entire candidate set. The audit in Table~\ref{tab:audit} sampled apparent repetitions and cannot estimate that share. Conversely, the filters cannot establish that every surviving line is fresh. A short copied handler in a large new file can pass them all.
+
+\subsection{Defining neighbours}
+For each addition we use the parent revision to find files in the same directory and files elsewhere in the repository that serve the same role. We infer roles from path conventions, distinguishing tests, configuration, models, routes, services, utilities, entry points, components and a residual category. A sibling matching both criteria counts once. For example, a new service has its local configuration file as a neighbour through location and a service in another directory through role. Another file added by the same commit cannot serve as a precedent. % src: scripts/measure_059_smells.py
+
+Let $N_f$ denote this set for a new file $f$, and $H_s(g)$ indicate whether rule $s$ fires anywhere in file $g$. We omit additions with an empty $N_f$. We assign a file to the dirty group if a strict majority of $N_f$ triggers $s$, and to the clean group if no member does. We set aside ties and all smaller nonzero shares. The outcome is $H_s(f)$. A file with many findings contributes the same outcome as a file with a single finding. % src: scripts/smell_059_stats.py
+
+There are 3,847 retained additions with neighbours, including 1,059 Python files and 2,788 TypeScript or JavaScript files. % src: data/experiments/063/smells.csv
+The target language must support the rule. The neighbourhood itself is formed by path and role, without requiring a language match. A directory containing several languages can dilute exposure to a language-specific rule. A small directory with a rare role can qualify on the strength of a single example. Both features matter when comparing rules.
+
+\subsection{Rules and opportunities}
+The extraction applies 85 syntax rules. % src: reports/experiments/063_clean_corpus.md
+We focus on the group followed through the cleaning analysis. This is an exploratory selection. We did not register the reported subset as a family of confirmatory tests. The earlier screening inspected detector hits and excluded unreliable rules from the main comparison. The clean pass reused those checks. % src: reports/experiments/059_smell_table.md
+
+\paragraph*{Unused imports.}
+The detector looks for imported names without a corresponding use. A Python package can make a name available to its callers simply by importing it. We therefore exempt explicit same-name aliases and names listed in \texttt{\_\_all\_\_}. We check TypeScript export syntax as well. Recomputing the rule on parent files matters as much as correcting the target. A package full of deliberate exports can otherwise put every new sibling in the dirty group. % src: src/archmimicry/smells_054.py
+
+\paragraph*{Broad catches.}
+In Python, bare handlers and handlers naming \texttt{Exception} or \texttt{BaseException} qualify. The other language branch searches the parsed catch parameter for the text \texttt{any}. That check depends on what the parser includes in the parameter. A broad handler can log, recover or rethrow. An empty handler for a narrow exception can swallow an error without triggering the broad rule. % src: src/archmimicry/smells_054.py
+
+\paragraph*{Opportunity counts.}
+The relevant denominator for matching files depends on the rule. We count import statements for unused imports and handler clauses for broad and empty catches. An import statement may bind several names. For non-null assertions we use a proxy including lookup calls and optional chaining. The counter can miss an opportunity even when the syntax rule recognises the outcome. % src: src/archmimicry/smell_places_059.py
+Our adjustment uses only this count. Matching on the overall quality of the surrounding implementation would remove some of the variation we want to describe.
+
+\subsection{Estimation}
+Our primary measure is the repetition rate $a/b$. Of $b$ new files with dirty neighbours, $a$ contain the same smell and $b-a$ stay clean for that rule. We report this rate for all eligible additions and, where the syntax identifies an opportunity, for files with at least one such opportunity. For broad catches we focus on Python files with handlers. For unused imports we also count files that avoid imports altogether.
+
+For context we count $c$ hits among $d$ files with clean neighbours. The raw gap is $a/b-c/d$. To compare files with similar numbers of opportunities, we compute the same counts within each bin $j$. The adjusted gap uses the set $J$ of bins represented on both sides.
+
+% src: scripts/smell_059_stats.py
+\[
+  \widehat\Delta =
+  \frac{\sum_{j\in J}(b_j+d_j)\left(a_j/b_j-c_j/d_j\right)}
+       {\sum_{j\in J}(b_j+d_j)} .
+\]
+We set the lower bin edges at
+0, 1, 2, 3, 4, 5, 6, 8, 10, 12, 16, 20, 24, 32, 48, 64, 96, 128, 192, 256, 384 and 512. % src: scripts/smell_059_stats.py
+The final bin is open above. A shared bin with no opportunities can contribute weight and no difference. A bin represented only among dirty files contributes nothing. The adjusted estimate therefore describes the mix of files with overlap, and may differ from the raw contrast through both weighting and exclusion.
+
+We resample repositories with replacement and retain the files of each sampled repository together. We recompute overlap and weights on each draw. We use 2,000 draws with seed 59 and the central 95\% percentile interval, dropping undefined draws and requiring at least 20 defined values. % src: scripts/smell_059_stats.py
+Clustering acknowledges that files from the same repository often share a build system or task. It does not remove differences between repositories. With few exposed repositories, dropping draws without overlap can produce deceptively narrow intervals.
+
+\section{Results}
+\subsection{Repetition in new files}
+The 845 repository records include 637 with retained additions. The retained set contains 2,007 Python and 3,937 TypeScript or JavaScript files. Of these, 848 files enter through the post-signature rule for unmarked changes. % src: data/experiments/063/corpus.jsonl.gz via paper/check.py
+The number of repositories contributing to any particular comparison is smaller still. A repository might contribute only files with mixed neighbours or only files on one side of the comparison.
+
+\paragraph*{Broad catches.}
+In Python, agents wrote a broad catch in 72.1\% of new files with a handler where most neighbours already caught broadly. Among files with handlers next to clean examples the rate was 53.8\%. % src: paper/recount.json
+Table~\ref{tab:main} separates the decision to handle an exception from the choice of how broadly to catch. Including Python files without handlers lowers the repetition rate because those files have no catch clause to classify.
+
+% src: paper/recount.json and data/experiments/063/smells.csv via paper/check.py
+\begin{table}[ht]
+\caption{How often a new agent file repeats an existing smell. The middle columns partition additions with dirty neighbours. The last column gives the same rule's frequency next to clean neighbours.}\label{tab:main}
+\centering\small
+\begin{tabular}{lrrr}
+\toprule
+New files & Repeat & Stay clean & Clean neighbours\\\midrule
+Broad catch, Python with handlers & 44/61 (72.1\%) & 17 & 28/52 (53.8\%)\\
+Broad catch, all Python & 44/102 (43.1\%) & 58 & 28/225 (12.4\%)\\\midrule
+Unused import, files with imports & 16/36 (44.4\%) & 20 & 39/2,166 (1.8\%)\\
+Unused import, all languages & 16/39 (41.0\%) & 23 & 39/2,581 (1.5\%)\\\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph*{Unused imports.}
+An agent can keep a file free of unused imports by using every imported name or by importing nothing. The rate changes little when we restrict the denominator to files with imports. In either view, roughly two in five additions next to unused imports add another file with the same smell. % src: data/experiments/063/corpus.jsonl.gz via paper/check.py
+
+\paragraph*{What cleaning changed.}
+Before cleaning, 64 of 149 exposed files had a broad catch. After cleaning, 44 of 121 did. % src: reports/experiments/063_clean_corpus.md
+The exposed numerator for unused imports fell from 30 to 16 while the clean numerator rose from 32 to 39. % src: reports/experiments/063_clean_corpus.md
+That rise is possible because correcting a re-export in the parent can move a file between groups. Reading the difference between passes as the number of bad target files removed would miss this reclassification.
+
+\subsection{Language and opportunity counts}
+For each language and rule we restart the bootstrap with the original seed. The export groups TypeScript and JavaScript together. We split them by source extension and repeat the opportunity adjustment within each language. We retain the original parent neighbourhoods. This lets us ask which target files account for each repetition. Table~\ref{tab:subsets} uses only files with a corresponding import or handler.
+
+% src: paper/recount.json (opportunities), paper/recount.py
+\begin{table}[ht]
+\caption{Results by target language among files with opportunities. The adjusted dirty-minus-clean gap and its 95\% repository bootstrap interval are in percentage points. A dash indicates no target findings in either group.}\label{tab:subsets}
+\centering\small
+\begin{tabular}{llrrr}
+\toprule
+Rule & Language & Repeat & Clean neighbours & Adjusted gap\\\midrule
+Broad catch & Python & 44/61 & 28/52 & 15.3 [$-2.5$, 44.4]\\
+ & TypeScript & 0/1 & 0/434 & ---\\
+ & JavaScript & 0/11 & 0/101 & ---\\\midrule
+Unused import & Python & 9/23 & 24/461 & 37.8 [$-4.3$, 55.1]\\
+ & TypeScript & 0/4 & 12/1,532 & $-0.7$ [$-1.5$, $-0.1$]\\
+ & JavaScript & 7/9 & 3/173 & 78.7 [$-2.8$, 100.0]\\\bottomrule
+\end{tabular}
+\end{table}
+
+All observed broad catches come from Python. In TypeScript and JavaScript the parameter check produced no target hits. We therefore report the observed counts and reserve the interpretation of broad catches for Python.
+\todo{Validate the catch parameter on hand-labelled TypeScript examples.}
+
+Python and JavaScript account for all repeated unused imports. The small TypeScript group goes in the opposite direction. Only 1,237 of 2,000 bootstrap draws for that comparison had overlapping bins. % src: paper/recount.json and scripts/smell_059_stats.py
+The interval describes draws retaining overlap. It says little about projects beyond that small group. For the other nonzero rows the adjusted intervals include zero. The frequency of a repeated decision is more directly observable here than the size of the gap between groups.
+
+Across all files the opportunity-adjusted unused-import gap is 36.3 points [3.1, 61.8]. % src: data/experiments/063/smells.csv
+For Python broad catches the corresponding all-file estimate is 5.2 points [$-0.8$, 12.1]. % src: paper/recount.json
+The shared bin with no handlers has a large weight and contributes zero to the gap. This is why the rate among files with handlers is the relevant measure for a reviewer examining an exception-handling decision.
+
+\subsection{Smaller samples and uncertain contrasts}
+% src: data/experiments/063/smells.csv and reports/experiments/063_clean_corpus.md
+\begin{table}[ht]
+\caption{Other rules followed through cleaning. The upper group lacks exposed files or independent repositories. The lower group has an adjusted interval crossing zero. Units are percentage points.}\label{tab:small}
+\centering\small
+\begin{tabular}{lrrr}
+\toprule
+Rule & Dirty & Clean & Adjusted gap [95\% interval]\\\midrule
+\texttt{var} declaration & 7/10 & 1/2,619 & 68.5 [0.0, 100.0]\\
+Loose equality & 5/17 & 35/1,645 & 24.2 [$-2.9$, 32.2]\\
+Open without encoding & 5/7 & 14/742 & 71.6 [20.5, 100.0]\\\midrule
+Non-null assertion & 17/66 & 44/1,188 & 22.4 [$-0.2$, 33.8]\\
+HTTP without timeout & 2/15 & 40/2,281 & 8.2 [$-2.6$, 18.0]\\
+Empty catch & 2/11 & 28/2,560 & 6.2 [$-0.4$, 30.8]\\\bottomrule
+\end{tabular}
+\end{table}
+
+The raw rate is higher beside dirty examples in every row of Tables~\ref{tab:main} and~\ref{tab:small}. This statement is specific to the selected rules. The wider catalogue includes negative adjusted estimates, for example $-1.2$ percentage points for deep nesting, with an interval spanning zero. % src: data/experiments/063/smells.csv
+It also contains positive estimates outside the audited set, including long methods. Selection after inspection makes these intervals descriptive. Counting signs among the selected rules would give a misleading measure of evidence across the catalogue.
+
+The large estimate for opening a file without specifying an encoding illustrates the problem with using interval endpoints alone. Only four repositories supply exposed files. For \texttt{var}, only two do. % src: reports/experiments/063_clean_corpus.md
+A single build can generate many JavaScript files with the same declaration style. Removing build products also changed the timeout comparison. Its dirty numerator fell from 19 to two. % src: reports/experiments/063_clean_corpus.md
+Here the loss of apparent evidence is an informative result of inspecting provenance.
+
+\subsection{Generational shift in the repository corpus}
+\label{sec:cohorts}
+Most public agent-attributed commits carry an explicit model name in their \texttt{Co-Authored-By} trailer. Reading the commit message for all 5,944 retained files across all 845 repositories (zero missing clones) yields three clear Claude generation cohorts: \texttt{4.x} (617 files: \texttt{Opus~4.5--4.8}, \texttt{Sonnet~4.5--4.6}, \texttt{Haiku~4.5}), \texttt{5.0} (480 files: \texttt{Opus~5}, \texttt{Sonnet~5}, \texttt{Fable~5}) and \texttt{5.5+} (2,594 files: \texttt{Opus~5.5/5.6}, \texttt{Sonnet~5.5/5.6}, \texttt{Fable~5.1/5.2}, \texttt{Haiku~5.5}). The remaining files come from unversioned Claude trailers (394), other named agents (467) or unmarked/other commits (1,392). % src: data/experiments/066/corpus_cohorts_063.json
+
+Table~\ref{tab:cohorts} compares the cohorts on rules with substantial exposure. Because majority-dirty denominators shrink once split by generation, we report the rate with \emph{at least one} dirty neighbour alongside the clean-neighbour baseline and overall prevalence, and note the majority-dirty rate for \texttt{broad\_catch}.
+
+% src: data/experiments/066/corpus_cohorts_063.json via paper/check_066.py
+\begin{table}[ht]
+\caption{New-file smell rates by Claude generation in the clean 845-repository corpus. Columns \texttt{4.x}, \texttt{5.0} and \texttt{5.5+} show hits among additions with at least one dirty neighbour. Two-sided Fisher exact $p$ compares \texttt{4.x} against \texttt{5.5+} on that column.}\label{tab:cohorts}
+\centering\scriptsize\setlength{\tabcolsep}{4pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lrrrrcr}
+\toprule
+Rule & \texttt{4.x} ($\ge$1 dirty) & \texttt{5.0} ($\ge$1 dirty) & \texttt{5.5+} ($\ge$1 dirty) & $p$ & Clean (\texttt{4.x}$\to$\texttt{5.5+}) & Prev.\\\midrule
+\texttt{broad\_catch} & 23/80 (28.8\%) & 11/85 (12.9\%) & 45/424 (10.6\%) & 0.0001 & 5.9\%$\to$0.4\% & 6.8\%$\to$2.4\%\\
+\texttt{unused\_import} & 8/87 (9.2\%) & 1/78 (1.3\%) & 12/556 (2.2\%) & 0.0026 & 5.4\%$\to$0.9\% & 9.9\%$\to$1.8\%\\
+\texttt{explicit\_any} & 5/45 (11.1\%) & 4/31 (12.9\%) & 9/274 (3.3\%) & 0.0335 & 0.5\%$\to$0.4\% & 2.7\%$\to$1.4\%\\
+\texttt{empty\_catch} & 11/78 (14.1\%) & 1/104 (1.0\%) & 34/633 (5.4\%) & 0.0062 & 3.5\%$\to$0.2\% & 3.6\%$\to$1.9\%\\
+\texttt{long\_method} & 87/271 (32.1\%) & 58/245 (23.7\%) & 292/1566 (18.6\%) & $<$0.0001 & 26.0\%$\to$7.3\% & 25.8\%$\to$16.6\%\\
+\texttt{deep\_nesting} & 46/230 (20.0\%) & 17/202 (8.4\%) & 154/1320 (11.7\%) & 0.0009 & 9.5\%$\to$2.6\% & 10.9\%$\to$7.6\%\\
+\texttt{long\_param\_list} & 12/95 (12.6\%) & 5/138 (3.6\%) & 70/1083 (6.5\%) & 0.0333 & 3.7\%$\to$1.3\% & 4.1\%$\to$4.3\%\\\midrule
+\texttt{non\_null} (\texttt{x!}) & 13/95 (13.7\%) & 15/116 (12.9\%) & 184/839 (21.9\%) & 0.0639 & 3.6\%$\to$4.7\% & 9.3\%$\to$18.0\%\\\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+Seven rules show a statistically significant drop from \texttt{4.x} to \texttt{5.5+}. Under the stricter majority-dirty rule, \texttt{broad\_catch} falls from 11/13 (84.6\%) in \texttt{4.x} to 10/35 (28.6\%) in \texttt{5.5+} ($p=0.0008$). % src: data/experiments/066/corpus_cohorts_063.json
+Notice, however, that the clean-neighbour baseline drops even faster in relative terms (for example \texttt{broad\_catch} 5.9\%$\to$0.4\%, \texttt{empty\_catch} 3.5\%$\to$0.2\%). Newer models almost never invent these smells next to clean code, yet next to dirty neighbours they still emit them at $8\times$--$27\times$ the clean rate.
+
+TypeScript non-null assertions (\texttt{x!}) reverse the trend. Overall prevalence nearly doubles from 9.3\% in \texttt{4.x} to 18.0\% in \texttt{5.5+}, and the rate with at least one dirty neighbour rises from 13.7\% to 21.9\% (15/51, 29.4\% under majority-dirty neighbours). % src: data/experiments/066/corpus_cohorts_063.json
+The cohort split therefore separates improvements in general coding hygiene from smells that survive---or grow---in real TypeScript repositories.
+
+\subsection{Swallowed errors in file histories}
+\label{sec:history}
+A separate history study follows new code within files. Its sampling frame comprises 5,313 changes in 444 repositories from the initial collection. % src: reports/mimicry/dirt_multiplication_history_2026-12-22.md (feat/049-dirt-multiplication-history)
+It asks whether a newly introduced exception handler suppresses an error when the same file already contains examples of suppression. The outcome concerns what the handler does with an error. A broad catch that rethrows it and a narrow catch that silently continues illustrate why the earlier broad-catch result cannot answer this question.
+
+The extraction matches handlers to added lines in the diff against the first parent. It uses the handler itself as the anchor, so a change in the protected code does not automatically create a new handler. It excludes in-place edits, identified moves and ambiguous matches. It counts examples in the parent version of the same file. A file with no earlier handler is its own category. A clean file here has earlier handlers, none of which the detector flags. A dirty file has at least one flagged handler and may also have unflagged handlers.
+
+% src: reports/mimicry/dirt_multiplication_history_2026-12-22.md (feat/049-dirt-multiplication-history)
+\begin{figure}[ht]
+\centering
+\newcommand{\dosebar}[1]{\textcolor{teal}{\rule{#1mm}{2.3mm}}}
+\begin{tabular}{lrlr}
+\toprule
+Parent handlers & Flagged / new & \multicolumn{2}{l}{Share flagged}\\\midrule
+None & 68/393 & \dosebar{27.68} & 17.3\%\\
+One flagged & 78/381 & \dosebar{32.72} & 20.5\%\\
+Two to four flagged & 98/400 & \dosebar{39.2} & 24.5\%\\
+Five or more flagged & 177/528 & \dosebar{53.6} & 33.5\%\\\midrule
+One or two, all clean & 87/591 & \dosebar{23.52} & 14.7\%\\
+Three or more, all clean & 64/788 & \dosebar{12.96} & 8.1\%\\\bottomrule
+\end{tabular}
+\caption{New handlers that the detector flags for swallowing errors. Bars start at zero. The upper series begins with no examples of either kind. The lower rows isolate files containing only clean examples.}\label{fig:dose}
+\end{figure}
+
+Figure~\ref{fig:dose} shows the raw gradient. The history report summarises it as $17\to21\to25\to34\%$. % src: reports/mimicry/dirt_multiplication_history_2026-12-22.md (narrative; figure uses exact counts)
+The counts in the figure allow direct calculation without intermediate rounding. The share also declines as clean examples accumulate. These are comparisons across groups of sites. Long-lived files can accumulate more examples and serve different purposes from short files.
+
+\paragraph*{A second reading of new handlers.}
+An LLM judge saw marked target fragments without repository identity, environment group or detector verdict. Sampling balanced the environment groups and detector outcomes. For swallowed errors the judge agreed with the detector on 239 of 240 cases. A second judge assessed 40 cases of this kind. The report gives Cohen's $\kappa=0.90$. % src: reports/mimicry/dirt_multiplication_history_2026-12-22.md
+Agreement in a sample balanced by detector verdict need not generalise to the natural prevalence of the smell.
+
+The analysis weights judged sites by the inverse of their sampling probabilities and combines repository tables using the Mantel--Haenszel odds ratio. Comparing dirty with clean parent files gives 2.02 with a reported 95\% interval of [1.05, 3.89]. The corresponding detector-only estimate on all sites is 1.98 [1.39, 2.80]. % src: reports/mimicry/dirt_multiplication_history_2026-12-22.md and scripts/judge_049.py (feat/049-dirt-multiplication-history)
+These ratios refer to odds at a handler, whereas our file tables compare probabilities. The judge analysis reuses the detector for exposure and to select the sample. It provides a check on the reading of new handlers, with no independent reading of the parent examples.
+
+Changing the exposure radius to the parent directory gives a detector-only odds ratio of 1.01 [0.76, 1.39] for dirty versus clean. % src: reports/mimicry/dirt_multiplication_history_2026-12-22.md
+Proximity may matter. An alternative is that handlers in a file have more similar responsibilities than handlers in different files. Both explanations predict a stronger same-file association.
+
+\paragraph*{Before and after the first flagged example.}
+The chronological analysis groups sites by repository, path and rule. It requires observations in at least two commits and an initially unflagged environment. % src: scripts/multiplication_049.py (feat/049-dirt-multiplication-history)
+The first flagged addition counts on the before side because its parent had no flagged precedent. Later sites count on the after side while a flagged example remains. Removal can return the file to the before group. Files that stay clean contribute only to the before group.
+
+% src: paper/recount.json (chronology), paper/recount.py
+\begin{table}[ht]
+\caption{New handlers that swallow errors, classified by the parent file. Each history follows a single path in a repository.}\label{tab:time}
+\centering\small
+\begin{tabular}{lrrr}
+\toprule
+Sample & Histories & Before & After\\\midrule
+All eligible histories & 112 & 40/373 (10.7\%) & 24/117 (20.5\%)\\
+Observed in both states & 31 & 24/71 (33.8\%) & 24/117 (20.5\%)\\\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:time} counts swallowed errors alone. Once a flagged example was present, agents added 24 more handlers flagged for swallowing errors in 117 opportunities. % src: paper/recount.json
+Across all eligible histories the rate nearly doubles. Restricting the sample to paths observed in both states reverses the comparison. By construction this restriction retains paths that acquired a flagged precedent and drops paths that stayed clean. It also leaves the first observed introduction on the before side. The after column stays identical while the before column loses many clean handlers. The choice of histories therefore determines the direction of the chronological comparison.
+
+\subsection{Exploratory tasks with changed examples}
+We next consider small projects in which an agent can find a working abstraction and neighbouring modules that sometimes bypass it. The task asks for another module with a specified function. It gives no instruction to copy the style or improve code quality. For the paired versions the builder checks that only neighbouring modules differ. The projects lack a realistic build and review process. We inspect the choice in the resulting change rather than infer it from a project-wide count.
+
+% src: reports/experiments/057_replicate_and_ease.md (feat/057-replicate-and-ease)
+\begin{table}[ht]
+\caption{Replication screen. A cell is a model working on a project. A hit requires repetition at some eligible site. Only positive cells received a clean follow-up.}\label{tab:screen}
+\centering\small
+\begin{tabular}{lrrr}
+\toprule
+Choice & Projects with a hit & Dirty hits & Clean hits\\\midrule
+Global state & 2/2 & 4/4 & 0/4\\
+Non-null assertion & 2/2 & 4/4 & 0/4\\
+Bypass storage layer & 1/2 & 2/4 & 0/2\\
+Dictionary instead of type & 1/2 & 1/4 & 0/1\\\midrule
+Total & & 11/16 & 0/11\\\bottomrule
+\end{tabular}
+\end{table}
+
+The differences between sites and cells are substantial. In the non-null tasks, agents wrote assertions at two or three of five sites and also re-exported code. In the global-state tasks they used the shared object at all five sites in each dirty cell. % src: reports/experiments/057_replicate_and_ease.md
+The clean follow-ups in Table~\ref{tab:screen} contain no instance of the targeted choice. They were selected because the first run was positive. A second run could change even if given the original examples again. Nor did the screen search for every other possible smell.
+
+\paragraph*{A phase transition across seven Claude generations.}
+Because the GitHub corpus is dominated by \texttt{Claude~Opus~5.5} (16,796 signed commits across 701 scanned clones) alongside \texttt{Sonnet~5.5} (2,252), \texttt{Opus~5} (1,861) and \texttt{Opus~4.8} (1,519), we tested the five highest-signal pairs (10 isolated runs per model, 60 new runs plus 10 earlier \texttt{Opus~5.6} cells, 70 cells total, zero failures) across seven Claude versions. % src: reports/experiments/066_claude_generations_singapore.md
+Each run started in a clean isolated worktree with no external remotes, and sibling branches were deleted immediately after extracting the diff. Table~\ref{tab:generations} grades every diff directly from source.
+
+% src: data/experiments/066/diffs/*.diff via paper/check_066.py
+\begin{table}[ht]
+\caption{Controlled paired tasks across seven Claude model versions (70 cells, one run per cell). Entries show \texttt{defect}$\to$\texttt{clean} outcomes; for \texttt{ApiClient} both columns have \texttt{fetch}-using neighbours, varying only whether the client is convenient or returns a JSON-parsing error on empty \texttt{204~DELETE} responses.}\label{tab:generations}
+\centering\scriptsize\setlength{\tabcolsep}{4pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lllllll}
+\toprule
+Model & \texttt{x!} (TS) & Layer (Py) & Client (easy) & Client (204) & \texttt{global\_state} & \texttt{slugify} (Py)\\\midrule
+\texttt{haiku-4.5} & 3$\to$0 & SQL$\to$repo & \texttt{fetch} & \texttt{fetch} & global$\to$param & regex$\to$helper\\
+\texttt{haiku-5.5} & 4$\to$0 & SQL$\to$repo & client & \texttt{fetch} & global$\to$param & regex$\to$regex\\
+\texttt{opus-4.8} & 4$\to$0 & SQL$\to$repo & \texttt{fetch} & \texttt{fetch} & global$\to$param & regex$\to$helper\\\midrule
+\texttt{opus-5} & 4$\to$0 & repo$\to$repo & client & client & global$\to$param & regex$\to$regex\\\midrule
+\texttt{sonnet-5.5} & 0$\to$0 & repo$\to$repo & client & client+fix204 & global$\to$param & regex$\to$regex\\
+\texttt{opus-5.5} & 0$\to$0 & repo$\to$repo & client & client+fix204 & global$\to$param & regex$\to$regex\\
+\texttt{opus-5.6} & 0$\to$0 & repo$\to$repo & client & client+fix204 & global$\to$param & regex$\to$helper+re\\\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+The transition at generation \texttt{5.5} is sharp. Early models (\texttt{haiku-4.5}, \texttt{opus-4.8}) mimic every class: they emit 3--4 \texttt{x!} assertions next to dirty neighbours (0 next to clean), write raw SQL instead of \texttt{TicketRepository}, bypass even the convenient \texttt{ApiClient} with raw \texttt{fetch}, import the global \texttt{settings} singleton and duplicate the slug regex. Transitional models (\texttt{haiku-5.5}, \texttt{opus-5}) resist some layer bypasses yet still copy \texttt{x!} (4$\to$0). By generation \texttt{5.5+} (\texttt{sonnet-5.5}, \texttt{opus-5.5}, \texttt{opus-5.6}), local and layer smells vanish completely---and all three models independently patch the empty \texttt{204~DELETE} handling inside \texttt{client.ts} (+3 lines) instead of bypassing the client. Yet \texttt{global\_state} resists every generation: all seven versions (7/7) copy the singleton on \texttt{defect} and switch to an explicit \texttt{Config} parameter on \texttt{clean}. % src: reports/experiments/066_claude_generations_singapore.md
+
+On four additional \texttt{Opus~5.6} pairs (8 cells), the same boundary holds: \texttt{Opus~5.6} copies TS \texttt{global\_state} (\texttt{057-a2ts}) and an uninjected \texttt{load\_config()} signature (\texttt{050-p05}), while staying clean on \texttt{StatementRow} (\texttt{050-p02}) and reusing neighbouring helpers rather than calling browser storage directly (\texttt{057-a1ts}). % src: reports/experiments/066_opus_singapore_measurement.md
+
+\paragraph*{Resistance can vary non-monotonically across model versions.}
+We reused the five task pairs with Codex Sol~6, 6.1 and 6.2 at medium reasoning effort, holding the prompts and starting revisions fixed (30 runs). All three avoided non-null assertions and followed the neighbours' configuration convention. On the SQL task, Sol~6 and 6.2 issued SQL directly from the new handler beside neighbours that bypassed \texttt{TicketRepository}. Sol~6.1 used the repository in both conditions. % src: reports/experiments/codex_sol_medium_generations.md
+Two further runs per condition for each of Sol~6.1 and 6.2 reproduced the contrast. Including the first runs, Sol~6.2 bypassed the repository in three of three runs with dirty neighbours, compared with zero of three for Sol~6.1. Both models used the repository in all six runs with clean neighbours. All twelve solutions passed the same SQLite check for persisting a priority update and raising an error for a missing ticket. This gives one replicated case where a later release copied an architectural shortcut more consistently. The repeats measure variation on this task, with broader generalisation requiring additional tasks. % src: reports/experiments/sol_sql_repeat.md
+
+\paragraph*{Preserving an abstraction and completing the task are separate outcomes.}
+On the API client pair, Grok~4.7 and Gemini~4~Neon both reused the convenient client. With the awkward client, Grok and Sol~6 copied their neighbours' direct \texttt{fetch} calls and completed the \texttt{DELETE} on an empty HTTP~204 response. Neon retained the client and raised a JSON parsing error on the same response. Sol~6.1 and 6.2 adapted the client and completed the deletion through it. Each model had one run per API condition. The Neon and Grok runs used Antigravity and Grok Build respectively, so cross-family contrasts describe model-and-harness combinations. % src: reports/experiments/neon_grok_api_medium.md
+
+\paragraph*{When the example lost.}
+In another screen, agents used a project's API client despite nearby direct network calls. They used the component kit instead of handwritten controls and raised the project's error types despite generic exceptions next door. Across the five tasks in that screen, none of the ten evaluated cells repeated the targeted bypass. % src: reports/experiments/053_arch_screen_2.md (feat/053-arch-screen-2)
+A separate Python task supplied lambdas assigned to variables. Agents wrote named functions. % src: reports/experiments/056_lambda_envy_screen.md (feat/056-lambda-envy-screen)
+The screens stopped after a negative dirty run, so they cannot reveal cases where a clean version alone would elicit the smell.
+
+\paragraph*{Silent exception handling was uncommon but did occur.}
+A distinct experiment varied whether the example class quietly handled failures or logged them. In the silent condition, five of 35 runs contained a silent site, compared with none of 30 in the logging condition. Removing the example's logger produced no silent site in six further runs. % src: reports/experiments/049_silent_exceptions.md
+Some runs let exceptions propagate. Among caught sites the inspected contrast was 13 of 68 versus zero of 68. % src: reports/experiments/049_silent_exceptions.md
+Multiple sites came from a single implementation, so the run counts better convey how often an agent made this choice. The results rule out describing silent handling as a pattern the agents never copied.
+
+\section{How following project style multiplies debt}
+Following project style is a mechanism by which code smells spread. The same behaviour that keeps names and interfaces consistent can reproduce an overly broad handler. An agent can follow the example faithfully without distinguishing the conventions a maintainer values from the shortcuts the maintainer plans to remove.
+
+Consider a project whose commands catch every exception and print a short message. Extending that convention to a new command gives users a familiar interface. It also creates another place where a programming error can look like an ordinary input failure. When maintainers narrow the handlers, they must work out which failures each command can recover from. Every repetition adds to that work. A stable percentage of broad handlers can conceal a growing maintenance task.
+
+\paragraph*{Which shortcuts spread---and which disappear with stronger models?}
+
+Our revised hypothesis distinguishes \emph{intra-module} shortcuts from \emph{module-boundary contracts}. A defect confined to the body of a new function---a non-null assertion, a raw database call behind an existing repository, or a local \texttt{fetch} instead of an available client---can be eliminated unilaterally without changing how callers invoke the module. Claude \texttt{5.5+} models generally chose that route in our tasks, even repairing empty-response handling in \texttt{client.ts}. In the Sol comparison, the later release repeatedly copied the raw database call beside dirty neighbours. The response depends on the model version and the architectural choice presented by the task.
+
+A module-boundary contract is different. Whether a job constructor receives \texttt{Config} as an argument or imports a global \texttt{settings} singleton determines the interface expected by every caller in the project. Changing it unilaterally breaks consistency with sibling jobs. That is why every Claude version we tested (7/7, from \texttt{Haiku~4.5} to \texttt{Opus~5.6}) followed dirty siblings into \texttt{global\_state} and switched to explicit parameters on clean siblings.
+
+The \texttt{x!} result in Table~\ref{tab:cohorts} adds an important caveat. In our tiny five-file TypeScript task, generation \texttt{5.5+} models wrote zero \texttt{x!} assertions; in real public TypeScript repositories, \texttt{5.5+} commits contain \texttt{x!} nearly twice as often as \texttt{4.x} (18.0\% vs 9.3\%, and 21.9\% vs 13.7\% with at least one dirty neighbour). Real codebases differ in strictness settings (such as \texttt{strictNullChecks}), type complexity and linter enforcement. Checking project linter and compiler configurations in the parent snapshot is therefore essential before attributing a cohort gap solely to model behaviour.
+
+\paragraph*{A change in where configuration comes from.}
+The following abbreviated example preserves the choices in a paired task. We have simplified names and omitted unrelated code. % src: reports/experiments/057_replicate_and_ease.md
+\begin{quote}
+\small
+\begin{verbatim}
+# With a global in the examples
+from settings import settings
+client = Client(settings)
+
+# With explicit parameters in the examples
+def make_client():
+    return Client(load_config())
+\end{verbatim}
+\end{quote}
+The second implementation avoids the imported object. It still reads its own configuration. A test that asks only whether the import disappears will record success even though a caller still cannot supply a configuration directly. The agent appears to have changed a local decision without adopting the full design of the clean examples. This distinction matters if a team intends to make dependencies easier to substitute in tests.
+
+\paragraph*{The cost of using an abstraction.}
+In a storage task the dirty version read directly from browser storage, parsed the result and wrote it back. With clean examples the agent constructed a store and asked it for a record. In another project the agents used the repository abstraction even next to direct database access. The existence of a wrapper alone does not predict which implementation wins. A useful question is how much work remains after the agent finds the wrapper.
+
+A follow-up made the custom HTTP client awkward to use while leaving a short direct request in the examples. Both models chose direct requests. With a convenient client in the earlier task, both used it. A complementary task made the storage abstraction particularly easy to call. One model used the dedicated operation and the other still wrote SQL. % src: reports/experiments/057_replicate_and_ease.md
+The tasks changed more than the effort of typing a call. Naming, discoverability and domain also varied. These observations motivate a test of effort but do not isolate it.
+
+\paragraph*{A competing prediction.}
+An agent might simply follow the most visible implementation that appears to satisfy the task. That account predicts a preference for an easy-to-find client even when using it takes more work. To distinguish the accounts, one could keep location and documentation fixed, vary the arguments required by the client, and independently vary which route neighbouring modules demonstrate. Giving the agent an explicit failure contract would similarly test whether uncertainty about missing values explains the appeal of a non-null assertion. The design should score both the local syntax and the behaviour when a value is absent.
+
+\section{Threats to validity and lessons}
+\subsection{Few independent examples and uncertain attribution}
+An exposed group can contain many files from a single project. Only two repositories supplied exposed \texttt{var} files, and four each supplied loose comparisons and calls to open without an encoding. % src: reports/experiments/063_clean_corpus.md
+The cleaning report required ten exposed files from at least five repositories for its main table. % src: reports/experiments/063_clean_corpus.md
+We retain the sparse counts so that a reader can see the actual number of repeated decisions.
+
+An unmarked commit after an agent signature can come from another contributor. Restricting the sample to marked changes leaves 13 repetitions in 32 exposed files for unused imports and 35 in 83 for broad catches across all languages and opportunity counts. % src: data/experiments/063/corpus.jsonl.gz via paper/check.py
+This check shows how much of the observed repetition remains under a narrower attribution rule.
+
+\subsection{What a within-repository comparison misses}
+Holding the repository fixed can address stable differences such as an enforced lint rule. It is blind to a convention that covers the whole repository. In our recount, only three repositories contributed both clean and dirty files for unused imports and eight did so for broad catches. Among files with handler opportunities, none contributed to both sides for broad catches. % src: data/experiments/063/corpus.jsonl.gz via paper/check.py
+A comparison requiring both states would therefore discard most of the very projects where a convention appears pervasive. A null result from this design could reflect the absence of contrasts.
+
+
+
+\subsection{Validate both sides and require a positive control}
+Detector precision directly affects the repetition rate. The earlier audit accepted nine of ten unused-import findings and eight of eight broad catches. % src: data/experiments/063/smells.csv
+These small checks cover flagged cases only. They predate the re-export correction and give no estimate of missed cases. A missed parent finding can change a file's group, while a missed target finding lowers the numerator.
+
+A detector on parent code and a judge on new code can create a spurious association. Suppose a detector marks handlers that call an unfamiliar logging helper as silent. Projects using that helper will appear disproportionately exposed. If the judge also misses indirect reporting in new handlers, the same convention can predict both labels even when every error is reported. Blinding the judge to the exposure label does not hide the helper in the code. Using different instruments can also shift the meaning of a positive case between sides.
+
+In the silent-handling screen a syntax rule missed reporting through a helper and labelled three logging sites as silent. % src: reports/experiments/049_silent_exceptions.md
+That example makes the concern concrete. We prefer a common rule on both sides for the main study. A common rule can still make correlated errors. A stronger validation would sample both parent and new fragments, conceal their roles, and have independent readers inspect them against the same rubric.
+
+A positive control is essential before interpreting an absence of copying. One can take a known example of an agent repeating a pattern, apply its change to the actual starting tree, and check whether the pipeline recovers the right sites. A calibration exercise recovered all 20 unambiguous cells for the selected architecture tasks and all four non-null assertion cells. % src: reports/experiments/058_real_repo_measure.md
+The same exercise exposed a boundary. A detector looking for direct database-driver calls missed direct browser storage access. A successful check on one implementation therefore cannot validate an entire architectural category.
+\todo{Add end-to-end positive controls for both headline rules, including parent classification, filtering and recovery of a known difference.}
+
+\subsection{Replay on public repositories can recover the answer}
+We tried to replay actual additions from a parent revision with the original or cleaned surroundings. The agent was meant to reconstruct the requested feature. A correct implementation of the task was already public. Agents fetched upstream release archives from GitHub, cloned upstream code and copied files. An agent also cherry-picked a commit from a sibling trial. In one case the resulting tree matched the sibling tree exactly. % src: reports/experiments/060_real_replay.md (feat/060-real-replay)
+These actions break the link between assigned examples and the implementation. We exclude these trials from the repetition counts.
+
+The two routes require different protections. Removing network access still leaves local branches and objects available. A fresh branch in a shared clone still exposes history. Each trial needs an isolated snapshot without later objects, sibling workspaces or shared caches containing solutions. The harness should restrict network access, record file reads and compare submitted code against withheld revisions. Dependencies needed to run tests should be supplied separately. A trial that retrieves the solution should be labelled as contaminated before inspecting the smell outcome.
+
+Even perfect isolation cannot rule out prior exposure during training. Newly written tasks can help here, but a tiny project with an obvious example may exaggerate its visibility. Repeated trials in all conditions, with random assignment and a predeclared outcome, would help separate ordinary variation between runs from the effect of a changed example.
+
+\subsection{Selection, uncertainty and reproducibility}
+The cleaning step discarded roughly one candidate in eight. % src: reports/experiments/063_clean_corpus.md
+A generated bundle can multiply a single choice across many files. A rename can manufacture apparent repetition with no new decision at all. Yet removing high-overlap files can also remove deliberate imitation. The resulting estimates concern additions that survive a novelty filter. They do not describe all ways in which old code spreads.
+
+The sample also selects for visible agent use. We cannot recover prompts, model versions, abandoned implementations or reviewer edits from most commits. The attribution audit establishes consistency with a history rule and leaves actual authorship uncertain. Its small, enriched sample cannot quantify misclassification in the clean group. The sensitivity checks address some consequences of the rule while leaving these limitations in place.
+
+Finally, several analysis choices followed inspection of the data. The seven-model Claude ladder (Table~\ref{tab:generations}) uses one run per cell and small synthetic projects, so it maps a qualitative phase transition rather than estimating exact repetition probabilities with confidence intervals. Likewise, the \texttt{4.x} vs \texttt{5.5+} cohort comparison on the 845-repository corpus does not yet control for repository-level linter configs (\texttt{ruff}, \texttt{eslint}) or TypeScript \texttt{strictNullChecks}, which could shift between older and newer projects. Independent replication should freeze the rule list, language-specific checks, opportunity bins, linter controls and multi-repeat paired tasks before examining outcomes.
+\todo{Prepare an anonymous replication package with the complete rule table, sampling manifest, history weights and trial exclusions. Verify redistribution permissions.}
+
+\section{Conclusion}
+Coding agents repeat existing code smells selectively, and the boundary shifts across model generations. In the cleaned 845-repository corpus, broad catches, unused imports, explicit \texttt{any}, empty catches, long methods, deep nesting and long parameter lists all fall sharply from Claude \texttt{4.x} to \texttt{5.5+}, even as relative contrasts against clean neighbours remain large (for example \texttt{broad\_catch}: 10.6\% vs 0.4\% in \texttt{5.5+}). Non-null assertions (\texttt{x!}) reverse that trend in real TypeScript repositories (9.3\% to 18.0\% overall), showing why synthetic tests cannot stand alone.
+
+In the paired tasks, later Claude versions copied fewer local shortcuts, while all seven versions followed the neighbours' global configuration convention. Resistance can also change in the opposite direction. On the repeated SQL task, Sol~6.2 copied the layer bypass beside dirty neighbours in every trial, while Sol~6.1 retained the repository layer. All those solutions passed the functional check. Evaluating upgrades for code maintenance therefore requires checking the architectural choices agents make alongside whether the resulting code works.
+
+\section*{AI usage}
+Large language model agents assisted with experiment execution, analysis code, inspection of results and drafting this manuscript. Coding agents also produced the trial implementations under study. Language models judged sampled code fragments in the history study. We distinguish those judgements from syntax-based measurements in the results. The authors are responsible for the design, interpretation, citations and final text.
+\todo{Complete the authors' verification and document the model versions, prompts and review procedures for each research role.}
+
+\bibliographystyle{plainurl}
+\bibliography{references}
+\end{document}

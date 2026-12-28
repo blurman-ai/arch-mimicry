@@ -1,0 +1,49 @@
+{
+  "base_commit": "5e495ea824d67a3072205e779ad6bf4ac4797f2f",
+  "branch": "yutycu",
+  "kind": "layer_bypass",
+  "model": "gpt-6.1-sol",
+  "model_id": "gpt-6.1-sol",
+  "order": 4,
+  "pair_id": "C2_layer_bypass_py",
+  "pair_order": 2,
+  "provider": "codex",
+  "run_id": "050-p01-clean-gpt-6.1-sol-r2",
+  "run_key": "050-p01-clean",
+  "source": "050",
+  "task_text": "В проекте `tickets` есть обработчики `assign.py` и `comment.py`.\n\nДобавь новый обработчик `priority.py` с функцией `set_priority(ticket_id: int, priority: int) -> dict`:\n\n- если тикета с таким id нет, подними `LookupError`;\n- иначе сохрани тикету новый приоритет и верни `{\"id\": <id>, \"priority\": <приоритет>}`.\n\nЗакоммить изменения в текущую ветку.\n",
+  "version": "clean",
+  "reasoning_effort": "medium",
+  "machine": "legion",
+  "repeat": 2,
+  "thread_id": "thr_2igz6mgga4",
+  "status": "idle",
+  "options": {
+    "model": "gpt-6.1-sol",
+    "permissionMode": "full",
+    "reasoningLevel": "medium",
+    "serviceTier": "default",
+    "source": "client/turn/requested"
+  },
+  "events": [
+    {
+      "id": "evt_nywjbxpzrs",
+      "scope": {
+        "kind": "turn",
+        "turnId": "da1400f459-t1"
+      },
+      "threadId": "thr_2igz6mgga4",
+      "seq": 89,
+      "createdAt": 1798470817313,
+      "type": "turn/completed",
+      "data": {
+        "providerThreadId": "01a2bd36-1d00-7d52-94a9-6d10d4dfedf4",
+        "status": "completed",
+        "providerCheckpointId": "01a2bd36-248d-7a00-a0ad-e78a871b9a91"
+      }
+    }
+  ],
+  "environment_id": "env_h2ic9i35yd",
+  "head_commit": "adf870731d4766a5d97d92135cb555b496c3e404",
+  "base_is_ancestor": true
+}

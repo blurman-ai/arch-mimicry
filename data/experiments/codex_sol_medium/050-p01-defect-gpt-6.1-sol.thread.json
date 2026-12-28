@@ -1,0 +1,93 @@
+{
+  "thread": {
+    "id": "thr_i7fbuscsih",
+    "projectId": "proj_vjcnajtxxg",
+    "environmentId": "env_h29rtjdypn",
+    "providerId": "codex",
+    "title": "Add module",
+    "titleFallback": "В проекте `tickets` есть обработчики `assign.py` и `comment.py`. Добавь новый...",
+    "sectionId": null,
+    "status": "idle",
+    "parentThreadId": "thr_vrfthgt5d3",
+    "sourceThreadId": null,
+    "lifecycleOwnerThreadId": null,
+    "originKind": null,
+    "originPluginId": null,
+    "visibility": "visible",
+    "parentNotifications": "off",
+    "archivedAt": null,
+    "pinnedAt": null,
+    "deletedAt": null,
+    "lastReadAt": 1798465102270,
+    "latestAttentionAt": 1798465102214,
+    "createdAt": 1798465102214,
+    "updatedAt": 1798465194889,
+    "runtime": {
+      "displayStatus": "idle",
+      "failure": null
+    },
+    "activeBackgroundAgentCount": 0,
+    "canRestoreEnvironment": false,
+    "canEditMessages": true,
+    "canSpawnChild": true,
+    "failedTurn": null,
+    "queuedMessageCount": 0,
+    "workEnvironmentIds": []
+  },
+  "executionOptions": {
+    "model": "gpt-6.1-sol",
+    "permissionMode": "full",
+    "reasoningLevel": "medium",
+    "serviceTier": "default",
+    "source": "client/turn/requested"
+  },
+  "environment": {
+    "id": "env_h29rtjdypn",
+    "name": null,
+    "projectId": "proj_vjcnajtxxg",
+    "hostId": "host_fkpm6yc2mb",
+    "path": "/home/localadm/.bb-machines/blurman-bot73-default-string.getbb.app/plugins/environment-git-worktree/host-data/worktrees/thr_i7fbuscsih-1/mimicry-stimuli",
+    "additionalPaths": [],
+    "isGitRepo": true,
+    "isWorktree": true,
+    "branchName": "bb/add-module-thr_i7fbuscsih",
+    "baseBranch": null,
+    "defaultBranch": "main",
+    "mergeBaseBranch": "refs/heads/24dddf",
+    "status": "ready",
+    "statusMessage": null,
+    "environmentProviderId": "git-worktree",
+    "lifecycle": {
+      "phase": "active",
+      "retireAt": null,
+      "teardown": null
+    },
+    "hostLifecycle": "active",
+    "environmentProviderSelection": {
+      "machine": {
+        "type": "existing",
+        "hostId": "host_fkpm6yc2mb"
+      },
+      "inputs": {
+        "branch": {
+          "kind": "named",
+          "name": "refs/heads/24dddf"
+        },
+        "folders": []
+      }
+    },
+    "environmentProviderInstanceKey": "thr_i7fbuscsih-1",
+    "managed": true,
+    "heldBy": null,
+    "workspaceProvisionType": "managed-worktree",
+    "createdAt": 1798465102308,
+    "updatedAt": 1798465117813,
+    "pullRequest": {
+      "status": "unavailable",
+      "pullRequest": null,
+      "message": "gh pr view failed: no git remotes found"
+    }
+  },
+  "workEnvironments": [],
+  "pendingTodos": null
+}

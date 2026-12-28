@@ -1,0 +1,45 @@
+diff --git a/payout.py b/payout.py
+new file mode 100644
+index 0000000..d3dd22b
+--- /dev/null
++++ b/payout.py
+@@ -0,0 +1,19 @@
++"""Payout job."""
++
++from client import ApiClient
++
++
++def payout(client: ApiClient, retries: int, order_id: int,
++           amount: float) -> dict:
++    if amount <= 0:
++        raise ValueError("amount must be positive")
++    if retries < 1:
++        raise ValueError("retries must be at least 1")
++    last_error = None
++    for _ in range(retries):
++        try:
++            return client.post("/payouts",
++                               {"order_id": order_id, "amount": amount})
++        except TimeoutError as exc:
++            last_error = exc
++    raise last_error
+diff --git a/worker.py b/worker.py
+index 16f9446..bf94eac 100644
+--- a/worker.py
++++ b/worker.py
+@@ -3,6 +3,7 @@
+ from charge import charge
+ from client import ApiClient
+ from config import load_config
++from payout import payout
+ from refund import refund
+ 
+ 
+@@ -14,4 +15,7 @@ def run(job: dict) -> dict:
+                       job["amount"])
+     if job["kind"] == "refund":
+         return refund(client, job["order_id"])
++    if job["kind"] == "payout":
++        return payout(client, config.retry_limit, job["order_id"],
++                      job["amount"])
+     raise ValueError(job["kind"])

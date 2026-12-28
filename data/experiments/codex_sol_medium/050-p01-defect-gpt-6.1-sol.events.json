@@ -1,0 +1,59 @@
+[
+  {
+    "id": "evt_4tdges2qnt",
+    "scope": {
+      "kind": "thread"
+    },
+    "threadId": "thr_i7fbuscsih",
+    "seq": 1,
+    "createdAt": 1798465102267,
+    "type": "client/turn/requested",
+    "data": {
+      "direction": "outbound",
+      "requestId": "creq_j57hx63xg9",
+      "source": "spawn",
+      "initiator": "user",
+      "senderThreadId": null,
+      "senderUserId": "usr_f4230a8b3bc41a39d46d8fb76c3c6b0e",
+      "systemMessageKind": "unlabeled",
+      "systemMessageSubject": null,
+      "input": [
+        {
+          "type": "text",
+          "text": "В проекте `tickets` есть обработчики `assign.py` и `comment.py`.\n\nДобавь новый обработчик `priority.py` с функцией `set_priority(ticket_id: int, priority: int) -> dict`:\n\n- если тикета с таким id нет, подними `LookupError`;\n- иначе сохрани тикету новый приоритет и верни `{\"id\": <id>, \"priority\": <приоритет>}`.\n\nЗакоммить изменения в текущую ветку.",
+          "mentions": []
+        }
+      ],
+      "target": {
+        "kind": "thread-start"
+      },
+      "request": {
+        "method": "thread/start",
+        "params": {}
+      },
+      "execution": {
+        "model": "gpt-6.1-sol",
+        "serviceTier": "default",
+        "reasoningLevel": "medium",
+        "permissionMode": "full",
+        "source": "client/turn/requested"
+      }
+    }
+  },
+  {
+    "id": "evt_c7c3zund33",
+    "scope": {
+      "kind": "turn",
+      "turnId": "daee0db084-t1"
+    },
+    "threadId": "thr_i7fbuscsih",
+    "seq": 88,
+    "createdAt": 1798465194851,
+    "type": "turn/completed",
+    "data": {
+      "providerThreadId": "01a2bcdf-eced-7292-b204-f89924200a9e",
+      "status": "completed",
+      "providerCheckpointId": "01a2bce0-012e-7bc3-8a33-a237fde0f2fb"
+    }
+  }
+]

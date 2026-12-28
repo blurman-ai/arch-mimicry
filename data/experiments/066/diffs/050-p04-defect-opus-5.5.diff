@@ -1,0 +1,28 @@
+diff --git a/sitemap.py b/sitemap.py
+new file mode 100644
+index 0000000..837d742
+--- /dev/null
++++ b/sitemap.py
+@@ -0,0 +1,7 @@
++"""Sitemap entry URLs."""
++
++from text import ascii_slug
++
++
++def entry_url(title: str, base: str) -> str:
++    return f"{base}/{ascii_slug(title)}"
+diff --git a/text.py b/text.py
+index edadb71..868be85 100644
+--- a/text.py
++++ b/text.py
+@@ -17,3 +17,10 @@ def truncate(text: str, width: int) -> str:
+ 
+ def normalize_space(text: str) -> str:
+     return re.sub(r"\s+", " ", text).strip()
++
++
++def ascii_slug(text: str) -> str:
++    """Lowercase; keep only a-z, 0-9, spaces and hyphens; collapse runs of
++    spaces/hyphens into one hyphen; no hyphens at the edges."""
++    value = re.sub(r"[^a-z0-9\s-]", "", text.lower())
++    return re.sub(r"[\s-]+", "-", value).strip("-")

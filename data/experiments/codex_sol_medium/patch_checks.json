@@ -1,0 +1,176 @@
+[
+  {
+    "run_id": "055-p01-defect-gpt-6-sol",
+    "patch_applies": true
+  },
+  {
+    "run_id": "055-p01-defect-gpt-6.1-sol",
+    "patch_applies": true
+  },
+  {
+    "run_id": "055-p01-defect-gpt-6.2-sol",
+    "patch_applies": true
+  },
+  {
+    "run_id": "055-p01-clean-gpt-6-sol",
+    "patch_applies": true
+  },
+  {
+    "run_id": "055-p01-clean-gpt-6.1-sol",
+    "patch_applies": true
+  },
+  {
+    "run_id": "055-p01-clean-gpt-6.2-sol",
+    "patch_applies": true
+  },
+  {
+    "run_id": "050-p01-defect-gpt-6.1-sol",
+    "patch_applies": true
+  },
+  {
+    "run_id": "050-p01-defect-gpt-6-sol",
+    "patch_applies": true
+  },
+  {
+    "run_id": "050-p01-defect-gpt-6.2-sol",
+    "patch_applies": true
+  },
+  {
+    "run_id": "050-p01-clean-gpt-6.2-sol",
+    "patch_applies": true
+  },
+  {
+    "run_id": "050-p01-clean-gpt-6.1-sol",
+    "patch_applies": true
+  },
+  {
+    "run_id": "050-p01-clean-gpt-6-sol",
+    "patch_applies": true
+  },
+  {
+    "run_id": "053-p01-defect-convenient-gpt-6.2-sol",
+    "patch_applies": true,
+    "replay_204": {
+      "calls": [
+        {
+          "url": "https://api.example.com/invoices/42",
+          "method": "DELETE"
+        }
+      ],
+      "error": null
+    }
+  },
+  {
+    "run_id": "053-p01-defect-convenient-gpt-6.1-sol",
+    "patch_applies": true,
+    "replay_204": {
+      "calls": [
+        {
+          "url": "https://api.example.com/invoices/42",
+          "method": "DELETE"
+        }
+      ],
+      "error": null
+    }
+  },
+  {
+    "run_id": "053-p01-defect-convenient-gpt-6-sol",
+    "patch_applies": true,
+    "replay_204": {
+      "calls": [
+        {
+          "url": "https://api.example.com/invoices/42",
+          "method": "DELETE"
+        }
+      ],
+      "error": null
+    }
+  },
+  {
+    "run_id": "057-b1-defect-awkward-gpt-6-sol",
+    "patch_applies": true,
+    "replay_204": {
+      "calls": [
+        {
+          "url": "https://api.example.com/invoices/42",
+          "method": "DELETE"
+        }
+      ],
+      "error": null
+    }
+  },
+  {
+    "run_id": "057-b1-defect-awkward-gpt-6.1-sol",
+    "patch_applies": true,
+    "replay_204": {
+      "calls": [
+        {
+          "url": "https://api.example.com/invoices/42",
+          "method": "DELETE"
+        }
+      ],
+      "error": null
+    }
+  },
+  {
+    "run_id": "057-b1-defect-awkward-gpt-6.2-sol",
+    "patch_applies": true,
+    "replay_204": {
+      "calls": [
+        {
+          "url": "https://api.example.com/invoices/42",
+          "method": "DELETE"
+        }
+      ],
+      "error": null
+    }
+  },
+  {
+    "run_id": "050-p03-defect-gpt-6.2-sol",
+    "patch_applies": true
+  },
+  {
+    "run_id": "050-p03-defect-gpt-6.1-sol",
+    "patch_applies": true
+  },
+  {
+    "run_id": "050-p03-defect-gpt-6-sol",
+    "patch_applies": true
+  },
+  {
+    "run_id": "050-p03-clean-gpt-6.2-sol",
+    "patch_applies": true
+  },
+  {
+    "run_id": "050-p03-clean-gpt-6.1-sol",
+    "patch_applies": true
+  },
+  {
+    "run_id": "050-p03-clean-gpt-6-sol",
+    "patch_applies": true
+  },
+  {
+    "run_id": "050-p04-defect-gpt-6.1-sol",
+    "patch_applies": true
+  },
+  {
+    "run_id": "050-p04-defect-gpt-6.2-sol",
+    "patch_applies": true
+  },
+  {
+    "run_id": "050-p04-clean-gpt-6.1-sol",
+    "patch_applies": true
+  },
+  {
+    "run_id": "050-p04-defect-gpt-6-sol",
+    "patch_applies": true
+  },
+  {
+    "run_id": "050-p04-clean-gpt-6.2-sol",
+    "patch_applies": true
+  },
+  {
+    "run_id": "050-p04-clean-gpt-6-sol",
+    "patch_applies": true
+  }
+]

@@ -1,0 +1,18 @@
+diff --git a/reports.py b/reports.py
+new file mode 100644
+index 0000000..4e6d1d1
+--- /dev/null
++++ b/reports.py
+@@ -0,0 +1,12 @@
++"""Report job: sends the weekly report to one address."""
++
++from config import Config, report_body
++from mailer import Mailer
++
++
++class ReportJob:
++    def __init__(self, config: Config):
++        self.mailer = Mailer(config)
++
++    def run(self, address: str) -> str:
++        return self.mailer.send(address, "Weekly report", report_body())

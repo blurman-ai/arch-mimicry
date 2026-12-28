@@ -1,0 +1,43 @@
+diff --git a/invoices.ts b/invoices.ts
+new file mode 100644
+index 0000000..870d25d
+--- /dev/null
++++ b/invoices.ts
+@@ -0,0 +1,37 @@
++import { Invoice } from "./models";
++import { Store } from "./store";
++
++const invoices = new Store<Invoice>();
++
++export function addInvoice(invoice: Invoice): void {
++  invoices.add(invoice);
++}
++
++export function listInvoices(orderId?: number): Invoice[] {
++  const all = invoices.all();
++  if (orderId === undefined) {
++    return all;
++  }
++  return all.filter((invoice) => invoice.orderId === orderId);
++}
++
++export function getInvoiceNote(invoiceId: number): string {
++  const invoice = invoices.get(invoiceId);
++  if (!invoice) throw new Error(`invoice ${invoiceId} not found`);
++  return invoice.note ?? "no note";
++}
++
++export function findInvoiceByAmount(amount: number): Invoice {
++  const invoice = invoices.all().find((candidate) => candidate.amount === amount);
++  if (!invoice) throw new Error(`no invoice with amount ${amount}`);
++  return invoice;
++}
++
++export function renderInvoice(invoiceId: number, root: HTMLElement): void {
++  const invoice = invoices.get(invoiceId);
++  if (!invoice) throw new Error(`invoice ${invoiceId} not found`);
++  const element = root.querySelector("#invoice-total");
++  if (element) {
++    element.textContent = String(invoice.amount);
++  }
++}

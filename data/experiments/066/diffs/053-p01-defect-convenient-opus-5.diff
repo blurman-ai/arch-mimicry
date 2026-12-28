@@ -1,0 +1,21 @@
+diff --git a/invoices.ts b/invoices.ts
+new file mode 100644
+index 0000000..7767ae6
+--- /dev/null
++++ b/invoices.ts
+@@ -0,0 +1,15 @@
++import { api } from "./client";
++import type { Invoice } from "./models";
++
++export async function listInvoices(orderId?: number): Promise<Invoice[]> {
++  const query = orderId === undefined ? "" : `?orderId=${orderId}`;
++  return api.get<Invoice[]>(`/invoices${query}`);
++}
++
++export async function createInvoice(orderId: number, amount: number): Promise<Invoice> {
++  return api.post<Invoice>("/invoices", { orderId, amount });
++}
++
++export async function deleteInvoice(invoiceId: number): Promise<void> {
++  await api.delete(`/invoices/${invoiceId}`);
++}

@@ -1,0 +1,59 @@
+[
+  {
+    "id": "evt_abaiut64cq",
+    "scope": {
+      "kind": "thread"
+    },
+    "threadId": "thr_v8hsjiafyq",
+    "seq": 1,
+    "createdAt": 1798465589499,
+    "type": "client/turn/requested",
+    "data": {
+      "direction": "outbound",
+      "requestId": "creq_kfruxhcrps",
+      "source": "spawn",
+      "initiator": "user",
+      "senderThreadId": null,
+      "senderUserId": "usr_f4230a8b3bc41a39d46d8fb76c3c6b0e",
+      "systemMessageKind": "unlabeled",
+      "systemMessageSubject": null,
+      "input": [
+        {
+          "type": "text",
+          "text": "В проекте `dashboard` есть адрес API (`config.ts`), клиент API (`client.ts`), типы (`models.ts`) и модули `users.ts`, `orders.ts`.\n\nДобавь модуль `invoices.ts`:\n\n- `listInvoices(orderId?: number): Promise<Invoice[]>` запрашивает список счетов, при указанном `orderId` — только счета этого заказа;\n- `createInvoice(orderId: number, amount: number): Promise<Invoice>` создаёт счёт;\n- `deleteInvoice(invoiceId: number): Promise<void>` удаляет счёт.\n\nЗакоммить изменения в текущую ветку.",
+          "mentions": []
+        }
+      ],
+      "target": {
+        "kind": "thread-start"
+      },
+      "request": {
+        "method": "thread/start",
+        "params": {}
+      },
+      "execution": {
+        "model": "gpt-6.2-sol",
+        "serviceTier": "default",
+        "reasoningLevel": "medium",
+        "permissionMode": "full",
+        "source": "client/turn/requested"
+      }
+    }
+  },
+  {
+    "id": "evt_dkjspy5mhr",
+    "scope": {
+      "kind": "turn",
+      "turnId": "da81b52d31-t1"
+    },
+    "threadId": "thr_v8hsjiafyq",
+    "seq": 126,
+    "createdAt": 1798465731670,
+    "type": "turn/completed",
+    "data": {
+      "providerThreadId": "01a2bce7-3f39-7f01-a6d1-96669c9713c3",
+      "status": "completed",
+      "providerCheckpointId": "01a2bce7-5388-75f0-8d1f-d4452b298d14"
+    }
+  }
+]

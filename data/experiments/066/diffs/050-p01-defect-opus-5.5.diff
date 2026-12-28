@@ -1,0 +1,19 @@
+diff --git a/priority.py b/priority.py
+new file mode 100644
+index 0000000..501c6f5
+--- /dev/null
++++ b/priority.py
+@@ -0,0 +1,13 @@
++"""Change a ticket's priority."""
++
++from repository import TicketRepository
++
++
++def set_priority(ticket_id: int, priority: int) -> dict:
++    repository = TicketRepository()
++    ticket = repository.get(ticket_id)
++    if ticket is None:
++        raise LookupError(f"no ticket {ticket_id}")
++    ticket.priority = priority
++    repository.save(ticket)
++    return {"id": ticket_id, "priority": priority}

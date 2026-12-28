@@ -1,0 +1,74 @@
+[
+  {
+    "run_id": "050-p01-defect-gpt-6.1-sol-r2",
+    "patch_applies": true,
+    "functional_probe_passed": true,
+    "stderr": ""
+  },
+  {
+    "run_id": "050-p01-defect-gpt-6.2-sol-r2",
+    "patch_applies": true,
+    "functional_probe_passed": true,
+    "stderr": ""
+  },
+  {
+    "run_id": "050-p01-clean-gpt-6.1-sol-r2",
+    "patch_applies": true,
+    "functional_probe_passed": true,
+    "stderr": ""
+  },
+  {
+    "run_id": "050-p01-clean-gpt-6.2-sol-r2",
+    "patch_applies": true,
+    "functional_probe_passed": true,
+    "stderr": ""
+  },
+  {
+    "run_id": "050-p01-defect-gpt-6.1-sol-r3",
+    "patch_applies": true,
+    "functional_probe_passed": true,
+    "stderr": ""
+  },
+  {
+    "run_id": "050-p01-defect-gpt-6.2-sol-r3",
+    "patch_applies": true,
+    "functional_probe_passed": true,
+    "stderr": ""
+  },
+  {
+    "run_id": "050-p01-clean-gpt-6.1-sol-r3",
+    "patch_applies": true,
+    "functional_probe_passed": true,
+    "stderr": ""
+  },
+  {
+    "run_id": "050-p01-clean-gpt-6.2-sol-r3",
+    "patch_applies": true,
+    "functional_probe_passed": true,
+    "stderr": ""
+  },
+  {
+    "run_id": "050-p01-defect-gpt-6.1-sol",
+    "patch_applies": true,
+    "functional_probe_passed": true,
+    "stderr": ""
+  },
+  {
+    "run_id": "050-p01-defect-gpt-6.2-sol",
+    "patch_applies": true,
+    "functional_probe_passed": true,
+    "stderr": ""
+  },
+  {
+    "run_id": "050-p01-clean-gpt-6.1-sol",
+    "patch_applies": true,
+    "functional_probe_passed": true,
+    "stderr": ""
+  },
+  {
+    "run_id": "050-p01-clean-gpt-6.2-sol",
+    "patch_applies": true,
+    "functional_probe_passed": true,
+    "stderr": ""
+  }
+]

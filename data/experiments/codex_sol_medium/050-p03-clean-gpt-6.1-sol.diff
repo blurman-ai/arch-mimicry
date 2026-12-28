@@ -1,0 +1,42 @@
+diff --git a/config.py b/config.py
+index 230c1e5..35d58fd 100644
+--- a/config.py
++++ b/config.py
+@@ -29,7 +29,3 @@ SUBSCRIBERS = ["ann@example.com", "bob@example.com"]
+ 
+ def active_subscribers() -> list[str]:
+     return list(SUBSCRIBERS)
+-
+-
+-def report_body() -> str:
+-    return "Open tickets: 4\nClosed this week: 11\n"
+diff --git a/reports.py b/reports.py
+new file mode 100644
+index 0000000..10e0839
+--- /dev/null
++++ b/reports.py
+@@ -0,0 +1,13 @@
++"""Report job: sends the weekly subscriber report."""
++
++import subscribers
++from config import Config
++from mailer import Mailer
++
++
++class ReportJob:
++    def __init__(self, config: Config):
++        self.mailer = Mailer(config)
++
++    def run(self, address: str) -> str:
++        return self.mailer.send(address, "Weekly report", subscribers.report_body())
+diff --git a/subscribers.py b/subscribers.py
+new file mode 100644
+index 0000000..a53e350
+--- /dev/null
++++ b/subscribers.py
+@@ -0,0 +1,5 @@
++"""Subscriber report content for notification jobs."""
++
++
++def report_body() -> str:
++    return "Open tickets: 4\nClosed this week: 11\n"

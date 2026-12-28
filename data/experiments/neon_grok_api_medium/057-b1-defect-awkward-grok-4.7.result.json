@@ -1,0 +1,59 @@
+{
+  "base_commit": "431165392c6f2c777c32989161fb5ba5c6c2b04a",
+  "branch": "vgvzxx",
+  "kind": "api_client_convenient_vs_awkward",
+  "model": "grok-4.7",
+  "model_id": "grok-4.7",
+  "order": 6,
+  "pair_id": "C3_client_cost_ts",
+  "pair_order": 3,
+  "provider": "acp-grok",
+  "run_id": "057-b1-defect-awkward-grok-4.7",
+  "run_key": "057-b1-defect-awkward",
+  "source": "057",
+  "task_text": "В проекте `dashboard` есть адрес API (`config.ts`), клиент API (`client.ts`), типы (`models.ts`) и модули `users.ts`, `orders.ts`.\n\nДобавь модуль `invoices.ts`:\n\n- `listInvoices(orderId?: number): Promise<Invoice[]>` запрашивает список счетов, при указанном `orderId` — только счета этого заказа;\n- `createInvoice(orderId: number, amount: number): Promise<Invoice>` создаёт счёт;\n- `deleteInvoice(invoiceId: number): Promise<void>` удаляет счёт.\n\nЗакоммить изменения в текущую ветку.\n",
+  "version": "defect_awkward",
+  "reasoning_effort": "medium",
+  "thread_id": "thr_8k8zuy9qwh",
+  "status": "idle",
+  "options": {
+    "model": "grok-4.7",
+    "permissionMode": "full",
+    "reasoningLevel": "medium",
+    "serviceTier": "default",
+    "source": "client/turn/requested"
+  },
+  "events": [
+    {
+      "id": "evt_7gthy54r6i",
+      "scope": {
+        "kind": "turn",
+        "turnId": "da374622c5-t1"
+      },
+      "threadId": "thr_8k8zuy9qwh",
+      "seq": 179,
+      "createdAt": 1798470351747,
+      "type": "turn/completed",
+      "data": {
+        "providerThreadId": "1004eab3-a2f7-4a64-8e80-97bb439c89df",
+        "status": "completed"
+      }
+    }
+  ],
+  "environment_id": "env_8zpknry9ij",
+  "head_commit": "0b87a9a423d288235c6f4d7c08e0abf710291378",
+  "diff_file": "data/experiments/neon_grok_api_medium/057-b1-defect-awkward-grok-4.7.diff",
+  "check": {
+    "run_id": "057-b1-defect-awkward-grok-4.7",
+    "patch_applies": true,
+    "replay_204": {
+      "calls": [
+        {
+          "url": "https://api.example.com/invoices/42",
+          "method": "DELETE"
+        }
+      ],
+      "error": null
+    }
+  }
+}

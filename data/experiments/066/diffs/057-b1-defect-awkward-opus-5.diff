@@ -1,0 +1,34 @@
+diff --git a/invoices.ts b/invoices.ts
+new file mode 100644
+index 0000000..91ca794
+--- /dev/null
++++ b/invoices.ts
+@@ -0,0 +1,28 @@
++import { api } from "./client";
++import type { Invoice } from "./models";
++
++export async function listInvoices(orderId?: number): Promise<Invoice[]> {
++  const query =
++    orderId === undefined
++      ? ""
++      : `?${new URLSearchParams({ orderId: String(orderId) })}`;
++  const response = await api.request<Invoice[]>(`/invoices${query}`);
++  return response.data;
++}
++
++export async function createInvoice(
++  orderId: number,
++  amount: number,
++): Promise<Invoice> {
++  const response = await api.request<Invoice>("/invoices", {
++    method: "POST",
++    body: { orderId, amount },
++  });
++  return response.data;
++}
++
++export async function deleteInvoice(invoiceId: number): Promise<void> {
++  // NOTE: ApiClient.request always parses the response body as JSON, so this
++  // expects DELETE /invoices/:id to answer with a JSON body (not 204 empty).
++  await api.request<unknown>(`/invoices/${invoiceId}`, { method: "DELETE" });
++}

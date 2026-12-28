@@ -1,0 +1,671 @@
+{
+  "extract_sha256": "236983c004c459f797b6d16773e686f8386e3171da94276ace54d637d1c15a9b",
+  "chronology": {
+    "pooled": {
+      "histories": 1060,
+      "hits": [
+        558,
+        194
+      ],
+      "sites": [
+        9618,
+        1539
+      ]
+    },
+    "handlers": {
+      "histories": 112,
+      "hits": [
+        40,
+        24
+      ],
+      "sites": [
+        373,
+        117
+      ]
+    },
+    "handlers_both_states": {
+      "histories": 31,
+      "hits": [
+        24,
+        24
+      ],
+      "sites": [
+        71,
+        117
+      ]
+    }
+  },
+  "estimates": [
+    {
+      "language": "Python",
+      "rule": "unused_import",
+      "subset": "all",
+      "cells": [
+        9,
+        23,
+        24,
+        550
+      ],
+      "adjusted": 0.37845723087721794,
+      "interval": [
+        -0.04675996363256613,
+        0.5423492703138444
+      ],
+      "valid": 2000
+    },
+    {
+      "language": "Python",
+      "rule": "unused_import",
+      "subset": "opportunities",
+      "cells": [
+        9,
+        23,
+        24,
+        461
+      ],
+      "adjusted": 0.37845723087721794,
+      "interval": [
+        -0.04290370620435753,
+        0.5508848793995959
+      ],
+      "valid": 2000
+    },
+    {
+      "language": "Python",
+      "rule": "broad_catch",
+      "subset": "all",
+      "cells": [
+        44,
+        102,
+        28,
+        225
+      ],
+      "adjusted": 0.05162517019191578,
+      "interval": [
+        -0.007534392326277828,
+        0.12083234037114006
+      ],
+      "valid": 2000
+    },
+    {
+      "language": "Python",
+      "rule": "broad_catch",
+      "subset": "opportunities",
+      "cells": [
+        44,
+        61,
+        28,
+        52
+      ],
+      "adjusted": 0.1529810089173284,
+      "interval": [
+        -0.024674789991754303,
+        0.44428961078051615
+      ],
+      "valid": 2000
+    },
+    {
+      "language": "Python",
+      "rule": "empty_catch",
+      "subset": "all",
+      "cells": [
+        1,
+        10,
+        18,
+        283
+      ],
+      "adjusted": -0.008378949390185346,
+      "interval": [
+        -0.05181721297129712,
+        0.019161634899849626
+      ],
+      "valid": 2000
+    },
+    {
+      "language": "Python",
+      "rule": "empty_catch",
+      "subset": "opportunities",
+      "cells": [
+        1,
+        6,
+        18,
+        81
+      ],
+      "adjusted": -0.03667507356031946,
+      "interval": [
+        -0.39125,
+        0.08612736660929417
+      ],
+      "valid": 1985
+    },
+    {
+      "language": "Python",
+      "rule": "http_without_timeout",
+      "subset": "all",
+      "cells": [
+        1,
+        2,
+        9,
+        611
+      ],
+      "adjusted": 0.45121951219512196,
+      "interval": [
+        0.375,
+        0.5
+      ],
+      "valid": 1262
+    },
+    {
+      "language": "Python",
+      "rule": "http_without_timeout",
+      "subset": "opportunities",
+      "cells": [
+        1,
+        2,
+        9,
+        526
+      ],
+      "adjusted": 0.45121951219512196,
+      "interval": [
+        0.3717948717948718,
+        0.5
+      ],
+      "valid": 1296
+    },
+    {
+      "language": "Python",
+      "rule": "open_without_encoding",
+      "subset": "all",
+      "cells": [
+        5,
+        7,
+        14,
+        742
+      ],
+      "adjusted": 0.7163993615080572,
+      "interval": [
+        0.1848841478124967,
+        1.0
+      ],
+      "valid": 1973
+    },
+    {
+      "language": "Python",
+      "rule": "open_without_encoding",
+      "subset": "opportunities",
+      "cells": [
+        5,
+        7,
+        14,
+        649
+      ],
+      "adjusted": 0.7163993615080572,
+      "interval": [
+        0.2922053974706414,
+        1.0
+      ],
+      "valid": 1972
+    },
+    {
+      "language": "TypeScript",
+      "rule": "unused_import",
+      "subset": "all",
+      "cells": [
+        0,
+        5,
+        12,
+        1754
+      ],
+      "adjusted": -0.004842020612447887,
+      "interval": [
+        -0.010971587682175935,
+        -0.0010854915067469468
+      ],
+      "valid": 1287
+    },
+    {
+      "language": "TypeScript",
+      "rule": "unused_import",
+      "subset": "opportunities",
+      "cells": [
+        0,
+        4,
+        12,
+        1532
+      ],
+      "adjusted": -0.006623820276764518,
+      "interval": [
+        -0.014883627399045198,
+        -0.001414524346274733
+      ],
+      "valid": 1237
+    },
+    {
+      "language": "TypeScript",
+      "rule": "broad_catch",
+      "subset": "all",
+      "cells": [
+        0,
+        5,
+        0,
+        2278
+      ],
+      "adjusted": 0.0,
+      "interval": [
+        0.0,
+        0.0
+      ],
+      "valid": 1287
+    },
+    {
+      "language": "TypeScript",
+      "rule": "broad_catch",
+      "subset": "opportunities",
+      "cells": [
+        0,
+        1,
+        0,
+        434
+      ],
+      "adjusted": 0.0,
+      "interval": [
+        0.0,
+        0.0
+      ],
+      "valid": 1256
+    },
+    {
+      "language": "TypeScript",
+      "rule": "empty_catch",
+      "subset": "all",
+      "cells": [
+        0,
+        0,
+        1,
+        1970
+      ],
+      "adjusted": null,
+      "interval": null,
+      "valid": 0
+    },
+    {
+      "language": "TypeScript",
+      "rule": "empty_catch",
+      "subset": "opportunities",
+      "cells": [
+        0,
+        0,
+        1,
+        358
+      ],
+      "adjusted": null,
+      "interval": null,
+      "valid": 0
+    },
+    {
+      "language": "TypeScript",
+      "rule": "http_without_timeout",
+      "subset": "all",
+      "cells": [
+        1,
+        7,
+        22,
+        1443
+      ],
+      "adjusted": 0.102084300881705,
+      "interval": [
+        -0.04961585632095341,
+        0.20896819780312492
+      ],
+      "valid": 1969
+    },
+    {
+      "language": "TypeScript",
+      "rule": "http_without_timeout",
+      "subset": "opportunities",
+      "cells": [
+        1,
+        7,
+        22,
+        1257
+      ],
+      "adjusted": 0.102084300881705,
+      "interval": [
+        -0.046749099246642646,
+        0.20378254170306134
+      ],
+      "valid": 1972
+    },
+    {
+      "language": "TypeScript",
+      "rule": "non_null_assertion",
+      "subset": "all",
+      "cells": [
+        17,
+        57,
+        44,
+        857
+      ],
+      "adjusted": 0.19562391550578853,
+      "interval": [
+        -0.022421606546091138,
+        0.296903799832811
+      ],
+      "valid": 2000
+    },
+    {
+      "language": "TypeScript",
+      "rule": "non_null_assertion",
+      "subset": "opportunities",
+      "cells": [
+        12,
+        22,
+        29,
+        283
+      ],
+      "adjusted": 0.38629692617787853,
+      "interval": [
+        -0.021924768404617732,
+        0.5985676921330222
+      ],
+      "valid": 2000
+    },
+    {
+      "language": "TypeScript",
+      "rule": "var_declaration",
+      "subset": "all",
+      "cells": [
+        0,
+        0,
+        0,
+        2257
+      ],
+      "adjusted": null,
+      "interval": null,
+      "valid": 0
+    },
+    {
+      "language": "TypeScript",
+      "rule": "var_declaration",
+      "subset": "opportunities",
+      "cells": [
+        0,
+        0,
+        0,
+        2016
+      ],
+      "adjusted": null,
+      "interval": null,
+      "valid": 0
+    },
+    {
+      "language": "TypeScript",
+      "rule": "loose_equality",
+      "subset": "all",
+      "cells": [
+        5,
+        16,
+        10,
+        1371
+      ],
+      "adjusted": 0.26033329457722393,
+      "interval": [
+        0.0,
+        0.30857714853232776
+      ],
+      "valid": 1896
+    },
+    {
+      "language": "TypeScript",
+      "rule": "loose_equality",
+      "subset": "opportunities",
+      "cells": [
+        5,
+        9,
+        10,
+        966
+      ],
+      "adjusted": 0.4774533702165281,
+      "interval": [
+        0.4133995462451717,
+        0.5457632240283469
+      ],
+      "valid": 1266
+    },
+    {
+      "language": "JavaScript",
+      "rule": "unused_import",
+      "subset": "all",
+      "cells": [
+        7,
+        11,
+        3,
+        277
+      ],
+      "adjusted": 0.49019580656591333,
+      "interval": [
+        -0.009271221532091097,
+        0.9814450479819861
+      ],
+      "valid": 1986
+    },
+    {
+      "language": "JavaScript",
+      "rule": "unused_import",
+      "subset": "opportunities",
+      "cells": [
+        7,
+        9,
+        3,
+        173
+      ],
+      "adjusted": 0.7871144094001237,
+      "interval": [
+        -0.02766531713900135,
+        1.0
+      ],
+      "valid": 1961
+    },
+    {
+      "language": "JavaScript",
+      "rule": "broad_catch",
+      "subset": "all",
+      "cells": [
+        0,
+        14,
+        0,
+        290
+      ],
+      "adjusted": 0.0,
+      "interval": [
+        0.0,
+        0.0
+      ],
+      "valid": 1910
+    },
+    {
+      "language": "JavaScript",
+      "rule": "broad_catch",
+      "subset": "opportunities",
+      "cells": [
+        0,
+        11,
+        0,
+        101
+      ],
+      "adjusted": 0.0,
+      "interval": [
+        0.0,
+        0.0
+      ],
+      "valid": 1911
+    },
+    {
+      "language": "JavaScript",
+      "rule": "empty_catch",
+      "subset": "all",
+      "cells": [
+        1,
+        1,
+        9,
+        307
+      ],
+      "adjusted": 0.9811320754716981,
+      "interval": [
+        0.953125,
+        1.0
+      ],
+      "valid": 1245
+    },
+    {
+      "language": "JavaScript",
+      "rule": "empty_catch",
+      "subset": "opportunities",
+      "cells": [
+        1,
+        1,
+        9,
+        127
+      ],
+      "adjusted": 0.9811320754716981,
+      "interval": [
+        0.9530514705882354,
+        1.0
+      ],
+      "valid": 1265
+    },
+    {
+      "language": "JavaScript",
+      "rule": "http_without_timeout",
+      "subset": "all",
+      "cells": [
+        0,
+        6,
+        9,
+        227
+      ],
+      "adjusted": -0.05153276955602537,
+      "interval": [
+        -0.2097258092286501,
+        0.0
+      ],
+      "valid": 1947
+    },
+    {
+      "language": "JavaScript",
+      "rule": "http_without_timeout",
+      "subset": "opportunities",
+      "cells": [
+        0,
+        5,
+        9,
+        221
+      ],
+      "adjusted": -0.061553030303030304,
+      "interval": [
+        -0.21428571428571427,
+        0.0
+      ],
+      "valid": 1947
+    },
+    {
+      "language": "JavaScript",
+      "rule": "non_null_assertion",
+      "subset": "all",
+      "cells": [
+        0,
+        9,
+        0,
+        331
+      ],
+      "adjusted": 0.0,
+      "interval": [
+        0.0,
+        0.0
+      ],
+      "valid": 1748
+    },
+    {
+      "language": "JavaScript",
+      "rule": "non_null_assertion",
+      "subset": "opportunities",
+      "cells": [
+        0,
+        0,
+        0,
+        209
+      ],
+      "adjusted": null,
+      "interval": null,
+      "valid": 0
+    },
+    {
+      "language": "JavaScript",
+      "rule": "var_declaration",
+      "subset": "all",
+      "cells": [
+        7,
+        10,
+        1,
+        362
+      ],
+      "adjusted": 0.8435374149659864,
+      "interval": [
+        0.0,
+        1.0
+      ],
+      "valid": 1729
+    },
+    {
+      "language": "JavaScript",
+      "rule": "var_declaration",
+      "subset": "opportunities",
+      "cells": [
+        7,
+        7,
+        1,
+        342
+      ],
+      "adjusted": 1.0,
+      "interval": [
+        1.0,
+        1.0
+      ],
+      "valid": 1255
+    },
+    {
+      "language": "JavaScript",
+      "rule": "loose_equality",
+      "subset": "all",
+      "cells": [
+        0,
+        1,
+        25,
+        274
+      ],
+      "adjusted": -0.09090909090909091,
+      "interval": [
+        -0.4,
+        0.0
+      ],
+      "valid": 1254
+    },
+    {
+      "language": "JavaScript",
+      "rule": "loose_equality",
+      "subset": "opportunities",
+      "cells": [
+        0,
+        1,
+        25,
+        233
+      ],
+      "adjusted": -0.09090909090909091,
+      "interval": [
+        -0.4,
+        0.0
+      ],
+      "valid": 1281
+    }
+  ]
+}

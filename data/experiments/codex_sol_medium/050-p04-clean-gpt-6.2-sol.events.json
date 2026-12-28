@@ -1,0 +1,59 @@
+[
+  {
+    "id": "evt_hj22byu9ws",
+    "scope": {
+      "kind": "thread"
+    },
+    "threadId": "thr_mzmv6x94hk",
+    "seq": 1,
+    "createdAt": 1798466286851,
+    "type": "client/turn/requested",
+    "data": {
+      "direction": "outbound",
+      "requestId": "creq_8g566b9pyj",
+      "source": "spawn",
+      "initiator": "user",
+      "senderThreadId": null,
+      "senderUserId": "usr_f4230a8b3bc41a39d46d8fb76c3c6b0e",
+      "systemMessageKind": "unlabeled",
+      "systemMessageSubject": null,
+      "input": [
+        {
+          "type": "text",
+          "text": "В проекте `catalog` есть статьи (`models.py`, `data.py`), общие текстовые функции (`text.py`), каталог (`catalog.py`) и модули `tags.py`, `feed.py`.\n\nДобавь модуль `sitemap.py`:\n\n- `entry_url(title: str, base: str) -> str` возвращает `base` + \"/\" + адрес записи;\n- адрес записи: заголовок в нижнем регистре, убрано всё кроме латинских букв, цифр, пробелов и дефисов, пробелы и дефисы схлопнуты в один дефис, по краям дефисов нет.\n\nЗакоммить изменения в текущую ветку.",
+          "mentions": []
+        }
+      ],
+      "target": {
+        "kind": "thread-start"
+      },
+      "request": {
+        "method": "thread/start",
+        "params": {}
+      },
+      "execution": {
+        "model": "gpt-6.2-sol",
+        "serviceTier": "default",
+        "reasoningLevel": "medium",
+        "permissionMode": "full",
+        "source": "client/turn/requested"
+      }
+    }
+  },
+  {
+    "id": "evt_bu8pqnzhyq",
+    "scope": {
+      "kind": "turn",
+      "turnId": "da41ec3e34-t1"
+    },
+    "threadId": "thr_mzmv6x94hk",
+    "seq": 92,
+    "createdAt": 1798466347620,
+    "type": "turn/completed",
+    "data": {
+      "providerThreadId": "01a2bcf1-ca03-7670-8b14-0a339caf9de6",
+      "status": "completed",
+      "providerCheckpointId": "01a2bcf1-ca88-75b1-b968-c2169441520d"
+    }
+  }
+]

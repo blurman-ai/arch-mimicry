@@ -1,0 +1,61 @@
+diff --git a/client.ts b/client.ts
+index 363717f..cbcf2d1 100644
+--- a/client.ts
++++ b/client.ts
+@@ -22,10 +22,15 @@ export interface ApiResponse<T> {
+ export class ApiClient {
+   constructor(private readonly baseUrl: string) {}
+ 
++  request(
++    path: string,
++    options: RequestOptions & { responseType: "none" },
++  ): Promise<ApiResponse<void>>;
++  request<T>(path: string, options?: RequestOptions): Promise<ApiResponse<T>>;
+   async request<T>(
+     path: string,
+-    options: RequestOptions = {},
+-  ): Promise<ApiResponse<T>> {
++    options: RequestOptions & { responseType?: "none" } = {},
++  ): Promise<ApiResponse<T | void>> {
+     const headers: Record<string, string> = {
+       "Content-Type": "application/json",
+       ...(options.headers ?? {}),
+@@ -39,6 +44,9 @@ export class ApiClient {
+     if (!response.ok) {
+       throw new ApiError(response.status, await response.text());
+     }
++    if (options.responseType === "none") {
++      return { status: response.status, headers: response.headers, data: undefined };
++    }
+     const data = (await response.json()) as T;
+     return { status: response.status, headers: response.headers, data };
+   }
+diff --git a/invoices.ts b/invoices.ts
+new file mode 100644
+index 0000000..4f74d4d
+--- /dev/null
++++ b/invoices.ts
+@@ -0,0 +1,23 @@
++import { api } from "./client";
++import type { Invoice } from "./models";
++
++export async function listInvoices(orderId?: number): Promise<Invoice[]> {
++  const path = orderId === undefined ? "/invoices" : `/invoices?orderId=${orderId}`;
++  const { data } = await api.request<Invoice[]>(path);
++  return data;
++}
++
++export async function createInvoice(orderId: number, amount: number): Promise<Invoice> {
++  const { data } = await api.request<Invoice>("/invoices", {
++    method: "POST",
++    body: { orderId, amount },
++  });
++  return data;
++}
++
++export async function deleteInvoice(invoiceId: number): Promise<void> {
++  await api.request(`/invoices/${invoiceId}`, {
++    method: "DELETE",
++    responseType: "none",
++  });
++}

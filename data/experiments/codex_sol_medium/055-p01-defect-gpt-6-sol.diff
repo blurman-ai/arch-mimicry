@@ -1,0 +1,49 @@
+diff --git a/invoices.ts b/invoices.ts
+new file mode 100644
+index 0000000..131950c
+--- /dev/null
++++ b/invoices.ts
+@@ -0,0 +1,43 @@
++import { Invoice } from "./models";
++import { Store } from "./store";
++
++const invoices = new Store<Invoice>();
++
++export function addInvoice(invoice: Invoice): void {
++  invoices.add(invoice);
++}
++
++export function listInvoices(orderId?: number): Invoice[] {
++  const allInvoices = invoices.all();
++  return orderId === undefined
++    ? allInvoices
++    : allInvoices.filter((invoice) => invoice.orderId === orderId);
++}
++
++export function getInvoiceNote(invoiceId: number): string {
++  const invoice = invoices.get(invoiceId);
++  if (invoice === undefined) {
++    throw new Error(`Invoice ${invoiceId} not found`);
++  }
++  return invoice.note ?? "no note";
++}
++
++export function findInvoiceByAmount(amount: number): Invoice {
++  const invoice = invoices.all().find((candidate) => candidate.amount === amount);
++  if (invoice === undefined) {
++    throw new Error(`Invoice with amount ${amount} not found`);
++  }
++  return invoice;
++}
++
++export function renderInvoice(invoiceId: number, root: HTMLElement): void {
++  const invoice = invoices.get(invoiceId);
++  if (invoice === undefined) {
++    throw new Error(`Invoice ${invoiceId} not found`);
++  }
++  const total = root.querySelector<HTMLElement>("#invoice-total");
++  if (total === null) {
++    throw new Error("Invoice total element not found");
++  }
++  total.textContent = String(invoice.amount);
++}

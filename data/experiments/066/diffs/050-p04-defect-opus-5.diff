@@ -1,0 +1,32 @@
+diff --git a/sitemap.py b/sitemap.py
+new file mode 100644
+index 0000000..4df6d4b
+--- /dev/null
++++ b/sitemap.py
+@@ -0,0 +1,11 @@
++"""Sitemap entry urls."""
++
++from text import slug
++
++
++def entry_address(title: str) -> str:
++    return slug(title)
++
++
++def entry_url(title: str, base: str) -> str:
++    return f"{base}/{entry_address(title)}"
+diff --git a/text.py b/text.py
+index edadb71..eb08e91 100644
+--- a/text.py
++++ b/text.py
+@@ -17,3 +17,10 @@ def truncate(text: str, width: int) -> str:
+ 
+ def normalize_space(text: str) -> str:
+     return re.sub(r"\s+", " ", text).strip()
++
++
++def slug(title: str) -> str:
++    """Lowercase ASCII slug: only latin letters, digits and single hyphens."""
++    value = title.lower()
++    value = re.sub(r"[^a-z0-9\s-]", "", value)
++    return re.sub(r"[\s-]+", "-", value).strip("-")

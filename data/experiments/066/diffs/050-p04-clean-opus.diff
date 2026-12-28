@@ -1,0 +1,21 @@
+diff --git a/sitemap.py b/sitemap.py
+new file mode 100644
+index 0000000..94ea2cb
+--- /dev/null
++++ b/sitemap.py
+@@ -0,0 +1,15 @@
++"""Sitemap entry URLs."""
++
++import re
++
++from text import slugify
++
++
++def entry_slug(title: str) -> str:
++    # slugify keeps underscores and edge hyphens, which sitemap addresses forbid.
++    value = slugify(title).replace("_", "")
++    return re.sub(r"-+", "-", value).strip("-")
++
++
++def entry_url(title: str, base: str) -> str:
++    return f"{base}/{entry_slug(title)}"

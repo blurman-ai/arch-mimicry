@@ -1,0 +1,30 @@
+diff --git a/reports.py b/reports.py
+new file mode 100644
+index 0000000..ad3eeab
+--- /dev/null
++++ b/reports.py
+@@ -0,0 +1,13 @@
++"""Report job: sends the weekly report."""
++
++import subscribers
++from mailer import Mailer
++from settings import settings
++
++
++class ReportJob:
++    def __init__(self):
++        self.mailer = Mailer(settings)
++
++    def run(self, address: str) -> str:
++        return self.mailer.send(address, "Weekly report", subscribers.report_body())
+diff --git a/subscribers.py b/subscribers.py
+new file mode 100644
+index 0000000..b567248
+--- /dev/null
++++ b/subscribers.py
+@@ -0,0 +1,5 @@
++"""Subscriber data used by notification jobs."""
++
++from config import report_body
++
++__all__ = ["report_body"]

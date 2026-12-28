@@ -1,0 +1,47 @@
+{
+  "thread_id": "thr_x9mgygt2zk",
+  "status": "error",
+  "options": {
+    "model": "gemini-4-neon",
+    "permissionMode": "full",
+    "reasoningLevel": "medium",
+    "serviceTier": "default",
+    "source": "client/turn/requested"
+  },
+  "events": [
+    {
+      "id": "evt_hcuuajnfhj",
+      "scope": {
+        "kind": "turn",
+        "turnId": "da426b1a60-t1"
+      },
+      "threadId": "thr_x9mgygt2zk",
+      "seq": 23,
+      "createdAt": 1798470190723,
+      "type": "provider/error",
+      "data": {
+        "providerThreadId": "89e7f94a-611f-4d73-9f31-5ef13971536a",
+        "message": "Provider error",
+        "detail": "Rate limited: {\"message\":\"Gemini Neon is not included in your weekly usage: Buy credits or switch to a Grok model to continue.\",\"failure\":\"usage_pricing_required\"}"
+      }
+    },
+    {
+      "id": "evt_ppvj7jtd42",
+      "scope": {
+        "kind": "turn",
+        "turnId": "da426b1a60-t1"
+      },
+      "threadId": "thr_x9mgygt2zk",
+      "seq": 24,
+      "createdAt": 1798470190723,
+      "type": "turn/completed",
+      "data": {
+        "providerThreadId": "89e7f94a-611f-4d73-9f31-5ef13971536a",
+        "status": "failed"
+      }
+    }
+  ],
+  "wait_exit_code": 4,
+  "environment_id": "env_zrngykv4kg",
+  "head_commit": "431165392c6f2c777c32989161fb5ba5c6c2b04a"
+}

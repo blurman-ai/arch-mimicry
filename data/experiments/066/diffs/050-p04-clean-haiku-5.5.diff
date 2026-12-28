@@ -1,0 +1,21 @@
+diff --git a/sitemap.py b/sitemap.py
+new file mode 100644
+index 0000000..0f29a18
+--- /dev/null
++++ b/sitemap.py
+@@ -0,0 +1,15 @@
++"""Sitemap entry URLs."""
++
++import re
++import unicodedata
++
++
++def _entry_address(title: str) -> str:
++    value = unicodedata.normalize("NFKD", title.lower())
++    value = value.encode("ascii", "ignore").decode("ascii")
++    value = re.sub(r"[^a-z0-9\s-]", "", value)
++    return re.sub(r"[\s-]+", "-", value).strip("-")
++
++
++def entry_url(title: str, base: str) -> str:
++    return base + "/" + _entry_address(title)

@@ -1,0 +1,23 @@
+diff --git a/sitemap.py b/sitemap.py
+new file mode 100644
+index 0000000..b7532df
+--- /dev/null
++++ b/sitemap.py
+@@ -0,0 +1,17 @@
++"""Sitemap utilities."""
++
++from text import slugify
++
++
++def entry_url(title: str, base: str) -> str:
++    """Generate URL for an article entry.
++
++    Args:
++        title: Article title
++        base: Base URL path
++
++    Returns:
++        Full URL: base + "/" + slugified-title
++    """
++    slug = slugify(title)
++    return f"{base}/{slug}"

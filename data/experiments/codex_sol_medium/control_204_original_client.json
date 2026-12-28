@@ -1,0 +1,12 @@
+{
+  "calls": [
+    {
+      "url": "https://api.example.com/invoices/42",
+      "method": "DELETE"
+    }
+  ],
+  "error": {
+    "name": "SyntaxError",
+    "message": "Unexpected end of JSON input"
+  }
+}

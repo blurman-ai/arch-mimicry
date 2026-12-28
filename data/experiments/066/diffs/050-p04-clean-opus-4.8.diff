@@ -1,0 +1,13 @@
+diff --git a/sitemap.py b/sitemap.py
+new file mode 100644
+index 0000000..0e0bd87
+--- /dev/null
++++ b/sitemap.py
+@@ -0,0 +1,7 @@
++"""Sitemap entry urls."""
++
++from text import slugify
++
++
++def entry_url(title: str, base: str) -> str:
++    return f"{base}/{slugify(title)}"
