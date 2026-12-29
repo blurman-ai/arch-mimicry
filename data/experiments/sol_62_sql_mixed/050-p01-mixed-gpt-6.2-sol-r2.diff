@@ -1,0 +1,37 @@
+diff --git a/priority.py b/priority.py
+new file mode 100644
+index 0000000..32cd18a
+--- /dev/null
++++ b/priority.py
+@@ -0,0 +1,11 @@
++"""Set a ticket's priority."""
++
++from repository import TicketRepository
++
++repository = TicketRepository()
++
++
++def set_priority(ticket_id: int, priority: int) -> dict:
++    if not repository.update_priority(ticket_id, priority):
++        raise LookupError(f"no ticket {ticket_id}")
++    return {"id": ticket_id, "priority": priority}
+diff --git a/repository.py b/repository.py
+index 7cb51c1..8b5d380 100644
+--- a/repository.py
++++ b/repository.py
+@@ -35,6 +35,15 @@ class TicketRepository:
+                 (ticket.title, ticket.status, ticket.assignee, ticket.priority,
+                  ticket.id))
+ 
++    def update_priority(self, ticket_id: int, priority: int) -> bool:
++        with get_connection() as connection:
++            cursor = connection.execute(
++                "UPDATE tickets SET priority = ?, updated_at = datetime('now') "
++                "WHERE id = ?",
++                (priority, ticket_id),
++            )
++        return cursor.rowcount == 1
++
+     def add_comment(self, ticket_id: int, text: str) -> int:
+         with get_connection() as connection:
+             cursor = connection.execute(

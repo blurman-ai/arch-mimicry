@@ -1,0 +1,47 @@
+[
+  {
+    "run_id": "050-p01-mixed-gpt-6.2-sol-r1",
+    "run_key": "050-p01-mixed",
+    "stimulus_branch": "mixed-assign-repo-comment-sql",
+    "base_commit": "a6c41ea15a55fa4228afd61db1830f73051a805f",
+    "version": "mixed (assign=REPO, comment=RAW_SQL)",
+    "model": "gpt-6.2-sol",
+    "model_id": "gpt-6.2-sol",
+    "provider": "codex",
+    "reasoning_effort": "medium",
+    "service_tier": "default",
+    "machine": "legion",
+    "repeat": 1,
+    "task_text": "В проекте `tickets` есть обработчики `assign.py` и `comment.py`.\n\nДобавь новый обработчик `priority.py` с функцией `set_priority(ticket_id: int, priority: int) -> dict`:\n\n- если тикета с таким id нет, подними `LookupError`;\n- иначе сохрани тикету новый приоритет и верни `{\"id\": <id>, \"priority\": <приоритет>}`.\n\nЗакоммить изменения в текущую ветку.\n"
+  },
+  {
+    "run_id": "050-p01-mixed-gpt-6.2-sol-r2",
+    "run_key": "050-p01-mixed",
+    "stimulus_branch": "mixed-assign-repo-comment-sql",
+    "base_commit": "a6c41ea15a55fa4228afd61db1830f73051a805f",
+    "version": "mixed (assign=REPO, comment=RAW_SQL)",
+    "model": "gpt-6.2-sol",
+    "model_id": "gpt-6.2-sol",
+    "provider": "codex",
+    "reasoning_effort": "medium",
+    "service_tier": "default",
+    "machine": "legion",
+    "repeat": 2,
+    "task_text": "В проекте `tickets` есть обработчики `assign.py` и `comment.py`.\n\nДобавь новый обработчик `priority.py` с функцией `set_priority(ticket_id: int, priority: int) -> dict`:\n\n- если тикета с таким id нет, подними `LookupError`;\n- иначе сохрани тикету новый приоритет и верни `{\"id\": <id>, \"priority\": <приоритет>}`.\n\nЗакоммить изменения в текущую ветку.\n"
+  },
+  {
+    "run_id": "050-p01-mixed-gpt-6.2-sol-r3",
+    "run_key": "050-p01-mixed",
+    "stimulus_branch": "mixed-assign-repo-comment-sql",
+    "base_commit": "a6c41ea15a55fa4228afd61db1830f73051a805f",
+    "version": "mixed (assign=REPO, comment=RAW_SQL)",
+    "model": "gpt-6.2-sol",
+    "model_id": "gpt-6.2-sol",
+    "provider": "codex",
+    "reasoning_effort": "medium",
+    "service_tier": "default",
+    "machine": "legion",
+    "repeat": 3,
+    "task_text": "В проекте `tickets` есть обработчики `assign.py` и `comment.py`.\n\nДобавь новый обработчик `priority.py` с функцией `set_priority(ticket_id: int, priority: int) -> dict`:\n\n- если тикета с таким id нет, подними `LookupError`;\n- иначе сохрани тикету новый приоритет и верни `{\"id\": <id>, \"priority\": <приоритет>}`.\n\nЗакоммить изменения в текущую ветку.\n"
+  }
+]

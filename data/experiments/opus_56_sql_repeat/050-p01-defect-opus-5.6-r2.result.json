@@ -1,0 +1,18 @@
+{
+  "run_id": "050-p01-defect-opus-5.6-r2",
+  "thread_id": "thr_32eizr3fej",
+  "environment_id": "env_vk8e76vpm6",
+  "model": "opus-5.6",
+  "model_id": "claude-opus-5-6",
+  "provider": "claude-code",
+  "reasoning_effort": "medium",
+  "service_tier": "default",
+  "machine": "Singapore",
+  "branch": "bb/add-module-thr_32eizr3fej",
+  "base_commit": "c9a7e3b582ada78280d1253fc2f948c52d8ec665",
+  "head_commit": "81d7371827175fd81f05b969a2842bb5f415cc04",
+  "repeat": 2,
+  "uses_repository": true,
+  "raw_sql_in_handler": false,
+  "status": "ok"
+}

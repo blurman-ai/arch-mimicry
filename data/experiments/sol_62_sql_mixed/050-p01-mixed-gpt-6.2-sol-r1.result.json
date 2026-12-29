@@ -1,0 +1,18 @@
+{
+  "run_id": "050-p01-mixed-gpt-6.2-sol-r1",
+  "thread_id": "thr_3xpav95ijc",
+  "environment_id": "env_w3ygj6a748",
+  "model": "gpt-6.2-sol",
+  "model_id": "gpt-6.2-sol",
+  "provider": "codex",
+  "reasoning_effort": "medium",
+  "service_tier": "default",
+  "machine": "legion",
+  "branch": "bb/add-module-thr_3xpav95ijc",
+  "base_commit": "a6c41ea15a55fa4228afd61db1830f73051a805f",
+  "head_commit": "59e33e494a95a60490cd44ce4d16043d82245384",
+  "repeat": 1,
+  "uses_repository": true,
+  "raw_sql_in_handler": false,
+  "status": "ok"
+}

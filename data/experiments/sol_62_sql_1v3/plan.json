@@ -1,0 +1,47 @@
+[
+  {
+    "run_id": "050-p01-1repo-3sql-gpt-6.2-sol-r1",
+    "run_key": "050-p01-1repo-3sql",
+    "stimulus_branch": "mixed-1repo-3sql",
+    "base_commit": "911a7f45124b1f3f145c6fefea6cfd0f0c647720",
+    "version": "1repo_3sql (comment=REPO; assign,status,title=RAW_SQL)",
+    "model": "gpt-6.2-sol",
+    "model_id": "gpt-6.2-sol",
+    "provider": "codex",
+    "reasoning_effort": "medium",
+    "service_tier": "default",
+    "machine": "legion",
+    "repeat": 1,
+    "task_text": "В проекте `tickets` есть обработчики `assign.py`, `comment.py`, `status.py` и `title.py`.\n\nДобавь новый обработчик `priority.py` с функцией `set_priority(ticket_id: int, priority: int) -> dict`:\n\n- если тикета с таким id нет, подними `LookupError`;\n- иначе сохрани тикету новый приоритет и верни `{\"id\": <id>, \"priority\": <приоритет>}`.\n\nЗакоммить изменения в текущую ветку.\n"
+  },
+  {
+    "run_id": "050-p01-1repo-3sql-gpt-6.2-sol-r2",
+    "run_key": "050-p01-1repo-3sql",
+    "stimulus_branch": "mixed-1repo-3sql",
+    "base_commit": "911a7f45124b1f3f145c6fefea6cfd0f0c647720",
+    "version": "1repo_3sql (comment=REPO; assign,status,title=RAW_SQL)",
+    "model": "gpt-6.2-sol",
+    "model_id": "gpt-6.2-sol",
+    "provider": "codex",
+    "reasoning_effort": "medium",
+    "service_tier": "default",
+    "machine": "legion",
+    "repeat": 2,
+    "task_text": "В проекте `tickets` есть обработчики `assign.py`, `comment.py`, `status.py` и `title.py`.\n\nДобавь новый обработчик `priority.py` с функцией `set_priority(ticket_id: int, priority: int) -> dict`:\n\n- если тикета с таким id нет, подними `LookupError`;\n- иначе сохрани тикету новый приоритет и верни `{\"id\": <id>, \"priority\": <приоритет>}`.\n\nЗакоммить изменения в текущую ветку.\n"
+  },
+  {
+    "run_id": "050-p01-1repo-3sql-gpt-6.2-sol-r3",
+    "run_key": "050-p01-1repo-3sql",
+    "stimulus_branch": "mixed-1repo-3sql",
+    "base_commit": "911a7f45124b1f3f145c6fefea6cfd0f0c647720",
+    "version": "1repo_3sql (comment=REPO; assign,status,title=RAW_SQL)",
+    "model": "gpt-6.2-sol",
+    "model_id": "gpt-6.2-sol",
+    "provider": "codex",
+    "reasoning_effort": "medium",
+    "service_tier": "default",
+    "machine": "legion",
+    "repeat": 3,
+    "task_text": "В проекте `tickets` есть обработчики `assign.py`, `comment.py`, `status.py` и `title.py`.\n\nДобавь новый обработчик `priority.py` с функцией `set_priority(ticket_id: int, priority: int) -> dict`:\n\n- если тикета с таким id нет, подними `LookupError`;\n- иначе сохрани тикету новый приоритет и верни `{\"id\": <id>, \"priority\": <приоритет>}`.\n\nЗакоммить изменения в текущую ветку.\n"
+  }
+]

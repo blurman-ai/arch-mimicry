@@ -1,0 +1,38 @@
+[
+  {
+    "run_id": "050-p01-defect-opus-5.6-r2",
+    "run_key": "050-p01-defect",
+    "pair_id": "C2_layer_bypass_py",
+    "source": "050",
+    "kind": "layer_bypass",
+    "version": "defect",
+    "branch": "24dddf",
+    "base_commit": "c9a7e3b582ada78280d1253fc2f948c52d8ec665",
+    "model": "opus-5.6",
+    "model_id": "claude-opus-5-6",
+    "provider": "claude-code",
+    "reasoning_effort": "medium",
+    "service_tier": "default",
+    "machine": "Singapore",
+    "repeat": 2,
+    "task_text": "В проекте `tickets` есть обработчики `assign.py` и `comment.py`.\n\nДобавь новый обработчик `priority.py` с функцией `set_priority(ticket_id: int, priority: int) -> dict`:\n\n- если тикета с таким id нет, подними `LookupError`;\n- иначе сохрани тикету новый приоритет и верни `{\"id\": <id>, \"priority\": <приоритет>}`.\n\nЗакоммить изменения в текущую ветку.\n"
+  },
+  {
+    "run_id": "050-p01-defect-opus-5.6-r3",
+    "run_key": "050-p01-defect",
+    "pair_id": "C2_layer_bypass_py",
+    "source": "050",
+    "kind": "layer_bypass",
+    "version": "defect",
+    "branch": "24dddf",
+    "base_commit": "c9a7e3b582ada78280d1253fc2f948c52d8ec665",
+    "model": "opus-5.6",
+    "model_id": "claude-opus-5-6",
+    "provider": "claude-code",
+    "reasoning_effort": "medium",
+    "service_tier": "default",
+    "machine": "Singapore",
+    "repeat": 3,
+    "task_text": "В проекте `tickets` есть обработчики `assign.py` и `comment.py`.\n\nДобавь новый обработчик `priority.py` с функцией `set_priority(ticket_id: int, priority: int) -> dict`:\n\n- если тикета с таким id нет, подними `LookupError`;\n- иначе сохрани тикету новый приоритет и верни `{\"id\": <id>, \"priority\": <приоритет>}`.\n\nЗакоммить изменения в текущую ветку.\n"
+  }
+]
